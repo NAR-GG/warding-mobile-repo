@@ -69,3 +69,17 @@ export function deleteNotification(
 ): Promise<Result<void>> {
   return deleteJson(`${API_BASE_URL}/mobile/me/notifications/${id}`, options);
 }
+
+/**
+ * 알림 전체 삭제. `DELETE /api/mobile/me/notifications` — Flutter
+ * `ApiConfig.notificationsDeleteAllUrl` 과 같다. 응답 본문은 삭제 건수지만
+ * 화면이 쓰지 않아 버린다.
+ *
+ * **전 범위 삭제다**(group 없음) — 마이구독 피드의 '비우기' 가 쓴다.
+ * 요청 모양은 Dart 에서 옮겼을 뿐 서버에 쏴 보지 않았다.
+ */
+export function deleteAllNotifications(
+  options: RequestOptions = {},
+): Promise<Result<void>> {
+  return deleteJson(`${API_BASE_URL}/mobile/me/notifications`, options);
+}

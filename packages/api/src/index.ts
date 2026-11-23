@@ -175,6 +175,8 @@ export {
   isCommunityType,
   isSoloRankEnd,
   kda,
+  matchId,
+  opggUrl,
   playerName,
   postId,
   queueType,

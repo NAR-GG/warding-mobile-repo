@@ -86,6 +86,7 @@ export {
   saveMyRating,
 } from './rating/index.server';
 export {
+  deleteAllNotifications,
   deleteNotification,
   fetchNotifications,
   markAllNotificationsRead,

@@ -12,6 +12,8 @@ import {
   gameDurationSeconds,
   isCommunityType,
   isSoloRankEnd,
+  matchId,
+  opggUrl,
   postId,
   soloRankWin,
 } from './types';
@@ -108,4 +110,21 @@ test('목록이 배열이 아니면 빈 목록', () => {
 
 test('페이지가 객체가 아니면 던진다', () => {
   assert.throws(() => toNotificationPage(null), TypeError);
+});
+
+test('opggUrl·matchId 는 비어 있으면 null 이다', () => {
+  const n = (data: Record<string, string>) =>
+    toMemberNotification({
+      id: 1,
+      type: 'SET_START',
+      title: '',
+      body: '',
+      data,
+      read: false,
+      createdAt: '2026-11-23T01:00:00',
+    });
+  assert.equal(opggUrl(n({ opggUrl: 'https://op.gg/x' })), 'https://op.gg/x');
+  assert.equal(opggUrl(n({ opggUrl: '' })), null);
+  assert.equal(matchId(n({ matchId: 'm-1' })), 'm-1');
+  assert.equal(matchId(n({})), null);
 });
