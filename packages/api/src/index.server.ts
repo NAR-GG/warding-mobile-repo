@@ -111,3 +111,4 @@ export {
   fetchMatchGames,
   fetchMatchInfo,
 } from './match-detail/index.server';
+export { fetchQuietHours, updateQuietHours } from './quiet-hours/index.server';
