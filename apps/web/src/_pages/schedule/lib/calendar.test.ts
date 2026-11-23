@@ -1,7 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isValidDate, monthGrid, pickDate, shiftMonth, toWeekStart, todayKst, weekdayLabels } from './calendar';
+import {
+  isValidDate,
+  monthGrid,
+  pickDate,
+  shiftMonth,
+  toWeekStart,
+  todayKst,
+  weekRow,
+  weekdayKeys,
+  weekdayLabels,
+} from './calendar';
+
+test('접힌 캘린더: 기준 날짜가 든 주 7칸, 없으면 첫 주', () => {
+  const grid = monthGrid('2026-11');
+  assert.equal(weekRow(grid, '2026-11-18').length, 7);
+  assert.ok(weekRow(grid, '2026-11-18').includes('2026-11-18'));
+  assert.deepEqual(weekRow(grid, '2099-01-01'), grid.slice(0, 7));
+  assert.equal(weekdayKeys('sunday')[0], 'weekSun');
+  assert.equal(weekdayKeys('monday')[6], 'weekSun');
+});
 
 test('KST 오늘: UTC 15시 이후는 다음 날이다', () => {
   assert.equal(todayKst(new Date('2026-11-23T15:00:00Z')), '2026-11-24');

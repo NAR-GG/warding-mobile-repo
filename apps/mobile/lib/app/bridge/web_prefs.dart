@@ -12,6 +12,8 @@
 /// **키를 추가하면 웹 쪽 호출부(`usePref`)와 이름을 맞춘다.** 코드 생성이 없다.
 library;
 
+import 'dart:convert';
+
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/config/app_language.dart';
@@ -19,7 +21,45 @@ import 'package:warding/core/config/secure_storage.dart';
 import 'package:warding/features/calendar_setting/data/calendar_week_start_preference_repository.dart';
 import 'package:warding/features/calendar_setting/domain/calendar_week_start.dart';
 import 'package:warding/features/match_list_setting/data/spoiler_preference_repository.dart';
+import 'package:warding/features/schedule/data/filter_preference_repository.dart';
 import 'package:warding/features/schedule/data/schedule_widget_writer.dart';
+
+/// 일정 필터 JSON 을 검증한다 — 네이티브 `MatchListViewModel` 이 `match_list_filter` 에 저장하는
+/// 모양과 같다: `{season: '2026', league: '<이름>', teams: [이름], sortOrder: 0~2}`.
+/// 모르는 모양이면 [ArgumentError]. 통과한 값만 다시 만들어 돌려준다(여분의 키는 버린다).
+Map<String, dynamic> parseMatchListFilter(String value) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(value);
+  } on FormatException {
+    throw ArgumentError('matchListFilter: JSON 이 아니다');
+  }
+  if (decoded is! Map) throw ArgumentError('matchListFilter: 객체가 아니다');
+  final season = decoded['season'];
+  final league = decoded['league'];
+  final teams = decoded['teams'];
+  final sortOrder = decoded['sortOrder'];
+  if (season is! String || !RegExp(r'^\d{4}$').hasMatch(season)) {
+    throw ArgumentError('matchListFilter: season');
+  }
+  if (league is! String || league.isEmpty || league.length > 80) {
+    throw ArgumentError('matchListFilter: league');
+  }
+  if (teams is! List ||
+      teams.length > 30 ||
+      teams.any((t) => t is! String || t.length > 80)) {
+    throw ArgumentError('matchListFilter: teams');
+  }
+  if (sortOrder is! int || sortOrder < 0 || sortOrder > 2) {
+    throw ArgumentError('matchListFilter: sortOrder');
+  }
+  return {
+    'season': season,
+    'league': league,
+    'teams': teams.cast<String>(),
+    'sortOrder': sortOrder,
+  };
+}
 
 class WebPref {
   const WebPref({required this.read, required this.write});
@@ -47,8 +87,7 @@ final Map<String, WebPref> kWebPrefs = {
   ),
   // 'true' | 'false'
   'spoilerPrevention': WebPref(
-    read: () async =>
-        '${await SpoilerPreferenceRepository.instance.load()}',
+    read: () async => '${await SpoilerPreferenceRepository.instance.load()}',
     write: (value) async {
       if (value != 'true' && value != 'false') {
         throw ArgumentError('spoilerPrevention: $value');
@@ -67,6 +106,24 @@ final Map<String, WebPref> kWebPrefs = {
       await AppLanguage.instance.setLanguage(v.first);
       await WebViewAuth().applyLanguage(webHost: ApiConfig.webViewHost);
     },
+  ),
+  // JSON 문자열 — 일정 필터(시즌·리그·팀·정렬). 네이티브 경기리스트와 같은 저장 키
+  // (`match_list_filter`)를 읽고 써서 네이티브 화면으로 되돌려도 필터가 이어진다.
+  // 저장값이 없으면 빈 문자열이다. 읽기에 실패하면(Keychain 잠금 등) 던진다 — 웹이 '없음'
+  // 으로 오해해 덮어쓰지 않게 한다.
+  'matchListFilter': WebPref(
+    read: () async {
+      final r = await FilterPreferenceRepository.instance.load(
+        FilterPreferenceRepository.matchListKey,
+      );
+      if (r.readFailed) throw StateError('matchListFilter: 읽지 못했다');
+      final json = r.json;
+      return json == null ? '' : jsonEncode(json);
+    },
+    write: (value) => FilterPreferenceRepository.instance.save(
+      FilterPreferenceRepository.matchListKey,
+      parseMatchListFilter(value),
+    ),
   ),
   // 'true' | 'false' — 응원팀 자동설정 안내 배너를 **눌러 봤는지**.
   // 값은 `MypageViewModel` 의 저장 키와 같은 자리를 읽고 쓴다(네이티브·웹 공유).

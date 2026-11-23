@@ -26,6 +26,7 @@ export function useMatchAlarm({
   awayName,
   onLogin,
   onToast,
+  initialOn,
 }: {
   matchId: string;
   loggedIn: boolean;
@@ -33,6 +34,11 @@ export function useMatchAlarm({
   awayName: string;
   onLogin: () => void;
   onToast: (message: string) => void;
+  /**
+   * 구독 여부를 호출부가 이미 알면 넘긴다(목록처럼 카드가 많은 곳 — 카드마다 같은 조회가
+   * 나가지 않게). `null` 은 아직 모른다(미구독으로 그린다). 생략하면 훅이 직접 조회한다.
+   */
+  initialOn?: boolean | null;
 }): { on: boolean; onTap: () => void; sheet: ReactNode } {
   const [on, setOn] = useState(false);
   const [sheet, setSheet] = useState<{ key: number; initial: MatchAlarmDraft } | null>(null);
@@ -42,6 +48,12 @@ export function useMatchAlarm({
   const wrote = useRef(false);
 
   useEffect(() => {
+    if (initialOn === undefined) return;
+    if (!wrote.current && typeof initialOn === 'boolean') setOn(initialOn);
+  }, [initialOn]);
+
+  useEffect(() => {
+    if (initialOn !== undefined) return;
     if (!loggedIn || matchId === '') return;
     let alive = true;
     void matchAlarmOnAction(matchId).then((v) => {
@@ -50,7 +62,7 @@ export function useMatchAlarm({
     return () => {
       alive = false;
     };
-  }, [loggedIn, matchId]);
+  }, [loggedIn, matchId, initialOn]);
 
   const onTap = useCallback(() => {
     if (!loggedIn) {

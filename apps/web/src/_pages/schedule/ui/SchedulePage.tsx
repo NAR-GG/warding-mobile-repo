@@ -1,111 +1,103 @@
-import Link from 'next/link';
-import { expandAllLeagues } from 'warding-api';
-import { fetchScheduleCalendar, fetchScheduleFilters, fetchSchedulesByDate } from 'warding-api/server';
+import { fetchScheduleCalendar, fetchScheduleFilters } from 'warding-api/server';
 
-import { isValidMonth, monthOf, pickDate, shiftMonth, todayKst } from '../lib/calendar';
-import { scheduleHref as href } from '../lib/href';
+import { readAuthToken } from '@/shared/auth/index.server';
 
-import { CalendarGrid } from './CalendarGrid';
-import { MatchCard } from './MatchCard';
-import { ScheduleHeader } from './ScheduleHeader';
-import { SpoilerScope } from './SpoilerScope';
-import { SpoilerToggle } from './SpoilerToggle';
+import { loadEntry } from '../api/load';
+import { alarmLeagueCodes } from '../lib/alarm';
+import { isValidDate, isValidMonth, monthOf, todayKst } from '../lib/calendar';
+import {
+  ALL_LEAGUES,
+  filterFromSearch,
+  filterQuery,
+  hasFilterParams,
+  resolveFilter,
+  type FilterSearch,
+} from '../lib/filter';
+import { anchorDate } from '../lib/list';
 
-type Search = { month?: string; date?: string; league?: string };
+import type { DayChip } from './CalendarGrid';
+import { ScheduleStage } from './ScheduleStage';
+
+type Search = FilterSearch & { month?: string; date?: string };
 
 /**
- * 일정(월 캘린더 + 하루 경기) — Flutter `schedule_screen.dart` 의 웹 구현.
+ * 일정(월 캘린더 + 이어지는 경기 목록) — Flutter `schedule_screen.dart` 의 웹 구현.
  *
- * **비회원 조회가 열려 있어** SSR 로 그리고 공유 캐시를 쓴다. 상태는 전부 URL
- * 쿼리(`month`·`date`·`league`)라 클라이언트 JS 가 헤더 하나뿐이다.
+ * **비회원 조회가 열려 있어** SSR 로 그린다. 상태는 전부 URL 쿼리(`month`·`date`·`league`·
+ * `season`·`sort`·`team`)다. 필터는 기기에 저장돼 SSR 이 모르므로, URL 에 없으면 클라이언트가
+ * 저장값을 읽어 URL 로 되살린다([ScheduleStage]).
  *
- * 이번 슬라이스의 범위: 리그 칩·월 이동·날짜 선택·경기 카드. 팀 필터·시즌/스플릿
- * 목록 모드·경기 알림 토글은 네이티브 전환 때 따로 옮긴다.
+ * 네이티브와 다른 점: 캘린더와 목록이 **같은 필터**를 쓴다(네이티브는 캘린더 필터가 따로 있고
+ * 위젯 딥링크로만 열린다). 두 필터를 따로 두면 캘린더 점과 아래 목록이 어긋나 보인다.
  */
 export async function SchedulePage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const today = todayKst();
+  const thisYear = Number(today.slice(0, 4));
   const month = isValidMonth(sp.month) ? sp.month : monthOf(today);
 
-  const filters = await fetchScheduleFilters('LCK', { revalidate: 3600 });
-  // 네이티브 기본 필터는 ['ALL'] 이다 — 서버 `defaultLeague`(WORLDS)가 아니라 ALL 로 시작한다.
-  const serverLeagues = filters.ok ? filters.value.leagues : [];
-  const leagues = serverLeagues.some((l) => l.code === 'ALL')
-    ? serverLeagues
-    : [{ code: 'ALL', name: '전체' }, ...serverLeagues];
-  const league = leagues.some((l) => l.code === sp.league) ? (sp.league as string) : 'ALL';
-  // 캘린더는 ALL 을 그대로 받지만 날짜별 조회는 ALL 을 400 으로 거부하는 날이 있어 펼친다.
-  const dayLeagues = expandAllLeagues(
-    [league],
-    serverLeagues.map((l) => l.code),
-  );
+  // 리그·시즌 목록은 어느 리그로 물어도 같다(팀만 리그별이다).
+  const base = await fetchScheduleFilters('LCK', { revalidate: 3600 });
+  const serverLeagues = base.ok ? base.value.leagues : [];
+  const leagues = (
+    serverLeagues.some((l) => l.code === ALL_LEAGUES)
+      ? serverLeagues
+      : [{ code: ALL_LEAGUES, name: '전체', standings: null, alarm: null, iconUrl: null }, ...serverLeagues]
+  ).map((l) => ({ ...l, name: l.name || l.code }));
+  const seasonYears = base.ok ? base.value.seasonYears : [];
 
-  const calendar = await fetchScheduleCalendar({ month, leagues: [league] }, { revalidate: 60 });
-  const days = calendar.ok ? calendar.value : [];
-  const counts = Object.fromEntries(days.map((d) => [d.date, d.matchCount]));
+  const opts = { leagues, seasonYears, thisYear };
+  const defaults = resolveFilter({}, opts);
+  const filter = filterFromSearch(sp, opts);
 
-  const date = pickDate({ date: sp.date, month, today, matchDates: days.map((d) => d.date) });
-  // 캐시: 오늘·미래(KST)는 no-store, 지난 날짜만 짧게 캐시한다. 진행 중 경기는 점수가
-  // 계속 바뀌는데 날짜 단위 캐시는 live 여부를 모른 채 30초씩 낡은 점수를 보여 주기 때문이다
-  // (네이티브도 live 가 있으면 캐시하지 않는다). 지난 날짜는 live 일 수 없고 결과가 굳어 있다.
-  // 'live 있을 때만 재조회' 방식은 낡은 응답을 한 번은 받아야 알 수 있어 채택하지 않았다.
-  const matches = await fetchSchedulesByDate(
-    { date, leagues: dayLeagues },
-    date < today ? { revalidate: 60 } : { cache: 'no-store' },
+  // 팀 목록은 고른 리그의 것. LCK 면 방금 받은 것을 재사용한다.
+  const teamsRes =
+    filter.league === ALL_LEAGUES
+      ? null
+      : filter.league === 'LCK' && base.ok
+        ? base
+        : await fetchScheduleFilters(filter.league, { revalidate: 3600 });
+  const teams = teamsRes !== null && teamsRes.ok ? teamsRes.value.teams : [];
+  const teamIds = teams.filter((t) => filter.teams.includes(t.teamName)).map((t) => t.teamId);
+
+  const calendar = await fetchScheduleCalendar(
+    { month, leagues: [filter.league], teamIds },
+    { revalidate: 60 },
   );
+  const chips: Record<string, DayChip[]> = {};
+  if (calendar.ok) {
+    for (const d of calendar.value) {
+      chips[d.date] = d.matches.map((m) => ({ blue: m.blueTeamCode, red: m.redTeamCode }));
+    }
+  }
+
+  const selected = isValidDate(sp.date) && monthOf(sp.date) === month ? sp.date : null;
+  const anchor = anchorDate({ date: selected, month, today });
+  const leagueName =
+    filter.league === ALL_LEAGUES ? null : (leagues.find((l) => l.code === filter.league)?.name ?? null);
+
+  const entry = await loadEntry({ filter, anchor, today, leagueName });
+  const loggedIn = (await readAuthToken()) !== null;
 
   return (
-    <SpoilerScope>
-    <main className="sc">
-      <ScheduleHeader />
-
-      {leagues.length > 0 ? (
-        <nav className="sc-leagues" aria-label="리그">
-          {leagues.map((l) => (
-            <Link
-              key={l.code}
-              className={`sc-chip${l.code === league ? ' sc-chip--on' : ''}`}
-              href={href({ month, league: l.code })}
-              replace
-            >
-              {l.name || l.code}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
-
-      <div className="sc-month">
-        <Link className="sc-month__nav" href={href({ month: shiftMonth(month, -1), league })} replace aria-label="이전 달">
-          ‹
-        </Link>
-        <span className="sc-month__label">
-          {month.slice(0, 4)}년 {Number(month.slice(5, 7))}월
-        </span>
-        <Link className="sc-month__nav" href={href({ month: shiftMonth(month, 1), league })} replace aria-label="다음 달">
-          ›
-        </Link>
-      </div>
-
-      <CalendarGrid month={month} selected={date} today={today} league={league} counts={counts} />
-
-      <section className="sc-list">
-        <h2 className="sc-list__title">
-          {Number(date.slice(5, 7))}월 {Number(date.slice(8, 10))}일 경기
-        </h2>
-        <SpoilerToggle />
-        {!matches.ok ? (
-          <p className="sc-empty">경기를 불러오지 못했어요</p>
-        ) : matches.value.length === 0 ? (
-          <p className="sc-empty">이 날은 경기가 없어요</p>
-        ) : (
-          <ul className="sc-cards">
-            {matches.value.map((m) => (
-              <MatchCard key={m.matchId} match={m} />
-            ))}
-          </ul>
-        )}
-      </section>
-    </main>
-    </SpoilerScope>
+    <ScheduleStage
+      // URL 이 바뀌면 목록 상태를 새로 쌓는다(이전 응답이 늦게 와 섞이는 경합을 막는다).
+      key={`${month}|${anchor}|${filterQuery(filter)}`}
+      month={month}
+      selected={selected}
+      today={today}
+      anchor={anchor}
+      filter={filter}
+      defaults={defaults}
+      explicit={hasFilterParams(sp)}
+      leagues={leagues.map((l) => ({ code: l.code, name: l.name }))}
+      leagueName={leagueName}
+      teams={teams}
+      seasonYears={seasonYears}
+      alarmCodes={[...alarmLeagueCodes(leagues)]}
+      chips={chips}
+      initial={entry.ok ? entry.chunk : null}
+      loggedIn={loggedIn}
+    />
   );
 }

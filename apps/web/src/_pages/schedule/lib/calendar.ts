@@ -35,6 +35,14 @@ export const toWeekStart = (v: string | null): WeekStart => (v === 'sunday' ? 's
 export const weekdayLabels = (start: WeekStart): string[] =>
   start === 'sunday' ? ['일', '월', '화', '수', '목', '금', '토'] : ['월', '화', '수', '목', '금', '토', '일'];
 
+/** 요일 번역 키(`schedule.weekMon` …). 화면은 이 키로 번역하고, 위 한국어 라벨은 테스트·폴백용이다. */
+export type WeekdayKey = 'weekMon' | 'weekTue' | 'weekWed' | 'weekThu' | 'weekFri' | 'weekSat' | 'weekSun';
+
+export const weekdayKeys = (start: WeekStart): WeekdayKey[] =>
+  start === 'sunday'
+    ? ['weekSun', 'weekMon', 'weekTue', 'weekWed', 'weekThu', 'weekFri', 'weekSat']
+    : ['weekMon', 'weekTue', 'weekWed', 'weekThu', 'weekFri', 'weekSat', 'weekSun'];
+
 /** 날짜에 `n` 일을 더한다(`YYYY-MM-DD`, UTC 계산이라 시간대에 안 흔들린다). */
 export function addDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
@@ -52,6 +60,13 @@ export function monthGrid(month: string, start: WeekStart = 'monday'): string[] 
   const lead = start === 'sunday' ? dow : (dow + 6) % 7;
   const from = addDays(first, -lead);
   return Array.from({ length: 42 }, (_, i) => addDays(from, i));
+}
+
+/** 월 격자에서 `focus` 가 든 한 주(7칸). 격자에 없으면 첫 주. 캘린더를 접었을 때 보여 준다. */
+export function weekRow(grid: readonly string[], focus: string): string[] {
+  const i = grid.indexOf(focus);
+  const row = i < 0 ? 0 : Math.floor(i / 7);
+  return grid.slice(row * 7, row * 7 + 7);
 }
 
 /**

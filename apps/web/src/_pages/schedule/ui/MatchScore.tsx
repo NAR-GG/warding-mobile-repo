@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useSpoiler } from './SpoilerScope';
 
 /**
@@ -25,6 +27,7 @@ export function MatchScore({
   /** 점수를 안 보여 주는 상태(예정)의 표시. 없으면 점수를 그린다. */
   label?: string;
 }) {
+  const t = useTranslations('schedule');
   const { enabled, revealed, reveal } = useSpoiler();
   // 점수가 없는 카드(예정)는 가릴 게 없다.
   const hidden = label === undefined && enabled && !revealed.has(matchId);
@@ -35,7 +38,7 @@ export function MatchScore({
         <span className="sc-score__dummy" aria-hidden>
           0 : 0
         </span>
-        <span className="sc-score__hint">탭하여 확인</span>
+        <span className="sc-score__hint">{t('spoilerBlock')}</span>
       </button>
     );
   }
