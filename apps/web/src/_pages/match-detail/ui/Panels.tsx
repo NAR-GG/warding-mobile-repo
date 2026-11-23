@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ChampionPick, ChampionTeam, GameRatings, MatchChampionPick, MatchLiveEvents, ScheduleMatch, TeamObjectives } from 'warding-api';
 
 import { WebLink } from '@/shared/ui';
@@ -13,6 +14,7 @@ function Notice({ children }: { children: string }) {
 const POS: Record<string, string> = { top: 'TOP', jungle: 'JUG', mid: 'MID', bot: 'ADC', support: 'SUP' };
 
 function PickRow({ p }: { p: ChampionPick }) {
+  const t = useTranslations('matchDetail');
   const kda = `${p.kills}/${p.deaths}/${p.assists}`;
   return (
     <li className="md-pick">
@@ -24,7 +26,7 @@ function PickRow({ p }: { p: ChampionPick }) {
       </span>
       <span className="md-pick__kda">
         {kda}
-        <small>KP {Math.round(p.killParticipation * 100)}% · 딜 {Math.round(p.championDamageShare * 100)}%</small>
+        <small>{t('kpDamage', { kp: Math.round(p.killParticipation * 100), damage: Math.round(p.championDamageShare * 100) })}</small>
       </span>
       <span className="md-pick__items">
         {p.itemImageUrls.slice(0, 7).map((u, i) => <img key={i} src={u} alt="" loading="lazy" />)}
@@ -34,10 +36,11 @@ function PickRow({ p }: { p: ChampionPick }) {
 }
 
 function TeamBlock({ team, name }: { team: ChampionTeam; name: string }) {
+  const t = useTranslations('matchDetail');
   return (
     <div className="md-teamblock">
       <h3 className="md-h">{team.teamCode ?? name}</h3>
-      <ul className="md-bans" aria-label="밴">
+      <ul className="md-bans" aria-label={t('bans')}>
         {team.bans.map((b, i) => (b.championImageUrl ? <li key={i}><img src={b.championImageUrl} alt={b.championName} loading="lazy" /></li> : <li key={i} />))}
       </ul>
       <ul className="md-picks">{team.picks.map((p, i) => <PickRow key={i} p={p} />)}</ul>
@@ -61,20 +64,22 @@ function Bar({ label, blue, red, fmt = String }: { label: string; blue: number; 
 }
 
 function Objectives({ o }: { o: TeamObjectives }) {
+  const t = useTranslations('matchDetail');
   return (
     <span className="md-obj">
-      <span>{o.dragonTypes.map((t, i) => <img key={i} src={dragonAsset(t)} alt="" />)}</span>
-      <span><img src="/images/objectives/baron.png" alt="바론" />{o.barons}</span>
-      <span><img src="/images/objectives/turret.png" alt="타워" />{o.towers}</span>
-      <span><img src="/images/objectives/inhibitor.png" alt="억제기" />{o.inhibitors}</span>
+      <span>{o.dragonTypes.map((dt, i) => <img key={i} src={dragonAsset(dt)} alt="" />)}</span>
+      <span><img src="/images/objectives/baron.png" alt={t('baron')} />{o.barons}</span>
+      <span><img src="/images/objectives/turret.png" alt={t('tower')} />{o.towers}</span>
+      <span><img src="/images/objectives/inhibitor.png" alt={t('inhibitor')} />{o.inhibitors}</span>
     </span>
   );
 }
 
 /** 챔피언 픽 탭 — 밴·픽·오브젝트·팀 요약. 룬·아이템 상세 빌드는 아직 옮기지 않았다. */
 export function PickPanel({ data, locked, loading, side }: Common & { data: MatchChampionPick | null; match: ScheduleMatch; side: { blue: { teamName: string }; red: { teamName: string } } }) {
-  if (locked) return <Notice>경기가 시작되면 챔피언 픽을 볼 수 있어요</Notice>;
-  if (data === null) return <Notice>{loading ? '불러오는 중…' : '챔피언 픽 정보를 불러오지 못했어요'}</Notice>;
+  const t = useTranslations('matchDetail');
+  if (locked) return <Notice>{t('lockedPick')}</Notice>;
+  if (data === null) return <Notice>{loading ? t('loading') : t('pickLoadFailed')}</Notice>;
   const wards = (t: ChampionTeam): [number, number] => [
     t.picks.reduce((s, p) => s + p.wardsPlaced, 0),
     t.picks.reduce((s, p) => s + p.wardsDestroyed, 0),
@@ -88,22 +93,23 @@ export function PickPanel({ data, locked, loading, side }: Common & { data: Matc
       <TeamBlock team={data.blueTeam} name={side.blue.teamName} />
       <div className="md-objrow"><Objectives o={data.objectives.blueTeam} /><Objectives o={data.objectives.redTeam} /></div>
       <TeamBlock team={data.redTeam} name={side.red.teamName} />
-      <h3 className="md-h">팀 요약</h3>
-      <Bar label="킬" blue={b.kills} red={r.kills} />
-      <Bar label="골드" blue={b.totalGoldEarned} red={r.totalGoldEarned} fmt={formatGold} />
-      <Bar label="와드 설치" blue={bw} red={rw} />
-      <Bar label="와드 파괴" blue={bk} red={rk} />
+      <h3 className="md-h">{t('teamSummary')}</h3>
+      <Bar label={t('kill')} blue={b.kills} red={r.kills} />
+      <Bar label={t('gold')} blue={b.totalGoldEarned} red={r.totalGoldEarned} fmt={formatGold} />
+      <Bar label={t('wardsPlaced')} blue={bw} red={rw} />
+      <Bar label={t('wardsDestroyed')} blue={bk} red={rk} />
     </div>
   );
 }
 
-const OBJ_LABEL: Record<string, string> = { dragon: '드래곤', baron: '바론', tower: '타워', inhibitor: '억제기', nexus: '넥서스' };
+const OBJ_KEYS = new Set(['dragon', 'baron', 'tower', 'inhibitor', 'nexus']);
 
 /** 라이브 이벤트 탭 — 최신순 킬·오브젝트. */
 export function EventsPanel({ data, locked, loading }: Common & { data: MatchLiveEvents | null }) {
-  if (locked) return <Notice>경기가 시작되면 라이브 이벤트를 볼 수 있어요</Notice>;
-  if (data === null) return <Notice>{loading ? '불러오는 중…' : '라이브 이벤트를 불러오지 못했어요'}</Notice>;
-  if (data.events.length === 0) return <Notice>아직 이벤트가 없어요</Notice>;
+  const t = useTranslations('matchDetail');
+  if (locked) return <Notice>{t('lockedEvents')}</Notice>;
+  if (data === null) return <Notice>{loading ? t('loading') : t('eventsLoadFailed')}</Notice>;
+  if (data.events.length === 0) return <Notice>{t('noEvents')}</Notice>;
   return (
     <ul className="md-events">
       {data.events.map((e, i) => (
@@ -112,11 +118,11 @@ export function EventsPanel({ data, locked, loading }: Common & { data: MatchLiv
           {e.type === 'kill' ? (
             <span>
               <strong>{e.killer?.playerName}</strong>({e.killer?.championName}) → {e.victim?.playerName}({e.victim?.championName})
-              {e.teamKillCount !== null ? <small> · 팀 {e.teamKillCount}킬</small> : null}
+              {e.teamKillCount !== null ? <small> · {t('teamKills', { count: e.teamKillCount })}</small> : null}
             </span>
           ) : (
             <span>
-              {e.teamName} · {e.type === 'dragon' && e.subType ? `${e.subType} 드래곤` : OBJ_LABEL[e.type] ?? e.subType ?? ''}
+              {e.teamName} · {e.type === 'dragon' && e.subType ? t('subDragon', { sub: e.subType }) : OBJ_KEYS.has(e.type) ? t(e.type as 'dragon') : e.subType ?? ''}
               {e.count !== null ? <small> · {e.count}</small> : null}
             </span>
           )}
@@ -128,12 +134,13 @@ export function EventsPanel({ data, locked, loading }: Common & { data: MatchLiv
 
 /** 선수 평점 탭 — 선수를 누르면 평점 상세(`/rating/...`)로 간다. */
 export function RatingPanel({ data, gameId, locked, loading }: Common & { data: GameRatings | null; gameId: string }) {
-  if (locked) return <Notice>경기가 끝나면 선수 평점을 남길 수 있어요</Notice>;
-  if (data === null) return <Notice>{loading ? '불러오는 중…' : '선수 평점을 불러오지 못했어요'}</Notice>;
+  const t = useTranslations('matchDetail');
+  if (locked) return <Notice>{t('lockedRating')}</Notice>;
+  if (data === null) return <Notice>{loading ? t('loading') : t('ratingLoadFailed')}</Notice>;
   return (
     <div className="md-panel">
-      {data.teams.map((t) => (
-        <p key={t.teamSide} className="md-rteam">{t.teamName} · 평균 {t.averageRating.toFixed(1)} ({t.ratingCount})</p>
+      {data.teams.map((tm) => (
+        <p key={tm.teamSide} className="md-rteam">{tm.teamName} · {t('teamAverage', { avg: tm.averageRating.toFixed(1), count: tm.ratingCount })}</p>
       ))}
       <ul className="md-ratings">
         {data.players.map((p) => (
@@ -141,7 +148,7 @@ export function RatingPanel({ data, gameId, locked, loading }: Common & { data: 
             <WebLink className="md-rating" href={`/rating/${encodeURIComponent(gameId)}/${p.participantId}`}>
               {p.playerImageUrl ? <img src={p.playerImageUrl} alt="" loading="lazy" /> : <span />}
               <span className="md-rating__who"><strong>{p.playerName}</strong><small>{p.championName}</small></span>
-              <span className="md-rating__avg">★ {p.averageRating.toFixed(1)}<small>{p.myRating > 0 ? `내 평점 ${p.myRating}` : `${p.ratingCount}명`}</small></span>
+              <span className="md-rating__avg">★ {p.averageRating.toFixed(1)}<small>{p.myRating > 0 ? t('myRating', { rating: p.myRating }) : t('raters', { count: p.ratingCount })}</small></span>
             </WebLink>
           </li>
         ))}

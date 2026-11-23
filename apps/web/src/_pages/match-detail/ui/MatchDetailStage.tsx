@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MatchGame, ScheduleMatch } from 'warding-api';
 import { isLiveMatchStatus } from 'warding-api';
@@ -16,7 +17,7 @@ import { EventsPanel, PickPanel, RatingPanel } from './Panels';
 
 export type Initial = { match: ScheduleMatch; games: MatchGame[]; set: number; tab: number; data: SetData };
 
-const TABS = ['챔피언 픽', '라이브 이벤트', '선수 평점'] as const;
+const TAB_KEYS = ['tabPick', 'tabEvents', 'tabRating'] as const;
 const EMPTY: SetData = { pick: null, events: null, ratings: null };
 
 /**
@@ -27,6 +28,7 @@ const EMPTY: SetData = { pick: null, events: null, ratings: null };
  * 늦게 도착해 다른 세트 화면을 덮지 않도록 요청마다 번호를 매긴다.
  */
 export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; loggedIn: boolean }) {
+  const t = useTranslations('matchDetail');
   const [match, setMatch] = useState(initial.match);
   const [games, setGames] = useState(initial.games);
   const [set, setSet] = useState(initial.set);
@@ -103,25 +105,29 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
     onToast: showToast,
   });
 
+  const setText = {
+    inProgress: (n: number) => t('setInProgress', { set: n }),
+    winner: (n: number, code: string) => t('setWinner', { set: n, team: code }),
+  };
   const side = sideTeams(match, data.pick);
   const status = match.matchStatus;
   const isLive = isLiveMatchStatus(status);
   const stage = stageOf(match.matchTitle);
   const links = match.streamLinks.length > 0
     ? match.streamLinks
-    : match.liveStreamUrl ? [{ provider: 'default', label: '중계 보기', description: '', url: match.liveStreamUrl }] : [];
+    : match.liveStreamUrl ? [{ provider: 'default', label: t('watch'), description: '', url: match.liveStreamUrl }] : [];
   const vod = game?.vodUrl ?? null;
 
   let action: { label: string; href: string | null };
-  if (isLive) action = { label: '중계 보기', href: links.length === 1 ? links[0]!.url : null };
-  else if (isCompletedStatus(status)) action = { label: vod ? '다시보기' : '경기 종료', href: vod };
-  else action = { label: '준비중', href: null };
+  if (isLive) action = { label: t('watch'), href: links.length === 1 ? links[0]!.url : null };
+  else if (isCompletedStatus(status)) action = { label: vod ? t('replay') : t('ended'), href: vod };
+  else action = { label: t('preparing'), href: null };
 
   return (
     <>
       <MatchDetailHeader
         bell={
-          <button type="button" className={`md-bell${alarm.on ? ' md-bell--on' : ''}`} aria-label="경기 알림" onClick={alarm.onTap}>
+          <button type="button" className={`md-bell${alarm.on ? ' md-bell--on' : ''}`} aria-label={t('alarm')} onClick={alarm.onTap}>
             <svg viewBox="0 0 24 24" fill={alarm.on ? 'currentColor' : 'none'} aria-hidden="true">
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -139,10 +145,10 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
           <strong className="md-score__num">{side.blue.score} : {side.red.score}</strong>
           <Team side="RED" team={side.red} />
         </div>
-        {game !== undefined && setLabel(match, game, set) ? <p className="md-score__set">{setLabel(match, game, set)}</p> : null}
+        {game !== undefined && setLabel(match, game, set, setText) ? <p className="md-score__set">{setLabel(match, game, set, setText)}</p> : null}
         {games.length > 0 ? (
           <label className="md-set">
-            <span className="md-sr">세트 선택</span>
+            <span className="md-sr">{t('selectSet')}</span>
             <select value={set} onChange={(e) => void select(Number(e.target.value))}>
               {games.map((g) => (
                 <option key={g.gameId} value={g.gameOrder}>
@@ -166,12 +172,12 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
       </section>
 
       <div className="md-tabs" role="tablist">
-        {TABS.map((t, i) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === i} className={`md-tab${tab === i ? ' md-tab--on' : ''}`} onClick={() => setTab(i)}>
-            {t}
+        {TAB_KEYS.map((k, i) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === i} className={`md-tab${tab === i ? ' md-tab--on' : ''}`} onClick={() => setTab(i)}>
+            {t(k)}
           </button>
         ))}
-        <button type="button" className="md-refresh" onClick={() => void refresh()}>새로고침</button>
+        <button type="button" className="md-refresh" onClick={() => void refresh()}>{t('refresh')}</button>
       </div>
 
       {tab === 0 ? <PickPanel data={data.pick} locked={locked} loading={loading} match={match} side={side} /> : null}

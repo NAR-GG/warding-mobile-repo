@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import { Button } from './Button';
+import { useUiLabels } from './labels';
 
 /**
  * 확인 알럿 — Flutter `core/ui/nar_alert_dialog.dart` 의 웹 구현.
@@ -30,12 +31,13 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  cancelLabel = '취소',
-  confirmLabel = '확인',
+  cancelLabel,
+  confirmLabel,
   onCancel,
   onConfirm,
   pending = false,
 }: ConfirmDialogProps) {
+  const labels = useUiLabels();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -63,10 +65,10 @@ export function ConfirmDialog({
         <p className="wd-dialog__message">{message}</p>
         <div className="wd-dialog__actions">
           <Button variant="type2" onClick={onCancel} disabled={pending}>
-            {cancelLabel}
+            {cancelLabel ?? labels.cancel}
           </Button>
           <Button variant="type1" onClick={onConfirm} disabled={pending}>
-            {confirmLabel}
+            {confirmLabel ?? labels.confirm}
           </Button>
         </div>
       </div>

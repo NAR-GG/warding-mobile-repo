@@ -22,5 +22,8 @@ export type { DetailHeaderProps } from './DetailHeader';
 export { StarRating } from './StarRating';
 export type { StarRatingProps } from './StarRating';
 
+export { UiLabelsProvider, useUiLabels } from './labels';
+export type { UiLabels } from './labels';
+
 export { ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps } from './ConfirmDialog';

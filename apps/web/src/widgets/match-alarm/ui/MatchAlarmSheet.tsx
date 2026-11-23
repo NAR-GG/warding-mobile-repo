@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { type MatchAlarmDraft, canConfirmMatchAlarm } from '../model/draft';
@@ -7,13 +8,7 @@ import { Sheet } from '@/shared/ui';
 import { Switch } from '@/shared/ui';
 
 /** 라이브 이벤트 세부 5종. 순서·라벨은 Dart `LiveEventKind` 와 같다. */
-const KINDS = [
-  { key: 'kill', label: '킬' },
-  { key: 'baron', label: '바론' },
-  { key: 'dragon', label: '드래곤' },
-  { key: 'tower', label: '타워' },
-  { key: 'inhibitor', label: '억제기' },
-] as const;
+const KINDS = ['kill', 'baron', 'dragon', 'tower', 'inhibitor'] as const;
 
 /** 시트가 돌려주는 결정. `off` 는 '알림 끄기'. */
 export type MatchAlarmDecision = { kind: 'save'; draft: MatchAlarmDraft } | { kind: 'off' };
@@ -45,42 +40,43 @@ export function MatchAlarmSheet({
   onClose: () => void;
   onDecide: (d: MatchAlarmDecision) => void;
 }) {
+  const t = useTranslations('matchAlarm');
   const [draft, setDraft] = useState<MatchAlarmDraft>(initial);
   const set = (patch: Partial<MatchAlarmDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
   return (
-    <Sheet open={open} onClose={onClose} label="경기 알림 설정">
+    <Sheet open={open} onClose={onClose} label={t('title')}>
       <div className="pl-ma__head">
         <div>
-          <strong className="pl-ma__title">경기 알림 설정</strong>
+          <strong className="pl-ma__title">{t('title')}</strong>
           <span className="pl-ma__teams">
             {homeName} vs {awayName}
           </span>
         </div>
-        <button type="button" className="pl-ma__close" aria-label="닫기" onClick={onClose}>
+        <button type="button" className="pl-ma__close" aria-label={t('close')} onClick={onClose}>
           ✕
         </button>
       </div>
 
       <div className="pl-sub__toggles">
         <div className="pl-sub__row">
-          <span>세트 시작 알림</span>
-          <Switch checked={draft.setStart} onChange={(v) => set({ setStart: v })} label="세트 시작 알림" />
+          <span>{t('setStart')}</span>
+          <Switch checked={draft.setStart} onChange={(v) => set({ setStart: v })} label={t('setStart')} />
         </div>
         <div className="pl-sub__row">
-          <span>세트 종료 알림</span>
-          <Switch checked={draft.setEnd} onChange={(v) => set({ setEnd: v })} label="세트 종료 알림" />
+          <span>{t('setEnd')}</span>
+          <Switch checked={draft.setEnd} onChange={(v) => set({ setEnd: v })} label={t('setEnd')} />
         </div>
         <div className="pl-sub__row">
-          <span>라이브 이벤트 알림</span>
-          <Switch checked={draft.liveEvent} onChange={(v) => set({ liveEvent: v })} label="라이브 이벤트 알림" />
+          <span>{t('liveEvent')}</span>
+          <Switch checked={draft.liveEvent} onChange={(v) => set({ liveEvent: v })} label={t('liveEvent')} />
         </div>
         {draft.liveEvent ? (
           <div className="pl-ma__detail">
             {KINDS.map((k) => (
-              <div key={k.key} className="pl-sub__row pl-ma__kind">
-                <span>{k.label}</span>
-                <Switch checked={draft[k.key]} onChange={(v) => set({ [k.key]: v })} label={k.label} />
+              <div key={k} className="pl-sub__row pl-ma__kind">
+                <span>{t(k)}</span>
+                <Switch checked={draft[k]} onChange={(v) => set({ [k]: v })} label={t(k)} />
               </div>
             ))}
           </div>
@@ -93,11 +89,11 @@ export function MatchAlarmSheet({
         disabled={!canConfirmMatchAlarm(draft)}
         onClick={() => onDecide({ kind: 'save', draft })}
       >
-        확인
+        {t('confirm')}
       </button>
       {subscribed ? (
         <button type="button" className="pl-ma__off" onClick={() => onDecide({ kind: 'off' })}>
-          알림 끄기
+          {t('off')}
         </button>
       ) : null}
     </Sheet>
