@@ -199,6 +199,13 @@ const worldsSoloRoute = WebRoute(path: '/my-players/worlds', stage: BridgeStage.
 /// 네이티브 일정보다 기능이 적다. 화면과 경로만 준비해 둔 상태다.
 const scheduleRoute = WebRoute(path: '/schedule', stage: BridgeStage.a);
 
+/// 마이 구독 피드(하단 탭). 알림 목록·필터·날짜 점프·스와이프 삭제는 웹이 하고,
+/// 비회원 로그인은 기존 `navigate('login')`(Stage A)을 쓴다 — 새 메시지가 없다.
+///
+/// **알림 권한 안내 배너는 웹에 없다**(OS 권한이라 웹이 모른다). 네이티브
+/// `SubscriptionScreen` 은 남겨 두었고, 탭 연결은 `tab_navigation.dart` 한 곳이다.
+const subscriptionFeedRoute = WebRoute(path: '/subscription-feed', stage: BridgeStage.a);
+
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.
 const webviewRoutes = <WebRoute>[
   communityListRoute,
@@ -224,4 +231,5 @@ const webviewRoutes = <WebRoute>[
   mySubscriptionSettingRoute,
   subscriptionSettingsRoute,
   scheduleRoute,
+  subscriptionFeedRoute,
 ];
