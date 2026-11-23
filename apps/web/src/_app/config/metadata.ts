@@ -21,6 +21,8 @@ export const viewport: Viewport = {
   // 웹뷰 안에서 확대가 되면 네이티브 화면과 이질감이 생긴다.
   maximumScale: 1,
   userScalable: false,
+  // 홈 인디케이터 영역까지 그려서 env(safe-area-inset-bottom) 을 쓸 수 있게 한다.
+  viewportFit: 'cover',
   // `<meta name="theme-color">` 는 CSS 변수를 쓸 수 없는 자리다. 색을 손으로
   // 적으면 토큰이 바뀔 때 조용히 갈리므로 생성된 값에서 끌어온다.
   themeColor: colors.narDark800,

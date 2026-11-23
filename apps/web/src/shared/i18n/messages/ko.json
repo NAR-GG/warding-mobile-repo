@@ -277,7 +277,10 @@
     "done": "완료",
     "confirmTitle": "응원팀을 바꿀까요?",
     "confirmMessage": "{team}(으)로 바꾸면 30일 동안 다시 바꿀 수 없어요.",
-    "confirmButton": "바꾸기"
+    "confirmButton": "바꾸기",
+    "cheerSetting": "응원 팀 설정",
+    "cheerDesc1": "1. 응원 팀 설정시 닉네임 옆에 뱃지가 생겨요",
+    "cheerDesc2": "2. 캘린더 일정에서 응원 팀 전용 필터가 생겨요"
   },
   "calendarSetting": {
     "title": "캘린더 설정",

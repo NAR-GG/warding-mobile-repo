@@ -208,16 +208,16 @@ export function SubscriptionSettingsView({
   );
 
   const allSection = (
-    <Section title={t('fullList')}>
+    <Section title={t('fullList')} tight>
       <div className="ss-tabbar">
-        <div className="activity-tabs ss-tabs" role="tablist">
+        <div className="ss-ctabs ss-ctabs--flush" role="tablist">
           {(['team', 'player'] as const).map((k) => (
             <button
               key={k}
               type="button"
               role="tab"
               aria-selected={tab === k}
-              className={`activity-tab${tab === k ? ' activity-tab--on' : ''}`}
+              className={`ss-ctab${tab === k ? ' ss-ctab--on' : ''}`}
               onClick={() => setTab(k)}
             >
               {k === 'team' ? t('tabTeam') : t('tabPlayer')}
@@ -237,9 +237,11 @@ export function SubscriptionSettingsView({
         ) : null}
       </div>
       {tab === 'team'
-        ? allTeams.map((t) => <Item key={t.teamId} row={teamRow(t)} onToggle={() => toggleTeam(t)} />)
-        : avail.map((p) => (
-            <Item key={p.playerId} row={playerRow(p)} onToggle={() => togglePlayer(p)} />
+        ? allTeams.map((t, i) => (
+            <Item key={t.teamId} row={teamRow(t)} stripe={i % 2 === 0} onToggle={() => toggleTeam(t)} />
+          ))
+        : avail.map((p, i) => (
+            <Item key={p.playerId} row={playerRow(p)} stripe={i % 2 === 0} onToggle={() => togglePlayer(p)} />
           ))}
       {tab === 'player' && searching ? <p className="ss-more">{t('loading')}</p> : null}
       {tab === 'player' && loadingMore ? <p className="ss-more">{t('loading')}</p> : null}
@@ -259,10 +261,8 @@ export function SubscriptionSettingsView({
           onChange={(e) => setInput(e.target.value)}
         />
         <button type="submit" className="ss-search__btn" aria-label={t('searchAria')}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/search.svg" alt="" width={15} height={15} />
         </button>
       </form>
       {hasQuery ? (
@@ -290,19 +290,35 @@ export function SubscriptionSettingsView({
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  tight = false,
+  children,
+}: {
+  title: string;
+  tight?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="ss-section">
+    <section className={`ss-section${tight ? ' ss-section--tight' : ''}`}>
       <h2 className="ss-section-title">{title}</h2>
       {children}
     </section>
   );
 }
 
-function Item({ row, onToggle }: { row: Row; onToggle: () => void }) {
+function Item({
+  row,
+  stripe = false,
+  onToggle,
+}: {
+  row: Row;
+  stripe?: boolean;
+  onToggle: () => void;
+}) {
   const t = useTranslations('subscriptionSettings');
   return (
-    <div className="ss-item">
+    <div className={`ss-item${stripe ? ' ss-item--stripe' : ''}`}>
       {row.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="ss-logo" src={row.logo} alt="" loading="lazy" />

@@ -182,102 +182,119 @@ export function MySubscriptionSettingForm({
   return (
     <>
       <section className="ss-manage">
-        <h2 className="ss-section-title">{t('manage')}</h2>
+        <h2 className="ss-label">{t('manage')}</h2>
         <div onClickCapture={stashBeforeLeave}>
-          <WebLink href="/subscription-settings" className="ss-manage__row">
-            <span>{t('manageTeamPlayer')}</span>
-            <span aria-hidden="true">›</span>
+          <WebLink href="/subscription-settings" className="ss-manage__card">
+            <span className="ss-manage__row">
+              <span className="ss-manage__title">{t('manageTeamPlayer')}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="ss-manage__chev" src="/icons/chevron-right.svg" alt="" />
+            </span>
+            <span className="ss-manage__desc">{t('manageDesc')}</span>
           </WebLink>
         </div>
-        <p className="ss-desc">{t('manageDesc')}</p>
       </section>
 
-      <h2 className="ss-section-title ss-section-title--pad">{t('alarmDetail')}</h2>
-      <div className="activity-tabs" role="tablist">
-        {(['team', 'player'] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={tab === k}
-            className={`activity-tab${tab === k ? ' activity-tab--on' : ''}`}
-            onClick={() => setTab(k)}
-          >
-            {k === 'team' ? t('tabTeam') : t('tabPlayer')}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'team' ? (
-        teams.length === 0 ? (
-          <p className="ss-empty">{t('noTeam')}</p>
-        ) : (
-          teams.map((tm) => (
-            <section key={tm.teamId} className="account-card ss-card">
-              <div className="ss-card__head">
-                {tm.teamImageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="ss-logo" src={tm.teamImageUrl} alt="" />
-                ) : (
-                  <span className="ss-logo" />
-                )}
-                <span className="ss-card__name">{tm.teamName}</span>
-              </div>
-              <Toggle
-                label={t('setStart')}
-                on={tm.setStartEnabled}
-                onChange={(v) => patchTeam(tm.teamId, { setStartEnabled: v })}
-              />
-              <Toggle
-                label={t('setEnd')}
-                on={tm.setEndEnabled}
-                onChange={(v) => patchTeam(tm.teamId, { setEndEnabled: v })}
-              />
-              <Toggle
-                label={t('liveEvent')}
-                on={tm.liveEventEnabled}
-                onChange={(v) => patchTeam(tm.teamId, { liveEventEnabled: v })}
-              />
-              {tm.liveEventEnabled ? (
-                <div className="ss-objects">
-                  {OBJECTS.map((o) => (
-                    <label key={o.key} className="ss-check">
-                      <input
-                        type="checkbox"
-                        checked={tm[o.key]}
-                        onChange={(e) => patchTeam(tm.teamId, { [o.key]: e.target.checked })}
-                      />
-                      <span>{t(o.label)}</span>
-                    </label>
-                  ))}
+      <section className="ss-detail">
+        <h2 className="ss-label">{t('alarmDetail')}</h2>
+        <div className="ss-ctabs" role="tablist">
+          {(['team', 'player'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={tab === k}
+              className={`ss-ctab${tab === k ? ' ss-ctab--on' : ''}`}
+              onClick={() => setTab(k)}
+            >
+              {k === 'team' ? t('tabTeam') : t('tabPlayer')}
+            </button>
+          ))}
+        </div>
+        <div className="ss-panel">
+          {tab === 'team' ? (
+            teams.length === 0 ? (
+              <p className="ss-empty">{t('noTeam')}</p>
+            ) : (
+              teams.map((tm) => (
+                <div key={tm.teamId} className="ss-block">
+                  <div className="ss-block__head">
+                    {tm.teamImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="ss-logo" src={tm.teamImageUrl} alt="" />
+                    ) : (
+                      <span className="ss-logo" />
+                    )}
+                    <span className="ss-block__name">{tm.teamName}</span>
+                  </div>
+                  <Toggle
+                    label={t('setStart')}
+                    on={tm.setStartEnabled}
+                    onChange={(v) => patchTeam(tm.teamId, { setStartEnabled: v })}
+                  />
+                  <Toggle
+                    label={t('setEnd')}
+                    on={tm.setEndEnabled}
+                    onChange={(v) => patchTeam(tm.teamId, { setEndEnabled: v })}
+                  />
+                  <Toggle
+                    label={t('liveEvent')}
+                    on={tm.liveEventEnabled}
+                    onChange={(v) => patchTeam(tm.teamId, { liveEventEnabled: v })}
+                  />
+                  {tm.liveEventEnabled ? (
+                    <div className="ss-objects">
+                      <div className="ss-objects__card">
+                        {OBJECTS.map((o) => (
+                          <button
+                            key={o.key}
+                            type="button"
+                            role="checkbox"
+                            aria-checked={tm[o.key]}
+                            className={`ss-check${tm[o.key] ? ' ss-check--on' : ''}`}
+                            onClick={() => patchTeam(tm.teamId, { [o.key]: !tm[o.key] })}
+                          >
+                            <span className="ss-check__icon" aria-hidden="true" />
+                            <span>{t(o.label)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </section>
-          ))
-        )
-      ) : players.length === 0 ? (
-        <p className="ss-empty">{t('noPlayer')}</p>
-      ) : (
-        players.map((p) => (
-          <section key={p.playerId} className="account-card ss-card">
-            <div className="ss-card__head">
-              <span className="ss-card__name">
-                {p.teamCode ? `${p.teamCode} ${p.playerName}` : p.playerName}
-              </span>
-            </div>
-            <Toggle
-              label={t('soloStart')}
-              on={p.startEnabled}
-              onChange={(v) => patchPlayer(p.playerId, { startEnabled: v })}
-            />
-            <Toggle
-              label={t('soloEnd')}
-              on={p.endEnabled}
-              onChange={(v) => patchPlayer(p.playerId, { endEnabled: v })}
-            />
-          </section>
-        ))
-      )}
+              ))
+            )
+          ) : players.length === 0 ? (
+            <p className="ss-empty">{t('noPlayer')}</p>
+          ) : (
+            players.map((p) => (
+              <div key={p.playerId} className="ss-block">
+                <div className="ss-block__head ss-block__head--player">
+                  {p.playerImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="ss-avatar" src={p.playerImageUrl} alt="" />
+                  ) : (
+                    <span className="ss-avatar" />
+                  )}
+                  <span className="ss-block__name">
+                    {p.teamCode ? `${p.teamCode} ${p.playerName}` : p.playerName}
+                  </span>
+                </div>
+                <Toggle
+                  label={t('soloStart')}
+                  on={p.startEnabled}
+                  onChange={(v) => patchPlayer(p.playerId, { startEnabled: v })}
+                />
+                <Toggle
+                  label={t('soloEnd')}
+                  on={p.endEnabled}
+                  onChange={(v) => patchPlayer(p.playerId, { endEnabled: v })}
+                />
+              </div>
+            ))
+          )}
+        </div>
+      </section>
 
       {error ? (
         <p className="account-error" role="alert">
