@@ -70,6 +70,7 @@ export function ScheduleStage({
   const t = useTranslations('schedule');
   const router = useRouter();
   const pref = usePref('matchListFilter');
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
   const filterQs = filterQuery(filter);
 
   const [collapsed, setCollapsed] = useState(false);
@@ -109,8 +110,13 @@ export function ScheduleStage({
 
   function apply(next: ScheduleFilter) {
     setFilterOpen(false);
-    // 저장은 기다리지 않는다 — 실패해도 이번 조회는 그대로 적용된다.
-    void pref.save(serializeFilter(next, leagues));
+    // 저장값 복원이 아직 안 끝났어도 사용자의 선택이 우선이다 — 뒤늦게 복원이
+    // 새 선택을 덮지 않게 막는다.
+    restored.current = true;
+    // 저장은 기다리지 않는다 — 실패해도 이번 조회는 그대로 적용된다. 다만 빠르게
+    // 연속으로 저장해도 마지막 선택이 마지막에 쓰이도록 줄을 세운다.
+    const value = serializeFilter(next, leagues);
+    saveChain.current = saveChain.current.then(() => pref.save(value)).then(() => undefined);
     router.replace(scheduleHref({ month, filterQs: filterQuery(next) }));
   }
 

@@ -5247,3 +5247,8 @@ body {
 .sc-mp__months { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(8 * var(--scale)); }
 .sc-mp__month { padding: calc(14 * var(--scale)) 0; border: 0; border-radius: calc(10 * var(--scale)); background: var(--color-nar-dark800); color: var(--color-nar-text); font-size: calc(15 * var(--scale)); }
 .sc-mp__month--on { background: var(--color-nar-text); color: var(--color-nar-button1-text); font-weight: 700; }
+
+/* 위쪽에 붙일 때 scrollTop 을 직접 보정하므로 브라우저 기본 앵커링을 끈다(이중 보정 방지). */
+.sc-listbox {
+  overflow-anchor: none;
+}
