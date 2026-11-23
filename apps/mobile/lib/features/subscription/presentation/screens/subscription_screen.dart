@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
@@ -28,7 +29,6 @@ import 'package:warding/app/navigation/match_detail_router.dart';
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_layout.dart';
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_viewmodel.dart';
-import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/features/subscription/presentation/widgets/date_filter_chip.dart';
 import 'package:warding/features/subscription/presentation/widgets/notification_card_skeleton.dart';
 import 'package:warding/features/subscription/presentation/widgets/player_filter_chip.dart';
@@ -576,7 +576,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
       AnalyticsProp.tabName: tab.analyticsValue,
     });
     if (tab == AppNavTab.home) {
-      _leaveTo(const HomeScreen(), AnalyticsPage.home);
+      _leaveTo(buildHomeScreen(), AnalyticsPage.home);
     } else if (tab == AppNavTab.schedule) {
       // 일정은 웹뷰다 — 탭 전환 창구를 쓴다(분기가 또 갈리지 않게).
       replaceWithTabScreen(context, AppNavTab.schedule);

@@ -1,11 +1,14 @@
 import {
+  adFor,
   expandAllLeagues,
   isLiveMatchStatus,
+  type Ad,
   type FinishedSoloPlayer,
   type LiveSoloPlayer,
   type Notice,
   type NewsArticle,
   type PlayerSubscription,
+  type WorldsSoloSnapshot,
   type PostSummary,
   type RecentRating,
   type ScheduleMatch,
@@ -14,6 +17,7 @@ import {
   type FilterLeague,
 } from 'warding-api';
 import {
+  fetchAds,
   fetchHomeNews,
   fetchMyPlayerSubscriptions,
   fetchMyProfile,
@@ -61,8 +65,17 @@ export type HomeSolo = {
   subscribed: PlayerSubscription[];
   live: LiveSoloPlayer[];
   finished: FinishedSoloPlayer[];
-  /** 월즈 솔랭 중인 선수·팀 수(진입 줄용). 명단이 없으면 null. */
-  worlds: { liveCount: number; teamCount: number } | null;
+  /** 월즈 솔랭. 서버 명단이 비면(대회 전·후) null — 블록 전체가 숨는다. */
+  worlds: HomeWorlds | null;
+};
+
+export type HomeWorlds = {
+  /** 월즈 명단의 팀 수(진입 줄 "N팀 선수 …"). 팀 없는 선수는 세지 않는다. */
+  teamCount: number;
+  /** 지금 솔랭 중인 월즈 선수 전체(구독 포함). 최근 시작 먼저. */
+  liveAll: LiveSoloPlayer[];
+  /** 아무도 솔랭 중이 아닐 때 한 줄에 보여줄 "마지막" 판. */
+  lastFinished: FinishedSoloPlayer | null;
 };
 
 export type HomeStandings = {
@@ -90,32 +103,51 @@ export type HomeData = {
   reviews: RecentRating[];
   news: NewsArticle[];
   shorts: HomeShorts;
+  /** 백오피스 광고. 자리에 걸린 게 없거나 조회가 실패하면 null — 모집 배너를 그린다. */
+  ads: { home: Ad | null; popup: Ad | null };
 };
 
 type Query = { league?: string };
 
-async function loadSolo(token: string | null, now: Date): Promise<HomeSolo> {
+/**
+ * `withSubs` 가 false 면 구독 목록을 다시 받지 않는다(`subscribed` 는 빈 배열) — 5초 폴링이
+ * 매번 구독까지 받지 않게 한다. 구독은 사용자가 바꿀 때만 바뀐다.
+ */
+export async function loadSolo(token: string | null, now: Date, withSubs = true): Promise<HomeSolo> {
   const empty: HomeSolo = { subscribed: [], live: [], finished: [], worlds: null };
   const worldsOpt = token === null ? { revalidate: 10 } : { token, cache: 'no-store' as const };
   const [subs, solo, worlds] = await Promise.all([
-    token === null ? null : fetchMyPlayerSubscriptions({ token, cache: 'no-store' }),
+    token === null || !withSubs ? null : fetchMyPlayerSubscriptions({ token, cache: 'no-store' }),
     token === null ? null : fetchMySoloRank(now, { token, cache: 'no-store' }),
     fetchMyWorldsSoloRank(now, worldsOpt),
   ]);
   const w = worlds.ok ? worlds.value : null;
-  const liveAll = w?.solo.live ?? [];
   return {
     ...empty,
     subscribed: subs !== null && subs.ok ? subs.value.filter((p) => p.subscribed) : [],
     live: solo !== null && solo.ok ? solo.value.live : [],
     finished: solo !== null && solo.ok ? solo.value.finished : [],
-    worlds:
-      w === null || w.players.length === 0
-        ? null
-        : {
-            liveCount: liveAll.length,
-            teamCount: new Set(liveAll.map((p) => p.teamCode)).size,
-          },
+    worlds: w === null || w.players.length === 0 ? null : toWorlds(w),
+  };
+}
+
+/** Dart `SoloRankViewModel.worldsLiveAll`·`worldsLastFinished`·`worldsTeamCount`. */
+function toWorlds(w: WorldsSoloSnapshot): HomeWorlds {
+  const liveAll = [...new Map(w.solo.live.map((p) => [p.name, p])).values()].sort(
+    (a, b) => a.elapsedSeconds - b.elapsedSeconds,
+  );
+  const liveNames = new Set(liveAll.map((p) => p.name));
+  const latest = new Map<string, FinishedSoloPlayer>();
+  for (const p of w.solo.finished) {
+    if (liveNames.has(p.name)) continue;
+    const prev = latest.get(p.name);
+    if (prev === undefined || p.minutesAgo < prev.minutesAgo) latest.set(p.name, p);
+  }
+  const lastFinished = [...latest.values()].sort((a, b) => a.minutesAgo - b.minutesAgo)[0] ?? null;
+  return {
+    teamCount: new Set(w.players.filter((p) => p.teamCode !== '').map((p) => p.teamCode)).size,
+    liveAll,
+    lastFinished,
   };
 }
 
@@ -168,7 +200,7 @@ export async function loadHome({ league }: Query): Promise<HomeData> {
   const serverDefault = filters.ok ? filters.value.defaultLeague : '';
   const dayLeagues = expandAllLeagues(['ALL'], leagues.map((l) => l.code));
 
-  const [notices, unread, solo, today, standings, posts, reviews, news, shorts] = await Promise.all([
+  const [notices, unread, solo, today, standings, posts, reviews, news, shorts, ads] = await Promise.all([
     fetchPromotedNotices({ revalidate: 60 }),
     // 벨 배지는 알림함 **전체** 범위다(Dart 주석). 장식이라 실패는 0.
     token === null ? null : fetchNotifications({ size: 1 }, { token, cache: 'no-store' }),
@@ -179,6 +211,7 @@ export async function loadHome({ league }: Query): Promise<HomeData> {
     fetchRecentRatings({ size: 20 }, token === null ? { revalidate: 30 } : { token, cache: 'no-store' }),
     fetchHomeNews({ revalidate: 300 }),
     loadShorts(token),
+    fetchAds({ revalidate: 300 }),
   ]);
 
   return {
@@ -193,5 +226,9 @@ export async function loadHome({ league }: Query): Promise<HomeData> {
     reviews: reviews.ok ? reviews.value.slice(0, REVIEW_COUNT) : [],
     news: news.ok ? news.value : [],
     shorts,
+    ads: {
+      home: ads.ok ? adFor(ads.value, 'home') : null,
+      popup: ads.ok ? adFor(ads.value, 'popup') : null,
+    },
   };
 }

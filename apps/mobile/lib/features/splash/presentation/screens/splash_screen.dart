@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,7 +23,6 @@ import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/app/deeplink/home_widget_service.dart';
 import 'package:warding/core/util/update_prompt.dart';
 import 'package:warding/features/login/presentation/screens/login_screen.dart';
-import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
@@ -312,7 +312,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // 이미 로그인된 상태면 앱 시작 시에도 FCM 토큰을 갱신·등록한다.
     if (jwt != null) unawaited(FcmService.instance.registerToken());
-    final destination = jwt == null ? const LoginScreen() : const HomeScreen();
+    final destination = jwt == null ? const LoginScreen() : buildHomeScreen();
     // 스플래시에서 바로 오는 진입이라 prev_page 는 splash 가 된다. 로그인
     // 화면은 사용자가 로그인하러 온 게 아니라 앱을 켠 것이므로 세션 만료·
     // 게스트 차단과 가려 둔다(설계 문서 11번).

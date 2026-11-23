@@ -228,10 +228,10 @@ const mypageRoute = WebRoute(path: '/mypage', stage: BridgeStage.a);
 
 /// 홈. 쿼리 `league` 가 순위표 리그 선택이다.
 ///
-/// **진입(`tab_navigation.dart`·스플래시)은 아직 이 경로로 바꾸지 않았다** — 네이티브
-/// `HomeScreen` 이 앱 진입 화면이고, 웹 홈에는 응원 광고 배너·사용 가이드 팝업·응원 막대·
-/// 쇼츠 피드 진입이 없다. 화면과 경로만 준비한 상태다(되돌릴 것도 없다 — 네이티브는 그대로).
-/// 벨은 웹 알림함으로 가고(네이티브는 마이구독 탭), 경기 카드·쇼츠 카드는 이동하지 않는다.
+/// 진입은 `home_entry.dart` 의 `buildHomeScreen` 하나다 — 탭·스플래시·로그인·온보딩이 모두 거친다.
+/// 되돌리려면 그 파일의 `kHomeUseWeb` 를 false 로 둔다(네이티브 `HomeScreen` 은 남아 있다).
+/// 벨·일정·경기리스트·커뮤니티는 네이티브 **탭 전환**(`navigate('tab-…')`)이고, 쇼츠 카드는
+/// 네이티브 쇼츠 피드(`navigate('shorts?…')`), 가이드 팝업의 '가이드 보기'는 `navigate('guide')` 다.
 const homeRoute = WebRoute(path: '/home', stage: BridgeStage.a);
 
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.

@@ -19,6 +19,8 @@ test('content 래퍼를 풀어 옮긴다', () => {
   assert.equal(typeof v.title, 'string');
   assert.equal(typeof v.viewCount, 'number');
   assert.ok(v.youtubeVideoId.length > 0);
+  assert.equal(typeof v.channelName, 'string');
+  assert.ok(v.channelName.length > 0);
 });
 
 test('주소: videoUrl 이 있으면 그대로, 없으면 shorts 주소를 만든다', () => {

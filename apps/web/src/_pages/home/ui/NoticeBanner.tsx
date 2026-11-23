@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { WebLink } from '@/shared/ui';
 
@@ -19,6 +20,7 @@ import { DISMISSED_NOTICE_KEY, parseDismissed } from '../lib/rules';
  * 프레임 보였다 사라지는 것보다 낫다 — Dart 주석과 같은 이유).
  */
 export function NoticeBanner({ id, title }: { id: number; title: string }) {
+  const t = useTranslations('home');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export function NoticeBanner({ id, title }: { id: number; title: string }) {
         <span aria-hidden="true">📢</span>
         <span className="hm-banner__text">{title}</span>
       </WebLink>
-      <button type="button" className="hm-banner__close" onClick={dismiss} aria-label="공지 닫기">
+      <button type="button" className="hm-banner__close" onClick={dismiss} aria-label={t('noticeClose')}>
         ✕
       </button>
     </div>

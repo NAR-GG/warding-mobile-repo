@@ -19,6 +19,8 @@ import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/config/app_language.dart';
 import 'package:warding/core/config/secure_storage.dart';
 import 'package:warding/features/calendar_setting/data/calendar_week_start_preference_repository.dart';
+import 'package:warding/features/cheer_ad/data/cheer_ad_popup_preference_repository.dart';
+import 'package:warding/features/guide/data/guide_popup_preference_repository.dart';
 import 'package:warding/features/calendar_setting/domain/calendar_week_start.dart';
 import 'package:warding/features/match_list_setting/data/spoiler_preference_repository.dart';
 import 'package:warding/features/schedule/data/filter_preference_repository.dart';
@@ -136,6 +138,29 @@ final Map<String, WebPref> kWebPrefs = {
         throw ArgumentError('mypageTeamBannerTapped: $value');
       }
       await secureStorage.write(key: 'mypage_team_banner_tapped', value: value);
+    },
+  ),
+  // 'true' | 'false' — 홈 사용 가이드 팝업을 **이미 봤는지**(현재 버전 기준). 읽기는
+  // `shouldShow` 의 반대고, 쓰기는 `'true'` 만 받아 `markSeen` 을 부른다(되돌리는 길은
+  // 없다 — 네이티브도 '봤다' 기록만 남긴다).
+  'guidePopupSeen': WebPref(
+    read: () async =>
+        '${!await GuidePopupPreferenceRepository.instance.shouldShow()}',
+    write: (value) async {
+      if (value != 'true') throw ArgumentError('guidePopupSeen: $value');
+      await GuidePopupPreferenceRepository.instance.markSeen();
+    },
+  ),
+  // 'true' | 'false' — 응원 광고 팝업의 '오늘 하루 보지 않기' 를 오늘 눌렀는지(KST).
+  // 읽기는 `shouldShowToday` 의 반대, 쓰기는 `'true'` 만 받아 `markDismissedToday`.
+  'cheerAdPopupDismissedToday': WebPref(
+    read: () async =>
+        '${!await CheerAdPopupPreferenceRepository.instance.shouldShowToday()}',
+    write: (value) async {
+      if (value != 'true') {
+        throw ArgumentError('cheerAdPopupDismissedToday: $value');
+      }
+      await CheerAdPopupPreferenceRepository.instance.markDismissedToday();
     },
   ),
 };

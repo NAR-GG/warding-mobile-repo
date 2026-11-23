@@ -5,20 +5,20 @@ import type { PlayerDetail } from 'warding-api';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
 import { useMatchAlarm } from '@/widgets/match-alarm';
-
-import {
-  refreshDetailAction,
-  sendCheerAction,
-  setPlayerAlarmsAction,
-  setSubscribedAction,
-} from '../api/actions';
 import {
   CHEER_DEBOUNCE_MS,
   CHEER_MAX_WAIT_MS,
-  LIVE_POLL_MS,
   mergeCheer,
   nextCheerBatch,
-} from '../lib/live';
+  sendCheerAction,
+} from '@/widgets/solo-cheer';
+
+import {
+  refreshDetailAction,
+  setPlayerAlarmsAction,
+  setSubscribedAction,
+} from '../api/actions';
+import { LIVE_POLL_MS } from '../lib/live';
 import { HeroCard, NextMatchCard, StatsRow } from './HeroCards';
 import { PlayerHeader } from './PlayerHeader';
 import { SubscribeSheet } from './SubscribeSheet';

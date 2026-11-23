@@ -58,24 +58,30 @@ export const COMMUNITY_POST_COUNT = 4;
 /** 홈 평점 한줄평 수(Dart `ReviewSummaryViewModel.count`). */
 export const REVIEW_COUNT = 4;
 
-/** 분 단위 경과를 "N분 전/N시간 전/N일 전" 으로 — Dart `homeMinutesAgo`·`homeHoursAgo`·`homeDaysAgo`. */
-export function minutesAgoLabel(minutes: number): string {
+/**
+ * 경과 시간 — **문구가 아니라 단위와 수**를 돌려준다. 문구는 언어마다 달라
+ * (`home.ago.*` 메시지) 호출부가 `t` 로 붙인다.
+ */
+export type Ago = { unit: 'now' | 'minutes' | 'hours' | 'days'; n: number };
+
+/** 분 단위 경과 → 분/시간/일 — Dart `homeMinutesAgo`·`homeHoursAgo`·`homeDaysAgo`. */
+export function minutesAgo(minutes: number): Ago {
   const m = Math.max(0, Math.floor(minutes));
-  if (m < 60) return `${m}분 전`;
-  if (m < 60 * 24) return `${Math.floor(m / 60)}시간 전`;
-  return `${Math.floor(m / (60 * 24))}일 전`;
+  if (m < 60) return { unit: 'minutes', n: m };
+  if (m < 60 * 24) return { unit: 'hours', n: Math.floor(m / 60) };
+  return { unit: 'days', n: Math.floor(m / (60 * 24)) };
 }
 
 /**
  * 커뮤니티 글 시각 — Dart `_PostTile._ago`. **시간 단위로만** 자른다(1시간 미만은
  * "방금"). 목록(`timeAgo`)과 경계가 다르니 섞어 쓰지 않는다.
  */
-export function postAgoLabel(createdAt: Date | null, now: Date): string {
-  if (createdAt === null) return '';
+export function postAgo(createdAt: Date | null, now: Date): Ago | null {
+  if (createdAt === null) return null;
   const h = Math.floor((now.getTime() - createdAt.getTime()) / 3_600_000);
-  if (h < 1) return '방금';
-  if (h < 24) return `${h}시간 전`;
-  return `${Math.round(h / 24)}일 전`;
+  if (h < 1) return { unit: 'now', n: 0 };
+  if (h < 24) return { unit: 'hours', n: h };
+  return { unit: 'days', n: Math.round(h / 24) };
 }
 
 /** 오늘 경기 정렬 — 진행 중을 앞으로, 나머지는 서버 순서 그대로(안정 정렬). */
@@ -116,13 +122,13 @@ export function collapsedRest<G extends { rows: readonly unknown[] }>(
   return { rest, restCount: rest.reduce((n, g) => n + g.rows.length, 0) };
 }
 
-/** 그룹 이름 라벨 — Dart `standingsGroupLabel`(LEGEND/RISE). 모르면 null. */
-export function groupLabel(name: string): string | null {
+/** 그룹 이름 키 — Dart `standingsGroupLabel`(LEGEND/RISE). 모르면 null. */
+export function groupKey(name: string): 'legendGroup' | 'riseGroup' | null {
   switch (name.toUpperCase()) {
     case 'LEGEND':
-      return '레전드 그룹';
+      return 'legendGroup';
     case 'RISE':
-      return '라이즈 그룹';
+      return 'riseGroup';
     default:
       return null;
   }
@@ -139,10 +145,15 @@ export function effectiveBracketView(
   return chosen;
 }
 
-/** 오늘 날짜 라벨 `M월 D일`(KST) — Dart `DateFormat.MMMd('ko')`. */
-export function todayLabel(now: Date): string {
-  const k = new Date(now.getTime() + 9 * 3_600_000);
-  return `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일`;
+/**
+ * 오늘 날짜(KST)를 `Date` 로 — **UTC 필드가 KST 날짜를 가리키도록** 9시간을 더한 값이다.
+ * 라벨은 `formatMonthDay` 가 UTC 로 포맷한다(서버·기기 시간대와 무관하게 같은 날짜).
+ */
+export const kstDay = (now: Date): Date => new Date(now.getTime() + 9 * 3_600_000);
+
+/** `M월 D일` / `Nov 24` — Dart `DateFormat.MMMd(locale)`. */
+export function formatMonthDay(kst: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(kst);
 }
 
 /** 닫은 공지 id 목록의 저장 키(Dart `dismissed_notice_ids`). */

@@ -251,3 +251,5 @@ export type {
 } from './match-detail';
 export { QUIET_HOURS_INITIAL, isSameTime, toQuietHours } from './quiet-hours';
 export type { QuietHours } from './quiet-hours';
+export { adFor, toAds } from './ad';
+export type { Ad } from './ad';

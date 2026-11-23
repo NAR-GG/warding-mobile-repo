@@ -5,13 +5,15 @@ import 'package:warding/app/bridge/web_prefs.dart';
 void main() {
   // 이 표가 웹에 열린 **전부**다. 같은 저장소에 JWT 가 있으므로, 키가
   // 늘어나는 변경은 이 테스트가 깨져서 눈에 띄어야 한다.
-  test('허용 키는 다섯 개뿐이다', () {
+  test('허용 키는 일곱 개뿐이다', () {
     expect(kWebPrefs.keys.toSet(), {
       'calendarWeekStart',
       'spoilerPrevention',
       'appLanguage',
       'mypageTeamBannerTapped',
       'matchListFilter',
+      'guidePopupSeen',
+      'cheerAdPopupDismissedToday',
     });
   });
 
@@ -31,6 +33,15 @@ void main() {
       throwsArgumentError,
     );
     expect(() => kWebPrefs['appLanguage']!.write('ja'), throwsArgumentError);
+    // 팝업 기록은 '봤다' 한 방향뿐이다 — 되돌리는 값은 받지 않는다.
+    expect(
+      () => kWebPrefs['guidePopupSeen']!.write('false'),
+      throwsArgumentError,
+    );
+    expect(
+      () => kWebPrefs['cheerAdPopupDismissedToday']!.write('false'),
+      throwsArgumentError,
+    );
   });
 
   test('일정 필터: 네이티브 저장 모양만 통과한다', () {

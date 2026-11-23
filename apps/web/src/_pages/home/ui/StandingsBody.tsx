@@ -1,27 +1,34 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { hasBracket, type BracketMatch, type BracketTeam, type StandingsResult } from 'warding-api';
 
-import { collapsedRest, effectiveBracketView, groupLabel } from '../lib/rules';
+import { collapsedRest, effectiveBracketView, groupKey } from '../lib/rules';
 
 import { Chevron, TeamBadge } from './parts';
 
 function Table({ result }: { result: StandingsResult }) {
+  const t = useTranslations('home');
   const [expanded, setExpanded] = useState(false);
   const [main, ...others] = result.groups;
-  if (!main) return <p className="hm-soon">준비 중</p>;
+  if (!main) return <p className="hm-soon">{t('soon')}</p>;
   const { rest, restCount } = collapsedRest(result.groups);
-  const label = rest.length === 1
-    ? `${groupLabel(rest[0]!.name) ?? '라이즈 그룹'} ${restCount}팀 더보기`
-    : `${rest.length}개 그룹 ${restCount}팀 더보기`;
+  const groupName = (name: string): string => {
+    const k = groupKey(name);
+    return k === null ? name : t(k);
+  };
+  const label =
+    rest.length === 1
+      ? t('expandMore', { group: groupKey(rest[0]!.name) === null ? t('riseGroup') : groupName(rest[0]!.name), count: restCount })
+      : t('expandMoreGroups', { groupCount: rest.length, count: restCount });
 
   const group = (g: typeof main, sub: boolean) => (
     <div key={g.name}>
       <div className={`hm-st__head${sub ? ' hm-st__head--sub' : ''}`}>
-        <span className="hm-st__group">{groupLabel(g.name) ?? g.name}</span>
-        <span className="hm-st__col hm-st__col--wl">승-패</span>
-        <span className="hm-st__col">세트 득실</span>
+        <span className="hm-st__group">{groupName(g.name)}</span>
+        <span className="hm-st__col hm-st__col--wl">{t('colWL')}</span>
+        <span className="hm-st__col">{t('colSetDiff')}</span>
       </div>
       {g.rows.map((r) => (
         <div className="hm-st__row" key={`${r.rank}-${r.teamCode}`}>
@@ -46,7 +53,7 @@ function Table({ result }: { result: StandingsResult }) {
       {expanded ? others.map((g) => group(g, true)) : null}
       {rest.length > 0 ? (
         <button type="button" className="hm-st__toggle" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? '접기' : label}
+          {expanded ? t('collapse') : label}
           <Chevron />
         </button>
       ) : null}
@@ -81,6 +88,7 @@ function Match({ m }: { m: BracketMatch }) {
 }
 
 function Bracket({ result }: { result: StandingsResult }) {
+  const t = useTranslations('home');
   const swiss = result.bracket?.swiss ?? [];
   const rounds = result.bracket?.rounds ?? [];
   const both = swiss.length > 0 && rounds.length > 0;
@@ -90,13 +98,13 @@ function Bracket({ result }: { result: StandingsResult }) {
   return (
     <div className="hm-st">
       <div className="hm-br__head">
-        <span className="hm-br__title">{view === 'swiss' ? '스위스 전적' : '토너먼트 대진'}</span>
-        <span className="hm-br__hint">{view === 'swiss' ? '3승 진출 · 3패 탈락' : rounds.map((r) => r.name).join(' → ')}</span>
+        <span className="hm-br__title">{view === 'swiss' ? t('swissTitle') : t('knockoutTitle')}</span>
+        <span className="hm-br__hint">{view === 'swiss' ? t('swissHint') : rounds.map((r) => r.name).join(' → ')}</span>
       </div>
       {view === 'swiss' ? (
         swiss.map((row) => {
           const out = row.status === 'ELIMINATED';
-          const state = row.advanced ? '진출' : out ? '탈락' : '진행 중';
+          const state = row.advanced ? t('advanced') : out ? t('eliminated') : t('active');
           return (
             <div className="hm-br__row" key={row.record + row.teamCodes.join()}>
               <span className="hm-br__record">{row.record}</span>
@@ -131,7 +139,7 @@ function Bracket({ result }: { result: StandingsResult }) {
       )}
       {both ? (
         <button type="button" className="hm-st__toggle" onClick={() => setChosen(view === 'swiss' ? 'knockout' : 'swiss')}>
-          {view === 'swiss' ? '토너먼트 대진 보기' : '스위스 전적 보기'}
+          {view === 'swiss' ? t('showKnockout') : t('showSwiss')}
           <Chevron />
         </button>
       ) : null}
@@ -141,8 +149,9 @@ function Bracket({ result }: { result: StandingsResult }) {
 
 /** 순위표 본문 — 대진이 있으면 대진, 없으면 리그 표. 둘 다 없으면 "준비 중". */
 export function StandingsBody({ result }: { result: StandingsResult | null }) {
-  if (result === null) return <p className="hm-soon">준비 중</p>;
+  const t = useTranslations('home');
+  if (result === null) return <p className="hm-soon">{t('soon')}</p>;
   if (hasBracket(result)) return <Bracket result={result} />;
-  if (!result.supported || result.groups.length === 0) return <p className="hm-soon">준비 중</p>;
+  if (!result.supported || result.groups.length === 0) return <p className="hm-soon">{t('soon')}</p>;
   return <Table result={result} />;
 }

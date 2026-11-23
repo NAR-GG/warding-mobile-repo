@@ -1,9 +1,9 @@
+import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
 
 import 'package:warding/app/bridge/webview_tab_screen.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
-import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
@@ -31,7 +31,7 @@ void handleNavTabSelected(
   if (tab == current) return;
 
   final (Widget screen, String page) = switch (tab) {
-    AppNavTab.home => (const HomeScreen(), AnalyticsPage.home),
+    AppNavTab.home => (buildHomeScreen(), AnalyticsPage.home),
     // 일정(경기리스트 포함)도 웹뷰다. 네이티브 `ScheduleScreen` 은 되돌릴 길로 남겨 둔다 —
     // 웹 배포가 막히면 이 두 줄만 되돌린다. 위젯 딥링크(`home_widget_service.dart`)는
     // 위젯과 달을 맞추는 네이티브 코드라 계속 `ScheduleScreen` 을 연다.
@@ -87,7 +87,7 @@ void handleNavTabSelected(
 /// 하단 네비 클릭이 아니므로 `bottom_nav_tab_click` 은 찍지 않는다.
 void replaceWithTabScreen(BuildContext context, AppNavTab tab) {
   final (Widget screen, String page) = switch (tab) {
-    AppNavTab.home => (const HomeScreen(), AnalyticsPage.home),
+    AppNavTab.home => (buildHomeScreen(), AnalyticsPage.home),
     // 일정(경기리스트 포함)도 웹뷰다. 네이티브 `ScheduleScreen` 은 되돌릴 길로 남겨 둔다 —
     // 웹 배포가 막히면 이 두 줄만 되돌린다. 위젯 딥링크(`home_widget_service.dart`)는
     // 위젯과 달을 맞추는 네이티브 코드라 계속 `ScheduleScreen` 을 연다.
@@ -142,7 +142,7 @@ void replaceWithTabScreen(BuildContext context, AppNavTab tab) {
 void resetToHome(BuildContext context, {String? prevPage}) {
   AnalyticsRouteObserver.instance.overridePrevPage(prevPage);
   Navigator.of(context).pushAndRemoveUntil(
-    tabRoute(const HomeScreen(), name: AnalyticsPage.home),
+    tabRoute(buildHomeScreen(), name: AnalyticsPage.home),
     (route) => false,
   );
 }
