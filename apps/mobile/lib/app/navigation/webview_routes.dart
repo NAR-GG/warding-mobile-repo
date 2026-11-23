@@ -199,6 +199,15 @@ const worldsSoloRoute = WebRoute(path: '/my-players/worlds', stage: BridgeStage.
 /// 네이티브 일정보다 기능이 적다. 화면과 경로만 준비해 둔 상태다.
 const scheduleRoute = WebRoute(path: '/schedule', stage: BridgeStage.a);
 
+/// 마이페이지(하단 네비 '마이페이지' 탭의 본문). 하위 화면은 웹끼리 `WebLink` 로
+/// 잇고, 사용 가이드·로그인만 기존 `navigate`(Stage A)로 네이티브를 연다.
+/// 새 메시지는 없고 기기 설정 키 하나(`mypageTeamBannerTapped`)만 `kWebPrefs` 에 늘었다.
+///
+/// **탭 진입(`tab_navigation.dart`)은 아직 이 경로로 바꾸지 않았다** — 하단 네비를
+/// 네이티브가 얹는 탭 셸(`WebViewTabScreen`)과 언어 설정(지구본) 시트가 아직
+/// 웹에 없다. 네이티브 `MypageScreen` 은 그대로 남아 있다.
+const mypageRoute = WebRoute(path: '/mypage', stage: BridgeStage.a);
+
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.
 const webviewRoutes = <WebRoute>[
   communityListRoute,
@@ -224,4 +233,5 @@ const webviewRoutes = <WebRoute>[
   mySubscriptionSettingRoute,
   subscriptionSettingsRoute,
   scheduleRoute,
+  mypageRoute,
 ];

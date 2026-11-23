@@ -12,6 +12,7 @@
 /// **키를 추가하면 웹 쪽 호출부(`usePref`)와 이름을 맞춘다.** 코드 생성이 없다.
 library;
 
+import 'package:warding/core/config/secure_storage.dart';
 import 'package:warding/features/calendar_setting/data/calendar_week_start_preference_repository.dart';
 import 'package:warding/features/calendar_setting/domain/calendar_week_start.dart';
 import 'package:warding/features/match_list_setting/data/spoiler_preference_repository.dart';
@@ -50,6 +51,19 @@ final Map<String, WebPref> kWebPrefs = {
         throw ArgumentError('spoilerPrevention: $value');
       }
       await SpoilerPreferenceRepository.instance.save(value == 'true');
+    },
+  ),
+  // 'true' | 'false' — 응원팀 자동설정 안내 배너를 **눌러 봤는지**.
+  // 값은 `MypageViewModel` 의 저장 키와 같은 자리를 읽고 쓴다(네이티브·웹 공유).
+  // 이 키 하나만 연다 — 같은 저장소에 JWT 가 있다.
+  'mypageTeamBannerTapped': WebPref(
+    read: () async =>
+        '${await secureStorage.read(key: 'mypage_team_banner_tapped') == 'true'}',
+    write: (value) async {
+      if (value != 'true' && value != 'false') {
+        throw ArgumentError('mypageTeamBannerTapped: $value');
+      }
+      await secureStorage.write(key: 'mypage_team_banner_tapped', value: value);
     },
   ),
 };
