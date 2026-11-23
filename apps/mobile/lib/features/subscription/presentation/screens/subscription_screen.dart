@@ -30,7 +30,6 @@ import 'package:warding/features/subscription/presentation/viewmodels/subscripti
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_viewmodel.dart';
 import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
-import 'package:warding/features/mypage/presentation/screens/mypage_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:warding/features/subscription/presentation/widgets/date_filter_chip.dart';
 import 'package:warding/features/subscription/presentation/widgets/notification_card_skeleton.dart';
@@ -589,7 +588,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
       // 직접 짓지 않고 탭 전환 창구를 쓴다 — 분기가 또 갈리지 않게.
       replaceWithTabScreen(context, AppNavTab.community);
     } else if (tab == AppNavTab.mypage) {
-      _leaveTo(const MypageScreen(), AnalyticsPage.mypage);
+      replaceWithTabScreen(context, AppNavTab.mypage);
     }
   }
 

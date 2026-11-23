@@ -5,7 +5,6 @@ import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
-import 'package:warding/features/mypage/presentation/screens/mypage_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
@@ -56,7 +55,13 @@ void handleNavTabSelected(
       ),
       AnalyticsPage.subscription,
     ),
-    AppNavTab.mypage => (const MypageScreen(), AnalyticsPage.mypage),
+    // 마이페이지도 웹뷰다. 네이티브 `MypageScreen` 은 되돌릴 길로 남겨 둔다 —
+    // 웹 배포가 막히면 여기만 되돌린다. 언어는 웹이 `appLanguage` 로 바꾸고,
+    // `AppLanguage` 가 하단 네비·네이티브 화면 로케일을 같이 바꾼다.
+    AppNavTab.mypage => (
+      const WebViewTabScreen(route: mypageRoute, tab: AppNavTab.mypage),
+      AnalyticsPage.mypage,
+    ),
   };
 
   Navigator.of(context).pushReplacement(tabRoute(screen, name: page));
@@ -88,7 +93,13 @@ void replaceWithTabScreen(BuildContext context, AppNavTab tab) {
       ),
       AnalyticsPage.subscription,
     ),
-    AppNavTab.mypage => (const MypageScreen(), AnalyticsPage.mypage),
+    // 마이페이지도 웹뷰다. 네이티브 `MypageScreen` 은 되돌릴 길로 남겨 둔다 —
+    // 웹 배포가 막히면 여기만 되돌린다. 언어는 웹이 `appLanguage` 로 바꾸고,
+    // `AppLanguage` 가 하단 네비·네이티브 화면 로케일을 같이 바꾼다.
+    AppNavTab.mypage => (
+      const WebViewTabScreen(route: mypageRoute, tab: AppNavTab.mypage),
+      AnalyticsPage.mypage,
+    ),
   };
   Navigator.of(context).pushReplacement(tabRoute(screen, name: page));
 }

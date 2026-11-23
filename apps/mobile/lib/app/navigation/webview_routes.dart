@@ -217,11 +217,12 @@ const subscriptionFeedRoute = WebRoute(path: '/subscription-feed', stage: Bridge
 
 /// 마이페이지(하단 네비 '마이페이지' 탭의 본문). 하위 화면은 웹끼리 `WebLink` 로
 /// 잇고, 사용 가이드·로그인만 기존 `navigate`(Stage A)로 네이티브를 연다.
-/// 새 메시지는 없고 기기 설정 키 하나(`mypageTeamBannerTapped`)만 `kWebPrefs` 에 늘었다.
+/// 새 메시지는 없고 기기 설정 키 둘(`mypageTeamBannerTapped`·`appLanguage`)만
+/// `kWebPrefs` 에 늘었다.
 ///
-/// **탭 진입(`tab_navigation.dart`)은 아직 이 경로로 바꾸지 않았다** — 하단 네비를
-/// 네이티브가 얹는 탭 셸(`WebViewTabScreen`)과 언어 설정(지구본) 시트가 아직
-/// 웹에 없다. 네이티브 `MypageScreen` 은 그대로 남아 있다.
+/// 탭 진입은 `tab_navigation.dart` 의 `WebViewTabScreen` 이다. 언어(지구본) 시트는
+/// 웹이 그리고 `appLanguage` 로 네이티브 `AppLanguage` 에 쓴다. 네이티브
+/// `MypageScreen` 은 되돌릴 길로 남아 있다 — `tab_navigation.dart` 두 곳을 되돌린다.
 const mypageRoute = WebRoute(path: '/mypage', stage: BridgeStage.a);
 
 /// 홈. 쿼리 `league` 가 순위표 리그 선택이다.
