@@ -1,0 +1,6 @@
+[
+  { "placement": "home", "imageUrl": "https://example.com/home.png", "linkUrl": "https://example.com/landing" },
+  { "placement": "popup", "imageUrl": "https://example.com/popup.png", "linkUrl": null },
+  { "placement": "splash", "imageUrl": "", "linkUrl": "https://example.com/x" },
+  { "placement": 3 }
+]
