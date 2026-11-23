@@ -116,6 +116,14 @@ class WebViewWarmup {
           // 화면을 에러로 덮으면 안 된다 — 글은 멀쩡히 읽힌다.
           if (error.isForMainFrame != true) return;
 
+          // -999(NSURLErrorCancelled)는 실패가 아니다 — 진행 중이던 로드를 새 `loadRequest`
+          // 가 대체했거나(탭 진입 때 `showRoute`), `onNavigationRequest` 가 이동을 막았을 때
+          // 나온다. 이걸 실패로 세우면 멀쩡히 뜨는 화면을 로드 오류가 덮는다.
+          if (error.errorCode == -999) {
+            debugPrint('[Warmup] 로드가 대체되었다(취소): ${error.description}');
+            return;
+          }
+
           debugPrint('[Warmup] 로드 실패: ${error.errorCode} ${error.description}');
           _failed = true;
           onLoaded?.call();
