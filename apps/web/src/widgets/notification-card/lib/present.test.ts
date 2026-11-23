@@ -1,9 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { createTranslator } from 'next-intl';
 import { toMemberNotification } from 'warding-api';
 
-import { formatAbsolute, formatRelative, particleEuro, toView } from './present';
+import en from '../../../shared/i18n/messages/en.json';
+import ko from '../../../shared/i18n/messages/ko.json';
+import type { Translate } from '../../../shared/lib/timeAgo';
+import {
+  formatAbsolute,
+  formatRelative,
+  particleEuro,
+  toView as renderView,
+} from './present';
+
+/** 문구는 메시지 파일에서 온다 — 한국어 기대값이 그대로 맞아야 회귀가 없는 것이다. */
+const T: Record<'ko' | 'en', Translate> = {
+  ko: createTranslator({ locale: 'ko', messages: ko }) as unknown as Translate,
+  en: createTranslator({ locale: 'en', messages: en }) as unknown as Translate,
+};
+
+function toView(
+  n: ReturnType<typeof toMemberNotification>,
+  now: Date,
+  locale: 'ko' | 'en' = 'ko',
+) {
+  return renderView(n, now, T[locale], locale);
+}
 
 const NOW = new Date(2026, 10, 23, 17, 0);
 
@@ -151,4 +174,53 @@ test('상대 시각 경계', () => {
   assert.equal(t(60), '1시간 전');
   assert.equal(t(60 * 23), '23시간 전');
   assert.equal(t(60 * 24), '1일 전');
+});
+
+/* ── 영어 — Dart `rank*` 문구(app_en.arb)와 글자까지 같다 ── */
+
+test('영어 — 솔랭 종료는 챔피언을 영어로, 조사 없이', () => {
+  const v = toView(
+    soloRank({
+      eventType: 'END',
+      playerName: 'Deft',
+      championName: '이즈리얼',
+      win: 'true',
+      kda: '6/3/5',
+      gameDurationSeconds: '1140',
+    }),
+    NOW,
+    'en',
+  );
+  assert.equal(v.title, 'Deft finished a ranked game');
+  assert.equal(v.body, 'Win with Ezreal · 6/3/5 · 19m');
+});
+
+test('영어 — 패배·결과 없음', () => {
+  const lose = toView(
+    soloRank({ eventType: 'END', championName: '자야', win: 'false' }),
+    NOW,
+    'en',
+  );
+  assert.equal(lose.body, 'Loss with Xayah');
+  const none = toView(soloRank({ eventType: 'END', championName: '자야' }), NOW, 'en');
+  assert.equal(none.body, 'Game ended with Xayah');
+});
+
+test('영어 — 솔랭 시작은 큐 이름을 Solo Rank 로 고정한다', () => {
+  const v = toView(
+    soloRank({ playerName: 'Deft', championName: '이즈리얼', queueType: '솔로 랭크' }),
+    NOW,
+    'en',
+  );
+  assert.equal(v.title, 'Deft started a ranked game');
+  assert.equal(v.body, 'Playing Solo Rank as Ezreal');
+});
+
+test('영어 — 상대 시간', () => {
+  const m = (min: number) => new Date(NOW.getTime() - min * 60_000);
+  assert.equal(formatRelative(m(0), NOW, T.en), 'Just now');
+  assert.equal(formatRelative(m(5), NOW, T.en), '5m ago');
+  assert.equal(formatRelative(m(120), NOW, T.en), '2h ago');
+  assert.equal(formatRelative(m(60 * 48), NOW, T.en), '2d ago');
+  assert.equal(formatRelative(m(5), NOW, T.ko), '5분 전');
 });

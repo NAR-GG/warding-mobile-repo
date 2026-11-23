@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { Comment } from 'warding-api';
@@ -30,6 +31,7 @@ export function CommentInput({
   onCancelReply?: () => void;
   onDone?: () => void;
 }) {
+  const t = useTranslations('community');
   const router = useRouter();
   const [text, setText] = useState('');
   const [pending, setPending] = useState(false);
@@ -47,11 +49,11 @@ export function CommentInput({
     setPending(false);
 
     if (r.kind === 'unauthorized') {
-      setNotice('로그인이 필요합니다');
+      setNotice(t('loginRequired'));
       return;
     }
     if (r.kind === 'failed') {
-      setNotice('등록하지 못했어요. 잠시 후 다시 시도해 주세요');
+      setNotice(t('comment.submitFailed'));
       return;
     }
 
@@ -71,13 +73,15 @@ export function CommentInput({
       {replyTo === null ? null : (
         <div className="comment-input__reply-to">
           <span className="comment-input__reply-label">
-            {replyTo.author?.nickname ?? '탈퇴한 사용자'}님에게 답글
+            {t('comment.replyingTo', {
+              nickname: replyTo.author?.nickname ?? t('deletedAuthor'),
+            })}
           </span>
           <button
             type="button"
             className="comment-input__reply-cancel"
             onClick={onCancelReply}
-            aria-label="답글 취소"
+            aria-label={t('comment.cancelReply')}
           >
             <CloseIcon />
           </button>
@@ -89,7 +93,7 @@ export function CommentInput({
           className="comment-input__field"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="댓글을 입력하세요"
+          placeholder={t('comment.placeholder')}
           rows={1}
           // 웹뷰에서 자동 대문자·교정은 한국어 입력을 망친다.
           autoCapitalize="off"
@@ -101,7 +105,7 @@ export function CommentInput({
           onClick={onSubmit}
           disabled={!ready}
         >
-          {pending ? '등록 중…' : '등록'}
+          {pending ? t('comment.submitting') : t('comment.submit')}
         </button>
       </div>
     </div>

@@ -1,12 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { DetailHeader } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
 
-import { MY_ACTIVITY_TABS, TAB_LABELS } from '../model/tabs';
+import { MY_ACTIVITY_TABS } from '../model/tabs';
 
 /**
  * "내 활동" 헤더 + 탭.
@@ -21,25 +22,26 @@ import { MY_ACTIVITY_TABS, TAB_LABELS } from '../model/tabs';
  * 클라이언트 경계인 이유는 `onBack` 과 `usePathname` 둘 다다.
  */
 export function MyActivityHeader() {
+  const t = useTranslations('myActivity');
   const pathname = usePathname();
 
   return (
     <>
-      <DetailHeader title="내 활동" onBack={goBack} />
+      <DetailHeader title={t('title')} onBack={goBack} />
 
       <nav className="activity-tabs">
-        {MY_ACTIVITY_TABS.map((t) => {
-          const on = pathname === `/my-activity/${t}`;
+        {MY_ACTIVITY_TABS.map((tab) => {
+          const on = pathname === `/my-activity/${tab}`;
           return (
             <Link
-              key={t}
-              href={`/my-activity/${t}`}
+              key={tab}
+              href={`/my-activity/${tab}`}
               className={on ? 'activity-tab activity-tab--on' : 'activity-tab'}
               aria-current={on ? 'page' : undefined}
               // 같은 탭을 다시 눌러 되받아오지 않게 막는다.
               {...(on ? { 'aria-disabled': true, tabIndex: -1 } : {})}
             >
-              {TAB_LABELS[t]}
+              {t(`tabs.${tab}`)}
             </Link>
           );
         })}

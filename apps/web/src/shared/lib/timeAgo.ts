@@ -1,6 +1,13 @@
 import { formatDate } from './formatDate';
 
 /**
+ * next-intl 번역 함수의 최소 모양 — **루트 번역기**(`useTranslations()`·
+ * `getTranslations()`, 네임스페이스 없이)를 받는다. `timeAgo.*` 메시지를 쓴다.
+ * 안 넘기면 한국어다(이 함수를 아직 번역하지 않은 호출부와 테스트용).
+ */
+export type Translate = (key: string, values?: Record<string, string | number>) => string;
+
+/**
  * 상대 시간 표기 — Flutter `core/util/rating_mapping.dart` 의 `ratingTimeAgo`
  * 를 **복제한 것이다.**
  *
@@ -17,12 +24,14 @@ import { formatDate } from './formatDate';
  * 경계가 어긋나면 같은 글이 목록(웹)과 상세(네이티브)에서 다른 시각을
  * 말하게 된다.
  *
- * 라벨은 Dart 가 `l10n` 에서 뽑지만 웹은 번역 리소스가 아직 없어 한국어를
- * 직접 쓴다 — Dart 의 한국어 arb 값과 같은 문자열이다.
+ * 라벨은 Dart 가 `l10n` 에서 뽑는다. 웹은 `t` 를 받으면 `timeAgo.*` 메시지(영어는
+ * `app_en.arb` 의 `justNow`·`minutesAgo`·`hoursAgo`·`daysAgo` 값)를 쓰고, 안 받으면
+ * Dart 의 한국어 arb 값과 같은 문자열을 쓴다. 7일 이상의 `YYYY.MM.DD` 는 로케일과
+ * 무관하다(Dart 도 같다).
  *
  * `now` 는 테스트 주입용이다(Dart 쪽도 같은 파라미터를 받는다).
  */
-export function timeAgo(time: Date | null, now: Date = new Date()): string {
+export function timeAgo(time: Date | null, now: Date = new Date(), t?: Translate): string {
   if (time === null) return '';
 
   const ms = now.getTime() - time.getTime();
@@ -30,14 +39,14 @@ export function timeAgo(time: Date | null, now: Date = new Date()): string {
   // 나누면 "-0분 전" 같은 표기가 나온다.
   const minutes = Math.floor(Math.max(ms, 0) / 60_000);
 
-  if (minutes < 1) return '방금 전';
-  if (minutes < 60) return `${minutes}분 전`;
+  if (minutes < 1) return t ? t('timeAgo.justNow') : '방금 전';
+  if (minutes < 60) return t ? t('timeAgo.minutes', { n: minutes }) : `${minutes}분 전`;
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
+  if (hours < 24) return t ? t('timeAgo.hours', { n: hours }) : `${hours}시간 전`;
 
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}일 전`;
+  if (days < 7) return t ? t('timeAgo.days', { n: days }) : `${days}일 전`;
 
   return formatDate(time);
 }

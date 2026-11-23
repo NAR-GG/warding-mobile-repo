@@ -1,9 +1,10 @@
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { fetchMyComments, fetchMyPosts, fetchScraps } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 
-import { TAB_EMPTY, isMyActivityTab, type MyActivityTab } from '../model/tabs';
+import { isMyActivityTab, type MyActivityTab } from '../model/tabs';
 import { LoadMoreActivity } from './LoadMoreActivity';
 import { MyActivityHeader } from './MyActivityHeader';
 import { normalizeActivity } from './normalizeActivity';
@@ -31,6 +32,7 @@ export async function MyActivityPage({
   // 읽는다.
   if (!isMyActivityTab(raw)) notFound();
   const tab: MyActivityTab = raw;
+  const t = await getTranslations('myActivity');
 
   const token = await readAuthToken();
 
@@ -38,7 +40,7 @@ export async function MyActivityPage({
     return (
       <main>
         <MyActivityHeader />
-        <p className="activity-empty">로그인이 필요합니다</p>
+        <p className="activity-empty">{t('loginRequired')}</p>
       </main>
     );
   }
@@ -57,10 +59,10 @@ export async function MyActivityPage({
     // 들어오는 경우가 실제로 있어 그것만 구분해 준다.
     const message =
       kind === 'unauthorized'
-        ? '로그인이 필요합니다'
+        ? t('loginRequired')
         : kind === 'network'
-          ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-          : '글을 불러오지 못했어요.';
+          ? t('networkError')
+          : t('loadFailed');
     return (
       <main>
         <MyActivityHeader />
@@ -76,7 +78,7 @@ export async function MyActivityPage({
       <MyActivityHeader />
 
       {items.length === 0 ? (
-        <p className="activity-empty">{TAB_EMPTY[tab]}</p>
+        <p className="activity-empty">{t(`empty.${tab}`)}</p>
       ) : (
         <ul className="post-list">
           {items}

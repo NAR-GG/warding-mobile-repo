@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { goBack } from '@/shared/bridge';
@@ -32,6 +33,7 @@ type State =
  * 바 패딩 8/8/16/10.
  */
 export function SearchBody() {
+  const t = useTranslations('community');
   const [query, setQuery] = useState('');
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [pending, setPending] = useState(false);
@@ -106,7 +108,7 @@ export function SearchBody() {
           type="button"
           className="search-bar__back"
           onClick={goBack}
-          aria-label="뒤로"
+          aria-label={t('back')}
         >
           <BackIcon />
         </button>
@@ -118,7 +120,7 @@ export function SearchBody() {
             type="search"
             value={query}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="제목·내용 검색"
+            placeholder={t('search.placeholder')}
             // 열자마자 입력할 수 있게 한다(Dart 의 autofocus).
             autoFocus
             // 웹뷰에서 자동 대문자·교정은 검색어를 망친다.
@@ -132,7 +134,7 @@ export function SearchBody() {
               type="button"
               className="search-bar__clear"
               onClick={() => onChange('')}
-              aria-label="지우기"
+              aria-label={t('search.clear')}
             >
               <ClearIcon />
             </button>
@@ -154,17 +156,18 @@ function SearchResults({
   pending: boolean;
   onLoadMore: () => void;
 }) {
+  const t = useTranslations('community.search');
   if (state.kind === 'idle') {
-    return <p className="search-message">두 글자 이상 입력하면 검색해요</p>;
+    return <p className="search-message">{t('guide')}</p>;
   }
   if (state.kind === 'loading') {
-    return <p className="search-message">검색하는 중…</p>;
+    return <p className="search-message">{t('searching')}</p>;
   }
   if (state.kind === 'failed') {
-    return <p className="search-message">검색하지 못했어요. 잠시 후 다시 시도해 주세요.</p>;
+    return <p className="search-message">{t('failed')}</p>;
   }
   if (state.ids.length === 0) {
-    return <p className="search-message">검색 결과가 없어요</p>;
+    return <p className="search-message">{t('empty')}</p>;
   }
 
   return (
@@ -178,7 +181,7 @@ function SearchResults({
             onClick={onLoadMore}
             disabled={pending}
           >
-            {pending ? '불러오는 중…' : '더보기'}
+            {pending ? t('loading') : t('more')}
           </button>
         </li>
       )}

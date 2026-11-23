@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { moveBlock, removeBlock, updateText, type EditorBlock } from '../lib/blocks';
@@ -37,6 +38,7 @@ export function BlockEditor({
   /** 본문 안내 문구를 보일지. 내용이 하나라도 생기면 끈다. */
   showHint: boolean;
 }) {
+  const t = useTranslations('communityWrite');
   const refs = useRef(new Map<string, HTMLTextAreaElement>());
 
   // 삽입 직후 이어서 쓸 블록으로 커서를 옮긴다. 안 그러면 사진을 넣은 뒤
@@ -66,7 +68,7 @@ export function BlockEditor({
             // 걷는다 — 안 그러면 콘텐츠 사이에 떠 있는 문장처럼 보인다.
             placeholder={
               i === 0 && showHint
-                ? '경기 이야기, 응원, 질문 무엇이든 좋아요.\n비방·도배는 신고 대상입니다.'
+                ? t('bodyHint')
                 : ''
             }
             // 블록이 하나뿐인 빈 화면에서만 4줄을 예약한다(Dart `minLines`).
@@ -94,7 +96,7 @@ export function BlockEditor({
                 className="blocks__media-action"
                 onClick={() => onChange(moveBlock(blocks, block.id, -1))}
                 disabled={i === 0}
-                aria-label="위로"
+                aria-label={t('moveUp')}
               >
                 <ChevronUp />
               </button>
@@ -103,7 +105,7 @@ export function BlockEditor({
                 className="blocks__media-action"
                 onClick={() => onChange(moveBlock(blocks, block.id, 1))}
                 disabled={i === blocks.length - 1}
-                aria-label="아래로"
+                aria-label={t('moveDown')}
               >
                 <ChevronDown />
               </button>
@@ -111,7 +113,7 @@ export function BlockEditor({
                 type="button"
                 className="blocks__media-action"
                 onClick={() => onChange(removeBlock(blocks, block.id))}
-                aria-label="삭제"
+                aria-label={t('remove')}
               >
                 <Close />
               </button>

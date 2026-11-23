@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { WebLink } from '@/shared/ui';
 
 /**
@@ -13,12 +15,13 @@ import { WebLink } from '@/shared/ui';
  * 앱 업데이트에 또 묶인다.
  */
 export function NotificationBell({ unreadCount }: { unreadCount: number }) {
+  const t = useTranslations('community.list');
   return (
     <WebLink
       className="board-header__action"
       href="/notifications"
       aria-label={
-        unreadCount > 0 ? `알림 ${unreadCount}건 안 읽음` : '알림'
+        unreadCount > 0 ? t('bellUnread', { count: unreadCount }) : t('bell')
       }
     >
       <BellIcon />

@@ -1,13 +1,6 @@
 import { formatDate } from './formatDate';
 
-/**
- * 번역 함수 모양. next-intl 의 `t` 를 그대로 넘긴다 — 이 파일이 `next-intl` 을
- * import 하지 않게(순수 함수로 남게) 필요한 부분만 적었다.
- */
-export type Translate = (
-  key: string,
-  values?: Record<string, string | number>,
-) => string;
+import type { Translate } from './timeAgo';
 
 /**
  * 로케일을 따르는 상대 시간 — `timeAgo` 와 **분기 경계가 같다**(1분·60분·24시간·7일).

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { loadMoreActivity } from '../api/loadMoreActivity';
@@ -18,6 +19,7 @@ export function LoadMoreActivity({
   tab: MyActivityTab;
   cursor: number;
 }) {
+  const t = useTranslations('myActivity');
   const [pages, setPages] = useState<ReactNode[]>([]);
   const [next, setNext] = useState<number | null>(cursor);
   const [pending, setPending] = useState(false);
@@ -81,10 +83,10 @@ export function LoadMoreActivity({
                 void load();
               }}
             >
-              다시 시도
+              {t('retry')}
             </button>
           ) : (
-            <span className="post-more__loading">불러오는 중…</span>
+            <span className="post-more__loading">{t('loading')}</span>
           )}
         </li>
       )}

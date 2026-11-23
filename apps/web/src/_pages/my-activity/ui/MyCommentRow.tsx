@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { MyComment } from 'warding-api';
 import { BoardBadge } from 'warding-ui';
@@ -14,7 +15,8 @@ import { timeAgo } from '@/shared/lib';
  * 이동 대상이다(Dart 주석과 같은 전제). 상세가 이미 웹이라 브리지를 거치지
  * 않고 `Link` 로 간다.
  */
-export function MyCommentRow({ comment }: { comment: MyComment }) {
+export async function MyCommentRow({ comment }: { comment: MyComment }) {
+  const t = await getTranslations();
   return (
     <li className="activity-comment">
       <Link className="activity-comment__link" href={`/community/post/${comment.postId}`}>
@@ -22,7 +24,7 @@ export function MyCommentRow({ comment }: { comment: MyComment }) {
           <BoardBadge
             boardTeamId={comment.boardTeamId}
             boardTeamCode={comment.boardTeamCode}
-            allLabel="전체"
+            allLabel={t('community.allBoard')}
           />
           {/* flex 안의 텍스트 노드에는 `ellipsis` 가 안 걸린다 — span 으로
               감싸야 한다(커뮤니티 카드에서 같은 함정을 겪었다). */}
@@ -33,7 +35,10 @@ export function MyCommentRow({ comment }: { comment: MyComment }) {
 
         {/* Dart `myCommunityCommentMeta` 와 같은 조합이다. */}
         <p className="activity-comment__meta">
-          {timeAgo(comment.createdAt)} · 추천 {comment.likeCount}
+          {t('myActivity.commentMeta', {
+            timeAgo: timeAgo(comment.createdAt, undefined, t),
+            likeCount: comment.likeCount,
+          })}
         </p>
       </Link>
     </li>

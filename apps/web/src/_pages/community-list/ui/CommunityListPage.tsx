@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchCommunityUnreadCount, fetchPosts } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -25,6 +26,7 @@ import { NotificationBell } from './NotificationBell';
  * 로그인 벽으로 덮지 않는다 — 쓰기만 네이티브 쪽에서 막힌다.
  */
 export async function CommunityListPage() {
+  const t = await getTranslations('community');
   const token = await readAuthToken();
 
   // 목록은 상세보다 자주 바뀐다(새 글이 위로 쌓인다). 로그인 상태에서는
@@ -48,22 +50,22 @@ export async function CommunityListPage() {
     const { kind } = result.failure;
     const message =
       kind === 'network'
-        ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-        : '글 목록을 불러오지 못했습니다.';
+        ? t('list.networkError')
+        : t('list.loadFailed');
     return <main className="post-error">{message}</main>;
   }
 
   const { posts, nextCursor } = result.value;
 
   if (posts.length === 0) {
-    return <main className="post-error">아직 글이 없습니다.</main>;
+    return <main className="post-error">{t('list.empty')}</main>;
   }
 
   return (
     <main>
       {/* 네이티브 커뮤니티 화면(`_Header`)과 같은 구성 — 제목 + 검색 + 알림. */}
       <header className="board-header">
-        <h1 className="board-header__title">커뮤니티</h1>
+        <h1 className="board-header__title">{t('title')}</h1>
 
         <div className="board-header__actions">
           <WebLink className="board-header__action" href="/community/search">
@@ -90,7 +92,7 @@ export async function CommunityListPage() {
           (네이티브는 남은 초를 버튼에 띄운다). */}
       <WebLink className="write-fab" href="/community/write">
         <PencilIcon />
-        글쓰기
+        {t('write')}
       </WebLink>
     </main>
   );
