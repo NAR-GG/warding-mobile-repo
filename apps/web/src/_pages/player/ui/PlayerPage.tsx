@@ -7,17 +7,17 @@ import {
 
 import { readAuthToken } from '@/shared/auth/index.server';
 
-import { HeroCard, NextMatchCard, StatsRow } from './HeroCards';
 import { PlayerHeader } from './PlayerHeader';
+import { PlayerStage } from './PlayerStage';
 import { PlayerTabs } from './PlayerTabs';
 import { SoloPanel } from './SoloPanel';
 import { WorldsPanel } from './WorldsPanel';
 
 /**
- * 선수 페이지 — 열일곱 번째 웹뷰 전환 화면. **읽기 전용 1단계다.**
+ * 선수 페이지 — 열일곱 번째 웹뷰 전환 화면.
  *
- * 구독 시트·응원·경기 알림·실시간 5초 폴링은 아직 없다(쓰기와 갱신은 다음
- * 단계). 그래서 솔랭 중이어도 경과 시간이 흐르지 않는다 — 렌더 시점 값이다.
+ * 서버는 세 응답을 SSR 로 그리고, 구독 시트·응원·경기 알림·5초 실시간 갱신은
+ * 클라이언트 경계 `PlayerStage` 가 맡는다(탭 패널은 서버가 그린 채 그대로 둔다).
  *
  * **비회원 조회가 열려 있다**(실측 2026-11-23, HTTP 200). 토큰이 있으면
  * `subscribed`·`cheerMine` 이 채워지므로 캐시하지 않고, 없으면 짧게 캐시한다.
@@ -52,25 +52,19 @@ export async function PlayerPage({ playerId }: { playerId: number }) {
   const s = solo.ok ? solo.value : null;
 
   return (
-    <>
-      <PlayerHeader title={d.playerName} subscribed={d.subscribed} />
-      <div className="pl-body">
-        <HeroCard detail={d} host={API_HOST} now={now} />
-        {d.nextMatch !== null ? <NextMatchCard match={d.nextMatch} host={API_HOST} now={now} /> : null}
-        <StatsRow stats={d.stats} />
-        <PlayerTabs
-          worlds={
-            <WorldsPanel
-              detail={d}
-              worlds={w}
-              soloGames={(s?.games ?? []).map((g) => ({ championName: g.championName, endedAt: g.endedAt }))}
-              host={API_HOST}
-              now={now}
-            />
-          }
-          solo={<SoloPanel detail={d} solo={s} host={API_HOST} now={now} />}
-        />
-      </div>
-    </>
+    <PlayerStage initial={d} initialNow={now} host={API_HOST} loggedIn={token !== null}>
+      <PlayerTabs
+        worlds={
+          <WorldsPanel
+            detail={d}
+            worlds={w}
+            soloGames={(s?.games ?? []).map((g) => ({ championName: g.championName, endedAt: g.endedAt }))}
+            host={API_HOST}
+            now={now}
+          />
+        }
+        solo={<SoloPanel detail={d} solo={s} host={API_HOST} now={now} />}
+      />
+    </PlayerStage>
   );
 }

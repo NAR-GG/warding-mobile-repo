@@ -141,8 +141,9 @@ export function WorldsPanel({
         <>
           <SectionTitle title="솔랭 vs 월즈 챔피언" />
           <ChampionSection
-            bySolo={sortChampions(champions, 'solo').map(championRow)}
-            byWorlds={sortChampions(champions, 'worlds').map(championRow)}
+            solo={<div className="pl-champ-list">{sortChampions(champions, 'solo').map(championRow)}</div>}
+            worlds={<div className="pl-champ-list">{sortChampions(champions, 'worlds').map(championRow)}</div>}
+            total={champions.length}
             labels={{
               sortSolo: '솔랭순',
               sortWorlds: '월즈순',

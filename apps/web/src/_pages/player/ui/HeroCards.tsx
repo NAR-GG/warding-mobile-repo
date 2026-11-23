@@ -5,6 +5,10 @@ import type {
 } from 'warding-api';
 
 import {
+  formatElapsed,
+  liveSeconds,
+} from '../lib/live';
+import {
   agoLabel,
   bestOfLabel,
   daysUntil,
@@ -19,20 +23,28 @@ import {
 } from '../lib/format';
 import { ChampionIcon, Kda, TeamLogo } from './parts';
 
+/** 응원 줄이 쓰는 값과 핸들러. 상태는 `PlayerStage` 가 쥔다. */
+export type CheerBar = {
+  total: number;
+  mine: number;
+  onTap: () => void;
+};
+
 /**
- * 솔랭 중이면 큰 카드, 쉬면 프로필 줄 + 마지막 솔랭(Dart `_RestingCard` 와
- * `SoloHeroCard`). **지금 솔랭 중인 카드는 정적이다** — 경과 시간이 흐르지도,
- * 응원 버튼도 없다. 그 둘은 실시간 갱신·쓰기와 함께 붙는다(지금은 렌더 시점의
- * 값을 그대로 보여 준다).
+ * 솔랭 중이면 큰 카드 + 응원 줄, 쉬면 프로필 줄 + 마지막 솔랭(Dart
+ * `_RestingCard` 와 `SoloHeroCard`·`SoloCheerCard`). 경과 시간은 `now` 로 계산하므로
+ * 부르는 쪽이 매초 `now` 를 갱신한다.
  */
 export function HeroCard({
   detail,
   host,
   now,
+  cheer,
 }: {
   detail: PlayerDetail;
   host: string;
   now: Date;
+  cheer?: CheerBar | undefined;
 }) {
   const role = detail.role === '' ? null : detail.role.toUpperCase();
   const photo = resolveImageUrl(detail.playerImageUrl, host);
@@ -55,12 +67,13 @@ export function HeroCard({
         {live ? (
           <div className="pl-hero__live">
             <span className="pl-live-dot" aria-hidden="true" />
-            <span className="pl-hero__live-title">솔로 랭크 · 진행 중</span>
-            <p className="pl-hero__line">
-              {live.championName} 플레이 중
-              {live.startedAt !== null ? ` · ${agoLabel(live.startedAt, now)} 시작` : ''}
+            <span className="pl-hero__live-title">{live.championName} 플레이 중</span>
+            <p className="pl-hero__clock">
+              <span className="pl-hero__time">
+                {formatElapsed(liveSeconds(live.startedAt, 0, now))}
+              </span>
+              <span className="pl-hero__progress">진행 중</span>
             </p>
-            <p className="pl-hero__cheer">응원 {formatCount(live.cheerTotal)}</p>
           </div>
         ) : last ? (
           <div className="pl-hero__last">
@@ -80,22 +93,43 @@ export function HeroCard({
           </div>
         ) : null}
       </div>
+      {live && cheer ? (
+        <div className="pl-cheer">
+          <div className="pl-cheer__nums">
+            <span className="pl-cheer__label">이 판 응원</span>
+            <strong className="pl-cheer__total" data-testid="cheer-total">
+              {formatCount(cheer.total)}
+            </strong>
+            <span className="pl-cheer__mine">+{formatCount(cheer.mine)}</span>
+          </div>
+          <button
+            type="button"
+            className="pl-cheer__btn"
+            aria-label={`${detail.playerName} 응원하기`}
+            onClick={cheer.onTap}
+          >
+            응원하기
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }
 
-/**
- * 다음 경기 카드. **'경기 알림' 버튼은 아직 없다** — 알림 설정은 로그인과
- * 구독 저장이 필요한 쓰기라 실시간·구독과 함께 붙는다.
- */
+/** 경기 알림 버튼 상태. 눌렀을 때의 흐름(로그인·시트)은 `PlayerStage` 가 맡는다. */
+export type MatchAlarmButton = { on: boolean; onTap: () => void };
+
+/** 다음 경기 카드. 하단 줄 오른쪽에 경기 알림 버튼이 붙는다(Dart `playerMatchAlarm`). */
 export function NextMatchCard({
   match,
   host,
   now,
+  alarm,
 }: {
   match: PlayerNextMatch;
   host: string;
   now: Date;
+  alarm?: MatchAlarmButton | undefined;
 }) {
   const at = match.scheduledAt;
   const days = at === null ? null : daysUntil(at, now);
@@ -132,10 +166,27 @@ export function NextMatchCard({
         </div>
         {team(match.opponent)}
       </div>
-      {stake !== null ? (
+      {stake !== null || alarm ? (
         <div className="pl-nm__foot">
-          {stake.head}
-          <strong>{stake.bold}</strong>
+          <span className="pl-nm__stake">
+            {stake !== null ? (
+              <>
+                {stake.head}
+                <strong>{stake.bold}</strong>
+              </>
+            ) : null}
+          </span>
+          {alarm ? (
+            <button
+              type="button"
+              className={`pl-nm__alarm${alarm.on ? ' pl-nm__alarm--on' : ''}`}
+              aria-pressed={alarm.on}
+              onClick={alarm.onTap}
+            >
+              <span aria-hidden="true">{alarm.on ? '🔔' : '🔕'}</span>
+              {alarm.on ? '알림 켜짐' : '경기 알림'}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </section>

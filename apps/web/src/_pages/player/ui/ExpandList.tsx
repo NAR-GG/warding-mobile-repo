@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 
 /**
@@ -27,7 +27,9 @@ export function ExpandList({
   const canExpand = !open && items.length > preview;
   return (
     <>
-      {shown}
+      {shown.map((row, i) => (
+        <Fragment key={i}>{row}</Fragment>
+      ))}
       {canExpand ? (
         <button
           type="button"

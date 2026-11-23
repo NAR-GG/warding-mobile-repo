@@ -7,27 +7,33 @@ import { goBack } from '@/shared/bridge';
 /**
  * 선수 페이지 헤더 — 제목은 뒤로가기 옆(Dart `centerTitle: false`).
  *
- * **구독 벨은 지금 상태 표시일 뿐이다.** 눌러서 구독하는 시트는 아직 웹에 없어
- * 버튼이 아니라 아이콘으로 둔다(눌러도 아무 일도 없는 버튼을 두지 않는다).
+ * 구독 벨은 `onBell` 이 있을 때만 버튼이다(누르면 구독 시트). 없으면(404·오류
+ * 화면) 벨 자체를 그리지 않는다.
  */
 export function PlayerHeader({
   title,
   subscribed,
+  onBell,
+  onBack = goBack,
 }: {
   title: string;
   subscribed?: boolean;
+  onBell?: () => void;
+  /** 기본은 바로 뒤로가기. 쌓인 응원을 먼저 보내야 하는 화면이 바꾼다. */
+  onBack?: () => void;
 }) {
   return (
     <DetailHeader
       title={title}
       align="start"
-      onBack={goBack}
+      onBack={onBack}
       trailing={
         subscribed === undefined ? undefined : (
-          <span
+          <button
+            type="button"
             className={`pl-bell${subscribed ? ' pl-bell--on' : ''}`}
-            role="img"
-            aria-label={subscribed ? `${title} 구독 중` : `${title} 구독 안 함`}
+            aria-label={subscribed ? `${title} 구독 해제` : `${title} 구독`}
+            onClick={onBell}
           >
             <svg viewBox="0 0 24 24" fill={subscribed ? 'currentColor' : 'none'} aria-hidden="true">
               <path
@@ -38,7 +44,7 @@ export function PlayerHeader({
                 strokeLinejoin="round"
               />
             </svg>
-          </span>
+          </button>
         )
       }
     />

@@ -9,7 +9,18 @@
 // 그때 `fetchPostDetail` 이 같이 끌려가지 않게 미리 갈라 둔다.
 
 export {
+  fetchMatchSubscriptionStatus,
+  fetchSubscribedMatchIds,
+  subscribeMatch,
+  unsubscribeMatch,
+  updateMatchAlarms,
+} from './match-alarm/index.server';
+export {
   fetchPlayerDetail,
+  sendPlayerCheer,
+  subscribePlayer,
+  unsubscribePlayer,
+  updatePlayerAlarm,
   fetchPlayerSoloRank,
   fetchPlayerWorlds,
   fetchPlayerWorldsReviews,

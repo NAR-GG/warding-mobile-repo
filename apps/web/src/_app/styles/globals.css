@@ -2610,6 +2610,11 @@ body {
 
 /* 헤더 구독 벨(상태 표시) */
 .pl-bell {
+  /* 버튼이라 기본 테두리·패딩을 지운다(전역 리셋이 폼 요소를 제외한다). */
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   display: inline-flex;
   width: calc(24 * var(--scale));
   height: calc(24 * var(--scale));
@@ -3335,4 +3340,297 @@ body {
   .pl-skel {
     animation: none;
   }
+}
+
+/* ── 선수 페이지 2단계: 실시간·응원·알림·시트 ───────────────── */
+
+.pl-hero__clock {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(8 * var(--scale));
+  margin: 0;
+}
+
+.pl-hero__time {
+  color: var(--color-nar-text);
+  font-size: calc(30 * var(--scale));
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-hero__progress {
+  padding-bottom: calc(3 * var(--scale));
+  color: var(--color-nar-text2);
+  font-size: calc(13 * var(--scale));
+}
+
+/* 응원 줄 — Dart `SoloCheerCard` 하단 74. */
+.pl-cheer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(74 * var(--scale));
+  padding: 0 calc(12 * var(--scale)) 0 calc(15 * var(--scale));
+  border-top: 1px solid var(--color-nar-dark500);
+  background: var(--color-nar-bg-tertiary);
+}
+
+.pl-hero--live {
+  min-height: calc(270 * var(--scale));
+  padding-bottom: calc(74 * var(--scale));
+}
+
+.pl-cheer__nums {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--scale));
+}
+
+.pl-cheer__label {
+  color: var(--color-nar-text2);
+  font-size: calc(12 * var(--scale));
+}
+
+.pl-cheer__total {
+  color: var(--color-nar-text);
+  font-size: calc(20 * var(--scale));
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-cheer__mine {
+  color: var(--color-nar-guide-accent);
+  font-size: calc(12 * var(--scale));
+  font-weight: 600;
+}
+
+.pl-cheer__btn {
+  height: calc(44 * var(--scale));
+  padding: 0 calc(18 * var(--scale));
+  border: 0;
+  border-radius: calc(10 * var(--scale));
+  background: var(--gradient-nar-bg);
+  color: var(--color-nar-text);
+  font-size: calc(15 * var(--scale));
+  font-weight: 700;
+  /* 연타가 확대·선택으로 번지지 않게 한다. */
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.pl-cheer__btn:active {
+  transform: scale(0.93);
+}
+
+/* 다음 경기 하단 — 판돈 문구 + 경기 알림 버튼. */
+.pl-nm__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--scale));
+  text-align: left;
+}
+
+.pl-nm__stake {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-nm__alarm {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(4 * var(--scale));
+  height: calc(34 * var(--scale));
+  padding: 0 calc(12 * var(--scale));
+  border: 0;
+  border-radius: calc(9 * var(--scale));
+  background: var(--gradient-nar-bg);
+  color: var(--color-nar-text);
+  font-size: calc(13 * var(--scale));
+  font-weight: 700;
+}
+
+.pl-nm__alarm--on {
+  border: 1px solid var(--color-nar-line2);
+  background: var(--color-nar-dark500);
+}
+
+/* 바닥 시트 — 선수 구독·경기 알림 공용. */
+.pl-sheet {
+  box-sizing: border-box;
+  /* `<dialog>` 기본 가운데 배치를 바닥 붙임으로 바꾼다. */
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 90vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(20 * var(--scale)) calc(20 * var(--scale)) 0 0;
+  background: var(--color-nar-dark600);
+  color: var(--color-nar-text);
+}
+
+.pl-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.pl-sheet__body {
+  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(28 * var(--scale));
+}
+
+.pl-sub__head {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--scale));
+}
+
+.pl-sub__avatar {
+  width: calc(56 * var(--scale));
+  height: calc(56 * var(--scale));
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pl-sub__who {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--scale));
+  min-width: 0;
+}
+
+.pl-sub__name {
+  font-size: calc(22 * var(--scale));
+  line-height: 1.1;
+}
+
+.pl-sub__sub {
+  color: var(--color-nar-text2);
+  font-size: calc(13 * var(--scale));
+}
+
+.pl-sub__toggles {
+  margin-top: calc(18 * var(--scale));
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+}
+
+.pl-sub__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--scale));
+  padding: calc(14 * var(--scale));
+  font-size: calc(14 * var(--scale));
+}
+
+.pl-sub__row + .pl-sub__row {
+  border-top: 1px solid var(--color-nar-line);
+}
+
+.pl-sub__cta {
+  width: 100%;
+  height: calc(50 * var(--scale));
+  margin-top: calc(16 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: calc(12 * var(--scale));
+  background: transparent;
+  color: var(--color-nar-text);
+  font-size: calc(15 * var(--scale));
+  font-weight: 700;
+}
+
+.pl-sub__cta--filled {
+  border: 0;
+  background: var(--gradient-nar-bg);
+}
+
+.pl-sub__cta:disabled {
+  opacity: 0.4;
+}
+
+.pl-sub__hint {
+  margin: calc(10 * var(--scale)) 0 0;
+  color: var(--color-nar-dark200);
+  font-size: calc(12 * var(--scale));
+  text-align: center;
+}
+
+.pl-ma__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.pl-ma__title {
+  display: block;
+  font-size: calc(18 * var(--scale));
+}
+
+.pl-ma__teams {
+  color: var(--color-nar-text2);
+  font-size: calc(13 * var(--scale));
+}
+
+.pl-ma__close {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text2);
+  font-size: calc(18 * var(--scale));
+}
+
+.pl-ma__detail {
+  margin: 0 calc(10 * var(--scale)) calc(10 * var(--scale));
+  padding: calc(4 * var(--scale)) calc(8 * var(--scale));
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-dark500);
+}
+
+.pl-ma__kind {
+  padding: calc(10 * var(--scale)) calc(6 * var(--scale));
+}
+
+.pl-ma__off {
+  display: block;
+  margin: calc(14 * var(--scale)) auto 0;
+  padding: calc(6 * var(--scale));
+  border: 0;
+  background: none;
+  color: var(--color-nar-text2);
+  font-size: calc(13 * var(--scale));
+  text-decoration: underline;
+}
+
+.pl-toast {
+  position: fixed;
+  right: calc(20 * var(--scale));
+  bottom: calc(32 * var(--scale));
+  left: calc(20 * var(--scale));
+  z-index: 10;
+  margin: 0;
+  padding: calc(12 * var(--scale)) calc(16 * var(--scale));
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-dark500);
+  color: var(--color-nar-text);
+  font-size: calc(13 * var(--scale));
+  text-align: center;
+}
+
+/* 응원 줄이 선수 사진을 가리지 않게 사진을 줄 위로 올린다. */
+.pl-hero--live .pl-hero__photo {
+  bottom: calc(74 * var(--scale));
+}
+
+/* 챔피언 표 — 처음에는 5행만 보인다(`CHAMPION_PREVIEW`). 헤더는 목록 밖에 있다. */
+.pl-champs:not(.pl-champs--open) > div:not([hidden]) > .pl-champ-list > .pl-champ-row:nth-child(n + 6) {
+  display: none;
 }

@@ -58,6 +58,9 @@ export type {
   UploadSignature,
 } from './community';
 
+export { toMatchAlarmBody, toMatchIds, toMatchSubscriptionStatus } from './match-alarm';
+export type { MatchAlarmFlags, MatchSubscriptionStatus } from './match-alarm';
+
 export {
   toPlayerDetail,
   toPlayerReview,
