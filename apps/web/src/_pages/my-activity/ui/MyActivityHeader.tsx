@@ -29,19 +29,22 @@ export function MyActivityHeader() {
     <>
       <DetailHeader title={t('title')} onBack={goBack} />
 
-      <nav className="activity-tabs">
+      <nav className="nartabs">
         {MY_ACTIVITY_TABS.map((tab) => {
           const on = pathname === `/my-activity/${tab}`;
           return (
             <Link
               key={tab}
               href={`/my-activity/${tab}`}
-              className={on ? 'activity-tab activity-tab--on' : 'activity-tab'}
+              className={on ? 'nartab nartab--on' : 'nartab'}
               aria-current={on ? 'page' : undefined}
               // 같은 탭을 다시 눌러 되받아오지 않게 막는다.
               {...(on ? { 'aria-disabled': true, tabIndex: -1 } : {})}
             >
-              {t(`tabs.${tab}`)}
+              <span className="nartab__in">
+                <span className="nartab__label">{t(`tabs.${tab}`)}</span>
+                <span className="nartab__bar" aria-hidden />
+              </span>
             </Link>
           );
         })}

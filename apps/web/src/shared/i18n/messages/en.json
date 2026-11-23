@@ -649,7 +649,9 @@
       "like": "Like",
       "likeCount": "Like {count}",
       "commentCount": "Comments {count}",
-      "scrap": "Save"
+      "scrap": "Save",
+      "boardAll": "All board",
+      "boardTeam": "{team} board"
     },
     "poll": {
       "voteFailed": "투표하지 못했어요. 잠시 후 다시 시도해 주세요",
@@ -706,7 +708,10 @@
     "submitFailed": "Couldn't post.",
     "moveUp": "위로",
     "moveDown": "아래로",
-    "remove": "Delete"
+    "remove": "Delete",
+    "rulesSeeAll": "Read the full community rules",
+    "attachPhoto": "Photo",
+    "photoCountShort": "{count}/{max}"
   },
   "myActivity": {
     "title": "My Activity",
