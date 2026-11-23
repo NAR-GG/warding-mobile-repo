@@ -50,33 +50,6 @@ export function formatElapsed(seconds: number): string {
 /** 폴링 주기(Dart `Timer.periodic(5s)`). */
 export const LIVE_POLL_MS = 5000;
 
-export type MatchAlarmDraft = {
-  setStart: boolean;
-  setEnd: boolean;
-  liveEvent: boolean;
-  kill: boolean;
-  baron: boolean;
-  dragon: boolean;
-  tower: boolean;
-  inhibitor: boolean;
-};
-
-/** 처음 구독할 때의 초깃값은 전부 켜짐이다(Dart `?? true`). */
-export const DEFAULT_MATCH_ALARM: MatchAlarmDraft = {
-  setStart: true,
-  setEnd: true,
-  liveEvent: true,
-  kill: true,
-  baron: true,
-  dragon: true,
-  tower: true,
-  inhibitor: true,
-};
-
-/** 3종이 모두 꺼져 있으면 구독이 의미 없어 확인 버튼을 막는다(Dart `onPressed: null`). */
-export const canConfirmMatchAlarm = (d: MatchAlarmDraft): boolean =>
-  d.setStart || d.setEnd || d.liveEvent;
-
 /**
  * 선수 구독 시트에서 구독 직후 알림을 서버 기본값(시작 켜짐·종료 꺼짐)과
  * 맞춰야 하는가. 다를 때만 PUT 을 더 보낸다(Dart `setSubscribed`).

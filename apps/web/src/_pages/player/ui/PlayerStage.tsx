@@ -4,13 +4,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { PlayerDetail } from 'warding-api';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
+import { useMatchAlarm } from '@/widgets/match-alarm';
 
 import {
-  matchAlarmOnAction,
-  matchAlarmStatusAction,
   refreshDetailAction,
-  removeMatchAlarmAction,
-  saveMatchAlarmAction,
   sendCheerAction,
   setPlayerAlarmsAction,
   setSubscribedAction,
@@ -18,14 +15,11 @@ import {
 import {
   CHEER_DEBOUNCE_MS,
   CHEER_MAX_WAIT_MS,
-  DEFAULT_MATCH_ALARM,
   LIVE_POLL_MS,
-  type MatchAlarmDraft,
   mergeCheer,
   nextCheerBatch,
 } from '../lib/live';
 import { HeroCard, NextMatchCard, StatsRow } from './HeroCards';
-import { MatchAlarmSheet, type MatchAlarmDecision } from './MatchAlarmSheet';
 import { PlayerHeader } from './PlayerHeader';
 import { SubscribeSheet } from './SubscribeSheet';
 
@@ -73,10 +67,6 @@ export function PlayerStage({
     mine: initial.live?.cheerMine ?? 0,
   });
   const [subOpen, setSubOpen] = useState(false);
-  const [matchAlarmOn, setMatchAlarmOn] = useState(false);
-  const [alarmSheet, setAlarmSheet] = useState<{ key: number; initial: MatchAlarmDraft } | null>(
-    null,
-  );
   const [toast, setToast] = useState<string | null>(null);
 
   const cheerRef = useRef(cheer);
@@ -92,7 +82,6 @@ export function PlayerStage({
   const queue = useRef<Promise<void>>(Promise.resolve());
   const detailRef = useRef(detail);
   const inflight = useRef<Promise<void> | null>(null);
-  const sheetSeq = useRef(0);
 
   const login = useCallback(() => requestNavigate('login'), []);
 
@@ -314,70 +303,16 @@ export function PlayerStage({
 
   // ── 경기 알림 ───────────────────────────────────────────
 
-  const matchId = detail.nextMatch?.matchId ?? '';
-  useEffect(() => {
-    // 로그인했을 때만 읽는다. 조회 실패는 미구독으로 둔다(Dart `_loadMatchAlarm`).
-    if (!loggedIn || matchId === '') return;
-    let alive = true;
-    void matchAlarmOnAction(matchId).then((on) => {
-      if (alive && on !== null) setMatchAlarmOn(on);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [loggedIn, matchId]);
-
-  async function onMatchAlarm() {
-    if (!loggedIn) {
-      login();
-      return;
-    }
-    let initialDraft: MatchAlarmDraft = DEFAULT_MATCH_ALARM;
-    if (matchAlarmOn) {
-      // 현재 설정을 못 읽어도 끄기는 할 수 있어야 한다 — 기본값으로 연다.
-      const st = await matchAlarmStatusAction(matchId);
-      if (st !== null) initialDraft = st;
-    }
-    sheetSeq.current += 1;
-    setAlarmSheet({ key: sheetSeq.current, initial: initialDraft });
-  }
-
-  async function onDecide(d: MatchAlarmDecision) {
-    setAlarmSheet(null);
-    if (d.kind === 'off') {
-      const r = await removeMatchAlarmAction(matchId);
-      if (r.kind === 'ok') {
-        setMatchAlarmOn(false);
-        showToast('경기 알림이 해제되었어요');
-      } else {
-        if (r.kind === 'unauthorized') login();
-        showToast('알림 해제에 실패했어요. 다시 시도해주세요');
-      }
-      return;
-    }
-    const wasOn = matchAlarmOn;
-    const r = await saveMatchAlarmAction(matchId, wasOn, d.draft);
-    if (r.kind === 'unauthorized') {
-      login();
-      return;
-    }
-    if (wasOn) {
-      // 수정이 실패해도 알림은 여전히 켜져 있다.
-      showToast(
-        r.kind === 'ok'
-          ? '경기 알림 설정을 바꿨어요'
-          : '알림 설정 변경에 실패했어요. 다시 시도해주세요',
-      );
-    } else if (r.kind === 'ok') {
-      setMatchAlarmOn(true);
-      showToast('경기 알림이 등록되었어요');
-    } else {
-      showToast('알림 등록에 실패했어요. 다시 시도해주세요');
-    }
-  }
-
   const next = detail.nextMatch;
   const label = (t: { teamCode: string; teamName: string }) => (t.teamCode !== '' ? t.teamCode : t.teamName);
+  const matchAlarm = useMatchAlarm({
+    matchId: next?.matchId ?? '',
+    loggedIn,
+    homeName: next !== null ? label(next.team) : '',
+    awayName: next !== null ? label(next.opponent) : '',
+    onLogin: login,
+    onToast: showToast,
+  });
 
   return (
     <>
@@ -399,7 +334,7 @@ export function PlayerStage({
             match={next}
             host={host}
             now={now}
-            alarm={{ on: matchAlarmOn, onTap: () => void onMatchAlarm() }}
+            alarm={{ on: matchAlarm.on, onTap: matchAlarm.onTap }}
           />
         ) : null}
         <StatsRow stats={detail.stats} />
@@ -414,18 +349,7 @@ export function PlayerStage({
         onToggleSubscribe={onToggleSubscribe}
         onAlarms={onAlarms}
       />
-      {alarmSheet !== null && next !== null ? (
-        <MatchAlarmSheet
-          key={alarmSheet.key}
-          open
-          initial={alarmSheet.initial}
-          subscribed={matchAlarmOn}
-          homeName={label(next.team)}
-          awayName={label(next.opponent)}
-          onClose={() => setAlarmSheet(null)}
-          onDecide={(d) => void onDecide(d)}
-        />
-      ) : null}
+      {matchAlarm.sheet}
       {toast !== null ? (
         <p className="pl-toast" role="status">
           {toast}

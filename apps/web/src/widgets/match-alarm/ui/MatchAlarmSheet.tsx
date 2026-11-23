@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { type MatchAlarmDraft, canConfirmMatchAlarm } from '../lib/live';
+import { type MatchAlarmDraft, canConfirmMatchAlarm } from '../model/draft';
 import { Sheet } from '@/shared/ui';
 import { Switch } from '@/shared/ui';
 
