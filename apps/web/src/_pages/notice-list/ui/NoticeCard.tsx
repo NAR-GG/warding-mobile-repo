@@ -24,7 +24,14 @@ export async function NoticeCard({ notice }: { notice: Notice }) {
   return (
     <li className={notice.pinned ? 'notice-card notice-card--pinned' : 'notice-card'}>
       <Link className="notice-card__inner" href={`/notice/${notice.id}`}>
-        {notice.pinned ? <span className="notice-card__pin">{t('pinned')}</span> : null}
+        {notice.pinned ? (
+          <span className="notice-card__pin">
+            {/* 📌 이모지는 컬러 글리프라 `background-clip: text` 가 먹지 않는다 — 네이티브 `ShaderMask` 가
+                글리프 모양에 그라데이션을 입히는 것과 같게 마스크 아이콘으로 그린다. */}
+            <i className="notice-card__pin-icon" aria-hidden="true" />
+            {t('pinned').replace(/^📌\s*/u, '')}
+          </span>
+        ) : null}
 
         <h2 className="notice-card__title">{notice.title}</h2>
 

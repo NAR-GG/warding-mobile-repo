@@ -57,7 +57,19 @@ function PickTile({ url, player }: { url: string | null; player: string }) {
     <li className="md-pt">
       {url ? <img src={url} alt="" loading="lazy" /> : null}
       <span className="md-pt__shade" aria-hidden="true" />
-      <span className="md-pt__name">{player}</span>
+      <span className="md-pt__name">
+        {/* 네이티브는 폭 60 에서 'GEN Kiin' 이 항상 두 줄로 꺾인다(폰트가 더 넓다). 웹은 짧은 이름이 한 줄에
+            들어가 어긋나므로 첫 공백에서 명시적으로 꺾는다. */}
+        {player.includes(' ') ? (
+          <>
+            {player.slice(0, player.indexOf(' '))}
+            <br />
+            {player.slice(player.indexOf(' ') + 1)}
+          </>
+        ) : (
+          player
+        )}
+      </span>
     </li>
   );
 }
