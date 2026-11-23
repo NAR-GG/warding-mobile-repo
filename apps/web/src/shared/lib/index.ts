@@ -16,6 +16,8 @@ export {
 
 export { championSplashUrl, championToEn } from './champion';
 
+export { resolveImageUrl } from './imageUrl';
+
 export { resizeImage } from './resizeImage';
 export type { ResizeResult } from './resizeImage';
 

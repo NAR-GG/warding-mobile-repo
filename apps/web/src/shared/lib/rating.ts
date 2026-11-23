@@ -18,7 +18,7 @@ export function sideFromTeamSide(teamSide: string): 'blue' | 'red' {
  * **모르는 값은 원본을 그대로 돌려준다** — 빈칸으로 만들면 새 포지션이
  * 생겼을 때 화면에서 사라진다.
  *
- * 웹에 번역 리소스가 없어 한국어로 고정한다(Dart 는 `appStrings` 를 탄다).
+ * 웹에 번역 리소스가 없어 한국어로 고정한다(Dart 는 `appStrings` 를 탄다 — `laneSupport` 는 `서폿`).
  */
 export function positionFromRole(role: string): string {
   switch (role.toUpperCase()) {
@@ -35,7 +35,7 @@ export function positionFromRole(role: string): string {
       return '원딜';
     case 'SUPPORT':
     case 'UTILITY':
-      return '서포터';
+      return '서폿';
     default:
       return role;
   }

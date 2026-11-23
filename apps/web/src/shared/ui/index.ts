@@ -6,3 +6,5 @@
 //
 // 앱 공용 위젯(`packages/ui`)과도 다르다 — 거기는 Flutter `core/ui/` 의 짝이다.
 export { WebLink } from './WebLink';
+export { Sheet } from './Sheet';
+export { Switch } from './Switch';

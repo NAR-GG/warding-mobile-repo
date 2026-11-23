@@ -3634,3 +3634,618 @@ body {
 .pl-champs:not(.pl-champs--open) > div:not([hidden]) > .pl-champ-list > .pl-champ-row:nth-child(n + 6) {
   display: none;
 }
+
+/* ─────────────────────────────────────────────────────────────
+ * 내 선수 · 월즈 솔랭 (`mp-`)
+ * 수치는 Flutter `my_players_screen.dart`·`my_player_tile.dart`·
+ * `worlds_player_sheet.dart` 와 맞춘다(375 기준 × --scale).
+ * ───────────────────────────────────────────────────────────── */
+.mp-title-icon {
+  width: calc(22 * var(--scale));
+  height: calc(22 * var(--scale));
+  object-fit: contain;
+}
+
+/* 탭 — Dart `NarTabBar`(페이지형): 좌우 27.5, 높이 45, 글자 폭만큼 그라데이션 밑줄. */
+.mp-tabs {
+  display: flex;
+  padding: 0 calc(27.5 * var(--scale));
+  margin-bottom: calc(14 * var(--scale));
+  border-bottom: 1px solid var(--color-nar-line2);
+}
+
+.mp-tab {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  height: calc(45 * var(--scale));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-nar-text3);
+  font-size: calc(16 * var(--scale));
+  font-weight: 500;
+}
+
+.mp-tab__label {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(6 * var(--scale));
+  border-bottom: calc(2 * var(--scale)) solid transparent;
+  white-space: nowrap;
+}
+
+.mp-tab--on {
+  color: var(--color-nar-text-tertiary);
+  font-weight: 700;
+}
+
+.mp-tab--on .mp-tab__label {
+  border-image: var(--gradient-nar-bg) 1;
+}
+
+/* 검색줄 */
+.mp-search {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--scale));
+  margin: 0 calc(20 * var(--scale));
+  padding: 0 calc(13 * var(--scale));
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+}
+
+.mp-search__icon {
+  flex: none;
+  width: calc(16 * var(--scale));
+  height: calc(16 * var(--scale));
+  color: var(--color-nar-dark200);
+}
+
+.mp-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: calc(10 * var(--scale)) 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text);
+  font-family: inherit;
+  font-size: calc(14 * var(--scale));
+  line-height: 1.4;
+}
+
+.mp-search__input:focus {
+  outline: none;
+}
+
+.mp-search__input::placeholder {
+  color: var(--color-nar-dark200);
+}
+
+/* 칩 — Dart `NarChip`(토글): 높이 34, 좌우 16, pill. 가로 스크롤. */
+.mp-chips {
+  display: flex;
+  gap: calc(8 * var(--scale));
+  padding: calc(10 * var(--scale)) calc(16 * var(--scale));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mp-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* 월즈는 리그 줄·팀 줄을 위아래 패딩을 줄여 붙인다. */
+.mp-chips--tight {
+  padding: calc(8 * var(--scale)) calc(20 * var(--scale));
+}
+
+.mp-chips--tight + .mp-chips--tight {
+  padding-top: calc(2 * var(--scale));
+  padding-bottom: calc(2 * var(--scale));
+}
+
+.mp-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(6 * var(--scale));
+  height: calc(34 * var(--scale));
+  padding: 0 calc(16 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: 999px;
+  background: var(--color-nar-bg-tertiary);
+  color: var(--color-nar-text2);
+  font-size: calc(14 * var(--scale));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mp-chip--on {
+  border-color: transparent;
+  background: var(--color-nar-chip-selected-bg);
+  color: var(--color-nar-text);
+}
+
+/* 리그 아이콘은 원본 색이 어두워 글자색으로 칠한다(시안). */
+.mp-chip__icon {
+  width: calc(16 * var(--scale));
+  height: calc(16 * var(--scale));
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+
+/* 묶음 */
+.mp-group {
+  display: flex;
+  align-items: baseline;
+  gap: calc(6 * var(--scale));
+  margin: 0;
+  padding: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(8 * var(--scale));
+  color: var(--color-nar-dark200);
+  font-size: calc(13 * var(--scale));
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.mp-group__count {
+  color: var(--color-nar-dark300);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* 한 묶음의 줄들이 한 장의 카드처럼 보이게 한다. */
+.mp-list {
+  margin: 0 calc(20 * var(--scale));
+  padding: 0;
+  overflow: hidden;
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+  list-style: none;
+}
+
+.mp-row {
+  display: flex;
+  align-items: center;
+  padding-right: calc(10 * var(--scale));
+}
+
+.mp-row + .mp-row {
+  border-top: 1px solid var(--color-nar-line);
+}
+
+.mp-row__main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: calc(11 * var(--scale));
+  min-width: 0;
+  padding: calc(11 * var(--scale)) 0 calc(11 * var(--scale)) calc(13 * var(--scale));
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 벨이 없는 줄(내 선수)은 오른쪽 안쪽 여백을 줄 쪽에서 채운다. */
+.mp-row:not(:has(.mp-bell)) {
+  padding-right: calc(13 * var(--scale));
+}
+
+.mp-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--scale));
+  min-width: 0;
+}
+
+.mp-row__line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-row__name {
+  color: var(--color-nar-text-tertiary);
+  font-size: calc(16 * var(--scale));
+  font-weight: 600;
+}
+
+.mp-row__sub {
+  margin-left: calc(7 * var(--scale));
+  color: var(--color-nar-text2);
+  font-size: calc(13 * var(--scale));
+}
+
+/* 오늘 상태 한 줄 */
+.mp-status {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--color-nar-text2);
+  font-size: calc(13 * var(--scale));
+  white-space: nowrap;
+}
+
+.mp-status--live {
+  gap: calc(4 * var(--scale));
+  color: var(--color-nar-solo-text);
+}
+
+.mp-status--win {
+  color: var(--color-score-win);
+}
+
+.mp-status--quiet {
+  color: var(--color-nar-dark200);
+}
+
+.mp-status__dot {
+  flex: none;
+  width: calc(5 * var(--scale));
+  height: calc(5 * var(--scale));
+  border-radius: 50%;
+  background: var(--color-nar-solo-dot);
+}
+
+.mp-status__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-region {
+  flex: none;
+  margin-left: calc(2 * var(--scale));
+  padding: 0 calc(4 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: calc(4 * var(--scale));
+  color: var(--color-nar-text2);
+  font-size: calc(10 * var(--scale));
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* 아바타 */
+.mp-avatar {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+.mp-avatar__face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-nar-line2);
+}
+
+.mp-avatar__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12.5%;
+}
+
+.mp-avatar__initials {
+  color: var(--color-nar-text3);
+  font-size: calc(14 * var(--scale));
+  font-weight: 700;
+}
+
+.mp-avatar__team {
+  position: absolute;
+  right: calc(-3 * var(--scale));
+  bottom: calc(-3 * var(--scale));
+  display: flex;
+}
+
+.mp-badge {
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-nar-dark600);
+  object-fit: contain;
+}
+
+.mp-badge--text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-nar-text2);
+  font-size: calc(7 * var(--scale));
+  font-weight: 700;
+}
+
+/* 구독 벨 — 구독 중이면 보라 체크 벨, 아니면 회색 플러스 벨. */
+.mp-bell {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(36 * var(--scale));
+  height: calc(36 * var(--scale));
+  margin-left: calc(8 * var(--scale));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-nar-dark500);
+  color: var(--color-nar-text2);
+}
+
+.mp-bell--on {
+  background: rgba(112, 72, 232, 0.22);
+  color: var(--color-nar-violet3);
+}
+
+.mp-bell svg {
+  width: calc(18 * var(--scale));
+  height: calc(18 * var(--scale));
+}
+
+/* "N명 더 보기" */
+.mp-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(3 * var(--scale));
+  width: calc(100% - 40 * var(--scale));
+  height: calc(34 * var(--scale));
+  margin: calc(9 * var(--scale)) calc(20 * var(--scale)) 0;
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+  color: var(--color-nar-text2);
+  font-size: calc(14 * var(--scale));
+  font-weight: 600;
+}
+
+.mp-more__chev {
+  width: calc(16 * var(--scale));
+  height: calc(16 * var(--scale));
+}
+
+.mp-more__chev--up {
+  transform: rotate(180deg);
+}
+
+.mp-message {
+  margin: 0;
+  padding: calc(40 * var(--scale)) calc(20 * var(--scale));
+  color: var(--color-nar-text2);
+  font-size: calc(14 * var(--scale));
+  text-align: center;
+}
+
+.mp-bottom {
+  height: calc(24 * var(--scale));
+}
+
+/* 구독 시트 — 틀은 `.pl-sheet`(shared/ui/Sheet) 를 쓴다. */
+.mp-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--scale));
+}
+
+.mp-sheet__who {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--scale));
+  min-width: 0;
+}
+
+.mp-sheet__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(22 * var(--scale));
+  line-height: 1.1;
+}
+
+.mp-sheet__sub {
+  color: var(--color-nar-text2);
+  font-size: calc(13 * var(--scale));
+}
+
+.mp-sheet__hint {
+  margin: calc(10 * var(--scale)) 0 0;
+  color: var(--color-nar-dark200);
+  font-size: calc(12 * var(--scale));
+  text-align: center;
+}
+
+/* 진행 중인 판 배너 */
+.mp-banner {
+  position: relative;
+  height: calc(104 * var(--scale));
+  margin-top: calc(16 * var(--scale));
+  overflow: hidden;
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-solo-hero-bg);
+}
+
+.mp-banner__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+.mp-banner__shade {
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-nar-played-champ-overlay);
+}
+
+.mp-banner__body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(12 * var(--scale)) calc(14 * var(--scale));
+}
+
+.mp-banner__pill {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: calc(6 * var(--scale));
+  height: calc(24 * var(--scale));
+  padding: 0 calc(10 * var(--scale));
+  border: 1px solid var(--color-nar-solo-line);
+  border-radius: calc(12 * var(--scale));
+  background: var(--gradient-nar-solo-tint);
+  color: var(--color-nar-solo-text);
+  font-size: calc(13 * var(--scale));
+  font-weight: 600;
+}
+
+.mp-banner__dot {
+  width: calc(6 * var(--scale));
+  height: calc(6 * var(--scale));
+  border-radius: 50%;
+  background: var(--color-nar-solo-dot);
+}
+
+.mp-banner__row {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--scale));
+  min-width: 0;
+}
+
+.mp-banner__clock {
+  font-size: calc(24 * var(--scale));
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-banner__champ {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(15 * var(--scale));
+  font-weight: 600;
+}
+
+/* 오늘 솔랭 / 오늘 전적 */
+.mp-stats {
+  display: flex;
+  gap: calc(10 * var(--scale));
+  margin-top: calc(12 * var(--scale));
+}
+
+.mp-stat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(6 * var(--scale));
+  padding: calc(12 * var(--scale)) calc(14 * var(--scale));
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+}
+
+.mp-stat__label {
+  color: var(--color-nar-text2);
+  font-size: calc(13 * var(--scale));
+}
+
+.mp-stat__value {
+  font-size: calc(20 * var(--scale));
+  font-weight: 700;
+}
+
+.mp-stat__win {
+  color: var(--color-score-win);
+}
+
+.mp-stat__unit {
+  font-size: calc(15 * var(--scale));
+  font-weight: 600;
+}
+
+/* 알림 토글 두 줄 */
+.mp-toggles {
+  margin-top: calc(18 * var(--scale));
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+}
+
+.mp-toggles__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(52 * var(--scale));
+  margin: 0 calc(14 * var(--scale));
+  color: var(--color-nar-text-tertiary);
+  font-size: calc(15 * var(--scale));
+  font-weight: 500;
+}
+
+.mp-toggles__row + .mp-toggles__row {
+  border-top: 1px solid var(--color-nar-line);
+}
+
+.mp-cta {
+  width: 100%;
+  height: calc(52 * var(--scale));
+  margin-top: calc(16 * var(--scale));
+  border: 0;
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-button2-bg);
+  color: var(--color-nar-button2-text);
+  font-size: calc(16 * var(--scale));
+  font-weight: 700;
+}
+
+.mp-cta--filled {
+  background: var(--gradient-nar-bg);
+  color: var(--color-nar-text);
+}
+
+/* 로딩 틀 */
+.mp-skel {
+  padding: calc(14 * var(--scale)) calc(20 * var(--scale));
+}
+
+.mp-skel__search,
+.mp-skel__row {
+  background: var(--color-nar-bg-tertiary);
+}
+
+.mp-skel__search {
+  height: calc(40 * var(--scale));
+  border-radius: calc(10 * var(--scale));
+}
+
+.mp-skel__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: calc(24 * var(--scale));
+  overflow: hidden;
+  border-radius: calc(12 * var(--scale));
+}
+
+.mp-skel__row {
+  height: calc(62 * var(--scale));
+}

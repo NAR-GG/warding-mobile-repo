@@ -26,6 +26,11 @@ export {
   fetchPlayerWorldsReviews,
 } from './player/index.server';
 export {
+  fetchMyPlayerSubscriptions,
+  fetchMySoloRank,
+  fetchMyWorldsSoloRank,
+} from './solo-rank/index.server';
+export {
   fetchMyProfile,
   fetchOnboardingTeams,
   fetchProfileImageSignature,

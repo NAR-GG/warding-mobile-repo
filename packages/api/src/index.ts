@@ -91,6 +91,22 @@ export type {
   PlayerWorldsStat,
 } from './player';
 
+export {
+  overseasRegion,
+  toPlayerSubscription,
+  toPlayerSubscriptions,
+  toSoloRankSnapshot,
+  toWorldsSoloSnapshot,
+} from './solo-rank';
+export type {
+  FinishedSoloPlayer,
+  LiveSoloPlayer,
+  PlayerSubscription,
+  SoloRankSnapshot,
+  WorldsSoloSnapshot,
+  WorldsTodayRecord,
+} from './solo-rank';
+
 export { toTeam, toTeams, toUserProfile } from './auth';
 export type { ProfileUpdate, Team, UserProfile } from './auth';
 

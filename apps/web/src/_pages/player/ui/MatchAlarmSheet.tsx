@@ -3,8 +3,8 @@
 import { useState } from 'react';
 
 import { type MatchAlarmDraft, canConfirmMatchAlarm } from '../lib/live';
-import { Sheet } from './Sheet';
-import { Switch } from './Switch';
+import { Sheet } from '@/shared/ui';
+import { Switch } from '@/shared/ui';
 
 /** 라이브 이벤트 세부 5종. 순서·라벨은 Dart `LiveEventKind` 와 같다. */
 const KINDS = [

@@ -213,13 +213,8 @@ export function tierCrest(tier: string | null): { asset: string; label: string }
 
 // ── 이미지 ─────────────────────────────────────────────
 
-/** Dart `resolveImageUrl` — 상대 경로는 API 호스트를, http 는 https 로. */
-export function resolveImageUrl(url: string | null, host: string): string | null {
-  if (url === null || url === '') return url;
-  if (url.startsWith('/')) return `${host}${url}`;
-  if (url.startsWith('http://')) return `https://${url.slice('http://'.length)}`;
-  return url;
-}
+/** Dart `resolveImageUrl` — 구현은 `shared/lib` 에 있다(내 선수 화면도 쓴다). */
+export { resolveImageUrl } from '@/shared/lib';
 
 // ── 챔피언 표 ──────────────────────────────────────────
 

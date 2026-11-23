@@ -6,8 +6,9 @@ import { useEffect, useRef, type ReactNode } from 'react';
  * 바닥 시트 — Dart `showAppBottomSheet` 의 웹 구현.
  *
  * **`<dialog>` 를 쓴다**(`ConfirmDialog` 와 같은 이유 — 포커스 가둠·ESC·바깥 클릭을
- * 브라우저가 한다). 바깥(배경)을 누르면 닫힌다. 선수 페이지의 두 시트(구독·경기
- * 알림)만 쓰므로 `packages/ui` 로 올리지 않는다.
+ * 브라우저가 한다). 바깥(배경)을 누르면 닫힌다. 선수 페이지·내 선수(월즈) 화면이
+ * 쓰는 도메인 없는 틀이라 `shared/ui` 에 둔다(`packages/ui` 는 Dart `core/ui/` 의
+ * 짝이라 올리지 않는다). 클래스 접두어 `pl-` 은 처음 쓴 화면의 흔적이다.
  */
 export function Sheet({
   open,

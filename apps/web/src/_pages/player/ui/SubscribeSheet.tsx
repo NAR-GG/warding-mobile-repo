@@ -4,8 +4,8 @@ import { useState } from 'react';
 import type { PlayerDetail } from 'warding-api';
 
 import { positionFromRole, resolveImageUrl } from '../lib/format';
-import { Sheet } from './Sheet';
-import { Switch } from './Switch';
+import { Sheet } from '@/shared/ui';
+import { Switch } from '@/shared/ui';
 import { TeamLogo } from './parts';
 
 /**
