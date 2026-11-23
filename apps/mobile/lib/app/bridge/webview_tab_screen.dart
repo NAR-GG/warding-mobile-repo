@@ -54,6 +54,11 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   final _warmup = WebViewWarmup.instance;
   BridgeHandler? _bridge;
 
+  /// 웹이 하이드레이션을 마치고 `ready` 를 보냈는가. 가림막은 `onPageFinished` 만 기다리지
+  /// 않고 이것으로도 걷는다 — 페이지 로드는 이미지까지 기다려서, 웹이 이미 그려 놓은
+  /// 화면(웹 스켈레톤 포함)을 네이티브 가림막이 오래 가린다.
+  bool _webReady = false;
+
   @override
   void initState() {
     super.initState();
@@ -100,7 +105,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
       controller: controller,
       onHeight: (_) {},
       onReady: (_) {
-        if (mounted) setState(() {});
+        if (!mounted) return;
+        setState(() => _webReady = true);
       },
       // 탭 화면은 되돌아갈 네이티브 화면이 없다 — 웹이 자체 히스토리를
       // 먼저 쓰므로 여기 오는 것은 "웹에서도 되돌릴 곳이 없다" 는 뜻이다.
@@ -120,6 +126,25 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
         throw UnimplementedError('공유는 아직 네이티브에 없다');
       },
     )..attach();
+  }
+
+  /// 웹이 뜨기 전 가림막. **커뮤니티만 목록 스켈레톤**을 쓴다 — 다른 탭에 커뮤니티 모양이
+  /// 보이면 엉뚱한 화면이 뜬 것처럼 보인다. 나머지는 무늬 없는 배경과 진행 표시다.
+  Widget _placeholder(BuildContext context) {
+    if (widget.route.path.startsWith('/community')) return _skeleton(context);
+    return const ColoredBox(
+      color: AppColors.narDark800,
+      child: Center(
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppColors.narDark200,
+          ),
+        ),
+      ),
+    );
   }
 
   /// 웹이 뜨기 전 자리를 메우는 목록 스켈레톤.
@@ -188,8 +213,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
                   // 눈에 띈다.
                   if (_warmup.failed)
                     _loadError(context)
-                  else if (!_warmup.loaded)
-                    _skeleton(context),
+                  else if (!_warmup.loaded && !_webReady)
+                    _placeholder(context),
                 ],
               ),
             ),
