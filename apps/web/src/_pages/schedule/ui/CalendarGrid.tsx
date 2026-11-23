@@ -53,7 +53,8 @@ export function CalendarGrid({
           {t(k)}
         </span>
       ))}
-      {cells.map((cell) => {
+      <span className="sc-grid__rule" aria-hidden />
+      {cells.map((cell, idx) => {
         const other = monthOf(cell) !== month;
         const list = other ? [] : (chips[cell] ?? []);
         const shown = visibleChips(list.length, rowHeight);
@@ -64,7 +65,9 @@ export function CalendarGrid({
               'sc-day' +
               (cell === selected ? ' sc-day--on' : '') +
               (cell === today ? ' sc-day--today' : '') +
-              (other ? ' sc-day--other' : '')
+              (other ? ' sc-day--other' : '') +
+              (idx % 7 === 6 ? ' sc-day--lastcol' : '') +
+              (idx < 7 ? ' sc-day--firstrow' : '')
             }
             href={scheduleHref({ month: monthOf(cell), date: cell, filterQs })}
             replace

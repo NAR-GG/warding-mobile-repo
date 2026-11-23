@@ -19,18 +19,21 @@ export function MatchScore({
   matchId,
   home,
   away,
-  label,
+  live = false,
+  scheduled = false,
 }: {
   matchId: string;
   home: number;
   away: number;
-  /** 점수를 안 보여 주는 상태(예정)의 표시. 없으면 점수를 그린다. */
-  label?: string;
+  /** 진행 중 — 이기는 쪽만 빨강이고 나머지는 흰색(네이티브 `_LiveScore`). */
+  live?: boolean;
+  /** 아직 시작 전 — 점수가 없어 가릴 것도 없다. `0 : 0` 을 흐리게 그린다. */
+  scheduled?: boolean;
 }) {
   const t = useTranslations('schedule');
   const { enabled, revealed, reveal } = useSpoiler();
   // 점수가 없는 카드(예정)는 가릴 게 없다.
-  const hidden = label === undefined && enabled && !revealed.has(matchId);
+  const hidden = !scheduled && enabled && !revealed.has(matchId);
 
   if (hidden) {
     return (
@@ -42,5 +45,12 @@ export function MatchScore({
       </button>
     );
   }
-  return <span className="sc-score">{label ?? `${home} : ${away}`}</span>;
+  const win = (self: number, other: number) => (!scheduled && self > other ? ' sc-score__n--win' : '');
+  return (
+    <span className={`sc-score${live ? ' sc-score--live' : ''}`}>
+      <b className={`sc-score__n${win(home, away)}`}>{home}</b>
+      <i>:</i>
+      <b className={`sc-score__n${win(away, home)}`}>{away}</b>
+    </span>
+  );
 }

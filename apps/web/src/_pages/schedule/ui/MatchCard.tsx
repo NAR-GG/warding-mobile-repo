@@ -12,11 +12,11 @@ import { MatchScore } from './MatchScore';
 function Side({ team }: { team: ScheduleMatch['teamA'] }) {
   return (
     <span className="sc-card__team">
-      {team.teamImageUrl ? (
-        <img className="sc-card__logo" src={cloudinaryScaled(team.teamImageUrl, 36)} alt="" loading="lazy" />
-      ) : (
-        <span className="sc-card__logo" />
-      )}
+      <span className="sc-card__logobox">
+        {team.teamImageUrl ? (
+          <img src={cloudinaryScaled(team.teamImageUrl, 40)} alt="" loading="lazy" />
+        ) : null}
+      </span>
       <span className="sc-card__code">{team.teamCode || team.teamName || '-'}</span>
     </span>
   );
@@ -56,15 +56,7 @@ function AlarmBell({
         aria-pressed={alarm.on}
         onClick={alarm.onTap}
       >
-        <svg viewBox="0 0 24 24" fill={alarm.on ? 'currentColor' : 'none'} aria-hidden="true">
-          <path
-            d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <img src={alarm.on ? '/icons/bell-check.svg' : '/icons/bell-plus.svg'} alt="" />
       </button>
       {alarm.sheet}
     </>
@@ -113,9 +105,16 @@ export function MatchCard({
               onToast={onToast}
             />
           ) : null}
-          <span className="sc-card__time">{match.scheduledTime || '--:--'}</span>
-          <span className="sc-card__league">{match.leagueInfo}</span>
-          {live ? <span className="sc-card__live">LIVE</span> : null}
+          {live ? (
+            <span className="sc-livebadge">
+              <i />
+              LIVE
+            </span>
+          ) : (
+            <span className="sc-timebadge">{match.scheduledTime || '--:--'}</span>
+          )}
+          <span className="sc-card__label">{match.matchTitle}</span>
+          <img className="sc-card__chev" src="/icons/chevron-right.svg" alt="" />
         </span>
         <span className="sc-card__row">
           <Side team={match.teamA} />
@@ -123,11 +122,11 @@ export function MatchCard({
             matchId={match.matchId}
             home={match.teamA.score}
             away={match.teamB.score}
-            label={showScore ? undefined : 'vs'}
+            live={live}
+            scheduled={!showScore}
           />
           <Side team={match.teamB} />
         </span>
-        {match.matchTitle ? <span className="sc-card__title">{match.matchTitle}</span> : null}
       </div>
     </li>
   );

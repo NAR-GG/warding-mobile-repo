@@ -76,7 +76,9 @@
     "nextMonth": "다음 달",
     "pickMonth": "월 선택",
     "calendarToggle": "캘린더 접기/펴기",
-    "alarmBell": "경기 알림"
+    "alarmBell": "경기 알림",
+    "spoilerLabel": "Spoiler",
+    "filterAria": "Filter"
   },
   "home": {
     "todayTitle": "Today's Matches",
