@@ -16,7 +16,11 @@ import 'package:warding/app/navigation/match_detail_router.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(MatchDetailRouter.resetForTesting);
+  // 이 파일은 네이티브 상세의 스택 규칙을 검증한다 — 웹 상세는 끈다.
+  setUp(() {
+    MatchDetailRouter.resetForTesting();
+    MatchDetailRouter.useWeb = false;
+  });
 
   Widget app() => MaterialApp(
         navigatorKey: navigatorKey,

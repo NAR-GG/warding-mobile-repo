@@ -199,6 +199,15 @@ const worldsSoloRoute = WebRoute(path: '/my-players/worlds', stage: BridgeStage.
 /// 네이티브 일정보다 기능이 적다. 화면과 경로만 준비해 둔 상태다.
 const scheduleRoute = WebRoute(path: '/schedule', stage: BridgeStage.a);
 
+/// 경기 상세. `MatchDetailRouter` 가 여는 유일한 창구다 — 경기 목록·일정·알림·푸시·
+/// 라이브 위젯이 전부 여기로 온다.
+///
+/// 쿼리 `tab`(0 픽·1 이벤트·2 평점)·`set` 은 [MatchDetailRouter] 가 넘긴다(`set` 이
+/// 없으면 `auto`). 평점 상세로 가는 이동은 웹 안의 `/rating/...` 이라 브리지를 거치지
+/// 않고, 알림 벨의 로그인만 기존 `navigate('login')` 이라 Stage A 다. 네이티브
+/// `MatchDetailScreen` 은 남겨 둔다 — 되돌리려면 `MatchDetailRouter.useWeb` 을 false 로.
+const matchDetailRoute = WebRoute(path: '/match/:id?tab=:tab&set=:set', stage: BridgeStage.a);
+
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.
 const webviewRoutes = <WebRoute>[
   communityListRoute,
@@ -224,4 +233,5 @@ const webviewRoutes = <WebRoute>[
   mySubscriptionSettingRoute,
   subscriptionSettingsRoute,
   scheduleRoute,
+  matchDetailRoute,
 ];

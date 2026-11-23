@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:warding/core/config/app_globals.dart';
+import 'package:warding/app/bridge/webview_screen.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/features/schedule/domain/schedule_match.dart';
 import 'package:warding/features/match_detail/presentation/screens/match_detail_screen.dart';
 import 'package:warding/core/util/analytics.dart';
@@ -25,6 +27,14 @@ import 'package:warding/core/util/analytics_route_observer.dart';
 /// Navigator 스택을 직접 훑으므로 어느 경로로 열렸든 찾아낸다.
 class MatchDetailRouter {
   MatchDetailRouter._();
+
+  /// 웹 상세로 여는가. false 면 네이티브 `MatchDetailScreen` (되돌리기용).
+  /// 테스트는 네이티브 스택 로직을 검증하므로 끈다.
+  @visibleForTesting
+  static bool useWeb = true;
+
+  /// 열려 있는 웹 상세 라우트. 같은 경기든 다른 경기든 하나만 둔다.
+  static final Set<Route<dynamic>> _openWeb = {};
 
   /// 열려 있는 상세 라우트 → 그 화면의 State 키.
   ///
@@ -77,6 +87,8 @@ class MatchDetailRouter {
         if (cardPosition case final int p) AnalyticsProp.position: p,
       });
     }
+
+    if (useWeb) return _openWebDetail(nav, matchId, tabIndex, setNumber, entryPoint);
 
     final existing = _findOpenDetail(nav);
 
@@ -145,6 +157,42 @@ class MatchDetailRouter {
         match: match,
       ),
     );
+  }
+
+  /// 웹 상세를 연다. 이미 웹 상세가 떠 있으면 그 위의 화면까지 걷어내고 걷어낸 뒤
+  /// 새로 연다 — 푸시·위젯으로 연달아 들어와도 상세가 겹겹이 쌓이지 않는다.
+  /// (웹은 State 를 들고 있지 않아 네이티브처럼 탭·세트만 갈아끼우지 못하고 다시 로드한다.)
+  static Future<void> _openWebDetail(
+    NavigatorState nav,
+    String matchId,
+    int tabIndex,
+    int? setNumber,
+    String entryPoint,
+  ) {
+    final live = <Route<dynamic>>[];
+    nav.popUntil((route) {
+      if (_openWeb.contains(route)) live.add(route);
+      return true;
+    });
+    if (live.isNotEmpty) {
+      nav.popUntil((route) => route == live.first);
+      nav.pop();
+    }
+    _attachPageViewProps(matchId, tabIndex, entryPoint);
+    final route = MaterialPageRoute<void>(
+      settings: const RouteSettings(name: AnalyticsPage.matchDetail),
+      builder: (_) => WebViewScreen(
+        route: matchDetailRoute,
+        params: {
+          'id': matchId,
+          'tab': '${tabIndex.clamp(0, 2)}',
+          'set': setNumber == null ? 'auto' : '$setNumber',
+        },
+      ),
+    );
+    _openWeb.add(route);
+    route.completed.whenComplete(() => _openWeb.remove(route));
+    return nav.push(route);
   }
 
   /// observer 가 쏠 `page_view(match_detail)` 에 이 화면만 아는 맥락을 붙인다.
@@ -222,5 +270,9 @@ class MatchDetailRouter {
   /// 만들므로, 앞 테스트가 남긴 라우트가 남아 있으면 다음 테스트가 그것을
   /// 재사용하려 든다.
   @visibleForTesting
-  static void resetForTesting() => _open.clear();
+  static void resetForTesting() {
+    _open.clear();
+    _openWeb.clear();
+    useWeb = true;
+  }
 }
