@@ -80,3 +80,4 @@ apps/mobile/lib/webview_probe.dart
 
 # hlens 산출물 (intent·코드 흐름·녹화)
 .features/
+apps/web/.next-check/

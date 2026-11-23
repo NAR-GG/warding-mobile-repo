@@ -5,6 +5,11 @@ const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // 빌드 산출물 폴더. 기본은 `.next` 다. **dev 서버가 떠 있는 동안 같은 폴더로 `next build`
+  // 를 돌리면 dev 캐시가 깨져** `__webpack_modules__[moduleId] is not a function` 500 이
+  // 난다 — 검증용 빌드는 `NEXT_DIST_DIR=.next-check pnpm build` 로 따로 돌린다.
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
+
   // 웹뷰에서 쓰는 페이지라 이미지 최적화 라우트를 거치지 않는다 — 서버 왕복이
   // 한 번 더 생기고, 이미지는 이미 CDN 에 있다.
   images: { unoptimized: true },

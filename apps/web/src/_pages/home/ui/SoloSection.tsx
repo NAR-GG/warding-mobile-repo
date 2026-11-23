@@ -28,6 +28,8 @@ import { useAgo } from './useAgo';
 
 /** 폴링 주기(Dart `Timer.periodic(5s)`). */
 const POLL_MS = 5000;
+/** 연속 호출 최소 간격. 가시성 이벤트가 연달아 와도 서버 액션을 몰아 보내지 않는다. */
+const MIN_GAP_MS = 1500;
 
 function SeeAll({ label, href }: { label: string; href: string }) {
   return (
@@ -99,9 +101,12 @@ export function SoloSection({
 
   // ── 5초 폴링 ────────────────────────────────────────────
   const inflight = useRef(false);
+  const lastAt = useRef(0);
   const refresh = useCallback(async (withSubs: boolean) => {
     if (inflight.current) return;
+    if (Date.now() - lastAt.current < MIN_GAP_MS) return;
     inflight.current = true;
+    lastAt.current = Date.now();
     try {
       const next = await refreshSoloAction(withSubs);
       // 실패하면 마지막 값을 유지한다(Dart 와 같다).
@@ -109,6 +114,8 @@ export function SoloSection({
         setSolo((prev) => ({ ...next, subscribed: withSubs ? next.subscribed : prev.subscribed }));
         setNow(new Date());
       }
+    } catch {
+      // 서버 액션이 던져도(배포 중·500) 마지막 값을 유지하고 다음 주기에 다시 한다.
     } finally {
       inflight.current = false;
     }
