@@ -22,8 +22,9 @@ test('목록과 단락', () => {
   assert.equal(b[1]?.kind, 'paragraph');
 });
 
-test('빈 줄은 블록이 되지 않는다', () => {
-  assert.equal(parseNoticeMarkdown('a\n\n\nb').length, 2);
+test('빈 줄은 Dart 처럼 10px 간격 블록이 된다', () => {
+  const kinds = parseNoticeMarkdown('a\n\n\nb').map((x) => x.kind);
+  assert.deepEqual(kinds, ['paragraph', 'spacer', 'spacer', 'paragraph']);
 });
 
 test('이미지와 너비 지정', () => {
@@ -82,8 +83,9 @@ test('사이에 빈 줄이 있어도 한 스트립으로 묶인다', () => {
       ['스플래시', '배너', '팝업'],
     );
   }
-  // 묶음이 소제목까지 삼키지 않는다.
-  assert.equal(b[1]?.kind, 'heading');
+  // 묶음이 소제목까지 삼키지 않는다 (사이의 빈 줄은 간격이 된다).
+  assert.equal(b[1]?.kind, 'spacer');
+  assert.equal(b[2]?.kind, 'heading');
 });
 
 test('스트립은 다른 블록을 만나면 끊긴다', () => {
@@ -95,11 +97,11 @@ test('스트립은 다른 블록을 만나면 끊긴다', () => {
       '\n' +
       '![scroll:둘째|100](https://x/2.png)',
   );
-  assert.equal(b.length, 3);
-  assert.equal(b[0]?.kind, 'strip');
+  assert.deepEqual(
+    b.map((x) => x.kind),
+    ['strip', 'spacer', 'paragraph', 'spacer', 'strip'],
+  );
   if (b[0]?.kind === 'strip') assert.equal(b[0].items.length, 1);
-  assert.equal(b[1]?.kind, 'paragraph');
-  assert.equal(b[2]?.kind, 'strip');
 });
 
 test('인라인 굵게', () => {

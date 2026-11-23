@@ -18,27 +18,22 @@ export function SubscriptionFeedHeader({ onClear }: { onClear?: () => void }) {
       <div className="sf-header__actions">
         {onClear === undefined ? null : (
           <button type="button" className="sf-header__btn" aria-label={t('deleteAll')} onClick={onClear}>
-            <svg viewBox="0 0 24 24" fill="none" width="100%" height="100%">
-              <path
-                d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            {/* Flutter `Icons.delete_outline`(Material) */}
+            <svg viewBox="0 0 24 24" fill="currentColor" width="100%" height="100%">
+              <path d="M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1zM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7z" />
             </svg>
           </button>
         )}
         <WebLink href="/subscription-settings" className="sf-header__btn" aria-label={t('settings')}>
-          <svg viewBox="0 0 24 24" fill="none" width="100%" height="100%">
-            <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
-            <path
-              d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
+          {/* 네이티브 `assets/icons/settings.svg` — 색은 흰색으로 통일(ColorFilter srcIn) */}
+          <span
+            className="sf-header__mask"
+            aria-hidden="true"
+            style={{
+              maskImage: 'url(/icons/mypage/settings.svg)',
+              WebkitMaskImage: 'url(/icons/mypage/settings.svg)',
+            }}
+          />
         </WebLink>
       </div>
     </header>

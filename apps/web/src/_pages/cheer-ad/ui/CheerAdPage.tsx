@@ -48,6 +48,7 @@ export function CheerAdPage() {
                 <span className="cheer-ad__off">{Math.round(OPEN_DISCOUNT * 100)}%</span>
                 {won(Math.round(s.price * (1 - OPEN_DISCOUNT)))}
               </p>
+              <span className="cheer-ad__badge">{t('openBadge')}</span>
             </li>
           ))}
         </ul>
@@ -55,7 +56,7 @@ export function CheerAdPage() {
       <div className="bottom-action">
         <WebLink
           href="/ad-guide"
-          className="wd-cbtn wd-cbtn--primary bottom-action__button"
+          className="wd-cbtn wd-cbtn--light bottom-action__button"
         >
           {t('viewDetail')}
         </WebLink>

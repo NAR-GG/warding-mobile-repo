@@ -28,6 +28,7 @@ export type Inline =
 
 export type NoticeBlock =
   | { kind: 'heading'; level: 1 | 2 | 3; text: string }
+  | { kind: 'spacer' }
   | { kind: 'listItem'; spans: Inline[] }
   | { kind: 'paragraph'; spans: Inline[] }
   | { kind: 'image'; url: string; alt: string; width: number | null }
@@ -97,7 +98,11 @@ export function parseNoticeMarkdown(content: string): NoticeBlock[] {
   for (let i = 0; i < lines.length; i += 1) {
     const raw = lines[i] ?? '';
     const line = raw.trim();
-    if (line === '') continue;
+    // Dart 와 같다 — 빈 줄은 10px 간격이다.
+    if (line === '') {
+      blocks.push({ kind: 'spacer' });
+      continue;
+    }
 
     const img = IMAGE.exec(line);
 

@@ -27,6 +27,7 @@ export function NotificationSwipeRow({
   onOpen,
   onDelete,
   onDeleted,
+  showUnread = true,
 }: {
   notification: MemberNotification;
   now: Date;
@@ -37,6 +38,8 @@ export function NotificationSwipeRow({
   onDelete: () => Promise<boolean>;
   /** 삭제가 **성공**한 뒤 호출 — 목록 상태에서 지우는 쪽이 쓴다. */
   onDeleted?: () => void;
+  /** 안 읽은 알림 표시(틴트·점). 마이구독 피드는 끈다. */
+  showUnread?: boolean;
 }) {
   const t = useTranslations('notifications');
   const [dx, setDx] = useState(0);
@@ -133,7 +136,7 @@ export function NotificationSwipeRow({
           onClick={open}
           disabled={!openable}
         >
-          <NotificationCard notification={notification} now={now} />
+          <NotificationCard notification={notification} now={now} showUnread={showUnread} />
         </button>
       </div>
 

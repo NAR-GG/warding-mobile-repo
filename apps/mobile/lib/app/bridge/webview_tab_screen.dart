@@ -4,13 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_handler.dart';
+import 'package:warding/app/bridge/web_prefs.dart';
+import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/bridge/webview_warmup.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/app/navigation/webview_navigate.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
+import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/load_error.dart';
+import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
 import 'package:warding/features/community/presentation/widgets/post_list_item_skeleton.dart';
@@ -106,7 +110,29 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
         final opened = await openNativeRoute(context, route);
         // 모르는 이름이면 로그를 남긴다 — 웹이 새 화면을 추가했는데
         // `kNativeRoutes` 에 안 넣은 경우다.
-        if (!opened) debugPrint('[Bridge] 모르는 navigate 대상: $route');
+        if (!opened) {
+          debugPrint('[Bridge] 모르는 navigate 대상: $route');
+          return;
+        }
+        // 로그인에서 돌아오면 쿠키를 다시 심고 이 탭의 웹을 새로 받는다 — 안 하면 토큰이
+        // 생겼는데도 화면은 비로그인 상태로 남는다(`WebViewScreen` 과 같다).
+        if (route == 'login' && mounted) {
+          final token = await AuthService.instance.jwt;
+          await WebViewAuth().apply(webHost: ApiConfig.webViewHost, token: token);
+          await _warmup.controller?.reload();
+        }
+      },
+      // 기기 설정(Stage C) — 마이페이지 안내 배너·언어, 홈 팝업, 일정 필터가 읽고 쓴다.
+      // 이게 없으면 탭 화면의 설정 읽기가 전부 실패한다.
+      getPref: (key) async {
+        final pref = kWebPrefs[key];
+        if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
+        return pref.read();
+      },
+      setPref: (key, value) async {
+        final pref = kWebPrefs[key];
+        if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
+        await pref.write(value);
       },
       openPhotoViewer: (urls, index) async {
         if (!mounted) return;

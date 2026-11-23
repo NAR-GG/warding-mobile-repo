@@ -25,11 +25,14 @@ import { toView } from '../lib/present';
 export function NotificationCard({
   notification,
   now,
+  showUnread = true,
 }: {
   notification: MemberNotification;
   /** 상대 시각 기준. 서버에서 한 번 정해 넘긴다 — 항목마다 `new Date()`
    *  를 부르면 같은 렌더 안에서 기준이 흔들린다. */
   now: Date;
+  /** 안 읽은 알림의 틴트·점을 그릴지. 네이티브 알림함은 그리지만 마이구독 피드는 안 그린다. */
+  showUnread?: boolean;
 }) {
   const t = useTranslations();
   const locale = parseLocale(useLocale());
@@ -64,7 +67,7 @@ export function NotificationCard({
         </p>
       </div>
 
-      {notification.read ? null : (
+      {notification.read || !showUnread ? null : (
         <>
           <span className="noti-card__tint" aria-hidden="true" />
           <span className="noti-card__dot" aria-hidden="true" />

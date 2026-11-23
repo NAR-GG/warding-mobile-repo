@@ -305,6 +305,7 @@
     "slotPopup": "팝업 (1일)",
     "slotBanner": "배너 (1일)",
     "price": "{price}원",
+    "openBadge": "오픈 특가",
     "viewDetail": "상세 보기"
   },
   "adGuide": {

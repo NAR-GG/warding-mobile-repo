@@ -1247,15 +1247,15 @@ body {
 }
 
 .notice__title {
-  font-size: calc(18 * var(--scale));
+  font-size: calc(19 * var(--scale));
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 /* 안내 페이지(광고 안내)는 날짜 줄이 없어 제목이 한 단계 크다 —
    Dart `landing` 플래그가 19 → 20 으로 올리는 것과 같은 차이다. */
 .notice__title--landing {
-  font-size: calc(19 * var(--scale));
+  font-size: calc(20 * var(--scale));
 }
 
 /* 하단 고정 버튼이 있는 화면은 마지막 줄이 가려지지 않게 비워 둔다.
@@ -1274,8 +1274,13 @@ body {
 .notice__body {
   display: flex;
   flex-direction: column;
-  gap: calc(10 * var(--scale));
   margin-top: calc(18 * var(--scale));
+}
+
+/* Dart 는 빈 줄마다 10px 간격 위젯을 넣고, 줄 사이에는 간격이 없다. */
+.notice__spacer {
+  height: calc(10 * var(--scale));
+  flex: 0 0 auto;
 }
 
 .notice__h1,
@@ -1283,31 +1288,58 @@ body {
 .notice__h3 {
   color: var(--color-nar-text);
   font-weight: 700;
-  line-height: 1.55;
 }
 
-.notice__h1 { font-size: calc(18 * var(--scale)); }
-.notice__h2 { font-size: calc(16 * var(--scale)); }
-.notice__h3 { font-size: calc(14 * var(--scale)); }
+.notice__h1 {
+  padding: calc(6 * var(--scale)) 0 calc(4 * var(--scale));
+  font-size: calc(17 * var(--scale));
+  line-height: 1.45;
+}
+.notice__h2 {
+  padding: calc(4 * var(--scale)) 0 calc(4 * var(--scale));
+  font-size: calc(15 * var(--scale));
+  line-height: 1.5;
+}
+.notice--landing .notice__h2 {
+  padding-top: calc(20 * var(--scale));
+}
+.notice__h3 {
+  padding: calc(4 * var(--scale)) 0 calc(2 * var(--scale));
+  font-size: calc(14 * var(--scale));
+  line-height: 1.55;
+}
 
 .notice__p,
 .notice__li {
   color: var(--color-nar-text3);
   font-size: calc(14 * var(--scale));
-  line-height: 1.65;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
+.notice--landing .notice__p,
+.notice--landing .notice__li {
+  font-size: calc(13 * var(--scale));
+}
 
-/* 목록 표식은 Flutter 처럼 텍스트 앞에 직접 붙인다 — `list-style` 을 쓰면
- * 들여쓰기가 네이티브와 어긋난다. */
+/* Dart: Row(Text('•  '), Expanded(...)) — 들여쓴 줄바꿈이 글머리 뒤에 맞는다. */
+.notice__li {
+  display: flex;
+  align-items: flex-start;
+}
 .notice__li::before {
-  content: '· ';
+  content: '•\00a0\00a0';
+  flex: 0 0 auto;
+  white-space: pre;
   color: var(--color-nar-text3);
+}
+.notice__li > * {
+  flex: 1 1 auto;
 }
 
 .notice__image {
   max-width: 100%;
   height: auto;
+  margin: calc(6 * var(--scale)) 0;
   border-radius: calc(10 * var(--scale));
 }
 
@@ -1400,7 +1432,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: calc(10 * var(--scale));
-  padding: calc(16 * var(--scale));
+  /* Dart `ListView.separated` 패딩 16/12/16/24 */
+  padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(24 * var(--scale));
 }
 
 .notice-list__empty {
@@ -1439,7 +1472,9 @@ body {
 /* Dart 는 `ShaderMask` 로 글자에 그라데이션을 칠한다. 웹의 짝은
  * `background-clip: text` 다. */
 .notice-card__pin {
+  /* 글자 폭만큼만 그라데이션을 칠한다(Dart ShaderMask 는 텍스트 경계에 맞춘다). */
   display: block;
+  width: fit-content;
   margin-bottom: calc(6 * var(--scale));
   background: var(--gradient-nar-bg);
   -webkit-background-clip: text;
@@ -2669,7 +2704,7 @@ body {
 
 /* 응원 광고 신청 — Dart `cheer_ad_screen`. 하단 버튼에 가리지 않게 아래 여백을 둔다. */
 .cheer-ad {
-  padding: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(120 * var(--scale));
+  padding: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(114 * var(--scale));
 }
 
 .cheer-ad__headline {
@@ -2736,6 +2771,17 @@ body {
 
 .cheer-ad__off {
   color: var(--color-nar-text-red);
+}
+
+.cheer-ad__badge {
+  display: inline-block;
+  margin-top: calc(8 * var(--scale));
+  padding: calc(2 * var(--scale)) calc(6 * var(--scale));
+  border: 1px solid var(--color-nar-dark300);
+  border-radius: calc(4 * var(--scale));
+  color: var(--color-nar-text3);
+  font-size: calc(10 * var(--scale));
+  font-weight: 500;
 }
 
 /* ── 선수 페이지 — Dart `features/player/presentation` ───────────────────
@@ -4914,6 +4960,18 @@ body {
   background: none;
   color: var(--color-nar-text);
 }
+.sf-header__mask {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-nar-text);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
 .sf-chips {
   display: flex;
   gap: calc(8 * var(--scale));
@@ -4965,9 +5023,10 @@ body {
 .sf-date {
   padding: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(8 * var(--scale));
   list-style: none;
-  color: var(--color-nar-text2);
+  color: var(--color-nar-text-secondary);
   font-size: calc(14 * var(--scale));
   font-weight: 600;
+  line-height: 1.4;
 }
 .sf-empty {
   padding: calc(120 * var(--scale)) calc(20 * var(--scale)) 0;
@@ -5093,7 +5152,7 @@ body {
 .mpg-body--guest { filter: blur(8px); pointer-events: none; user-select: none; }
 .mpg-lock { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--color-nar-dark800) 40%, transparent); }
 .mpg-lock__btn { width: calc(200 * var(--scale)); height: calc(34 * var(--scale)); padding: calc(10 * var(--scale)); border: 0; border-radius: calc(8 * var(--scale)); background: var(--color-nar-dark300); color: var(--color-nar-text); font-family: 'Open Sans', var(--font-pretendard, inherit), sans-serif; font-size: calc(14 * var(--scale)); font-weight: 400; }
-.mpg-profile { display: flex; align-items: center; gap: calc(16 * var(--scale)); padding: calc(20 * var(--scale)); }
+.mpg-profile { display: flex; align-items: center; gap: calc(16 * var(--scale)); margin-top: calc(4 * var(--scale)); padding: calc(20 * var(--scale)); }
 .mpg-avatar { flex: none; width: calc(59 * var(--scale)); height: calc(59 * var(--scale)); border-radius: 50%; object-fit: cover; }
 .mpg-avatar--empty { background: var(--color-nar-dark200); }
 .mpg-profile__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -5103,16 +5162,24 @@ body {
 .mpg-team--empty { background: var(--color-nar-dark200); }
 .mpg-profile__email { overflow: hidden; color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); font-weight: 500; line-height: 1.55; text-overflow: ellipsis; white-space: nowrap; }
 .mpg-profile__edit { flex: none; color: var(--color-nar-text); font-size: calc(14 * var(--scale)); font-weight: 500; text-decoration: none; }
-.mpg-banner { display: flex; align-items: center; gap: calc(8 * var(--scale)); width: calc(100% - 16 * var(--scale)); margin: 0 calc(8 * var(--scale)) calc(11 * var(--scale)); padding: calc(12 * var(--scale)); border: 0; border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-tertiary); color: var(--color-nar-text); font-size: calc(13 * var(--scale)); text-align: left; }
+.mpg-banner { display: flex; align-items: center; gap: calc(8 * var(--scale)); width: 100%; height: calc(44 * var(--scale)); margin: 0; padding: calc(10 * var(--scale)) calc(16 * var(--scale)); border: 0; background: var(--gradient-nar-rating-banner-bg); color: var(--color-nar-text); text-align: left; }
+.mpg-banner__text { overflow: hidden; font-size: calc(14 * var(--scale)); font-weight: 500; line-height: 1.55; text-overflow: ellipsis; white-space: nowrap; }
+.mpg-banner img { flex: none; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
+.mpg-gap { height: calc(11 * var(--scale)); }
 .mpg-section { margin: 0 calc(8 * var(--scale)) calc(16 * var(--scale)); }
 .mpg-label { margin: 0; padding: calc(10 * var(--scale)) calc(16 * var(--scale)); color: var(--color-nar-text2); font-size: calc(15 * var(--scale)); font-weight: 600; }
 .mpg-card { display: flex; flex-direction: column; gap: calc(8 * var(--scale)); padding: calc(8 * var(--scale)); border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-tertiary); }
-.mpg-row { display: flex; align-items: center; gap: calc(8 * var(--scale)); width: 100%; min-height: calc(44 * var(--scale)); padding: 0 0 0 calc(12 * var(--scale)); border: 0; background: transparent; color: var(--color-nar-text); font: inherit; text-align: left; text-decoration: none; }
+.mpg-row { display: flex; align-items: center; width: 100%; min-height: calc(44 * var(--scale)); padding: 0 0 0 calc(12 * var(--scale)); border: 0; background: transparent; color: var(--color-nar-text); font: inherit; text-align: left; text-decoration: none; }
 .mpg-row__main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .mpg-row__title { color: var(--color-nar-text); font-size: calc(17 * var(--scale)); font-weight: 600; line-height: calc(25 / 17); }
 .mpg-row__desc { color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); font-weight: 500; line-height: calc(25 / 14); }
-.mpg-row__count { color: var(--color-nar-text); font-size: calc(14 * var(--scale)); font-weight: 500; }
-.mpg-chevron { flex: none; width: calc(44 * var(--scale)); color: var(--color-nar-text2); font-size: calc(22 * var(--scale)); text-align: center; }
+.mpg-row__count { margin-right: calc(10 * var(--scale)); background: var(--gradient-nar-bg); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; font-size: calc(14 * var(--scale)); font-weight: 500; line-height: calc(25 / 14); }
+.mpg-row__line { display: flex; align-items: center; min-width: 0; }
+.mpg-row__icon { display: flex; flex: none; align-items: center; justify-content: center; width: calc(44 * var(--scale)); height: calc(44 * var(--scale)); margin-right: calc(1 * var(--scale)); }
+.mpg-ico { display: block; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); background: var(--color-nar-text); mask-position: center; mask-repeat: no-repeat; mask-size: contain; -webkit-mask-position: center; -webkit-mask-repeat: no-repeat; -webkit-mask-size: contain; }
+.mpg-row--icon { padding-left: 0; }
+.mpg-chevron img { display: block; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); margin: 0 auto; }
+.mpg-chevron { display: flex; flex: none; align-items: center; justify-content: center; width: calc(44 * var(--scale)); height: calc(44 * var(--scale)); }
 .mpg-toggle { padding: calc(5 * var(--scale)) calc(10 * var(--scale)) calc(5 * var(--scale)) calc(12 * var(--scale)); }
 .mpg-toggle__head { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--scale)); }
 .mpg-title { color: var(--color-nar-text); font-size: calc(17 * var(--scale)); font-weight: 600; line-height: calc(25 / 17); }
