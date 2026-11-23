@@ -17,13 +17,10 @@ import 'package:warding/features/mypage/presentation/viewmodels/mypage_viewmodel
 import 'package:warding/features/mypage/presentation/widgets/language_setting_sheet.dart';
 import 'package:warding/core/ui/settings_card_section.dart';
 import 'package:warding/features/mypage/presentation/widgets/quiet_hours_section.dart';
-import 'package:warding/features/account_setting/presentation/screens/account_setting_screen.dart';
-import 'package:warding/features/calendar_setting/presentation/screens/calendar_setting_screen.dart';
-import 'package:warding/features/match_list_setting/presentation/screens/match_list_setting_screen.dart';
 import 'package:warding/features/my_subscription_setting/presentation/screens/my_subscription_setting_screen.dart';
 import 'package:warding/app/navigation/webview_open.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
-import 'package:warding/features/profile_edit/presentation/screens/profile_edit_screen.dart';
+import 'package:warding/features/schedule/data/schedule_widget_writer.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/core/util/analytics_events.dart';
 
@@ -48,18 +45,22 @@ class _MypageScreenState extends State<MypageScreen> {
     super.dispose();
   }
 
-  /// 프로필 수정 화면으로 이동.
-  /// 수정 화면이 `true` 로 pop 하면 회원 정보(닉네임·응원팀)를 새로고침한다.
+  /// 프로필 수정(웹)으로 이동.
+  ///
+  /// **웹은 pop 결과를 못 돌려준다** — 그래서 저장했는지 모르고 돌아올 때마다
+  /// 회원 정보를 새로고침한다(캐시가 있어 비용이 작다). 응원팀이 바뀌면 홈
+  /// 위젯도 갱신해야 하는데 이것도 같은 이유로 매번 한다 — 위젯 쪽은 서버
+  /// 값을 다시 쓸 뿐이라 바뀌지 않았어도 해가 없다.
   Future<void> _goToProfileEdit() async {
-    final updated = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        settings: const RouteSettings(name: AnalyticsPage.profileEdit),
-        builder: (_) => const ProfileEditScreen(),
-      ),
+    await openWebRoute(
+      context,
+      route: profileEditRoute,
+      analyticsPage: AnalyticsPage.profileEdit,
     );
-    if (updated == true) {
-      await _viewModel.load();
-    }
+    if (!mounted) return;
+    await ScheduleWidgetWriter.refreshFromApi();
+    if (!mounted) return;
+    await _viewModel.load();
   }
 
   /// 안내 배너를 눌러 프로필 수정으로 이동. 배너는 이때만 영구히 숨긴다 —
@@ -250,17 +251,11 @@ class _MypageScreenState extends State<MypageScreen> {
                                   context,
                                 )!.screenSettingMatchList,
                             leadingIcon: 'assets/icons/layout-list.svg',
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  settings: const RouteSettings(
-                                    name: AnalyticsPage.matchListSetting,
-                                  ),
-                                  builder:
-                                      (_) => const MatchListSettingScreen(),
-                                ),
-                              );
-                            },
+                            onTap: () => openWebRoute(
+                              context,
+                              route: matchListSettingRoute,
+                              analyticsPage: AnalyticsPage.matchListSetting,
+                            ),
                           ),
                           MypageCardItem(
                             title:
@@ -268,16 +263,11 @@ class _MypageScreenState extends State<MypageScreen> {
                                   context,
                                 )!.screenSettingCalendar,
                             leadingIcon: 'assets/icons/calendar-event.svg',
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  settings: const RouteSettings(
-                                    name: AnalyticsPage.calendarSetting,
-                                  ),
-                                  builder: (_) => const CalendarSettingScreen(),
-                                ),
-                              );
-                            },
+                            onTap: () => openWebRoute(
+                              context,
+                              route: calendarSettingRoute,
+                              analyticsPage: AnalyticsPage.calendarSetting,
+                            ),
                           ),
                         ],
                       ),
@@ -328,16 +318,11 @@ class _MypageScreenState extends State<MypageScreen> {
                           ),
                           MypageCardItem(
                             title: AppLocalizations.of(context)!.account,
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  settings: const RouteSettings(
-                                    name: AnalyticsPage.accountSetting,
-                                  ),
-                                  builder: (_) => const AccountSettingScreen(),
-                                ),
-                              );
-                            },
+                            onTap: () => openWebRoute(
+                              context,
+                              route: accountSettingRoute,
+                              analyticsPage: AnalyticsPage.accountSetting,
+                            ),
                           ),
                           // 약관·개인정보처리방침은 스토어 심사가 앱 안에서
                           // 열리는 것을 요구한다(로그인 화면 고지문과 별개로,

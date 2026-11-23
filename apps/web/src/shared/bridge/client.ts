@@ -196,6 +196,23 @@ export const openPhotoViewer = (urls: string[], index: number): Promise<unknown>
 export const share = (url: string, title?: string): Promise<unknown> =>
   call(title === undefined ? { method: 'share', url } : { method: 'share', url, title });
 
+/**
+ * 로그아웃을 네이티브에 맡긴다. 성공하면 화면이 사라지므로 응답을 못 받을
+ * 수도 있다 — 호출부는 성공 후 처리를 두지 않는다.
+ */
+export const signOut = (): Promise<unknown> => call({ method: 'signOut' });
+
+/** 회원탈퇴를 네이티브에 맡긴다. 실패하면 reject — 호출부가 안내를 띄운다. */
+export const withdraw = (): Promise<unknown> => call({ method: 'withdraw' });
+
+/** 기기 설정을 읽는다. 모르는 키면 reject. */
+export const getPref = (key: string): Promise<string> =>
+  call({ method: 'getPref', key }).then((v) => String(v));
+
+/** 기기 설정을 쓴다. 모르는 키·값이면 reject. */
+export const setPref = (key: string, value: string): Promise<unknown> =>
+  call({ method: 'setPref', key, value });
+
 // ── Stage B — 네이티브 브로드캐스트 수신 ──────────────────
 
 /**

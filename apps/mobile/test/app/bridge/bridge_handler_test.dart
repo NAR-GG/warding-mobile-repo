@@ -41,6 +41,8 @@ void main() {
       openPhotoViewer: (urls, index) async =>
           log.add('photo:${urls.length}@$index'),
       share: (url, title) async => log.add('share:$url'),
+      signOut: () async => log.add('signOut'),
+      withdraw: () async => log.add('withdraw'),
     );
   });
 
@@ -114,6 +116,97 @@ void main() {
         'urls': <String>[],
       });
       expect(log, isEmpty);
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+
+    test('signOut·withdraw 를 부르고 성공을 돌려준다', () async {
+      await send({'stage': 'c', 'id': 'c4', 'method': 'signOut'});
+      await send({'stage': 'c', 'id': 'c5', 'method': 'withdraw'});
+      expect(log, ['signOut', 'withdraw']);
+      expect(controller.scripts, hasLength(2));
+      expect(controller.scripts.every((s) => s.contains(r'\"ok\":true')), isTrue);
+    });
+
+    test('withdraw 가 던지면 실패를 돌려준다 (웹이 안내를 띄운다)', () async {
+      bridge = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        share: (_, _) async {},
+        withdraw: () async => throw StateError('탈퇴 실패'),
+      );
+      await send({'stage': 'c', 'id': 'c6', 'method': 'withdraw'});
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+
+    test('핸들러를 안 넘긴 화면은 signOut 에 실패를 돌려준다', () async {
+      bridge = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        share: (_, _) async {},
+      );
+      await send({'stage': 'c', 'id': 'c7', 'method': 'signOut'});
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+
+    test('getPref 는 값을 돌려주고 setPref 는 저장한다', () async {
+      final store = <String, String>{'k': 'v'};
+      bridge = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        share: (_, _) async {},
+        getPref: (key) async => store[key] ?? (throw ArgumentError(key)),
+        setPref: (key, value) async => store[key] = value,
+      );
+      await send({'stage': 'c', 'id': 'p1', 'method': 'getPref', 'key': 'k'});
+      expect(controller.scripts.last, contains(r'\"value\":\"v\"'));
+
+      await send({
+        'stage': 'c',
+        'id': 'p2',
+        'method': 'setPref',
+        'key': 'k',
+        'value': 'w',
+      });
+      expect(store['k'], 'w');
+      expect(controller.scripts.last, contains(r'\"ok\":true'));
+
+      // 모르는 키는 실패로 돌아온다.
+      await send({'stage': 'c', 'id': 'p3', 'method': 'getPref', 'key': 'zz'});
+      expect(controller.scripts.last, contains(r'\"ok\":false'));
+    });
+
+    test('setPref 는 문자열이 아닌 값을 거절한다', () async {
+      var called = false;
+      bridge = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        share: (_, _) async {},
+        setPref: (_, _) async => called = true,
+      );
+      await send({
+        'stage': 'c',
+        'id': 'p4',
+        'method': 'setPref',
+        'key': 'k',
+        'value': true,
+      });
+      expect(called, isFalse);
       expect(controller.scripts.single, contains(r'\"ok\":false'));
     });
 

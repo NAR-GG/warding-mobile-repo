@@ -15,6 +15,7 @@ export type {
 
 export {
   call,
+  getPref,
   goBack,
   installBridgeReceiver,
   isInWebView,
@@ -25,5 +26,10 @@ export {
   openPhotoViewer,
   pushWebDepth,
   requestNavigate,
+  setPref,
   share,
+  signOut,
+  withdraw,
 } from './client';
+
+export { usePref } from './usePref';

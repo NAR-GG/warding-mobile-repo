@@ -84,7 +84,15 @@ export type CallRequest =
   /** 사진 전체화면 뷰어. 네이티브가 좌우 스와이프·핀치줌을 맡는다. */
   | { method: 'openPhotoViewer'; urls: string[]; index: number }
   /** 시스템 공유 시트. */
-  | { method: 'share'; url: string; title?: string };
+  | { method: 'share'; url: string; title?: string }
+  /** 로그아웃. 끝나면 네이티브가 로그인 화면으로 가며 웹뷰를 닫는다. */
+  | { method: 'signOut' }
+  /** 회원탈퇴(API 호출 + 로컬 정리). 실패하면 reject 한다. */
+  | { method: 'withdraw' }
+  /** 기기 설정 읽기. 허용 키는 Dart `web_prefs.dart` 의 화이트리스트다. */
+  | { method: 'getPref'; key: string }
+  /** 기기 설정 쓰기. 값은 문자열이다(검증은 네이티브가 한다). */
+  | { method: 'setPref'; key: string; value: string };
 
 /** 성공하면 `ok`, 실패하면 `error`. Dart 쪽도 같은 형태로 돌려준다. */
 export type CallResponse =

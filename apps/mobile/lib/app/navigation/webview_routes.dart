@@ -127,6 +127,39 @@ const playerRatingRoute = WebRoute(
 /// 피드가 담당한다. 뒤로가기만 위임하므로 Stage A 다.
 const notificationsRoute = WebRoute(path: '/notifications', stage: BridgeStage.a);
 
+/// 계정 설정. 마이페이지 '계정' 행에서 진입한다.
+///
+/// 닉네임·이메일은 웹이 SSR 로 그린다. **로그아웃은 웹이 못 한다** — 토큰·
+/// 소셜 SDK·분석 식별이 네이티브에 있어 Stage C `signOut` 으로 부른다. 그래서
+/// Stage C 다.
+const accountSettingRoute = WebRoute(path: '/account-setting', stage: BridgeStage.c);
+
+/// 회원탈퇴. 계정 설정의 '회원탈퇴' 행에서 들어온다(그쪽도 웹이라 `Link`).
+///
+/// 탈퇴 API 호출과 로컬 정리가 `AuthService.withdraw()` 한 곳에 묶여 있어
+/// Stage C `withdraw` 로 네이티브를 부른다.
+const withdrawRoute = WebRoute(path: '/withdraw', stage: BridgeStage.c);
+
+/// 프로필 수정. 마이페이지 프로필 '수정' 버튼과 응원팀 안내 배너에서 진입한다.
+///
+/// 사진은 `<input type="file">` 로 고르고 브라우저가 Cloudinary 로 직접
+/// 올린다(커뮤니티 글쓰기와 같다). 저장하면 웹이 `goBack()` 으로 닫고, 네이티브가
+/// 돌아온 뒤 회원 정보와 홈 위젯을 새로고침한다. 뒤로가기만 위임하므로 Stage A 다.
+const profileEditRoute = WebRoute(path: '/profile-edit', stage: BridgeStage.a);
+
+/// 캘린더 설정(시작 요일). 값이 기기 로컬 저장소에 있어 Stage C
+/// `getPref`·`setPref` 로 읽고 쓴다.
+const calendarSettingRoute = WebRoute(path: '/calendar-setting', stage: BridgeStage.c);
+
+/// 경기 리스트 설정(스포 방지). 캘린더 설정과 같은 이유로 Stage C 다.
+const matchListSettingRoute = WebRoute(path: '/match-list-setting', stage: BridgeStage.c);
+
+/// 응원 광고 신청 안내. 응원 광고 팝업·배너가 연다.
+///
+/// 정적 화면이다(API 없음). '상세 보기' 가 같은 웹의 `/ad-guide` 로 이어지므로
+/// 브리지는 뒤로가기뿐인 Stage A 다.
+const cheerAdRoute = WebRoute(path: '/cheer-ad', stage: BridgeStage.a);
+
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.
 const webviewRoutes = <WebRoute>[
   communityListRoute,
@@ -138,6 +171,12 @@ const webviewRoutes = <WebRoute>[
   noticeRoute,
   adGuideRoute,
   myReviewRoute,
+  accountSettingRoute,
+  withdrawRoute,
+  profileEditRoute,
+  calendarSettingRoute,
+  matchListSettingRoute,
+  cheerAdRoute,
   playerRatingRoute,
   notificationsRoute,
 ];

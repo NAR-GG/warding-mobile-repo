@@ -46,7 +46,11 @@ enum BridgeNotify {
 /// Stage C 요청 종류. 웹이 결과를 기다린다.
 enum BridgeCall {
   openPhotoViewer,
-  share;
+  share,
+  signOut,
+  withdraw,
+  getPref,
+  setPref;
 
   static BridgeCall? parse(String? raw) {
     for (final v in values) {
@@ -81,6 +85,13 @@ const List<String> kBridgeCapabilities = [
   'back',
   // Stage C
   'openPhotoViewer',
+  // 계정 설정(웹)의 로그아웃·회원탈퇴. 토큰·소셜 SDK·분석 식별이 전부
+  // 네이티브에 있어 웹이 직접 못 한다 — 끝나면 로그인 화면으로 간다.
+  'signOut',
+  'withdraw',
+  // 기기 설정 읽기·쓰기. 허용 키는 `web_prefs.dart` 의 화이트리스트다.
+  'getPref',
+  'setPref',
   // `share` 는 **아직 네이티브에 없다.** 선언하지 않으므로 웹이 자체 공유
   // (Web Share API 등)로 떨어진다 — 구현되면 여기에 추가한다.
 ];

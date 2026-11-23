@@ -42,7 +42,7 @@ export type ResizeResult = {
 };
 
 /**
- * 이미지를 긴 변 [MAX_EDGE] 이하로 줄여 JPEG Blob 으로 돌려준다.
+ * 이미지를 긴 변 [maxEdge](기본 [MAX_EDGE]) 이하로 줄여 JPEG Blob 으로 돌려준다.
  *
  * 원본이 이미 작아도 JPEG 로 다시 인코딩한다 — 포맷을 하나로 모아야 서버와
  * 화면이 분기하지 않는다(HEIC 가 그대로 올라오는 경우를 흡수하는 효과도 있다).
@@ -50,11 +50,14 @@ export type ResizeResult = {
  * 실패하면 던진다. 호출부가 "이 사진은 못 올린다" 를 사용자에게 알려야 한다 —
  * 조용히 원본을 올리면 업로드가 느려진 이유를 아무도 모른다.
  */
-export async function resizeImage(file: File): Promise<ResizeResult> {
+export async function resizeImage(
+  file: File,
+  maxEdge: number = MAX_EDGE,
+): Promise<ResizeResult> {
   const bitmap = await loadBitmap(file);
 
   try {
-    const { width, height } = fitWithin(bitmap.width, bitmap.height);
+    const { width, height } = fitWithin(bitmap.width, bitmap.height, maxEdge);
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -118,8 +121,12 @@ function loadImageElement(url: string): Promise<HTMLImageElement> {
  * 두 조건을 다 보는 이유: 1600 으로 줄이면 면적은 보통 따라 내려가지만,
  * 파노라마처럼 한 변이 극단적으로 긴 사진은 긴 변만 맞춰도 면적이 남는다.
  */
-function fitWithin(srcW: number, srcH: number): { width: number; height: number } {
-  let scale = Math.min(1, MAX_EDGE / Math.max(srcW, srcH));
+function fitWithin(
+  srcW: number,
+  srcH: number,
+  maxEdge: number,
+): { width: number; height: number } {
+  let scale = Math.min(1, maxEdge / Math.max(srcW, srcH));
 
   const area = srcW * scale * (srcH * scale);
   if (area > MAX_CANVAS_AREA) {

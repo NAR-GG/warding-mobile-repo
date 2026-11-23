@@ -58,6 +58,39 @@ export type {
   UploadSignature,
 } from './community';
 
+export {
+  toPlayerDetail,
+  toPlayerReview,
+  toPlayerReviewPage,
+  toPlayerSoloRank,
+  toPlayerWorlds,
+} from './player';
+export type {
+  PlayerChampionRecord,
+  PlayerDetail,
+  PlayerLastGame,
+  PlayerLive,
+  PlayerMatchTeam,
+  PlayerMet,
+  PlayerNextMatch,
+  PlayerRatingSummary,
+  PlayerReview,
+  PlayerReviewPage,
+  PlayerSoloAccount,
+  PlayerSoloChampion,
+  PlayerSoloGame,
+  PlayerSoloRank,
+  PlayerSoloRecent,
+  PlayerStats,
+  PlayerWorlds,
+  PlayerWorldsGame,
+  PlayerWorldsRating,
+  PlayerWorldsStat,
+} from './player';
+
+export { toTeam, toTeams, toUserProfile } from './auth';
+export type { ProfileUpdate, Team, UserProfile } from './auth';
+
 export { toNotice, toNoticePage } from './notice';
 export type { Notice, NoticePage } from './notice';
 

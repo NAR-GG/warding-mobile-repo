@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/features/cheer_ad/data/ad_repository.dart';
 import 'package:warding/features/cheer_ad/data/cheer_ad_popup_preference_repository.dart';
-import 'package:warding/features/cheer_ad/presentation/screens/cheer_ad_screen.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
+import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/features/cheer_ad/presentation/widgets/cheer_ad_banner.dart';
 
@@ -192,8 +194,10 @@ class _PopupAdCardState extends State<_PopupAdCard> {
           behavior: HitTestBehavior.opaque,
           onTap: () {
             widget.navigator.pop();
-            widget.navigator.push(
-              MaterialPageRoute<void>(builder: (_) => const CheerAdScreen()),
+            openWebRoute(
+              widget.navigator.context,
+              route: cheerAdRoute,
+              analyticsPage: AnalyticsPage.cheerAd,
             );
           },
           child: CheerAdBannerCard(

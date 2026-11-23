@@ -235,7 +235,7 @@ export function votePoll(
  * `api_secret` 은 응답에 없다 — 서명 생성은 서버 몫이다. 타입은 브라우저도
  * 쓰므로 `types.ts` 에 있다.
  */
-function toUploadSignature(json: unknown): UploadSignature {
+export function toUploadSignature(json: unknown): UploadSignature {
   if (!isObject(json)) throw new TypeError('UploadSignature: 객체가 아니다');
   return {
     uploadUrl: strOr(json.uploadUrl, ''),

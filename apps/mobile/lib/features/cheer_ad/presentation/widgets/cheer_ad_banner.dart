@@ -4,7 +4,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/features/cheer_ad/data/ad_repository.dart';
-import 'package:warding/features/cheer_ad/presentation/screens/cheer_ad_screen.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
+import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/theme/app_colors.dart';
 
 /// 광고 자리(홈·경기 리스트·경기 상세)의 배너. 백오피스에서 등록한 광고가 [placement] 에
@@ -60,8 +62,10 @@ class _CheerAdBannerState extends State<CheerAdBanner> {
           if (ad == null) {
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const CheerAdScreen()),
+              onTap: () => openWebRoute(
+                context,
+                route: cheerAdRoute,
+                analyticsPage: AnalyticsPage.cheerAd,
               ),
               child: CheerAdBannerCard(scale: scale),
             );

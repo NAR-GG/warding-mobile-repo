@@ -9,6 +9,19 @@
 // 그때 `fetchPostDetail` 이 같이 끌려가지 않게 미리 갈라 둔다.
 
 export {
+  fetchPlayerDetail,
+  fetchPlayerSoloRank,
+  fetchPlayerWorlds,
+  fetchPlayerWorldsReviews,
+} from './player/index.server';
+export {
+  fetchMyProfile,
+  fetchOnboardingTeams,
+  fetchProfileImageSignature,
+  updateMyProfile,
+} from './auth/index.server';
+
+export {
   API_BASE_URL,
   API_HOST,
   DEFAULT_TIMEOUT_MS,

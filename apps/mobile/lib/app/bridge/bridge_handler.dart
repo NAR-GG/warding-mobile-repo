@@ -22,6 +22,10 @@ class BridgeHandler {
     required this.onNavigate,
     required this.openPhotoViewer,
     required this.share,
+    this.signOut,
+    this.withdraw,
+    this.getPref,
+    this.setPref,
   });
 
   final WebViewController controller;
@@ -43,6 +47,19 @@ class BridgeHandler {
 
   /// 시스템 공유 시트 (Stage C).
   final Future<void> Function(String url, String? title) share;
+
+  /// 로그아웃 (Stage C). **없으면 이 화면은 처리할 수 없다** — 탭 화면은
+  /// 계정 설정을 열지 않으므로 넘기지 않는다.
+  final Future<void> Function()? signOut;
+
+  /// 회원탈퇴 (Stage C). 실패하면 던진다 — 웹이 안내를 띄운다.
+  final Future<void> Function()? withdraw;
+
+  /// 기기 설정 읽기 (Stage C). 모르는 키면 던진다.
+  final Future<String> Function(String key)? getPref;
+
+  /// 기기 설정 쓰기 (Stage C). 모르는 키·값이면 던진다.
+  final Future<void> Function(String key, String value)? setPref;
 
   /// 웹뷰에 채널을 등록한다.
   void attach() {
@@ -133,6 +150,31 @@ class BridgeHandler {
           final url = json['url'] as String?;
           if (url == null || url.isEmpty) throw ArgumentError('url 이 없다');
           await share(url, json['title'] as String?);
+          await _respond(id, ok: true);
+        case BridgeCall.signOut:
+          final fn = signOut;
+          if (fn == null) throw UnsupportedError('이 화면은 signOut 을 처리하지 않는다');
+          await fn();
+          await _respond(id, ok: true);
+        case BridgeCall.withdraw:
+          final fn = withdraw;
+          if (fn == null) throw UnsupportedError('이 화면은 withdraw 를 처리하지 않는다');
+          await fn();
+          await _respond(id, ok: true);
+        case BridgeCall.getPref:
+          final fn = getPref;
+          final key = json['key'] as String?;
+          if (fn == null) throw UnsupportedError('이 화면은 getPref 를 처리하지 않는다');
+          if (key == null || key.isEmpty) throw ArgumentError('key 가 없다');
+          await _respond(id, ok: true, value: await fn(key));
+        case BridgeCall.setPref:
+          final fn = setPref;
+          final key = json['key'] as String?;
+          final value = json['value'];
+          if (fn == null) throw UnsupportedError('이 화면은 setPref 를 처리하지 않는다');
+          if (key == null || key.isEmpty) throw ArgumentError('key 가 없다');
+          if (value is! String) throw ArgumentError('value 가 문자열이 아니다');
+          await fn(key, value);
           await _respond(id, ok: true);
         case null:
           throw ArgumentError('모르는 method: ${json['method']}');
