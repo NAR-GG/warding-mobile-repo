@@ -493,3 +493,52 @@
   justify-content: space-between;
   margin-top: calc(16 * var(--scale));
 }
+
+/* ── 설정 헤더 — Flutter `core/ui/nar_setting_header.dart` ─────────────
+ * 패딩 10 · 내용 높이 26(전체 46) · chevron 24 + 간격 16 · 제목 w700 18 행간 1.45.
+ * SF Pro Display 는 웹뷰에서 이름으로 못 찾을 수 있어 시스템 폰트(-apple-system)를 앞에
+ * 둔다 — iOS 에서 Flutter 의 미등록 'SF Pro Display' 폴백과 같은 글꼴이다. */
+.wd-setting-header {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--scale));
+  box-sizing: content-box;
+  height: calc(26 * var(--scale));
+  padding: calc(10 * var(--scale));
+  background: var(--color-nar-dark800);
+}
+
+.wd-setting-header__back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wd-setting-header__back svg {
+  display: block;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+}
+
+.wd-setting-header__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-nar-text);
+  font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(18 * var(--scale));
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

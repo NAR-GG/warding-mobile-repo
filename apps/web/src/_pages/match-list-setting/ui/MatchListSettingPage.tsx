@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { CommonButton, DetailHeader } from 'warding-ui';
+import { CommonButton, SettingHeader } from 'warding-ui';
 
 import { goBack, usePref } from '@/shared/bridge';
 
@@ -35,23 +35,25 @@ export function MatchListSettingPage() {
 
   return (
     <>
-      <DetailHeader title={t('title')} onBack={goBack} />
+      <SettingHeader title={t('title')} onBack={goBack} />
       {error ? (
         <p className="activity-empty">{t('loadFailed')}</p>
       ) : current === null ? null : (
-        <section className="account-card pref-card pref-toggle-row">
-          <div>
-            <p className="pref-title">{t('spoilerTitle')}</p>
+        <section className="account-card pref-section">
+          <div className="pref-card">
+            <div className="pref-toggle-row">
+              <p className="pref-title pref-title--ellipsis">{t('spoilerTitle')}</p>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={current}
+                aria-label={t('spoilerTitle')}
+                className={`pref-switch${current ? ' pref-switch--on' : ''}`}
+                onClick={() => setPicked(!current)}
+              />
+            </div>
             <p className="pref-desc">{t('spoilerDesc')}</p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={current}
-            aria-label={t('spoilerTitle')}
-            className={`pref-switch${current ? ' pref-switch--on' : ''}`}
-            onClick={() => setPicked(!current)}
-          />
         </section>
       )}
       {failed ? (

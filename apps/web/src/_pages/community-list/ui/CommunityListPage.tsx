@@ -7,6 +7,8 @@ import { PostCard } from '@/widgets/post-card';
 
 import { LoadMore } from './LoadMore';
 import { NotificationBell } from './NotificationBell';
+import { RetryButton } from './RetryButton';
+import { WriteFab } from './WriteFab';
 
 /**
  * 커뮤니티 글 목록.
@@ -46,38 +48,54 @@ export async function CommunityListPage() {
   // 배지는 장식이라 못 세었다고 화면을 막지 않는다.
   const unreadCount = unread !== null && unread.ok ? unread.value : 0;
 
+  // 헤더는 목록이 실패하거나 비어도 남는다 — 네이티브 화면도 Scaffold 가 그대로 있다.
+  const header = (
+    <header className="board-header">
+      <h1 className="board-header__title">{t('title')}</h1>
+
+      <div className="board-header__actions">
+        <WebLink className="board-header__action" href="/community/search">
+          <SearchIcon />
+        </WebLink>
+
+        {/* 알림 벨과 배지. 미읽음은 커뮤니티 묶음만 센다(경기 알림은 마이구독이 담당). */}
+        <NotificationBell unreadCount={unreadCount} />
+      </div>
+    </header>
+  );
+
   if (!result.ok) {
     const { kind } = result.failure;
-    const message =
-      kind === 'network'
-        ? t('list.networkError')
-        : t('list.loadFailed');
-    return <main className="post-error">{message}</main>;
+    const message = kind === 'network' ? t('list.networkError') : t('list.loadFailed');
+    // 빈 화면만 두면 글이 없는 건지 실패한 건지 구분할 수 없다 — 다시 시도 버튼을 둔다.
+    return (
+      <main>
+        {header}
+        <div className="post-error">
+          <p>{message}</p>
+          <RetryButton label={t('list.retry')} />
+        </div>
+      </main>
+    );
   }
 
-  const { posts, nextCursor } = result.value;
+  const { posts, nextCursor, boardViewer } = result.value;
 
   if (posts.length === 0) {
-    return <main className="post-error">{t('list.empty')}</main>;
+    return (
+      <main>
+        {header}
+        <div className="post-error">
+          <p>{t('list.empty')}</p>
+          <RetryButton label={t('list.retry')} />
+        </div>
+      </main>
+    );
   }
 
   return (
     <main>
-      {/* 네이티브 커뮤니티 화면(`_Header`)과 같은 구성 — 제목 + 검색 + 알림. */}
-      <header className="board-header">
-        <h1 className="board-header__title">{t('title')}</h1>
-
-        <div className="board-header__actions">
-          <WebLink className="board-header__action" href="/community/search">
-            <SearchIcon />
-          </WebLink>
-
-          {/* 알림함 화면은 아직 네이티브다 — 벨과 배지만 웹이 그리고 탭하면
-              브리지로 넘긴다. 미읽음은 커뮤니티 묶음만 센다(경기 알림은
-              마이구독이 담당). */}
-          <NotificationBell unreadCount={unreadCount} />
-        </div>
-      </header>
+      {header}
 
       <ul className="post-list">
         {posts.map((post) => (
@@ -87,13 +105,9 @@ export async function CommunityListPage() {
         {nextCursor === null ? null : <LoadMore cursor={nextCursor} />}
       </ul>
 
-      {/* 글쓰기 — 네이티브 FAB(`_WriteFab`)과 같은 자리다. 비로그인은
-          글쓰기 화면이 로그인 안내를 띄운다. 작성 간격 잠금은 아직 없다
-          (네이티브는 남은 초를 버튼에 띄운다). */}
-      <WebLink className="write-fab" href="/community/write">
-        <PencilIcon />
-        {t('write')}
-      </WebLink>
+      {/* 글쓰기 — 네이티브 FAB(`_WriteFab`)과 같은 자리다. 비로그인은 글쓰기 화면이 로그인
+          안내를 띄운다. 작성 간격이 남았으면 남은 초를 띄우고 잠근다. */}
+      <WriteFab nextWritableAt={boardViewer?.nextWritableAt ?? null} />
     </main>
   );
 }
@@ -103,20 +117,6 @@ function SearchIcon() {
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
       <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function PencilIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   );
 }

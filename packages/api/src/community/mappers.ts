@@ -13,6 +13,7 @@ import {
 } from '../json';
 import type {
   Author,
+  BoardViewer,
   Comment,
   CommentList,
   CommentStatus,
@@ -175,6 +176,15 @@ export function toPostList(json: unknown): PostList {
   return {
     posts: list(json.posts, toPostSummary),
     nextCursor: num(json.nextCursor),
+    boardViewer: obj(json.boardViewer, toBoardViewer),
+  };
+}
+
+/** Dart `CommunityBoardViewer.fromJson` 과 같다 — `canWrite` 기본 false. */
+function toBoardViewer(json: Json): BoardViewer {
+  return {
+    canWrite: boolOr(json.canWrite, false),
+    nextWritableAt: date(json.nextWritableAt),
   };
 }
 

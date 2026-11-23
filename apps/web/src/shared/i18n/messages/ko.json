@@ -167,7 +167,7 @@
     "confirm": "확인",
     "back": "뒤로",
     "close": "닫기",
-    "loading": "불러오는 중…",
+    "loading": "불러오는 중...",
     "refresh": "새로고침"
   },
   "matchAlarm": {
@@ -192,7 +192,7 @@
   },
   "matchDetail": {
     "title": "경기 상세",
-    "tabPick": "챔피언 픽",
+    "tabPick": "경기 데이터",
     "tabEvents": "라이브 이벤트",
     "tabRating": "선수 평점",
     "alarm": "경기 알림",
@@ -252,7 +252,7 @@
     "warningData": "계정을 탈퇴하면 구독,알림,평점 등 모든 데이터가 삭제되며 되돌릴 수 없습니다.",
     "warningImmediate": "완료를 누를시 즉시 탈퇴됩니다.",
     "feedback": "와딩은 소중한 피드백으로 매일 성장하고 있어요.\n아쉬웠던 점을 알려주시면 바로 해결해 드릴게요.",
-    "customerService": "고객센터",
+    "customerService": "고객센터/문의",
     "submit": "와딩 회원 탈퇴하기",
     "failed": "회원탈퇴에 실패했습니다. 잠시 후 다시 시도해주세요."
   },
@@ -271,7 +271,7 @@
     "duplicate": "이미 사용 중인 닉네임입니다.",
     "currentTeam": "응원팀 · {team}",
     "noTeam": "선택 안 함",
-    "lockedTitle": "응원팀은 30일에 한 번만 바꿀 수 있어요.",
+    "lockedTitle": "응원팀은 30일에 한 번만 바꿀 수 있어요",
     "lockedBody": "{date}부터 다시 바꿀 수 있어요.",
     "saveFailed": "저장에 실패했어요. 잠시 후 다시 시도해 주세요.",
     "done": "완료",
@@ -331,14 +331,14 @@
     "title": "내 리뷰/평점",
     "loginRequired": "로그인이 필요합니다",
     "unstable": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.",
-    "loadFailed": "내 리뷰를 불러오지 못했어요.",
+    "loadFailed": "내 평가를 불러오지 못했어요",
     "countLabel": "누적 리뷰/평점",
     "countValue": "{count}건",
     "empty": "작성한 리뷰가 없어요",
     "me": "나",
     "view": "리뷰보기",
     "delete": "리뷰삭제",
-    "deleteFailed": "삭제에 실패했어요",
+    "deleteFailed": "평점 삭제에 실패했어요. 잠시 후 다시 시도해주세요.",
     "confirmTitle": "내 평점을 삭제하시겠습니까?",
     "confirmMessage": "삭제된 댓글은 복구되지 않습니다. 댓글은 수정 기능을 통해 편집할 수 있습니다.",
     "confirmButton": "삭제",
@@ -368,8 +368,8 @@
     "cancel": "취소",
     "submit": "등록",
     "selectStars": "별점을 선택해 주세요",
-    "saveFailed": "평점 저장에 실패했어요",
-    "deleteFailed": "삭제에 실패했어요",
+    "saveFailed": "평점 저장에 실패했어요. 잠시 후 다시 시도해주세요.",
+    "deleteFailed": "평점 삭제에 실패했어요. 잠시 후 다시 시도해주세요.",
     "confirmTitle": "내 평점을 삭제하시겠습니까?",
     "confirmMessage": "삭제된 댓글은 복구되지 않습니다. 댓글은 수정 기능을 통해 편집할 수 있습니다.",
     "confirmButton": "삭제",
@@ -626,9 +626,11 @@
     "list": {
       "networkError": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.",
       "loadFailed": "글 목록을 불러오지 못했습니다.",
-      "empty": "아직 글이 없습니다.",
+      "empty": "아직 글이 없어요. 첫 글을 남겨보세요.",
       "bell": "알림",
-      "bellUnread": "알림 {count}건 안 읽음"
+      "bellUnread": "알림 {count}건 안 읽음",
+      "retry": "다시 시도",
+      "writeCooldown": "{seconds}초 후 작성"
     },
     "post": {
       "headerTitle": "게시글",

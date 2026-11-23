@@ -3,7 +3,7 @@ import { fetchNotifications } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 
-import { NotificationRow } from './NotificationRow';
+import { NotificationList } from './NotificationList';
 import { NotificationsHeader } from './NotificationsHeader';
 
 /**
@@ -53,7 +53,7 @@ export async function NotificationsPage() {
     );
   }
 
-  const { notifications, unreadCount } = result.value;
+  const { notifications, unreadCount, page, totalPages } = result.value;
   // 상대 시각 기준을 **한 번만** 정한다 — 항목마다 now 를 만들면 같은
   // 렌더 안에서 기준이 흔들린다.
   const now = new Date();
@@ -65,11 +65,7 @@ export async function NotificationsPage() {
       {notifications.length === 0 ? (
         <p className="noti-empty">{t('empty')}</p>
       ) : (
-        <ul className="noti-list">
-          {notifications.map((n) => (
-            <NotificationRow key={n.id} notification={n} now={now} />
-          ))}
-        </ul>
+        <NotificationList initial={notifications} now={now} hasMore={page + 1 < totalPages} />
       )}
     </>
   );

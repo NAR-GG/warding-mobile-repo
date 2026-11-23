@@ -25,6 +25,8 @@ export type ConfirmDialogProps = {
   onConfirm: () => void;
   /** 확인 버튼을 눌러 처리 중인 동안 비활성화한다. */
   pending?: boolean;
+  /** 취소 버튼을 감춘다 — 안내만 하는 팝업(네이티브 `showNarPopup` 의 확인 한 개). */
+  hideCancel?: boolean;
 };
 
 export function ConfirmDialog({
@@ -36,6 +38,7 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
   pending = false,
+  hideCancel = false,
 }: ConfirmDialogProps) {
   const labels = useUiLabels();
   const ref = useRef<HTMLDialogElement>(null);
@@ -64,9 +67,11 @@ export function ConfirmDialog({
         <h2 className="wd-dialog__title">{title}</h2>
         <p className="wd-dialog__message">{message}</p>
         <div className="wd-dialog__actions">
-          <Button variant="type2" onClick={onCancel} disabled={pending}>
-            {cancelLabel ?? labels.cancel}
-          </Button>
+          {hideCancel ? null : (
+            <Button variant="type2" onClick={onCancel} disabled={pending}>
+              {cancelLabel ?? labels.cancel}
+            </Button>
+          )}
           <Button variant="type1" onClick={onConfirm} disabled={pending}>
             {confirmLabel ?? labels.confirm}
           </Button>
