@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CommonButton } from 'warding-ui';
 
@@ -11,6 +12,7 @@ import { withdraw } from '@/shared/bridge';
  * 성공하면 로그인 화면으로 가며 웹뷰가 사라지므로 성공 후 처리는 없다.
  */
 export function WithdrawButton() {
+  const t = useTranslations('withdraw');
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -30,11 +32,11 @@ export function WithdrawButton() {
     <div className="withdraw-submit">
       {failed ? (
         <p className="account-error" role="alert">
-          회원탈퇴에 실패했습니다. 잠시 후 다시 시도해주세요.
+          {t('failed')}
         </p>
       ) : null}
       <CommonButton variant="light" disabled={pending} onClick={onClick}>
-        와딩 회원 탈퇴하기
+        {t('submit')}
       </CommonButton>
     </div>
   );

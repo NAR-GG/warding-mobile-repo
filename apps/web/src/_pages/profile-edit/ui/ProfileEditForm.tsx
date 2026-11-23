@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import type { Team, UserProfile } from 'warding-api';
 import { CommonButton, ConfirmDialog } from 'warding-ui';
@@ -33,6 +34,7 @@ export function ProfileEditForm({
   profile: UserProfile;
   teams: Team[];
 }) {
+  const t = useTranslations('profileEdit');
   const [name, setName] = useState(profile.name);
   const [tag, setTag] = useState(profile.tag);
   const [teamId, setTeamId] = useState<number | null>(profile.favoriteTeamId);
@@ -74,14 +76,14 @@ export function ProfileEditForm({
 
   function onName(v: string) {
     setName(v);
-    setNameError(v.trim() === '' ? '필수 입력 항목입니다.' : null);
+    setNameError(v.trim() === '' ? t('required') : null);
   }
 
   function onTag(v: string) {
     setTag(v);
-    const t = v.trim();
+    const trimmed = v.trim();
     setTagError(
-      t === '' ? '필수 입력 항목입니다.' : TAG_PATTERN.test(t) ? null : '영문/숫자 2~5자로 입력하세요.',
+      trimmed === '' ? t('required') : TAG_PATTERN.test(trimmed) ? null : t('tagFormat'),
     );
   }
 
@@ -116,7 +118,7 @@ export function ProfileEditForm({
           imageUrl = await uploadToCloudinary(sig.value, resized.blob);
         } catch {
           // 사진을 못 올린 채 프로필만 저장하면 고른 사진이 조용히 사라진다.
-          setFormError('저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
+          setFormError(t('saveFailed'));
           return;
         }
       }
@@ -131,17 +133,17 @@ export function ProfileEditForm({
         // 네이티브가 돌아온 뒤 회원 정보와 홈 위젯을 새로고침한다.
         goBack();
       } else if (r.kind === 'conflict') {
-        setTagError('이미 사용 중인 닉네임입니다.');
+        setTagError(t('duplicate'));
       } else if (r.kind === 'unauthorized') {
         // 만료됐다. 로그인으로 보낸다(돌아오면 웹이 다시 로드된다).
         requestNavigate('login');
       } else {
-        setFormError('저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
+        setFormError(t('saveFailed'));
       }
     });
   }
 
-  const team = teams.find((t) => t.id === teamId);
+  const team = teams.find((x) => x.id === teamId);
   const avatar = preview ?? profile.profileImageUrl;
 
   return (
@@ -153,7 +155,7 @@ export function ProfileEditForm({
         ) : (
           <div className="pe-avatar__img pe-avatar__img--empty" />
         )}
-        <label className="pe-avatar__edit" aria-label="사진 수정">
+        <label className="pe-avatar__edit" aria-label={t('editPhoto')}>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -170,48 +172,50 @@ export function ProfileEditForm({
 
       <div className="pe-fields">
         <label className="pe-field">
-          <span className="pe-field__label">이름</span>
+          <span className="pe-field__label">{t('nameLabel')}</span>
           <input
             className="pe-field__input"
             value={name}
-            placeholder="이름을 입력하세요"
+            placeholder={t('namePlaceholder')}
             onChange={(e) => onName(e.target.value)}
           />
           {nameError ? <span className="pe-field__error">{nameError}</span> : null}
         </label>
         <label className="pe-field pe-field--tag">
-          <span className="pe-field__label">태그</span>
+          <span className="pe-field__label">{t('tagLabel')}</span>
           <input
             className="pe-field__input"
             value={tag}
-            placeholder="#태그"
+            placeholder={t('tagPlaceholder')}
             onChange={(e) => onTag(e.target.value)}
           />
           {tagError ? <span className="pe-field__error">{tagError}</span> : null}
         </label>
       </div>
 
-      <p className="pe-team-current">응원팀 · {team?.name ?? '선택 안 함'}</p>
+      <p className="pe-team-current">
+        {t('currentTeam', { team: team?.name ?? t('noTeam') })}
+      </p>
       <ul className="pe-teams">
-        {teams.map((t) => (
-          <li key={t.id}>
+        {teams.map((tm) => (
+          <li key={tm.id}>
             <button
               type="button"
-              className={`pe-team${t.id === teamId ? ' pe-team--on' : ''}`}
-              aria-pressed={t.id === teamId}
-              onClick={() => selectTeam(t.id)}
+              className={`pe-team${tm.id === teamId ? ' pe-team--on' : ''}`}
+              aria-pressed={tm.id === teamId}
+              onClick={() => selectTeam(tm.id)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={t.imageUrl} alt="" className="pe-team__logo" />
-              <span>{t.name}</span>
+              <img src={tm.imageUrl} alt="" className="pe-team__logo" />
+              <span>{tm.name}</span>
             </button>
           </li>
         ))}
       </ul>
       {lockedHint && profile.favoriteTeamChangeAvailableFrom ? (
         <p className="pe-hint" role="status">
-          응원팀은 30일에 한 번만 바꿀 수 있어요.{' '}
-          {dateLabel(profile.favoriteTeamChangeAvailableFrom)}부터 다시 바꿀 수 있어요.
+          {t('lockedTitle')}{' '}
+          {t('lockedBody', { date: dateLabel(profile.favoriteTeamChangeAvailableFrom) })}
         </p>
       ) : null}
 
@@ -222,15 +226,15 @@ export function ProfileEditForm({
       ) : null}
       <div className="withdraw-submit">
         <CommonButton variant="light" disabled={!canSubmit} onClick={submit}>
-          완료
+          {t('done')}
         </CommonButton>
       </div>
 
       <ConfirmDialog
         open={confirmOpen}
-        title="응원팀을 바꿀까요?"
-        message={`${team?.name ?? ''}(으)로 바꾸면 30일 동안 다시 바꿀 수 없어요.`}
-        confirmLabel="바꾸기"
+        title={t('confirmTitle')}
+        message={t('confirmMessage', { team: team?.name ?? '' })}
+        confirmLabel={t('confirmButton')}
         pending={saving}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={save}

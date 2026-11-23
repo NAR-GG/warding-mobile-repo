@@ -1,6 +1,8 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchMyProfile } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { Lines } from '@/shared/i18n';
 
 import { WithdrawButton } from './WithdrawButton';
 import { WithdrawHeader } from './WithdrawHeader';
@@ -15,41 +17,38 @@ const CUSTOMER_SERVICE_URL =
  * 네이티브 호스트 판정이 바깥 브라우저로 보낸다.
  */
 export async function WithdrawPage() {
+  const t = await getTranslations('withdraw');
   const token = await readAuthToken();
   if (token === null) {
     return (
       <>
         <WithdrawHeader />
-        <p className="activity-empty">로그인이 필요합니다</p>
+        <p className="activity-empty">{t('loginRequired')}</p>
       </>
     );
   }
 
   // 닉네임은 헤드라인에만 쓴다 — 못 받아도 화면은 그린다(Dart 도 빈 값이면 '닉네임').
   const result = await fetchMyProfile({ token, cache: 'no-store' });
-  const nickname = result.ok && result.value.nickname !== '' ? result.value.nickname : '닉네임';
+  const nickname =
+    result.ok && result.value.nickname !== '' ? result.value.nickname : t('nicknameFallback');
 
   return (
     <>
       <WithdrawHeader />
       <div className="withdraw-body">
         <h1 className="withdraw-headline">
-          {nickname}님<br />
-          와딩을 떠나시는건가요.. 다시 돌아오실거죠?..
+          <Lines text={t('headline', { nickname })} />
         </h1>
-        <p className="withdraw-warning">
-          계정을 탈퇴하면 구독,알림,평점 등 모든 데이터가 삭제되며 되돌릴 수 없습니다.
-        </p>
-        <p className="withdraw-warning">완료를 누를시 즉시 탈퇴됩니다.</p>
+        <p className="withdraw-warning">{t('warningData')}</p>
+        <p className="withdraw-warning">{t('warningImmediate')}</p>
       </div>
       <div className="withdraw-feedback">
         <p>
-          와딩은 소중한 피드백으로 매일 성장하고 있어요.
-          <br />
-          아쉬웠던 점을 알려주시면 바로 해결해 드릴게요.
+          <Lines text={t('feedback')} />
         </p>
         <a className="account-row account-row--link" href={CUSTOMER_SERVICE_URL}>
-          <span className="account-row__label">고객센터</span>
+          <span className="account-row__label">{t('customerService')}</span>
           <span aria-hidden="true">›</span>
         </a>
       </div>

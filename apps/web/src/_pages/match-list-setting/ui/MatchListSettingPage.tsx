@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CommonButton, DetailHeader } from 'warding-ui';
 
@@ -10,6 +11,7 @@ import { goBack, usePref } from '@/shared/bridge';
  * 켜기/끄기 하나다. 읽기·쓰기 방식은 캘린더 설정과 같다(`usePref`).
  */
 export function MatchListSettingPage() {
+  const t = useTranslations('matchListSetting');
   const { value: saved, error, save } = usePref('spoilerPrevention');
   const [picked, setPicked] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
@@ -33,20 +35,20 @@ export function MatchListSettingPage() {
 
   return (
     <>
-      <DetailHeader title="경기리스트 설정" onBack={goBack} />
+      <DetailHeader title={t('title')} onBack={goBack} />
       {error ? (
-        <p className="activity-empty">설정을 불러오지 못했어요.</p>
+        <p className="activity-empty">{t('loadFailed')}</p>
       ) : current === null ? null : (
         <section className="account-card pref-card pref-toggle-row">
           <div>
-            <p className="pref-title">스포 방지 카드</p>
-            <p className="pref-desc">스코어 스포 방지 카드를 ON/OFF 할 수 있습니다</p>
+            <p className="pref-title">{t('spoilerTitle')}</p>
+            <p className="pref-desc">{t('spoilerDesc')}</p>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={current}
-            aria-label="스포 방지 카드"
+            aria-label={t('spoilerTitle')}
             className={`pref-switch${current ? ' pref-switch--on' : ''}`}
             onClick={() => setPicked(!current)}
           />
@@ -54,12 +56,12 @@ export function MatchListSettingPage() {
       )}
       {failed ? (
         <p className="account-error" role="alert">
-          저장에 실패했어요. 잠시 후 다시 시도해 주세요.
+          {t('saveFailed')}
         </p>
       ) : null}
       <div className="pref-done">
         <CommonButton variant="light" disabled={!dirty || saving} onClick={onDone}>
-          완료
+          {t('done')}
         </CommonButton>
       </div>
     </>

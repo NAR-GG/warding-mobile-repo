@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { DetailHeader } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
@@ -12,5 +13,6 @@ import { goBack } from '@/shared/bridge';
  * 같다.
  */
 export function NoticeListHeader() {
-  return <DetailHeader title="공지사항" onBack={goBack} />;
+  const t = useTranslations('notice');
+  return <DetailHeader title={t('title')} onBack={goBack} />;
 }

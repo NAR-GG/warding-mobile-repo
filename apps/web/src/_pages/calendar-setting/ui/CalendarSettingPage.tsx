@@ -1,13 +1,14 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CommonButton, DetailHeader } from 'warding-ui';
 
 import { goBack, usePref } from '@/shared/bridge';
 
 const OPTIONS = [
-  { value: 'monday', label: '월요일' },
-  { value: 'sunday', label: '일요일' },
+  { value: 'monday', labelKey: 'monday' },
+  { value: 'sunday', labelKey: 'sunday' },
 ] as const;
 
 /**
@@ -18,6 +19,7 @@ const OPTIONS = [
  * 때만 '완료' 가 켜지고, 저장하면 닫는다.
  */
 export function CalendarSettingPage() {
+  const t = useTranslations('calendarSetting');
   const { value: saved, error, save } = usePref('calendarWeekStart');
   const [picked, setPicked] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -40,13 +42,13 @@ export function CalendarSettingPage() {
 
   return (
     <>
-      <DetailHeader title="캘린더 설정" onBack={goBack} />
+      <DetailHeader title={t('title')} onBack={goBack} />
       {error ? (
-        <p className="activity-empty">설정을 불러오지 못했어요.</p>
+        <p className="activity-empty">{t('loadFailed')}</p>
       ) : current === null ? null : (
         <section className="account-card pref-card">
-          <p className="pref-title">캘린더 시작 요일</p>
-          <p className="pref-desc">주 시작 요일(월요일/일요일)을 설정합니다.</p>
+          <p className="pref-title">{t('weekStartTitle')}</p>
+          <p className="pref-desc">{t('weekStartDesc')}</p>
           <div role="radiogroup" className="pref-radios">
             {OPTIONS.map((o) => (
               <button
@@ -57,7 +59,7 @@ export function CalendarSettingPage() {
                 className={`pref-radio${current === o.value ? ' pref-radio--on' : ''}`}
                 onClick={() => setPicked(o.value)}
               >
-                {o.label}
+                {t(o.labelKey)}
               </button>
             ))}
           </div>
@@ -65,12 +67,12 @@ export function CalendarSettingPage() {
       )}
       {failed ? (
         <p className="account-error" role="alert">
-          저장에 실패했어요. 잠시 후 다시 시도해 주세요.
+          {t('saveFailed')}
         </p>
       ) : null}
       <div className="pref-done">
         <CommonButton variant="light" disabled={!dirty || saving} onClick={onDone}>
-          완료
+          {t('done')}
         </CommonButton>
       </div>
     </>

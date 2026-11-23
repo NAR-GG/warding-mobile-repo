@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchNoticeBySlug } from 'warding-api/server';
 
 import { NoticeBody } from '@/widgets/notice-body';
@@ -20,15 +21,13 @@ import { AdGuideHeader } from './AdGuideHeader';
  * 비회원 조회가 열려 있어(실측 2026-11-23, HTTP 200) SSR 로 본문까지 그린다.
  */
 export async function AdGuidePage() {
+  const t = await getTranslations('adGuide');
   // 백오피스가 이 값으로 공지를 만든다. Dart `AdGuideScreen.slug` 와 같다.
   const result = await fetchNoticeBySlug('ad-guide', { revalidate: 300 });
 
   if (!result.ok) {
     const { kind } = result.failure;
-    const message =
-      kind === 'network'
-        ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-        : '광고 안내를 불러오지 못했어요';
+    const message = kind === 'network' ? t('unstable') : t('loadFailed');
     return (
       <>
         <AdGuideHeader />
@@ -63,7 +62,7 @@ export async function AdGuidePage() {
             target="_blank"
             rel="noreferrer noopener"
           >
-            광고 신청하기
+            {t('apply')}
           </a>
         </div>
       ) : null}

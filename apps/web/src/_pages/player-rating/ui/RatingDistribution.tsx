@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { RatingDistribution as Row } from 'warding-api';
 import { StarRating } from 'warding-ui';
 
@@ -18,6 +19,7 @@ export function RatingDistribution({
   raterCount: number;
   distribution: Row[];
 }) {
+  const t = useTranslations('playerRating');
   return (
     <section className="rating-dist">
       <div className="rating-dist__summary">
@@ -25,9 +27,9 @@ export function RatingDistribution({
         <StarRating
           rating={rating}
           starSize={20}
-          label={`평균 별점 ${rating.toFixed(1)}점`}
+          label={t('avgStarLabel', { rating: rating.toFixed(1) })}
         />
-        <span className="rating-dist__count">총 {raterCount}명 참여</span>
+        <span className="rating-dist__count">{t('participants', { count: raterCount })}</span>
       </div>
 
       <ul className="rating-dist__rows">

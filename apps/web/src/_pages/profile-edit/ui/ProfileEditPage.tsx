@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchMyProfile, fetchOnboardingTeams } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -12,8 +13,9 @@ import { ProfileEditHeader } from './ProfileEditHeader';
  * 캐시한다. 둘을 병렬로 받는다(Dart 도 `Future` 두 개를 같이 건다).
  */
 export async function ProfileEditPage() {
+  const t = await getTranslations('profileEdit');
   const token = await readAuthToken();
-  if (token === null) return <Message>로그인이 필요합니다</Message>;
+  if (token === null) return <Message>{t('loginRequired')}</Message>;
 
   const [me, teams] = await Promise.all([
     fetchMyProfile({ token, cache: 'no-store' }),
@@ -23,13 +25,11 @@ export async function ProfileEditPage() {
   if (!me.ok) {
     return (
       <Message>
-        {me.failure.kind === 'unauthorized'
-          ? '로그인이 필요합니다'
-          : '프로필을 불러오지 못했어요.'}
+        {me.failure.kind === 'unauthorized' ? t('loginRequired') : t('loadFailed')}
       </Message>
     );
   }
-  if (!teams.ok) return <Message>팀 목록을 불러오지 못했어요.</Message>;
+  if (!teams.ok) return <Message>{t('teamsLoadFailed')}</Message>;
 
   return (
     <>

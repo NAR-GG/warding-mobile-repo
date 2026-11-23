@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { loadMoreNotices } from '../api/loadMoreNotices';
@@ -16,6 +17,7 @@ import { loadMoreNotices } from '../api/loadMoreNotices';
  * 판단이다).
  */
 export function LoadMoreNotices({ page }: { page: number }) {
+  const t = useTranslations('notice');
   const [pages, setPages] = useState<ReactNode[]>([]);
   const [next, setNext] = useState<number | null>(page);
   const [pending, setPending] = useState(false);
@@ -79,10 +81,10 @@ export function LoadMoreNotices({ page }: { page: number }) {
                 void load();
               }}
             >
-              다시 시도
+              {t('retry')}
             </button>
           ) : (
-            <span className="post-more__loading">불러오는 중…</span>
+            <span className="post-more__loading">{t('loading')}</span>
           )}
         </li>
       )}

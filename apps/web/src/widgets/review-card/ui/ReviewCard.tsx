@@ -1,7 +1,8 @@
+import { useTranslations } from 'next-intl';
 import type { MyReviewItem } from 'warding-api';
 import { StarRating } from 'warding-ui';
 
-import { cloudinaryScaled, timeAgo } from '@/shared/lib';
+import { cloudinaryScaled, timeAgoLocalized } from '@/shared/lib';
 import { WebLink } from '@/shared/ui';
 
 import { Avatar } from './Avatar';
@@ -22,6 +23,7 @@ import { DeleteReviewButton } from './DeleteReviewButton';
  * 서버 컴포넌트로 남는다.
  */
 export function ReviewCard({ item }: { item: MyReviewItem }) {
+  const t = useTranslations('myReview');
   // 매핑이 없으면 리그·팀 줄을 비운다(Dart 와 같다).
   const league = item.match?.leagueName ?? '';
 
@@ -34,7 +36,7 @@ export function ReviewCard({ item }: { item: MyReviewItem }) {
 
       <div className="review-card__author">
         <Avatar url={item.profileImageUrl} size={37} />
-        <span className="review-card__nickname">나</span>
+        <span className="review-card__nickname">{t('me')}</span>
         {/* 구독 뱃지 — 없으면 회색 원. Dart 도 placeholder 를 그린다. */}
         {item.teamImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -52,14 +54,14 @@ export function ReviewCard({ item }: { item: MyReviewItem }) {
             className="review-card__time"
             dateTime={item.createdAt.toISOString()}
           >
-            {timeAgo(item.createdAt)}
+            {timeAgoLocalized(item.createdAt, t)}
           </time>
         ) : null}
       </div>
 
       <StarRating
         rating={item.rating}
-        label={`별점 ${item.rating}점`}
+        label={t('starLabel', { rating: item.rating })}
       />
 
       {item.comment ? (
@@ -71,7 +73,7 @@ export function ReviewCard({ item }: { item: MyReviewItem }) {
           className="wd-cbtn wd-cbtn--compact wd-cbtn--dark review-card__view"
           href={`/rating/${encodeURIComponent(item.gameId)}/${item.participantId}`}
         >
-          리뷰보기
+          {t('view')}
         </WebLink>
         <DeleteReviewButton
           gameId={item.gameId}
