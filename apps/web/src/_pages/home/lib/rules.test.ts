@@ -5,16 +5,17 @@ import {
   collapsedRest,
   effectiveBracketView,
   formatElapsed,
-  groupLabel,
+  formatMonthDay,
+  groupKey,
+  kstDay,
   liveElapsedSeconds,
   liveFirst,
-  minutesAgoLabel,
+  minutesAgo,
   parseDismissed,
   pickLeague,
-  postAgoLabel,
+  postAgo,
   soloCardState,
   standingsChips,
-  todayLabel,
 } from './rules';
 
 const live = { name: 'a' } as never;
@@ -43,20 +44,20 @@ test('경과 표기 m:ss / h:mm:ss', () => {
 });
 
 test('N분/N시간/N일 전 경계', () => {
-  assert.equal(minutesAgoLabel(0), '0분 전');
-  assert.equal(minutesAgoLabel(59), '59분 전');
-  assert.equal(minutesAgoLabel(60), '1시간 전');
-  assert.equal(minutesAgoLabel(60 * 24 - 1), '23시간 전');
-  assert.equal(minutesAgoLabel(60 * 24 * 2), '2일 전');
-  assert.equal(minutesAgoLabel(-5), '0분 전');
+  assert.deepEqual(minutesAgo(0), { unit: 'minutes', n: 0 });
+  assert.deepEqual(minutesAgo(59), { unit: 'minutes', n: 59 });
+  assert.deepEqual(minutesAgo(60), { unit: 'hours', n: 1 });
+  assert.deepEqual(minutesAgo(60 * 24 - 1), { unit: 'hours', n: 23 });
+  assert.deepEqual(minutesAgo(60 * 24 * 2), { unit: 'days', n: 2 });
+  assert.deepEqual(minutesAgo(-5), { unit: 'minutes', n: 0 });
 });
 
 test('커뮤니티 글 시각은 시간 단위로만 자른다', () => {
   const now = new Date('2026-11-24T12:00:00Z');
-  assert.equal(postAgoLabel(null, now), '');
-  assert.equal(postAgoLabel(new Date('2026-11-24T11:30:00Z'), now), '방금');
-  assert.equal(postAgoLabel(new Date('2026-11-24T09:00:00Z'), now), '3시간 전');
-  assert.equal(postAgoLabel(new Date('2026-11-22T12:00:00Z'), now), '2일 전');
+  assert.equal(postAgo(null, now), null);
+  assert.deepEqual(postAgo(new Date('2026-11-24T11:30:00Z'), now), { unit: 'now', n: 0 });
+  assert.deepEqual(postAgo(new Date('2026-11-24T09:00:00Z'), now), { unit: 'hours', n: 3 });
+  assert.deepEqual(postAgo(new Date('2026-11-22T12:00:00Z'), now), { unit: 'days', n: 2 });
 });
 
 test('오늘 경기: 진행 중을 앞으로, 나머지는 서버 순서 유지', () => {
@@ -105,10 +106,10 @@ test('접힘: 첫 그룹만 보이고 나머지 팀 수를 센다', () => {
   assert.equal(collapsedRest([{ rows: [1] }]).restCount, 0);
 });
 
-test('그룹 라벨', () => {
-  assert.equal(groupLabel('LEGEND'), '레전드 그룹');
-  assert.equal(groupLabel('rise'), '라이즈 그룹');
-  assert.equal(groupLabel('스위스 스테이지'), null);
+test('그룹 키', () => {
+  assert.equal(groupKey('LEGEND'), 'legendGroup');
+  assert.equal(groupKey('rise'), 'riseGroup');
+  assert.equal(groupKey('스위스 스테이지'), null);
 });
 
 test('대진 뷰: 한쪽만 있으면 있는 쪽', () => {
@@ -117,10 +118,11 @@ test('대진 뷰: 한쪽만 있으면 있는 쪽', () => {
   assert.equal(effectiveBracketView(true, true, 'knockout'), 'knockout');
 });
 
-test('오늘 라벨은 KST 기준', () => {
+test('오늘 라벨은 KST 기준이고 언어를 따른다', () => {
   // UTC 15:00 = KST 다음 날 00:00
-  assert.equal(todayLabel(new Date('2026-11-23T15:00:00Z')), '11월 24일');
-  assert.equal(todayLabel(new Date('2026-11-23T14:59:00Z')), '11월 23일');
+  assert.equal(formatMonthDay(kstDay(new Date('2026-11-23T15:00:00Z')), 'ko'), '11월 24일');
+  assert.equal(formatMonthDay(kstDay(new Date('2026-11-23T14:59:00Z')), 'ko'), '11월 23일');
+  assert.equal(formatMonthDay(kstDay(new Date('2026-11-23T15:00:00Z')), 'en'), 'Nov 24');
 });
 
 test('닫은 공지: 깨진 저장값은 빈 집합', () => {

@@ -1,9 +1,10 @@
+import { getTranslations } from 'next-intl/server';
 import type { PostSummary, RecentRating } from 'warding-api';
 
 import { cloudinaryScaled } from '@/shared/lib';
 import { WebLink } from '@/shared/ui';
 
-import { minutesAgoLabel, postAgoLabel } from '../lib/rules';
+import { minutesAgo, postAgo, type Ago } from '../lib/rules';
 
 import { ListBox, SectionHeader, TeamBadge } from './parts';
 
@@ -12,14 +13,20 @@ import { ListBox, SectionHeader, TeamBadge } from './parts';
  *
  * 네이티브는 상세에서 삭제·수정하고 돌아오면 홈 목록에 반영했다(`PostDetailResult`). 웹은
  * 상세가 같은 웹뷰의 다음 화면이라 **홈이 서버 렌더로 다시 그려질 때** 반영된다.
- * "커뮤니티 전체" 는 네이티브가 탭을 바꾸는데 웹은 목록 화면으로 이동한다(탭 표시줄은 홈
- * 진입을 웹으로 바꿀 때 `webview_tab_screen` 이 맡는다).
+ * "커뮤니티 전체" 는 네이티브처럼 커뮤니티 **탭**으로 간다(`tab`).
  */
-export function CommunitySection({ posts, now }: { posts: PostSummary[]; now: Date }) {
+export async function CommunitySection({ posts, now }: { posts: PostSummary[]; now: Date }) {
+  const t = await getTranslations('home');
+  const ago = (a: Ago | null): string => (a === null ? '' : t(`ago.${a.unit}`, { n: a.n }));
   return (
     <section className="hm-sec">
       <div className="hm-pad">
-        <SectionHeader title="커뮤니티" subtitle="최신순" trailing="커뮤니티 전체" href="/community" />
+        <SectionHeader
+          title={t('communityTitle')}
+          subtitle={t('sortLatest')}
+          trailing={t('seeAllCommunity')}
+          tab="community"
+        />
       </div>
       <ListBox>
         {posts.map((p) => (
@@ -29,7 +36,7 @@ export function CommunitySection({ posts, now }: { posts: PostSummary[]; now: Da
               <span className="hm-row__main">
                 <span className="hm-row__title">{p.title}</span>
                 <span className="hm-row__meta">
-                  <span>{postAgoLabel(p.createdAt, now)}</span>
+                  <span>{ago(postAgo(p.createdAt, now))}</span>
                   {p.likeCount > 0 ? <span className="hm-row__like">👍 {p.likeCount}</span> : null}
                   {p.commentCount > 0 ? <span className="hm-row__cmt">💬 {p.commentCount}</span> : null}
                 </span>
@@ -53,12 +60,14 @@ export function CommunitySection({ posts, now }: { posts: PostSummary[]; now: Da
  * 네이티브는 `highlightRatingId` 로 그 한줄평을 강조해 열었는데, 웹 평점 상세는 아직 그 쿼리를
  * 받지 않는다(TODO) — 같은 선수의 평점 화면까지만 간다.
  */
-export function ReviewSection({ reviews, now }: { reviews: RecentRating[]; now: Date }) {
+export async function ReviewSection({ reviews, now }: { reviews: RecentRating[]; now: Date }) {
   if (reviews.length === 0) return null;
+  const t = await getTranslations('home');
+  const ago = (a: Ago): string => t(`ago.${a.unit}`, { n: a.n });
   return (
     <section className="hm-sec">
       <div className="hm-pad">
-        <SectionHeader title="평점 한줄평" subtitle="최신순" />
+        <SectionHeader title={t('reviewTitle')} subtitle={t('sortLatest')} />
       </div>
       <ListBox>
         {reviews.map((r, i) => {
@@ -75,7 +84,7 @@ export function ReviewSection({ reviews, now }: { reviews: RecentRating[]; now: 
                     <span className="hm-review__stars--off">{'☆'.repeat(5 - stars)}</span>
                   </span>
                   <span className="hm-review__by">
-                    {r.playerName} {r.champion} · {r.nickname} · {minutesAgoLabel(minutes)}
+                    {r.playerName} {r.champion} · {r.nickname} · {ago(minutesAgo(minutes))}
                   </span>
                 </span>
               </span>

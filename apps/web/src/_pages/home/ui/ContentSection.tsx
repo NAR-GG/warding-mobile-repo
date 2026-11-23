@@ -1,17 +1,22 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { shortsUrl, verticalThumbnailUrl, type NewsArticle, type ShortsVideo } from 'warding-api';
 
-import { minutesAgoLabel } from '../lib/rules';
+import { isInWebView, requestNavigate } from '@/shared/bridge';
 
 import type { HomeShorts } from '../api/load';
+import { minutesAgo } from '../lib/rules';
+import { shortsFeedRoute } from '../lib/shortsRoute';
 
 import { SectionHeader } from './parts';
+import { useAgo } from './useAgo';
 
 type Tab = 'news' | 'shorts';
 
 function NewsList({ articles, now }: { articles: NewsArticle[]; now: Date }) {
+  const ago = useAgo();
   return (
     <ul className="hm-box">
       {articles.map((a, i) => {
@@ -21,7 +26,7 @@ function NewsList({ articles, now }: { articles: NewsArticle[]; now: Date }) {
             <span className="hm-row__main">
               <span className="hm-news__title">{a.title}</span>
               <span className="hm-news__meta">
-                {a.office} · {minutesAgoLabel(minutes)}
+                {a.office} · {ago(minutesAgo(minutes))}
               </span>
             </span>
             {a.thumbnailUrl ? (
@@ -47,7 +52,9 @@ function NewsList({ articles, now }: { articles: NewsArticle[]; now: Date }) {
   );
 }
 
-function ShortsCard({ v }: { v: ShortsVideo }) {
+function ShortsCard({ v, onOpen }: { v: ShortsVideo; onOpen: () => void }) {
+  const t = useTranslations('home');
+  const locale = useLocale();
   const url = shortsUrl(v);
   // 세로 썸네일이 404 면 서버 썸네일로 폴백한다(Dart `_ShortsCard._fallbackThumbnail`).
   const [fallback, setFallback] = useState(false);
@@ -60,12 +67,17 @@ function ShortsCard({ v }: { v: ShortsVideo }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" loading="lazy" onError={() => setFallback(true)} />
         ) : null}
-        <span className="hm-shorts__views">조회 {v.viewCount.toLocaleString('ko-KR')}</span>
+        <span className="hm-shorts__views">{t('viewCount', { count: v.viewCount.toLocaleString(locale) })}</span>
       </span>
       <span className="hm-shorts__title">{v.title}</span>
     </>
   );
-  return url ? (
+  // 앱 안이면 전체화면 세로 피드, 브라우저에서는 유튜브 주소(개발·폴백).
+  return isInWebView() ? (
+    <button type="button" className="hm-shorts__card" onClick={onOpen}>
+      {body}
+    </button>
+  ) : url ? (
     <a className="hm-shorts__card" href={url} target="_blank" rel="noopener noreferrer">
       {body}
     </a>
@@ -78,9 +90,9 @@ function ShortsCard({ v }: { v: ShortsVideo }) {
  * 콘텐츠(뉴스 / 쇼츠) — Flutter `home_content_section.dart`. 기본 탭은 뉴스이고, 뉴스가 비면 탭을
  * 숨기고 쇼츠가 실제 탭이 된다.
  *
- * **쇼츠 카드는 전체화면 세로 피드로 가지 않는다(TODO).** 네이티브는 `ShortsFeedScreen` 에 목록을
- * 넘겨 이어 보게 하는데, 웹에서 그 화면을 부르려면 목록을 실어 보내는 새 브리지 메시지가 필요하다.
- * 새 메시지를 만들지 않기로 해서 유튜브 주소를 새 창으로 연다 — 쇼츠 화면이 웹으로 오면 바꾼다.
+ * **쇼츠 카드는 네이티브 전체화면 세로 피드로 간다.** 새 브리지 메시지 없이 기존 `navigate` 의
+ * `route` 문자열에 목록·시작 위치를 실어 보낸다(`shortsFeedRoute` — 네이티브가
+ * `initialVideos` 로 넘기던 것과 같다). 쇼츠 화면은 아직 네이티브다.
  */
 export function ContentSection({
   news,
@@ -91,6 +103,7 @@ export function ContentSection({
   shorts: HomeShorts;
   now: Date;
 }) {
+  const t = useTranslations('home');
   const hasNews = news.length > 0;
   const [tab, setTab] = useState<Tab>('news');
   const [team, setTeam] = useState(false);
@@ -100,20 +113,20 @@ export function ContentSection({
   return (
     <section className="hm-sec">
       <div className="hm-pad">
-        <SectionHeader title="콘텐츠" subtitle={active === 'news' ? '최신순' : null} />
+        <SectionHeader title={t('contentTitle')} subtitle={active === 'news' ? t('sortLatest') : null} />
       </div>
       {hasNews ? (
         <div className="hm-tabs" role="tablist">
-          {(['news', 'shorts'] as const).map((t) => (
+          {(['news', 'shorts'] as const).map((k) => (
             <button
-              key={t}
+              key={k}
               type="button"
               role="tab"
-              aria-selected={active === t}
-              className={`hm-tabs__tab${active === t ? ' hm-tabs__tab--on' : ''}`}
-              onClick={() => setTab(t)}
+              aria-selected={active === k}
+              className={`hm-tabs__tab${active === k ? ' hm-tabs__tab--on' : ''}`}
+              onClick={() => setTab(k)}
             >
-              {t === 'news' ? '뉴스' : '쇼츠'}
+              {k === 'news' ? t('tabNews') : t('tabShorts')}
             </button>
           ))}
         </div>
@@ -131,28 +144,31 @@ export function ContentSection({
                 className={`hm-pill${team === isTeam ? ' hm-pill--on' : ''}`}
                 onClick={() => setTeam(isTeam)}
               >
-                {isTeam ? '응원 팀' : '전체'}
+                {isTeam ? t('shortsTeam') : t('shortsAll')}
               </button>
             ))}
           </div>
           {videos.length === 0 ? (
             <div className="hm-shorts__empty">
-              <p>
-                {team && shorts.teamCode === null
-                  ? '마이페이지에서 응원팀을 설정하면 내 팀 쇼츠를 볼 수 있어요'
-                  : '조건에 맞는 쇼츠가 아직 없어요'}
-              </p>
+              <p>{team && shorts.teamCode === null ? t('shortsTeamUnset') : t('shortsEmpty')}</p>
               {team ? (
                 <button type="button" className="hm-pill" onClick={() => setTeam(false)}>
-                  전체 보기
+                  {t('shortsShowAll')}
                 </button>
               ) : null}
             </div>
           ) : (
             <ul className="hm-shorts">
-              {videos.map((v) => (
+              {videos.map((v, i) => (
                 <li key={v.videoId}>
-                  <ShortsCard v={v} />
+                  <ShortsCard
+                    v={v}
+                    onOpen={() =>
+                      requestNavigate(
+                        shortsFeedRoute({ videos, start: i, team, teamCode: shorts.teamCode }),
+                      )
+                    }
+                  />
                 </li>
               ))}
             </ul>

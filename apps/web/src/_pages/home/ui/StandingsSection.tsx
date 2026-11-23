@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 
 import type { HomeStandings } from '../api/load';
 
@@ -15,20 +16,25 @@ import { StandingsBody } from './StandingsBody';
  * 만 본다 — 칩 수만큼 호출하면 홈 SSR 이 느려진다. 메타는 true 인데 데이터가 비는 리그는
  * 눌렀을 때 "준비 중" 이 뜬다.
  *
- * "전체 경기" 는 네이티브가 경기 리스트 탭으로 가는데 웹에는 그 탭이 없어 일정(`/schedule`)으로
- * 보낸다(TODO: 경기 리스트 탭이 웹으로 오면 맞춘다).
+ * "전체 경기" 는 네이티브처럼 경기 리스트 **탭**으로 간다(`tab`).
  */
-export function StandingsSection({ standings, year }: { standings: HomeStandings; year: number }) {
+export async function StandingsSection({ standings, year }: { standings: HomeStandings; year: number }) {
   const { chips, selected, result } = standings;
   if (chips.length === 0) return null;
-  const scope = result?.scopeLabel ? result.scopeLabel : '정규시즌 통산';
+  const t = await getTranslations('home');
+  const scope = result?.scopeLabel ? result.scopeLabel : t('scopeLabel');
 
   return (
     <section className="hm-sec">
       <div className="hm-pad">
-        <SectionHeader title="순위표" subtitle={`${year} · ${scope}`} trailing="전체 경기" href="/schedule" />
+        <SectionHeader
+          title={t('standingsTitle')}
+          subtitle={`${year} · ${scope}`}
+          trailing={t('seeAllMatches')}
+          tab="matchList"
+        />
       </div>
-      <nav className="hm-chips" aria-label="리그">
+      <nav className="hm-chips" aria-label={t('leagueNav')}>
         {chips.map((c) =>
           c.selectable ? (
             <Link
