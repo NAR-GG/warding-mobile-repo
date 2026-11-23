@@ -88,7 +88,9 @@ class MatchDetailRouter {
       });
     }
 
-    if (useWeb) return _openWebDetail(nav, matchId, tabIndex, setNumber, entryPoint);
+    if (useWeb) {
+      return _openWebDetail(nav, matchId, tabIndex, setNumber, entryPoint);
+    }
 
     final existing = _findOpenDetail(nav);
 

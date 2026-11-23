@@ -227,6 +227,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const WebViewTabScreen(
           route: subscriptionFeedRoute,
           tab: AppNavTab.subscription,
+          reloadOnEnter: true,
         ),
       ),
     );

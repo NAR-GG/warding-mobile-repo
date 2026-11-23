@@ -52,6 +52,7 @@ void handleNavTabSelected(
       const WebViewTabScreen(
         route: subscriptionFeedRoute,
         tab: AppNavTab.subscription,
+        reloadOnEnter: true,
       ),
       AnalyticsPage.subscription,
     ),
@@ -83,6 +84,7 @@ void replaceWithTabScreen(BuildContext context, AppNavTab tab) {
       const WebViewTabScreen(
         route: subscriptionFeedRoute,
         tab: AppNavTab.subscription,
+        reloadOnEnter: true,
       ),
       AnalyticsPage.subscription,
     ),

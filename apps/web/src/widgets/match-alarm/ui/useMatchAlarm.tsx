@@ -37,12 +37,15 @@ export function useMatchAlarm({
   const [on, setOn] = useState(false);
   const [sheet, setSheet] = useState<{ key: number; initial: MatchAlarmDraft } | null>(null);
   const seq = useRef(0);
+  // 마운트 때 시작한 조회가 쓰기 성공 뒤에 도착하면 방금 바뀐 상태를 덮는다 —
+  // 한 번이라도 직접 바꿨으면 조회 결과는 버린다.
+  const wrote = useRef(false);
 
   useEffect(() => {
     if (!loggedIn || matchId === '') return;
     let alive = true;
     void matchAlarmOnAction(matchId).then((v) => {
-      if (alive && v !== null) setOn(v);
+      if (alive && !wrote.current && v !== null) setOn(v);
     });
     return () => {
       alive = false;
@@ -71,6 +74,7 @@ export function useMatchAlarm({
     if (d.kind === 'off') {
       const r = await removeMatchAlarmAction(matchId);
       if (r.kind === 'ok') {
+        wrote.current = true;
         setOn(false);
         onToast('경기 알림이 해제되었어요');
       } else {
@@ -93,6 +97,7 @@ export function useMatchAlarm({
           : '알림 설정 변경에 실패했어요. 다시 시도해주세요',
       );
     } else if (r.kind === 'ok') {
+      wrote.current = true;
       setOn(true);
       onToast('경기 알림이 등록되었어요');
     } else {

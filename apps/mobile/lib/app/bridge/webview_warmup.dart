@@ -141,11 +141,23 @@ class WebViewWarmup {
   /// 일도 하지 않는다(재로드 비용을 또 치르지 않는다). 다르면 가림막이 다시
   /// 서도록 [loaded] 를 내리고 새로 읽는다. 떠나는 화면의 `pagehide` 가 웹에
   /// 이탈을 알린다(마이구독이 읽음 처리를 거기서 한다).
-  Future<void> showRoute(WebRoute route, {Map<String, String> params = const {}}) async {
+  Future<void> showRoute(
+    WebRoute route, {
+    Map<String, String> params = const {},
+    bool reloadIfSame = false,
+  }) async {
     final c = _controller;
     if (c == null) return;
     final url = route.url(params: params);
-    if (url == _currentUrl) return;
+    if (url == _currentUrl) {
+      // 문서가 살아 있어 `pagehide` 도 재진입 신호도 없는 화면(마이구독 피드)만 쓴다.
+      if (reloadIfSame && _loaded) {
+        _loaded = false;
+        onLoaded?.call();
+        await c.reload();
+      }
+      return;
+    }
     _currentUrl = url;
     _loaded = false;
     _failed = false;
@@ -165,7 +177,9 @@ class WebViewWarmup {
     final env = BridgeEnv.current(
       signedIn: await AuthService.instance.jwt != null,
     );
-    final payload = jsonEncode(jsonEncode({'type': 'env', 'env': env.toJson()}));
+    final payload = jsonEncode(
+      jsonEncode({'type': 'env', 'env': env.toJson()}),
+    );
     try {
       await c.runJavaScript(
         'window.__wardingReceive && window.__wardingReceive($payload)',

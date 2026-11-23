@@ -32,6 +32,7 @@ class WebViewTabScreen extends StatefulWidget {
     required this.route,
     required this.tab,
     this.params = const {},
+    this.reloadOnEnter = false,
   });
 
   final WebRoute route;
@@ -40,6 +41,10 @@ class WebViewTabScreen extends StatefulWidget {
   final AppNavTab tab;
 
   final Map<String, String> params;
+
+  /// 같은 주소가 이미 떠 있어도 들어올 때 다시 받는다. 문서가 살아 있어 웹이
+  /// 재진입을 알 수 없는 화면(마이구독 피드 — 읽음 처리·새 알림)만 켠다.
+  final bool reloadOnEnter;
 
   @override
   State<WebViewTabScreen> createState() => _WebViewTabScreenState();
@@ -60,7 +65,11 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
 
     // 워밍업 컨트롤러는 탭들이 나눠 쓴다. 다른 탭이 남긴 주소면 내 경로로
     // 바꾼다(같은 주소면 아무 일도 없다).
-    _warmup.showRoute(widget.route, params: widget.params);
+    _warmup.showRoute(
+      widget.route,
+      params: widget.params,
+      reloadIfSame: widget.reloadOnEnter,
+    );
 
     // **`reload()` 를 부르지 않는다.** 들어올 때마다 전체를 다시 받으면
     // 로드·하이드레이션을 또 치르게 되어 워밍업으로 아낀 것을 그대로

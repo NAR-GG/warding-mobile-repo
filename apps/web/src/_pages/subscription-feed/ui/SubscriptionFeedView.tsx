@@ -58,6 +58,9 @@ export function SubscriptionFeedView({
 
   const loading = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
+  // 전체 삭제 중에는 다음 페이지를 당기지 않고, 삭제 전에 시작한 요청의 응답은 버린다.
+  const clearEpoch = useRef(0);
+  const clearingRef = useRef(false);
   // 이어받는 사이 새 알림이 쌓이면 서버 페이지가 한 칸씩 밀려 같은 건이 다시
   // 내려올 수 있다 — id 로 거른다(Dart 와 같다).
   const itemsRef = useRef(items);
@@ -66,12 +69,13 @@ export function SubscriptionFeedView({
   const flat = useMemo(() => flatten(items, types, picked), [items, types, picked]);
 
   const loadMore = useCallback(async () => {
-    if (loading.current || !hasMore) return;
+    if (loading.current || !hasMore || clearingRef.current) return;
     loading.current = true;
+    const epoch = clearEpoch.current;
     try {
       // 실패해도 error 를 세우지 않는다 — 받아 둔 목록이 보이는 게 낫다.
       const next = await loadFeedPage(page + 1);
-      if (next === null) return;
+      if (next === null || epoch !== clearEpoch.current) return;
       const seen = new Set(itemsRef.current.map((n) => n.id));
       setItems((prev) => [...prev, ...next.notifications.filter((n) => !seen.has(n.id))]);
       setPage(next.page);
@@ -310,8 +314,11 @@ export function SubscriptionFeedView({
         onConfirm={() =>
           startClear(async () => {
             const backup = itemsRef.current;
+            clearingRef.current = true;
+            clearEpoch.current += 1;
             setItems([]);
             const ok = await clearFeed();
+            clearingRef.current = false;
             setConfirmClear(false);
             if (!ok) {
               // 실패하면 복구한다(Dart 도 백업으로 되돌리고 문구를 띄운다).

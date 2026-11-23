@@ -363,6 +363,7 @@ class FcmService {
           builder: (_) => const WebViewTabScreen(
             route: subscriptionFeedRoute,
             tab: AppNavTab.subscription,
+            reloadOnEnter: true,
           ),
         ),
       );
