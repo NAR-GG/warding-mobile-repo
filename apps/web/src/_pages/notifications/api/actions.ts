@@ -1,8 +1,10 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import type { NotificationPage } from 'warding-api';
 import {
   deleteNotification,
+  fetchNotifications,
   markAllNotificationsRead,
   markNotificationRead,
 } from 'warding-api/server';
@@ -49,4 +51,15 @@ export async function removeNotification(id: number): Promise<boolean> {
   if (!r.ok) return false;
   revalidatePath('/notifications');
   return true;
+}
+
+/**
+ * 다음 페이지. 무한 스크롤이 끝에서 300px 안에 들어오면 부른다(Dart `loadMore` 와 같다).
+ * 실패하면 null — 화면은 받아 둔 목록을 그대로 둔다.
+ */
+export async function loadNotificationsPage(page: number): Promise<NotificationPage | null> {
+  const token = await readAuthToken();
+  if (token === null) return null;
+  const r = await fetchNotifications({ group: GROUP, page }, { token, cache: 'no-store' });
+  return r.ok ? r.value : null;
 }

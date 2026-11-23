@@ -53,7 +53,18 @@ export async function AccountSettingPage() {
         </div>
         <WebLink href="/withdraw" className="account-row account-row--link">
           <span className="account-row__label">{t('withdraw')}</span>
-          <span aria-hidden="true">›</span>
+          {/* chevron-right.svg(18 뷰박스, #A6A7AB) — 네이티브와 같은 경로 */}
+          <span className="account-row__chevron" aria-hidden="true">
+            <svg viewBox="0 0 18 18" fill="none">
+              <path
+                d="M6.75 13.5L11.25 9L6.75 4.5"
+                stroke="#A6A7AB"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
         </WebLink>
       </section>
       <LogoutButton email={email ?? ''} />

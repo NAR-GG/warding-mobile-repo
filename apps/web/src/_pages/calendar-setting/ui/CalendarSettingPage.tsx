@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { CommonButton, DetailHeader } from 'warding-ui';
+import { CommonButton, SettingHeader } from 'warding-ui';
 
 import { goBack, usePref } from '@/shared/bridge';
 
@@ -42,26 +42,29 @@ export function CalendarSettingPage() {
 
   return (
     <>
-      <DetailHeader title={t('title')} onBack={goBack} />
+      <SettingHeader title={t('title')} onBack={goBack} />
       {error ? (
         <p className="activity-empty">{t('loadFailed')}</p>
       ) : current === null ? null : (
-        <section className="account-card pref-card">
-          <p className="pref-title">{t('weekStartTitle')}</p>
-          <p className="pref-desc">{t('weekStartDesc')}</p>
-          <div role="radiogroup" className="pref-radios">
-            {OPTIONS.map((o) => (
-              <button
-                key={o.value}
-                type="button"
-                role="radio"
-                aria-checked={current === o.value}
-                className={`pref-radio${current === o.value ? ' pref-radio--on' : ''}`}
-                onClick={() => setPicked(o.value)}
-              >
-                {t(o.labelKey)}
-              </button>
-            ))}
+        <section className="account-card pref-section">
+          <div className="pref-card">
+            <p className="pref-title">{t('weekStartTitle')}</p>
+            <p className="pref-desc">{t('weekStartDesc')}</p>
+            <div role="radiogroup" className="pref-radios">
+              {OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={current === o.value}
+                  className={`pref-radio${current === o.value ? ' pref-radio--on' : ''}`}
+                  onClick={() => setPicked(o.value)}
+                >
+                  <span className="pref-radio__dot" aria-hidden="true" />
+                  <span>{t(o.labelKey)}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </section>
       )}

@@ -271,7 +271,7 @@
     "duplicate": "This nickname is already in use.",
     "currentTeam": "응원팀 · {team}",
     "noTeam": "선택 안 함",
-    "lockedTitle": "You can change your team once every 30 days.",
+    "lockedTitle": "You can change your team once every 30 days",
     "lockedBody": "You can change it again from {date}.",
     "saveFailed": "Failed to save. Please try again later.",
     "done": "Done",
@@ -628,7 +628,9 @@
       "loadFailed": "Couldn't load posts.",
       "empty": "No posts yet. Be the first to write one.",
       "bell": "알림",
-      "bellUnread": "알림 {count}건 안 읽음"
+      "bellUnread": "알림 {count}건 안 읽음",
+      "retry": "Retry",
+      "writeCooldown": "Wait {seconds}s"
     },
     "post": {
       "headerTitle": "게시글",

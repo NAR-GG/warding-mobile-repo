@@ -19,6 +19,9 @@ export type { ButtonProps, ButtonVariant } from './Button';
 export { DetailHeader } from './DetailHeader';
 export type { DetailHeaderProps } from './DetailHeader';
 
+export { SettingHeader } from './SettingHeader';
+export type { SettingHeaderProps } from './SettingHeader';
+
 export { StarRating } from './StarRating';
 export type { StarRatingProps } from './StarRating';
 

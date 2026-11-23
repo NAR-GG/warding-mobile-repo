@@ -20,18 +20,20 @@ export type DetailHeaderProps = {
   /** 제목 앞에 붙는 요소 (`align="start"` 일 때만 쓴다 — Dart 의 `titleLeading`) */
   titleLeading?: ReactNode;
   align?: 'center' | 'start';
+  /** 뒤로 아이콘. 기본은 `back.svg`, 회원 탈퇴는 네이티브처럼 `chevron-left.svg`. */
+  backIcon?: 'back' | 'chevron-left';
   /** 접근성 라벨. 웹에 번역 리소스가 없어 호출부가 넘긴다. */
   backLabel?: string;
 };
 
-function BackIcon() {
+function BackIcon({ kind = 'back' }: { kind?: 'back' | 'chevron-left' }) {
   // Flutter 는 svg 에셋을 쓰지만(`assets/icons/back.svg`), 웹은 자산 요청을
   // 한 번 줄이려고 인라인으로 둔다 — 헤더는 모든 화면 최상단이라 이 한 번의
   // 왕복이 첫 페인트에 그대로 보인다.
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M15 19l-7-7 7-7"
+        d={kind === 'chevron-left' ? 'M15 6L9 12L15 18' : 'M15 19l-7-7 7-7'}
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
@@ -47,6 +49,7 @@ export function DetailHeader({
   trailing,
   titleLeading,
   align = 'center',
+  backIcon = 'back',
   backLabel = '뒤로',
 }: DetailHeaderProps) {
   const back = (
@@ -56,7 +59,7 @@ export function DetailHeader({
       onClick={onBack}
       aria-label={backLabel}
     >
-      <BackIcon />
+      <BackIcon kind={backIcon} />
     </button>
   );
 

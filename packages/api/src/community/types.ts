@@ -213,4 +213,15 @@ export type PostList = {
    * 페이지 번호가 아니라 **커서**다 — 글이 추가돼도 목록이 밀리지 않는다.
    */
   nextCursor: number | null;
+  /**
+   * 로그인한 조회자의 이 게시판 작성 상태. 비로그인이면 null.
+   * 서버가 게시판별 작성 간격을 재서 실어 준다(Dart `CommunityBoardViewer`).
+   */
+  boardViewer: BoardViewer | null;
+};
+
+/** 목록 응답의 `boardViewer`. 작성 간격에 걸려 있으면 `nextWritableAt` 이 미래다. */
+export type BoardViewer = {
+  canWrite: boolean;
+  nextWritableAt: Date | null;
 };

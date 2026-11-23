@@ -52,6 +52,7 @@ export type {
   PostBlock,
   PostDetail,
   PostImage,
+  BoardViewer,
   PostList,
   PostSummary,
   PostViewer,
