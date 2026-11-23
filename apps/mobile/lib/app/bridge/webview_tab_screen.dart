@@ -90,6 +90,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
     // 다음 진입에서 새 화면이 다시 붙인다.
     _bridge?.detach();
     _bridge = null;
+    // 웹뷰는 계속 살아 있으니 기기 설정에 답하는 기본 핸들러를 되살린다.
+    _warmup.restoreDefaultBridge();
     _warmup.removeLoadListener(_rebuildSafely);
     super.dispose();
   }

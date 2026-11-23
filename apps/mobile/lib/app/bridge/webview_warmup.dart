@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/bridge_protocol.dart';
+import 'package:warding/app/bridge/web_prefs.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
@@ -122,6 +124,7 @@ class WebViewWarmup {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(AppColors.narDark800);
     _controller = controller;
+    _attachDefaultBridge(controller);
 
     controller.setNavigationDelegate(
       NavigationDelegate(
@@ -203,6 +206,45 @@ class WebViewWarmup {
     _loaded = false;
     _notify();
     await c.reload();
+  }
+
+  /// 화면이 붙기 전에도 기기 설정(Stage C `getPref`·`setPref`)에 답하는 기본 핸들러.
+  ///
+  /// **미리 데워 둔 탭은 화면이 붙기 전에 이미 로드된다.** 웹은 하이드레이션 때 곧바로
+  /// `getPref` 를 부르는데(스포방지 토글·마이페이지 안내 배너 등), 받아 줄 채널이 없으면 요청이
+  /// 사라져 기본값으로 남는다. 화면 전용 동작(이동·사진 뷰어)은 화면이 붙을 때 이 핸들러를
+  /// 대체한다.
+  BridgeHandler? _defaultBridge;
+
+  void _attachDefaultBridge(WebViewController controller) {
+    _defaultBridge?.detach();
+    _defaultBridge = BridgeHandler(
+      controller: controller,
+      onHeight: (_) {},
+      onReady: (_) {},
+      onBack: () {},
+      onNavigate: (_) async {},
+      openPhotoViewer: (_, _) async {},
+      share: (_, _) async {
+        throw UnimplementedError('공유는 아직 네이티브에 없다');
+      },
+      getPref: (key) async {
+        final pref = kWebPrefs[key];
+        if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
+        return pref.read();
+      },
+      setPref: (key, value) async {
+        final pref = kWebPrefs[key];
+        if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
+        await pref.write(value);
+      },
+    )..attach();
+  }
+
+  /// 화면이 채널을 떼고 나간 뒤 기본 핸들러를 되살린다(웹이 계속 살아 있다).
+  void restoreDefaultBridge() {
+    final c = _controller;
+    if (c != null) _attachDefaultBridge(c);
   }
 
   /// 로드 시점의 인증·언어. [enter] 가 이것과 지금 값을 비교한다.
