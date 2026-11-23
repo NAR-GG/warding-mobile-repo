@@ -1053,6 +1053,8 @@ body {
   border-bottom: 1px solid var(--color-nar-line2);
   font-size: calc(16 * var(--scale));
   font-weight: 700;
+  /* Dart `postWriteInputStyle` 의 행간 1.55 — 빠뜨리면 제목 칸이 약 4pt 낮아진다. */
+  line-height: 1.55;
 }
 
 .write__body {
@@ -1080,7 +1082,8 @@ body {
 
 .blocks {
   flex: 1 1 auto;
-  padding: calc(14 * var(--scale)) 0 calc(8 * var(--scale));
+  /* Dart 는 블록 아래에 여백이 없다(`SizedBox(24)` 뿐) — 8 을 더하면 이용규칙이 아래로 밀린다. */
+  padding: calc(14 * var(--scale)) 0 0;
 }
 
 .blocks__row {
@@ -1687,7 +1690,7 @@ body {
 .notice--landing {
   /* Dart `_buildScroll`: 위 8 · 좌우 20 · 제목 아래 20(상세는 16). */
   padding-top: calc(8 * var(--scale));
-  padding-bottom: calc(114 * var(--scale));
+  padding-bottom: calc(114 * var(--scale) + var(--safe-bottom));
 }
 .notice--landing .notice__body {
   margin-top: calc(20 * var(--scale));
@@ -1832,8 +1835,10 @@ body {
   right: 0;
   bottom: 0;
   left: 0;
+  /* Dart 는 SafeArea 안쪽에 얹는다 — 웹뷰는 홈 인디케이터까지 깔려 있어 그만큼(`--safe-bottom`)
+   * 더해야 버튼이 같은 높이에 선다(시뮬레이터 비교 2026-11-24: 웹이 약 34pt 아래였다). */
   padding: calc(40 * var(--scale)) calc(20 * var(--scale))
-    calc(16 * var(--scale));
+    calc(16 * var(--scale) + var(--safe-bottom));
   /* stops 0.62 → 1 은 Dart 의 `stops: [0.62, 1]` 과 같다. 아래가 불투명. */
   background: linear-gradient(
     to top,
@@ -1911,6 +1916,20 @@ body {
   color: transparent;
   font-size: calc(11 * var(--scale));
   font-weight: 700;
+}
+
+/* 📌 자리 — 글리프 대신 마스크 아이콘에 같은 그라데이션을 입힌다. 아이콘이 전체 글자 폭의 앞쪽
+ * 끝이라 배경을 넓게(4.5em) 깔아 코랄 쪽 색만 쓴다. */
+.notice-card__pin-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25em;
+  vertical-align: -0.14em;
+  background: var(--gradient-nar-bg);
+  background-size: 4.5em 100%;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 2.5l6 6-1.6 1.1-2.6 2.6.6 4.3-1.9 1.9-4-4-6.3 6.3-1-1 6.3-6.3-4-4 1.9-1.9 4.3.6 2.6-2.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 2.5l6 6-1.6 1.1-2.6 2.6.6 4.3-1.9 1.9-4-4-6.3 6.3-1-1 6.3-6.3-4-4 1.9-1.9 4.3.6 2.6-2.6z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .notice-card__title {
@@ -2714,8 +2733,10 @@ body {
 
 /* 빈 상태는 화면 가운데다 — Dart 의 `Center`. */
 .noti-empty {
-  /* 헤더(46) 아래 남은 높이 전체의 한가운데 — Dart `Expanded(child: Center)`. */
-  min-height: calc(100dvh - 46 * var(--scale));
+  /* 헤더 아래 남은 영역의 한가운데 — Dart `Expanded(child: Center)`. 헤더는 `DetailHeader` 의
+   * 34+18.5+22=74.5, 네이티브 영역은 SafeArea 아래 끝(홈 인디케이터 위)까지라 `--safe-bottom` 도 뺀다.
+   * 예전엔 46 만 빼서 문구가 약 32pt 아래에 떴다(시뮬레이터 비교 2026-11-24). */
+  min-height: calc(100dvh - 74.5 * var(--scale) - var(--safe-bottom));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3261,7 +3282,8 @@ span.pe-team__logo {
 
 /* 응원 광고 신청 — Dart `cheer_ad_screen`. 하단 버튼에 가리지 않게 아래 여백을 둔다. */
 .cheer-ad {
-  padding: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(114 * var(--scale));
+  padding: calc(16 * var(--scale)) calc(20 * var(--scale))
+    calc(114 * var(--scale) + var(--safe-bottom));
 }
 
 .cheer-ad__headline {
