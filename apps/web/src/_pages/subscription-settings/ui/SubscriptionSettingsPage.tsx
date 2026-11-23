@@ -6,7 +6,7 @@ import {
 
 import { readAuthToken } from '@/shared/auth/index.server';
 
-import { PAGE_SIZE } from '../api/actions';
+import { PAGE_SIZE } from '../lib/pageSize';
 import { SubscriptionSettingsHeader } from './SubscriptionSettingsHeader';
 import { SubscriptionSettingsView } from './SubscriptionSettingsView';
 

@@ -10,13 +10,12 @@ import {
 } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { PAGE_SIZE } from '../lib/pageSize';
 
 export type ActionResult<T> =
   | { kind: 'ok'; value: T }
   | { kind: 'unauthorized' }
   | { kind: 'failed' };
-
-export const PAGE_SIZE = 200;
 
 const isId = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0;
 
