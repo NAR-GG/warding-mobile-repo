@@ -82,3 +82,4 @@ apps/mobile/lib/webview_probe.dart
 .features/
 apps/web/.next-check/
 apps/mobile/lib/gallery_main.dart
+apps/web/.next-*/

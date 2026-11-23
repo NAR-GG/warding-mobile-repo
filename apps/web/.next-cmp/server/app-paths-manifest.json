@@ -1,9 +1,0 @@
-{
-  "/home/page": "app/home/page.js",
-  "/subscription-feed/page": "app/subscription-feed/page.js",
-  "/community/page": "app/community/page.js",
-  "/mypage/page": "app/mypage/page.js",
-  "/ad-guide/page": "app/ad-guide/page.js",
-  "/schedule/page": "app/schedule/page.js",
-  "/cheer-ad/page": "app/cheer-ad/page.js"
-}
