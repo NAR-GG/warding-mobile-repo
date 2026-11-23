@@ -3,6 +3,7 @@
 
 export { formatDate } from './formatDate';
 export { timeAgo } from './timeAgo';
+export type { Translate } from './timeAgo';
 export { useDismissKeyboard } from './useDismissKeyboard';
 
 export { cloudinaryScaled } from './cloudinary';

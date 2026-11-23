@@ -1,4 +1,7 @@
+import { useLocale, useTranslations } from 'next-intl';
 import type { MemberNotification } from 'warding-api';
+
+import { parseLocale } from '@/shared/i18n';
 
 import { toView } from '../lib/present';
 
@@ -28,7 +31,9 @@ export function NotificationCard({
    *  를 부르면 같은 렌더 안에서 기준이 흔들린다. */
   now: Date;
 }) {
-  const v = toView(notification, now);
+  const t = useTranslations();
+  const locale = parseLocale(useLocale());
+  const v = toView(notification, now, t, locale);
 
   return (
     <article className="noti-card">

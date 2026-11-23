@@ -1,6 +1,7 @@
+import { useTranslations } from 'next-intl';
 import type { Comment } from 'warding-api';
 
-import { cloudinaryScaled, timeAgo } from '@/shared/lib';
+import { cloudinaryScaled, timeAgo, type Translate } from '@/shared/lib';
 
 /**
  * 댓글 목록 — Flutter `features/community/presentation/widgets/comment_tile.dart`
@@ -25,8 +26,9 @@ export function CommentList({
   /** 답글 대상을 고른다. 넘기지 않으면 답글 버튼을 그리지 않는다. */
   onReply?: (comment: Comment) => void;
 }) {
+  const t = useTranslations('community.comment');
   if (comments.length === 0) {
-    return <p className="comments__empty">첫 댓글을 남겨보세요</p>;
+    return <p className="comments__empty">{t('empty')}</p>;
   }
 
   // 최상위 → 그 답글 순으로 늘어놓는다. 서버 순서(오래된 순)를 각 묶음
@@ -64,12 +66,13 @@ function CommentRow({
   isReply?: boolean;
   onReply?: (comment: Comment) => void;
 }) {
+  const t = useTranslations();
   const hidden = comment.status !== 'VISIBLE';
 
   return (
     <div className={isReply ? 'comment comment--reply' : 'comment'}>
       {hidden ? (
-        <p className="comment__hidden">{hiddenLabel(comment.status)}</p>
+        <p className="comment__hidden">{hiddenLabel(comment.status, t)}</p>
       ) : (
         <>
           <div className="comment__head">
@@ -78,7 +81,7 @@ function CommentRow({
                   컨테이너의 인라인 콘텐츠에만 걸려서, flex 부모의 텍스트
                   노드에 직접 주면 잘리기만 하고 말줄임표가 안 나온다. */}
               <span className="comment__nickname">
-                {comment.author?.nickname ?? '탈퇴한 사용자'}
+                {comment.author?.nickname ?? t('community.deletedAuthor')}
               </span>
               {comment.author?.teamImageUrl ? (
                 <img
@@ -90,8 +93,8 @@ function CommentRow({
               ) : null}
             </span>
             <span className="comment__time">
-              {timeAgo(comment.createdAt)}
-              {comment.edited ? ' · 수정됨' : ''}
+              {timeAgo(comment.createdAt, undefined, t)}
+              {comment.edited ? ` · ${t('community.comment.edited')}` : ''}
             </span>
           </div>
 
@@ -106,7 +109,9 @@ function CommentRow({
           <div className="comment__foot">
             {/* 추천은 0 이면 그리지 않는다 — 목록 카드와 같은 판단이다. */}
             {comment.likeCount > 0 ? (
-              <span className="comment__like">추천 {comment.likeCount}</span>
+              <span className="comment__like">
+                {t('community.comment.like', { count: comment.likeCount })}
+              </span>
             ) : null}
 
             {/* 답글 버튼은 최상위·답글 양쪽에 둔다(Dart 와 같다). 답글에
@@ -117,7 +122,7 @@ function CommentRow({
                 className="comment__reply"
                 onClick={() => onReply(comment)}
               >
-                답글
+                {t('community.comment.reply')}
               </button>
             )}
           </div>
@@ -128,14 +133,14 @@ function CommentRow({
 }
 
 /** 지워진 사유별 문구. 사유를 숨기면 왜 비었는지 알 수 없다. */
-function hiddenLabel(status: Comment['status']): string {
+function hiddenLabel(status: Comment['status'], t: Translate): string {
   switch (status) {
     case 'DELETED':
-      return '삭제된 댓글입니다';
+      return t('community.comment.deleted');
     case 'BLOCKED':
-      return '차단한 사용자의 댓글입니다';
+      return t('community.comment.blocked');
     case 'HIDDEN':
-      return '숨겨진 댓글입니다';
+      return t('community.comment.hidden');
     default:
       return '';
   }

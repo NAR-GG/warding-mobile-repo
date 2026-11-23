@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchNotifications } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -19,13 +20,14 @@ import { NotificationsHeader } from './NotificationsHeader';
  * 읽음 상태가 바로 바뀐다.
  */
 export async function NotificationsPage() {
+  const t = await getTranslations('notifications');
   const token = await readAuthToken();
 
   if (token === null) {
     return (
       <>
         <NotificationsHeader unreadCount={0} />
-        <p className="activity-empty">로그인이 필요합니다</p>
+        <p className="activity-empty">{t('loginRequired')}</p>
       </>
     );
   }
@@ -39,10 +41,10 @@ export async function NotificationsPage() {
     const { kind } = result.failure;
     const message =
       kind === 'unauthorized'
-        ? '로그인이 필요합니다'
+        ? t('loginRequired')
         : kind === 'network'
-          ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-          : '알림을 불러오지 못했어요.';
+          ? t('networkError')
+          : t('loadFailed');
     return (
       <>
         <NotificationsHeader unreadCount={0} />
@@ -61,7 +63,7 @@ export async function NotificationsPage() {
       <NotificationsHeader unreadCount={unreadCount} />
 
       {notifications.length === 0 ? (
-        <p className="noti-empty">알림이 없어요</p>
+        <p className="noti-empty">{t('empty')}</p>
       ) : (
         <ul className="noti-list">
           {notifications.map((n) => (

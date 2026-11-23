@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 import type { MemberNotification } from 'warding-api';
 
@@ -37,6 +38,7 @@ export function NotificationSwipeRow({
   /** 삭제가 **성공**한 뒤 호출 — 목록 상태에서 지우는 쪽이 쓴다. */
   onDeleted?: () => void;
 }) {
+  const t = useTranslations('notifications');
   const [dx, setDx] = useState(0);
   const [gone, setGone] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -114,7 +116,7 @@ export function NotificationSwipeRow({
             strokeLinejoin="round"
           />
         </svg>
-        삭제
+        {t('delete')}
       </span>
 
       <div
@@ -137,7 +139,7 @@ export function NotificationSwipeRow({
 
       {failed ? (
         <p className="noti-row__error" role="alert">
-          삭제에 실패했어요
+          {t('deleteFailed')}
         </p>
       ) : null}
     </li>

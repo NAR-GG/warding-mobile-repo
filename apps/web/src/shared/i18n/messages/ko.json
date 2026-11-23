@@ -161,5 +161,144 @@
       "hours": "{n}시간 전",
       "days": "{n}일 전"
     }
+  },
+  "timeAgo": {
+    "justNow": "방금 전",
+    "minutes": "{n}분 전",
+    "hours": "{n}시간 전",
+    "days": "{n}일 전"
+  },
+  "community": {
+    "title": "커뮤니티",
+    "write": "글쓰기",
+    "pollBadge": "투표",
+    "deletedAuthor": "탈퇴한 사용자",
+    "deletedAuthorParen": "(탈퇴한 사용자)",
+    "allBoard": "전체",
+    "retry": "다시 시도",
+    "loading": "불러오는 중…",
+    "back": "뒤로",
+    "loginRequired": "로그인이 필요합니다",
+    "list": {
+      "networkError": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.",
+      "loadFailed": "글 목록을 불러오지 못했습니다.",
+      "empty": "아직 글이 없습니다.",
+      "bell": "알림",
+      "bellUnread": "알림 {count}건 안 읽음"
+    },
+    "post": {
+      "headerTitle": "게시글",
+      "invalidUrl": "잘못된 주소입니다.",
+      "notFound": "삭제되었거나 없는 글입니다.",
+      "loadFailed": "글을 불러오지 못했습니다.",
+      "networkError": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.",
+      "statsViews": "조회 {count}",
+      "statsLikes": "좋아요 {count}",
+      "statsComments": "댓글 {count}",
+      "edited": "수정됨",
+      "likedByMe": "내가 좋아요함",
+      "scrappedByMe": "스크랩함",
+      "commentsLoadFailed": "댓글을 불러오지 못했습니다.",
+      "like": "추천",
+      "likeCount": "추천 {count}",
+      "commentCount": "댓글 {count}",
+      "scrap": "스크랩"
+    },
+    "poll": {
+      "voteFailed": "투표하지 못했어요. 잠시 후 다시 시도해 주세요",
+      "participants": "{count}명 참여",
+      "multiple": "복수 선택",
+      "closed": "마감됨",
+      "closesIn": "{time} 후 마감",
+      "voteToSee": "투표하면 결과를 볼 수 있어요",
+      "days": "{days}일",
+      "hours": "{hours}시간"
+    },
+    "comment": {
+      "empty": "첫 댓글을 남겨보세요",
+      "placeholder": "댓글을 입력하세요",
+      "submit": "등록",
+      "submitting": "등록 중…",
+      "submitFailed": "등록하지 못했어요. 잠시 후 다시 시도해 주세요",
+      "replyingTo": "{nickname}님에게 답글",
+      "cancelReply": "답글 취소",
+      "reply": "답글",
+      "edited": "수정됨",
+      "like": "추천 {count}",
+      "deleted": "삭제된 댓글입니다",
+      "blocked": "차단한 사용자의 댓글입니다",
+      "hidden": "숨겨진 댓글입니다"
+    },
+    "search": {
+      "placeholder": "제목·내용 검색",
+      "clear": "지우기",
+      "guide": "두 글자 이상 입력하면 검색해요",
+      "searching": "검색하는 중…",
+      "failed": "검색하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      "empty": "검색 결과가 없어요",
+      "more": "더보기"
+    },
+    "tryLater": "잠시 후 다시 시도해 주세요"
+  },
+  "communityWrite": {
+    "headerTitle": "전체 게시판",
+    "draft": "임시",
+    "submit": "등록",
+    "submitting": "등록 중",
+    "titlePlaceholder": "제목을 입력하세요",
+    "bodyHint": "경기 이야기, 응원, 질문 무엇이든 좋아요.\n비방·도배는 신고 대상입니다.",
+    "draftSaved": "임시저장했어요",
+    "draftRestored": "임시저장한 글을 불러왔어요",
+    "draftKeep": "임시저장은 이 기기에 최대 {days}일간 보관돼요",
+    "photoLimit": "사진은 {max}장까지 올릴 수 있어요",
+    "photoUploadFailed": "사진을 올리지 못했어요",
+    "photoUploading": "사진 {count}장 올리는 중…",
+    "photoCount": "사진 {count}/{max}",
+    "photoPending": "올리지 못한 사진이 있어요. 다시 시도해 주세요",
+    "loginRequired": "로그인이 필요합니다",
+    "submitFailed": "등록하지 못했어요. 잠시 후 다시 시도해 주세요",
+    "moveUp": "위로",
+    "moveDown": "아래로",
+    "remove": "삭제"
+  },
+  "myActivity": {
+    "title": "내 활동",
+    "tabs": {
+      "posts": "내가 쓴 글",
+      "comments": "내가 쓴 댓글",
+      "scraps": "스크랩"
+    },
+    "empty": {
+      "posts": "아직 쓴 글이 없어요",
+      "comments": "아직 쓴 댓글이 없어요",
+      "scraps": "스크랩한 글이 없어요"
+    },
+    "loginRequired": "로그인이 필요합니다",
+    "networkError": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.",
+    "loadFailed": "글을 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "loading": "불러오는 중…",
+    "commentMeta": "{timeAgo} · 추천 {likeCount}"
+  },
+  "notifications": {
+    "title": "커뮤니티 알림",
+    "readAll": "모두 읽음",
+    "loginRequired": "로그인이 필요합니다",
+    "networkError": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.",
+    "loadFailed": "알림을 불러오지 못했어요.",
+    "empty": "알림이 없어요",
+    "delete": "삭제",
+    "deleteFailed": "삭제에 실패했어요",
+    "solo": {
+      "startTitle": "{playerName} 선수가 솔랭을 시작했어요",
+      "startBody": "{champion}{particle} {queueType} 플레이 중",
+      "queue": "솔로 랭크",
+      "endTitle": "{playerName} 선수가 솔랭을 끝냈어요",
+      "endResult": "{champion}{particle} {result}",
+      "endNoResult": "{champion} 경기 종료",
+      "win": "승리",
+      "lose": "패배",
+      "minutes": "{minutes}분"
+    }
   }
 }

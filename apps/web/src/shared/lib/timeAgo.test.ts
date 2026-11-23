@@ -66,3 +66,33 @@ test('미래 시각은 방금 전으로 접는다', () => {
   // 서버·기기 시계가 어긋나면 음수가 나온다. "-0분 전" 같은 표기를 막는다.
   assert.equal(timeAgo(new Date(now.getTime() + HOUR), now), '방금 전');
 });
+
+/* ── 번역 ── 라벨은 메시지(`timeAgo.*`)에서 온다. 경계는 한국어와 같다. */
+
+import { createTranslator } from 'next-intl';
+
+import en from '../i18n/messages/en.json';
+import ko from '../i18n/messages/ko.json';
+import type { Translate } from './timeAgo';
+
+const tr = (locale: 'ko' | 'en') =>
+  createTranslator({ locale, messages: locale === 'ko' ? ko : en }) as unknown as Translate;
+
+test('번역 — 영어 라벨(Dart justNow·minutesAgo·hoursAgo·daysAgo)', () => {
+  const t = tr('en');
+  assert.equal(timeAgo(ago(59 * SEC), now, t), 'Just now');
+  assert.equal(timeAgo(ago(5 * MIN), now, t), '5m ago');
+  assert.equal(timeAgo(ago(3 * HOUR), now, t), '3h ago');
+  assert.equal(timeAgo(ago(6 * DAY), now, t), '6d ago');
+});
+
+test('번역 — 한국어 메시지가 번역 없는 경로와 같은 문자열이다', () => {
+  const t = tr('ko');
+  for (const ms of [0, MIN, 59 * MIN, HOUR, 23 * HOUR, DAY, 6 * DAY]) {
+    assert.equal(timeAgo(ago(ms), now, t), timeAgo(ago(ms), now));
+  }
+});
+
+test('번역 — 7일 이상 날짜는 언어와 무관하다', () => {
+  assert.equal(timeAgo(ago(8 * DAY), now, tr('en')), timeAgo(ago(8 * DAY), now));
+});

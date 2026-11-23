@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { DetailHeader } from 'warding-ui';
 
@@ -14,11 +15,12 @@ import { markAllRead } from '../api/actions';
  * 바꾸고 비활성화하지는 않는 것과 같다.
  */
 export function NotificationsHeader({ unreadCount }: { unreadCount: number }) {
+  const t = useTranslations('notifications');
   const [pending, start] = useTransition();
 
   return (
     <DetailHeader
-      title="커뮤니티 알림"
+      title={t('title')}
       onBack={goBack}
       trailing={
         <button
@@ -27,7 +29,7 @@ export function NotificationsHeader({ unreadCount }: { unreadCount: number }) {
           onClick={() => start(() => void markAllRead())}
           disabled={pending}
         >
-          모두 읽음
+          {t('readAll')}
         </button>
       }
     />

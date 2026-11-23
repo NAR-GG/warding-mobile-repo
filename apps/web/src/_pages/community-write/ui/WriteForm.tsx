@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { DetailHeader } from 'warding-ui';
@@ -49,6 +50,7 @@ const AUTOSAVE_MS = 2000;
  * 투표 작성·링크 프리뷰는 아직 없다.
  */
 export function WriteForm() {
+  const t = useTranslations('communityWrite');
   // 빈 곳 탭·스크롤로 키보드를 내린다(네이티브와 같은 동작).
   useDismissKeyboard();
 
@@ -100,7 +102,7 @@ export function WriteForm() {
 
     const room = MAX_PHOTOS - imageUrlsOf(blocks).length - pendingCount;
     if (room <= 0) {
-      setNotice(`사진은 ${MAX_PHOTOS}장까지 올릴 수 있어요`);
+      setNotice(t('photoLimit', { max: MAX_PHOTOS }));
       return;
     }
 
@@ -121,8 +123,8 @@ export function WriteForm() {
       if (sig.kind !== 'ok') {
         setNotice(
           sig.kind === 'unauthorized'
-            ? '로그인이 필요합니다'
-            : '사진을 올리지 못했어요',
+            ? t('loginRequired')
+            : t('photoUploadFailed'),
         );
         setFailedCount((n) => n + 1);
         return;
@@ -139,7 +141,7 @@ export function WriteForm() {
     } catch {
       // 리사이즈·업로드 어느 쪽이 터져도 그 장만 실패로 둔다.
       setFailedCount((n) => n + 1);
-      setNotice('사진을 올리지 못했어요');
+      setNotice(t('photoUploadFailed'));
     } finally {
       setPendingCount((n) => Math.max(0, n - 1));
     }
@@ -148,7 +150,7 @@ export function WriteForm() {
   /** 임시저장 수동 실행. 자동 저장이 2초 뒤라 "지금 저장" 이 필요하다. */
   function onSaveDraft() {
     saveDraft({ title, body: toBodyJson(blocks), imageUrls: imageUrlsOf(blocks) });
-    setNotice('임시저장했어요');
+    setNotice(t('draftSaved'));
   }
 
   const ready =
@@ -160,7 +162,7 @@ export function WriteForm() {
     // 실패한 사진이 있으면 멈춘다 — 사진이 빠진 채 글만 올라가는 것보다
     // 낫다는 Dart 의 판단과 같다.
     if (failedCount > 0) {
-      setNotice('올리지 못한 사진이 있어요. 다시 시도해 주세요');
+      setNotice(t('photoPending'));
       return;
     }
 
@@ -177,11 +179,11 @@ export function WriteForm() {
     setSubmitting(false);
 
     if (r.kind === 'unauthorized') {
-      setNotice('로그인이 필요합니다');
+      setNotice(t('loginRequired'));
       return;
     }
     if (r.kind === 'failed') {
-      setNotice('등록하지 못했어요. 잠시 후 다시 시도해 주세요');
+      setNotice(t('submitFailed'));
       return;
     }
 
@@ -199,12 +201,12 @@ export function WriteForm() {
           모양이면 화면을 오갈 때 어긋난다. 제목·버튼 구성은 Dart 와 같다
           (가운데 "전체 게시판", 우측에 임시·등록). */}
       <DetailHeader
-        title="전체 게시판"
+        title={t('headerTitle')}
         onBack={goBack}
         trailing={
           <>
             <button type="button" className="write__header-btn" onClick={onSaveDraft}>
-              임시
+              {t('draft')}
             </button>
             <button
               type="button"
@@ -212,21 +214,21 @@ export function WriteForm() {
               onClick={onSubmit}
               disabled={!ready}
             >
-              {submitting ? '등록 중' : '등록'}
+              {submitting ? t('submitting') : t('submit')}
             </button>
           </>
         }
       />
 
       {restored ? (
-        <p className="write__restored">임시저장한 글을 불러왔어요</p>
+        <p className="write__restored">{t('draftRestored')}</p>
       ) : null}
 
       <input
         className="write__title"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="제목을 입력하세요"
+        placeholder={t('titlePlaceholder')}
         maxLength={100}
       />
 
@@ -243,7 +245,7 @@ export function WriteForm() {
       />
 
       {pendingCount > 0 ? (
-        <p className="write__uploading">사진 {pendingCount}장 올리는 중…</p>
+        <p className="write__uploading">{t('photoUploading', { count: pendingCount })}</p>
       ) : null}
 
       <div className="write__tools">
@@ -252,7 +254,7 @@ export function WriteForm() {
           className="write__tool"
           onClick={() => fileInput.current?.click()}
         >
-          사진 {photoCount}/{MAX_PHOTOS}
+          {t('photoCount', { count: photoCount, max: MAX_PHOTOS })}
         </button>
 
         {/* `accept` 에 HEIC 을 넣지 않는다 — iOS 가 자동으로 JPEG 로 바꿔
@@ -276,7 +278,7 @@ export function WriteForm() {
       {/* 보존 기간을 알린다. 브라우저가 7일간 방문이 없는 사이트의 저장
           데이터를 지우기 때문이고, 네이티브보다 짧은 것은 감수한 선택이다. */}
       <p className="write__draft-note">
-        임시저장은 이 기기에 최대 {DRAFT_MAX_AGE_DAYS}일간 보관돼요
+        {t('draftKeep', { days: DRAFT_MAX_AGE_DAYS })}
       </p>
     </div>
   );

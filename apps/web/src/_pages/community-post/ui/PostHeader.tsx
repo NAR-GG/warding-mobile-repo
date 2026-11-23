@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { DetailHeader } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
@@ -11,9 +12,10 @@ import { goBack } from '@/shared/bridge';
  * 한다. 서버 컴포넌트에서 함수를 넘기면 런타임에 터진다.
  */
 export function PostHeader() {
+  const t = useTranslations('community.post');
   return (
     <DetailHeader
-      title="게시글"
+      title={t('headerTitle')}
       onBack={goBack}
     />
   );

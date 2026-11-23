@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { likeAction, scrapAction } from '../api/actions';
@@ -31,6 +32,7 @@ export function PostActions({
   scrapped: boolean;
   commentCount: number;
 }) {
+  const t = useTranslations('community');
   const [liked, setLiked] = useState(initialLiked);
   const [likeCount, setLikeCount] = useState(initialCount);
   const [scrapped, setScrapped] = useState(initialScrapped);
@@ -46,11 +48,11 @@ export function PostActions({
     setPending(null);
 
     if (r.kind === 'unauthorized') {
-      setNotice('로그인이 필요합니다');
+      setNotice(t('loginRequired'));
       return;
     }
     if (r.kind === 'failed') {
-      setNotice('잠시 후 다시 시도해 주세요');
+      setNotice(t('tryLater'));
       return;
     }
     // 서버가 돌려준 최종 상태로 교체한다.
@@ -67,11 +69,11 @@ export function PostActions({
     setPending(null);
 
     if (r.kind === 'unauthorized') {
-      setNotice('로그인이 필요합니다');
+      setNotice(t('loginRequired'));
       return;
     }
     if (r.kind === 'failed') {
-      setNotice('잠시 후 다시 시도해 주세요');
+      setNotice(t('tryLater'));
       return;
     }
     setScrapped(r.value);
@@ -88,14 +90,14 @@ export function PostActions({
         >
           <ThumbUpIcon filled={liked} />
           {/* 0 이면 숫자를 떼고 라벨만 — Dart 와 같다. */}
-          {likeCount === 0 ? '추천' : `추천 ${likeCount}`}
+          {likeCount === 0 ? t('post.like') : t('post.likeCount', { count: likeCount })}
         </button>
 
         {/* 댓글 칸은 지금 표시 전용이다. Dart 는 입력창으로 포커스를 옮기는데,
             웹에는 아직 입력창이 없다(다음 단계). */}
         <span className="post-actions__cell">
           <CommentIcon />
-          댓글 {commentCount}
+          {t('post.commentCount', { count: commentCount })}
         </span>
 
         <button
@@ -105,7 +107,7 @@ export function PostActions({
           disabled={pending !== null}
         >
           <BookmarkIcon filled={scrapped} />
-          스크랩
+          {t('post.scrap')}
         </button>
       </div>
 

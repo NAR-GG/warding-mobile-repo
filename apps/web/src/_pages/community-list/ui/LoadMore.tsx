@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { loadMorePosts } from '../api/loadMorePosts';
@@ -20,6 +21,7 @@ import { loadMorePosts } from '../api/loadMorePosts';
  * 한다.
  */
 export function LoadMore({ cursor }: { cursor: number }) {
+  const t = useTranslations('community');
   const [pages, setPages] = useState<ReactNode[]>([]);
   const [next, setNext] = useState<number | null>(cursor);
   const [pending, setPending] = useState(false);
@@ -83,10 +85,10 @@ export function LoadMore({ cursor }: { cursor: number }) {
                 void load();
               }}
             >
-              다시 시도
+              {t('retry')}
             </button>
           ) : (
-            <span className="post-more__loading">불러오는 중…</span>
+            <span className="post-more__loading">{t('loading')}</span>
           )}
         </li>
       )}
