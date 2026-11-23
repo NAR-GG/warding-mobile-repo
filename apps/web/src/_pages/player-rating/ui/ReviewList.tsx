@@ -1,7 +1,8 @@
+import { useTranslations } from 'next-intl';
 import type { Review } from 'warding-api';
 import { StarRating } from 'warding-ui';
 
-import { cloudinaryScaled, timeAgo } from '@/shared/lib';
+import { cloudinaryScaled, timeAgoLocalized } from '@/shared/lib';
 import { Avatar } from '@/widgets/review-card';
 
 /**
@@ -15,15 +16,16 @@ import { Avatar } from '@/widgets/review-card';
  * 깔지만 이쪽은 구분선으로만 나눈다 — 네이티브가 그렇다.
  */
 export function ReviewList({ reviews }: { reviews: Review[] }) {
+  const t = useTranslations('playerRating');
   return (
     <section className="comment-section">
       <header className="comment-section__head">
-        <h2 className="comment-section__title">평점·코멘트</h2>
-        <span className="comment-section__count">총 {reviews.length}개</span>
+        <h2 className="comment-section__title">{t('sectionTitle')}</h2>
+        <span className="comment-section__count">{t('total', { count: reviews.length })}</span>
       </header>
 
       {reviews.length === 0 ? (
-        <p className="activity-empty">아직 한줄평이 없어요</p>
+        <p className="activity-empty">{t('noReviews')}</p>
       ) : (
         <ul>
           {reviews.map((r) => (
@@ -47,12 +49,12 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
                     className="review-card__time"
                     dateTime={r.createdAt.toISOString()}
                   >
-                    {timeAgo(r.createdAt)}
+                    {timeAgoLocalized(r.createdAt, t)}
                   </time>
                 ) : null}
               </div>
 
-              <StarRating rating={r.rating} label={`별점 ${r.rating}점`} />
+              <StarRating rating={r.rating} label={t('starLabel', { rating: r.rating })} />
 
               {r.comment ? (
                 <p className="review-card__comment">{r.comment}</p>

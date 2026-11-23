@@ -1,7 +1,8 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchPlayerRatingDetail } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
-import { positionFromRole } from '@/shared/lib';
+import { positionLabel } from '@/shared/lib';
 
 import { PlayedChampCard } from './PlayedChampCard';
 import { PlayerRatingHeader } from './PlayerRatingHeader';
@@ -35,11 +36,12 @@ export async function PlayerRatingPage({
 }: {
   params: Promise<{ gameId: string; participantId: string }>;
 }) {
+  const t = await getTranslations('playerRating');
   const { gameId, participantId: raw } = await params;
   const participantId = Number(raw);
 
   if (!Number.isFinite(participantId)) {
-    return <main className="post-error">잘못된 주소입니다.</main>;
+    return <main className="post-error">{t('invalidUrl')}</main>;
   }
 
   const token = await readAuthToken();
@@ -53,10 +55,7 @@ export async function PlayerRatingPage({
 
   if (!result.ok) {
     const { kind } = result.failure;
-    const message =
-      kind === 'network'
-        ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-        : '평점을 불러오지 못했어요.';
+    const message = kind === 'network' ? t('unstable') : t('loadFailed');
     return (
       <>
         <PlayerRatingHeader />
@@ -66,7 +65,7 @@ export async function PlayerRatingPage({
   }
 
   const d = result.value;
-  const position = positionFromRole(d.player.role);
+  const position = positionLabel(d.player.role, t);
 
   return (
     <>

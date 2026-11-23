@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchNotices } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -16,6 +17,7 @@ import { NoticeListHeader } from './NoticeListHeader';
  * (`/notice/:id`)로 간다 — 둘 다 웹이라 브리지를 거치지 않는다.
  */
 export async function NoticeListPage() {
+  const t = await getTranslations('notice');
   const token = await readAuthToken();
 
   // 공지는 자주 바뀌지 않는다. 비로그인은 캐시를 태우고, 로그인은 임시저장
@@ -25,13 +27,13 @@ export async function NoticeListPage() {
     token === null ? { revalidate: 60 } : { token, cache: 'no-store' },
   );
 
-  // 문구는 Dart 의 `app_ko.arb` 와 같은 것을 쓴다 — 웹에 번역 리소스가
-  // 없어 한국어를 직접 적지만, 값이 어긋나면 같은 화면이 둘로 보인다.
+  // 문구는 Dart 의 arb 와 같은 값을 쓴다(영어는 `app_en.arb`) — 어긋나면 같은
+  // 화면이 둘로 보인다.
   if (!result.ok) {
     return (
       <main>
         <NoticeListHeader />
-        <p className="notice-list__empty">공지사항을 불러오지 못했어요</p>
+        <p className="notice-list__empty">{t('loadFailed')}</p>
       </main>
     );
   }
@@ -43,7 +45,7 @@ export async function NoticeListPage() {
       <NoticeListHeader />
 
       {notices.length === 0 ? (
-        <p className="notice-list__empty">공지사항이 없어요</p>
+        <p className="notice-list__empty">{t('empty')}</p>
       ) : (
         <ul className="notice-list">
           {notices.map((notice) => (

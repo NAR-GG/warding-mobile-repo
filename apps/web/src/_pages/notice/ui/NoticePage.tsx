@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchNotices } from 'warding-api/server';
 
 import { formatDate } from '@/shared/lib';
@@ -19,11 +20,12 @@ export async function NoticePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations('notice');
   const { id } = await params;
   const noticeId = Number(id);
 
   if (!Number.isFinite(noticeId)) {
-    return <main className="post-error">잘못된 주소입니다.</main>;
+    return <main className="post-error">{t('invalidUrl')}</main>;
   }
 
   // 공지는 자주 바뀌지 않는다. 목록 한 번으로 본문까지 얻는다.
@@ -31,21 +33,18 @@ export async function NoticePage({
 
   if (!result.ok) {
     const { kind } = result.failure;
-    const message =
-      kind === 'network'
-        ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-        : '공지를 불러오지 못했습니다.';
+    const message = kind === 'network' ? t('unstable') : t('detailLoadFailed');
     return <main className="post-error">{message}</main>;
   }
 
   const notice = result.value.notices.find((n) => n.id === noticeId);
   if (!notice) {
-    return <main className="post-error">삭제되었거나 없는 공지입니다.</main>;
+    return <main className="post-error">{t('notFound')}</main>;
   }
 
   return (
     <>
-      <NoticeHeader title="공지사항" />
+      <NoticeHeader title={t('title')} />
 
       <article className="notice">
         <h1 className="notice__title">{notice.title}</h1>
@@ -59,7 +58,7 @@ export async function NoticePage({
 
         {notice.actionUrl ? (
           <a className="notice__action" href={notice.actionUrl} target="_blank" rel="noreferrer noopener">
-            자세히 보기
+            {t('more')}
           </a>
         ) : null}
       </article>

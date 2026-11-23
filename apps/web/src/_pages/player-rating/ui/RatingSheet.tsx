@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { Button, CommonButton, ConfirmDialog } from 'warding-ui';
 
@@ -38,6 +39,7 @@ export function RatingSheet({
   rateable: boolean;
   myRating: { rating: number; comment: string | null } | null;
 }) {
+  const t = useTranslations('playerRating');
   const [open, setOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [rating, setRating] = useState(myRating?.rating ?? 0);
@@ -49,7 +51,7 @@ export function RatingSheet({
   // 두는 것은 Dart 와 같다 — 자리가 사라지면 레이아웃이 흔들린다.
   if (!rateable) {
     return (
-      <p className="rating-sheet__closed">아직 평가할 수 없는 경기예요</p>
+      <p className="rating-sheet__closed">{t('closed')}</p>
     );
   }
 
@@ -68,13 +70,13 @@ export function RatingSheet({
 
   function submit() {
     if (rating <= 0) {
-      setFailed('별점을 선택해 주세요');
+      setFailed(t('selectStars'));
       return;
     }
     start(async () => {
       const ok = await saveRating(gameId, participantId, rating, comment);
       if (ok) setOpen(false);
-      else setFailed('평점 저장에 실패했어요');
+      else setFailed(t('saveFailed'));
     });
   }
 
@@ -82,7 +84,7 @@ export function RatingSheet({
     start(async () => {
       const ok = await deleteRating(gameId, participantId);
       setConfirmDelete(false);
-      if (!ok) setFailed('삭제에 실패했어요');
+      if (!ok) setFailed(t('deleteFailed'));
     });
   }
 
@@ -92,7 +94,7 @@ export function RatingSheet({
           그라데이션 버튼이 아니다. 양옆 10 도 Dart 와 같다. */}
       <div className="rating-sheet__actions">
         <Button variant="set1" onClick={openSheet}>
-          {myRating ? '평점 수정하기' : '평점 남기기'}
+          {myRating ? t('edit') : t('leave')}
         </Button>
         {myRating ? (
           <button
@@ -100,7 +102,7 @@ export function RatingSheet({
             className="wd-cbtn wd-cbtn--compact wd-cbtn--text"
             onClick={() => setConfirmDelete(true)}
           >
-            평점 삭제
+            {t('remove')}
           </button>
         ) : null}
       </div>
@@ -114,7 +116,7 @@ export function RatingSheet({
       <dialog
         className="rating-sheet"
         open={open}
-        aria-label="평점 남기기"
+        aria-label={t('leave')}
       >
         <div className="rating-sheet__card">
           <p className="rating-sheet__player">
@@ -128,7 +130,7 @@ export function RatingSheet({
             className="rating-sheet__input"
             value={comment}
             maxLength={MAX_LENGTH}
-            placeholder="한줄평을 남겨 주세요"
+            placeholder={t('placeholder')}
             onChange={(e) => setComment(e.target.value)}
           />
           <p className="rating-sheet__counter">
@@ -149,14 +151,14 @@ export function RatingSheet({
               onClick={() => setOpen(false)}
               disabled={pending}
             >
-              취소
+              {t('cancel')}
             </button>
             <CommonButton
               variant="primary"
               onClick={submit}
               disabled={pending}
             >
-              등록
+              {t('submit')}
             </CommonButton>
           </div>
         </div>
@@ -164,9 +166,9 @@ export function RatingSheet({
 
       <ConfirmDialog
         open={confirmDelete}
-        title="내 평점을 삭제하시겠습니까?"
-        message="삭제된 댓글은 복구되지 않습니다. 댓글은 수정 기능을 통해 편집할 수 있습니다."
-        confirmLabel="삭제"
+        title={t('confirmTitle')}
+        message={t('confirmMessage')}
+        confirmLabel={t('confirmButton')}
         pending={pending}
         onCancel={() => setConfirmDelete(false)}
         onConfirm={remove}

@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchMyProfile } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -14,12 +15,13 @@ import { LogoutButton } from './LogoutButton';
  * 웹의 `/withdraw` 라 `<WebLink>` 다(웹 깊이를 기록해 뒤로가기가 웹뷰를 닫지 않게).
  */
 export async function AccountSettingPage() {
+  const t = await getTranslations('accountSetting');
   const token = await readAuthToken();
   if (token === null) {
     return (
       <>
         <AccountSettingHeader />
-        <p className="activity-empty">로그인이 필요합니다</p>
+        <p className="activity-empty">{t('loginRequired')}</p>
       </>
     );
   }
@@ -30,9 +32,7 @@ export async function AccountSettingPage() {
       <>
         <AccountSettingHeader />
         <p className="activity-empty">
-          {result.failure.kind === 'unauthorized'
-            ? '로그인이 필요합니다'
-            : '계정 정보를 불러오지 못했어요.'}
+          {result.failure.kind === 'unauthorized' ? t('loginRequired') : t('loadFailed')}
         </p>
       </>
     );
@@ -44,15 +44,15 @@ export async function AccountSettingPage() {
       <AccountSettingHeader />
       <section className="account-card">
         <div className="account-row">
-          <span className="account-row__label">닉네임</span>
-          <span className="account-row__value">{nickname === '' ? '닉네임' : nickname}</span>
+          <span className="account-row__label">{t('nickname')}</span>
+          <span className="account-row__value">{nickname === '' ? t('nickname') : nickname}</span>
         </div>
         <div className="account-row">
-          <span className="account-row__label">이메일</span>
+          <span className="account-row__label">{t('email')}</span>
           <span className="account-row__value">{email ?? ''}</span>
         </div>
         <WebLink href="/withdraw" className="account-row account-row--link">
-          <span className="account-row__label">회원탈퇴</span>
+          <span className="account-row__label">{t('withdraw')}</span>
           <span aria-hidden="true">›</span>
         </WebLink>
       </section>

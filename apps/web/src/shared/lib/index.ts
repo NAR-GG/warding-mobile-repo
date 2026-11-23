@@ -3,6 +3,8 @@
 
 export { formatDate } from './formatDate';
 export { timeAgo } from './timeAgo';
+export { positionLabel, timeAgoLocalized } from './localizedLabels';
+export type { Translate } from './localizedLabels';
 export { useDismissKeyboard } from './useDismissKeyboard';
 
 export { cloudinaryScaled } from './cloudinary';

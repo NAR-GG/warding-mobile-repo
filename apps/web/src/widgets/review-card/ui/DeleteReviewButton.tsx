@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { ConfirmDialog } from 'warding-ui';
 
@@ -20,6 +21,7 @@ export function DeleteReviewButton({
   gameId: string;
   participantId: number;
 }) {
+  const t = useTranslations('myReview');
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
@@ -43,12 +45,12 @@ export function DeleteReviewButton({
           setOpen(true);
         }}
       >
-        리뷰삭제
+        {t('delete')}
       </button>
 
       {failed ? (
         <p className="review-card__error" role="alert">
-          삭제에 실패했어요
+          {t('deleteFailed')}
         </p>
       ) : null}
 
@@ -56,9 +58,9 @@ export function DeleteReviewButton({
           `deleteMyRatingMessage`) — 같은 동작에 다른 말을 쓰지 않는다. */}
       <ConfirmDialog
         open={open}
-        title="내 평점을 삭제하시겠습니까?"
-        message="삭제된 댓글은 복구되지 않습니다. 댓글은 수정 기능을 통해 편집할 수 있습니다."
-        confirmLabel="삭제"
+        title={t('confirmTitle')}
+        message={t('confirmMessage')}
+        confirmLabel={t('confirmButton')}
         pending={pending}
         onCancel={() => setOpen(false)}
         onConfirm={confirm}

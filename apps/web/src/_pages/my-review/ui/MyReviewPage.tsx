@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchMyRatings } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -28,13 +29,14 @@ import { MyReviewHeader } from './MyReviewHeader';
  * 이쪽은 `page` 라는 것만 다르다).
  */
 export async function MyReviewPage() {
+  const t = await getTranslations('myReview');
   const token = await readAuthToken();
 
   if (token === null) {
     return (
       <>
         <MyReviewHeader />
-        <p className="activity-empty">로그인이 필요합니다</p>
+        <p className="activity-empty">{t('loginRequired')}</p>
       </>
     );
   }
@@ -45,10 +47,10 @@ export async function MyReviewPage() {
     const { kind } = result.failure;
     const message =
       kind === 'unauthorized'
-        ? '로그인이 필요합니다'
+        ? t('loginRequired')
         : kind === 'network'
-          ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-          : '내 리뷰를 불러오지 못했어요.';
+          ? t('unstable')
+          : t('loadFailed');
     return (
       <>
         <MyReviewHeader />
@@ -66,12 +68,12 @@ export async function MyReviewPage() {
 
       {/* 누적 건수. 숫자만 그라데이션이다 — Dart 의 `ShaderMask` 자리다. */}
       <div className="review-count">
-        <span className="review-count__label">누적 리뷰/평점</span>
-        <span className="review-count__value">{totalElements}건</span>
+        <span className="review-count__label">{t('countLabel')}</span>
+        <span className="review-count__value">{t('countValue', { count: totalElements })}</span>
       </div>
 
       {ratings.length === 0 ? (
-        <p className="activity-empty">작성한 리뷰가 없어요</p>
+        <p className="activity-empty">{t('empty')}</p>
       ) : (
         [...groups].map(([date, items]) => (
           <section key={date}>

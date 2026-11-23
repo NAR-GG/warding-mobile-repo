@@ -1,10 +1,11 @@
+import { useTranslations } from 'next-intl';
 import type { RatingPlayerDetail } from 'warding-api';
 
 import {
   championSplashUrl,
   cloudinaryScaled,
   laneIconPath,
-  positionFromRole,
+  positionLabel,
 } from '@/shared/lib';
 
 /**
@@ -23,8 +24,9 @@ import {
  * 거의 없고, 서브픽셀 반올림으로 가장자리에 카드 배경이 얇은 선으로 비친다.
  */
 export function PlayedChampCard({ player }: { player: RatingPlayerDetail }) {
+  const t = useTranslations('playerRating');
   const splash = championSplashUrl(player.championName);
-  const position = positionFromRole(player.role);
+  const position = positionLabel(player.role, t);
   const lane = laneIconPath(player.role);
 
   return (
@@ -66,7 +68,7 @@ export function PlayedChampCard({ player }: { player: RatingPlayerDetail }) {
         </div>
 
         <div className="champ-card__kda">
-          <span className="champ-card__kda-label">KDA</span>
+          <span className="champ-card__kda-label">{t('kda')}</span>
           <strong className="champ-card__kda-value">
             {player.kills}/{player.deaths}/{player.assists}
           </strong>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CommonButton, ConfirmDialog } from 'warding-ui';
 
@@ -13,6 +14,7 @@ import { signOut } from '@/shared/bridge';
  * 않는다.** 문구는 Dart l10n(`logoutConfirm*`)과 같다.
  */
 export function LogoutButton({ email }: { email: string }) {
+  const t = useTranslations('accountSetting');
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -39,19 +41,19 @@ export function LogoutButton({ email }: { email: string }) {
             setOpen(true);
           }}
         >
-          로그아웃
+          {t('logout')}
         </CommonButton>
       </div>
       {failed ? (
         <p className="account-error" role="alert">
-          로그아웃에 실패했습니다. 잠시 후 다시 시도해주세요.
+          {t('logoutFailed')}
         </p>
       ) : null}
       <ConfirmDialog
         open={open}
-        title="로그아웃 하시겠습니까?"
-        message={`현재 로그인된 ${email} 계정에서 로그아웃됩니다.`}
-        confirmLabel="로그아웃"
+        title={t('confirmTitle')}
+        message={t('confirmMessage', { email })}
+        confirmLabel={t('confirmButton')}
         pending={pending}
         onCancel={() => setOpen(false)}
         onConfirm={confirm}

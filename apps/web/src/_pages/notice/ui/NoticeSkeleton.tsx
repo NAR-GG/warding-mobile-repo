@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { NoticeHeader } from './NoticeHeader';
 
 /**
@@ -8,9 +10,10 @@ import { NoticeHeader } from './NoticeHeader';
  * 동안 목록 카드 6장이 깜빡인다.
  */
 export function NoticeSkeleton() {
+  const t = useTranslations('notice');
   return (
     <>
-      <NoticeHeader title="공지사항" />
+      <NoticeHeader title={t('title')} />
 
       <article className="notice" aria-hidden="true">
         <div className="skeleton skeleton--title" />

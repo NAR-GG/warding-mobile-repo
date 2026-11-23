@@ -1,3 +1,6 @@
+import { useTranslations } from 'next-intl';
+
+import { Lines } from '@/shared/i18n';
 import { WebLink } from '@/shared/ui';
 
 import { CheerAdHeader } from './CheerAdHeader';
@@ -6,12 +9,10 @@ import { CheerAdHeader } from './CheerAdHeader';
 const OPEN_DISCOUNT = 0.5;
 
 const SLOTS = [
-  { name: '스플래시 (1일)', image: '/images/cheer-ad/splash.png', price: 60000 },
-  { name: '팝업 (1일)', image: '/images/cheer-ad/popup.png', price: 40000 },
-  { name: '배너 (1일)', image: '/images/cheer-ad/banner.png', price: 20000 },
+  { nameKey: 'slotSplash', image: '/images/cheer-ad/splash.png', price: 60000 },
+  { nameKey: 'slotPopup', image: '/images/cheer-ad/popup.png', price: 40000 },
+  { nameKey: 'slotBanner', image: '/images/cheer-ad/banner.png', price: 20000 },
 ] as const;
-
-const won = (n: number) => `${n.toLocaleString('en-US')}원`;
 
 /**
  * 응원 광고 신청 안내 — 열일곱 번째 웹뷰 전환 화면.
@@ -22,26 +23,26 @@ const won = (n: number) => `${n.toLocaleString('en-US')}원`;
  * 네이티브 응원 광고 팝업·배너가 연다.
  */
 export function CheerAdPage() {
+  const t = useTranslations('cheerAd');
+  // 금액 자릿수 표기는 두 언어가 같다(`60,000`) — 단위만 `cheerAdPrice` 가 갈라 준다.
+  const won = (n: number) => t('price', { price: n.toLocaleString('en-US') });
+
   return (
     <>
       <CheerAdHeader />
       <div className="cheer-ad">
         <h1 className="cheer-ad__headline">
-          우리 선수의 특별한 날,
-          <br />
-          와딩에 응원을 띄워보세요.
+          <Lines text={t('headline')} />
         </h1>
-        <p className="cheer-ad__sub">
-          생일, 우승, 데뷔 기념일. 응원 메시지를 와딩 앱에 올려드려요.
-        </p>
+        <p className="cheer-ad__sub">{t('sub')}</p>
         <ul className="cheer-ad__slots">
           {SLOTS.map((s) => (
-            <li key={s.name} className="cheer-ad__slot">
+            <li key={s.nameKey} className="cheer-ad__slot">
               <div className="cheer-ad__thumb">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={s.image} alt="" className="cheer-ad__img" />
               </div>
-              <p className="cheer-ad__name">{s.name}</p>
+              <p className="cheer-ad__name">{t(s.nameKey)}</p>
               <p className="cheer-ad__was">{won(s.price)}</p>
               <p className="cheer-ad__now">
                 <span className="cheer-ad__off">{Math.round(OPEN_DISCOUNT * 100)}%</span>
@@ -56,7 +57,7 @@ export function CheerAdPage() {
           href="/ad-guide"
           className="wd-cbtn wd-cbtn--primary bottom-action__button"
         >
-          상세 보기
+          {t('viewDetail')}
         </WebLink>
       </div>
     </>

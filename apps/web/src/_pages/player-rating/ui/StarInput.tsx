@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { StarRating } from 'warding-ui';
 
 /**
@@ -23,6 +24,7 @@ export function StarInput({
   starSize?: number;
   gap?: number;
 }) {
+  const t = useTranslations('playerRating');
   return (
     <div className="star-input">
       <StarRating rating={value} starSize={starSize} gap={gap} />
@@ -33,7 +35,7 @@ export function StarInput({
         max={5}
         step={0.5}
         value={value === 0 ? 0.5 : value}
-        aria-label={`별점 ${value}점`}
+        aria-label={t('starLabel', { rating: value })}
         onChange={(e) => onChange(Number(e.target.value))}
       />
     </div>
