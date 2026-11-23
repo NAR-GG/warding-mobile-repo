@@ -58,6 +58,10 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
 
     _attachBridge(controller);
 
+    // 워밍업 컨트롤러는 탭들이 나눠 쓴다. 다른 탭이 남긴 주소면 내 경로로
+    // 바꾼다(같은 주소면 아무 일도 없다).
+    _warmup.showRoute(widget.route, params: widget.params);
+
     // **`reload()` 를 부르지 않는다.** 들어올 때마다 전체를 다시 받으면
     // 로드·하이드레이션을 또 치르게 되어 워밍업으로 아낀 것을 그대로
     // 반납한다(실측: 탭 전환마다 1.4~2.1초짜리 재로드가 돌았다).

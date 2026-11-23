@@ -94,3 +94,15 @@ export function postId(n: MemberNotification): number | null {
   const v = Number.parseInt(n.data.postId ?? '', 10);
   return Number.isFinite(v) ? v : null;
 }
+
+/** 솔랭 알림의 OP.GG 소환사 링크. 없으면 카드 탭은 읽음 처리만 한다. */
+export const opggUrl = (n: MemberNotification): string | null => {
+  const v = n.data.opggUrl;
+  return v === undefined || v === '' ? null : v;
+};
+
+/** 팀 이벤트 알림의 경기 id — 탭하면 경기 상세로 간다. */
+export const matchId = (n: MemberNotification): string | null => {
+  const v = n.data.matchId;
+  return v === undefined || v === '' ? null : v;
+};

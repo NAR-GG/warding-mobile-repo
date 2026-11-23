@@ -6,10 +6,8 @@ import { toView } from '../lib/present';
  * 알림 카드 — Flutter `features/subscription/presentation/widgets/
  * notification_card.dart` 의 웹 구현.
  *
- * **`widgets` 가 아니라 이 화면 안에 있다.** 네이티브는 알림함과 마이구독
- * 피드가 같은 카드를 쓰지만 웹은 아직 알림함뿐이라, 올려 두면 린터가
- * "참조가 하나뿐인 슬라이스" 로 잡는다. 마이구독이 웹으로 오면 그때
- * `widgets/` 로 올린다.
+ * 알림함과 마이구독 피드가 같이 쓰므로 `widgets/` 에 있다(네이티브도 같은
+ * 카드를 공유한다).
  *
  * 수치는 Dart 와 맞춘다 — 배경 `nar-bg-secondary`, 패딩 20, 아이콘 44,
  * gap 16, 제목 15/w600 **한 줄 말줄임**, 본문 13/1.45, 시각 12.

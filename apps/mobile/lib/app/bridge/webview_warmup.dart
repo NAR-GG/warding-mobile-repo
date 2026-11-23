@@ -129,9 +129,28 @@ class WebViewWarmup {
     final token = await AuthService.instance.jwt;
     await WebViewAuth().apply(webHost: ApiConfig.webViewHost, token: token);
 
-    await controller.loadRequest(
-      Uri.parse(communityListRoute.url()),
-    );
+    await controller.loadRequest(Uri.parse(_currentUrl));
+  }
+
+  /// 지금 컨트롤러가 보고 있는 주소. 처음엔 커뮤니티 목록이다.
+  String _currentUrl = communityListRoute.url();
+
+  /// 탭 화면이 자기 경로를 보여 달라고 요청한다.
+  ///
+  /// **워밍업 컨트롤러는 하나라 탭마다 주소를 갈아 끼운다.** 이미 그 주소면 아무
+  /// 일도 하지 않는다(재로드 비용을 또 치르지 않는다). 다르면 가림막이 다시
+  /// 서도록 [loaded] 를 내리고 새로 읽는다. 떠나는 화면의 `pagehide` 가 웹에
+  /// 이탈을 알린다(마이구독이 읽음 처리를 거기서 한다).
+  Future<void> showRoute(WebRoute route, {Map<String, String> params = const {}}) async {
+    final c = _controller;
+    if (c == null) return;
+    final url = route.url(params: params);
+    if (url == _currentUrl) return;
+    _currentUrl = url;
+    _loaded = false;
+    _failed = false;
+    onLoaded?.call();
+    await c.loadRequest(Uri.parse(url));
   }
 
   /// 환경(능력 목록·로그인 여부)을 웹에 알린다.
@@ -167,7 +186,7 @@ class WebViewWarmup {
 
     _failed = false;
     onLoaded?.call();
-    await c.loadRequest(Uri.parse(communityListRoute.url()));
+    await c.loadRequest(Uri.parse(_currentUrl));
   }
 
   /// 탭에 다시 들어왔을 때 데이터를 새로 받는다.
