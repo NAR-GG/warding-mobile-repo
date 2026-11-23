@@ -81,6 +81,7 @@ export {
 } from './my-activity/index.server';
 export {
   deleteMyRating,
+  fetchGameRatings,
   fetchMyRatings,
   fetchPlayerRatingDetail,
   saveMyRating,
@@ -103,3 +104,9 @@ export {
   setPlayerSubscriptionAlarm,
   setTeamSubscriptionAlarm,
 } from './subscription/index.server';
+export {
+  fetchChampionPick,
+  fetchLiveEvents,
+  fetchMatchGames,
+  fetchMatchInfo,
+} from './match-detail/index.server';

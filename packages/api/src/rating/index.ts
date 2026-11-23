@@ -2,6 +2,9 @@
 // 서버 호출은 `index.server.ts` 에 있다.
 
 export type {
+  GameRatings,
+  RatingPlayer,
+  TeamRatingSummary,
   MyRating,
   MyReviewItem,
   MyReviewPage,
@@ -13,6 +16,7 @@ export type {
 } from './types';
 export { hasMore } from './types';
 export {
+  toGameRatings,
   toMyRating,
   toMyReviewItem,
   toMyReviewPage,

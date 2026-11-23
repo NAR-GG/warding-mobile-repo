@@ -6,8 +6,8 @@ import {
   type RequestOptions,
   type Result,
 } from '../client';
-import { toMyRating, toMyReviewPage, toPlayerRatingDetail } from './mappers';
-import type { MyRating, MyReviewPage, PlayerRatingDetail } from './types';
+import { toGameRatings, toMyRating, toMyReviewPage, toPlayerRatingDetail } from './mappers';
+import type { GameRatings, MyRating, MyReviewPage, PlayerRatingDetail } from './types';
 
 /**
  * 선수 평점 상세 + 리뷰 목록.
@@ -104,6 +104,23 @@ export function deleteMyRating(
   return deleteJson(
     `${API_BASE_URL}/mobile/live/games/${encodeURIComponent(gameId)}` +
       `/participants/${participantId}/my-rating`,
+    options,
+  );
+}
+
+/**
+ * 세트 전체 선수 평점 — `GET /api/mobile/live/games/{gameId}/ratings`.
+ *
+ * **비회원 조회가 열려 있다**(실측 2026-11-24, HTTP 200). 로그인하면 `myRating` 이
+ * 채워지므로 **토큰이 있으면 캐시하지 않는다.**
+ */
+export function fetchGameRatings(
+  gameId: string,
+  options: RequestOptions = {},
+): Promise<Result<GameRatings>> {
+  return getJson(
+    `${API_BASE_URL}/mobile/live/games/${encodeURIComponent(gameId)}/ratings?teamSide=ALL`,
+    toGameRatings,
     options,
   );
 }

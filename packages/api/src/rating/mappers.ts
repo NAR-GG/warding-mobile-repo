@@ -10,6 +10,9 @@ import {
   strOr,
 } from '../json';
 import type {
+  GameRatings,
+  RatingPlayer,
+  TeamRatingSummary,
   MyRating,
   MyReviewItem,
   MyReviewPage,
@@ -130,5 +133,40 @@ export function toMyReviewPage(json: unknown): MyReviewPage {
     size: numOr(json.size, 0),
     totalElements: numOr(json.totalElements, 0),
     totalPages: numOr(json.totalPages, 0),
+  };
+}
+
+function teamSummary(j: Json): TeamRatingSummary {
+  return {
+    teamSide: strOr(j.teamSide, ''),
+    teamName: strOr(j.teamName, ''),
+    averageRating: numOr(j.averageRating, 0),
+    ratingCount: numOr(j.ratingCount, 0),
+  };
+}
+
+function ratingPlayer(j: Json): RatingPlayer {
+  return {
+    participantId: numOr(j.participantId, 0),
+    playerId: numOr(j.playerId, 0),
+    playerName: strOr(j.playerName, ''),
+    playerImageUrl: strOr(j.playerImageUrl, ''),
+    teamSide: strOr(j.teamSide, ''),
+    role: strOr(j.role, ''),
+    championName: strOr(j.championName, ''),
+    averageRating: numOr(j.averageRating, 0),
+    ratingCount: numOr(j.ratingCount, 0),
+    // 서버가 미평가를 null 로 준다(실측) — Dart `?? 0`.
+    myRating: numOr(j.myRating, 0),
+  };
+}
+
+export function toGameRatings(json: unknown): GameRatings {
+  if (!isObject(json)) throw new TypeError('game-ratings: 객체가 아니다');
+  return {
+    gameId: strOr(json.gameId, ''),
+    rateable: boolOr(json.rateable, false),
+    teams: list(json.teams, teamSummary),
+    players: list(json.players, ratingPlayer),
   };
 }

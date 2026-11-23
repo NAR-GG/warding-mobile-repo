@@ -150,6 +150,7 @@ export type {
 } from './my-activity';
 export {
   hasMore,
+  toGameRatings,
   toMyRating,
   toMyReviewItem,
   toMyReviewPage,
@@ -160,6 +161,9 @@ export {
   toReview,
 } from './rating';
 export type {
+  GameRatings,
+  RatingPlayer,
+  TeamRatingSummary,
   MyRating,
   MyReviewItem,
   MyReviewPage,
@@ -204,3 +208,24 @@ export type {
   TeamAlarmUpdate,
   TeamSubscription,
 } from './subscription';
+export { toMatchChampionPick, toMatchGames, toMatchInfo, toMatchLiveEvents } from './match-detail';
+export type {
+  ChampionBan,
+  ChampionPick,
+  ChampionTeam,
+  ItemEntry,
+  LiveEventActor,
+  LiveEventType,
+  MatchChampionPick,
+  MatchGame,
+  MatchGameStatus,
+  MatchLiveEvent,
+  MatchLiveEvents,
+  PlayerItems,
+  PlayerRunes,
+  RuneEntry,
+  RuneShard,
+  RuneStyle,
+  TeamObjectives,
+  TeamSummary,
+} from './match-detail';

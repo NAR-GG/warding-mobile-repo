@@ -10,6 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  toGameRatings,
   toMyRating,
   toMyReviewPage,
   toPlayerRatingDetail,
@@ -111,4 +112,20 @@ test('hasMore 는 page+1 < totalPages', () => {
   assert.equal(hasMore({ page: 0, totalPages: 1 }), false);
   assert.equal(hasMore({ page: 0, totalPages: 2 }), true);
   assert.equal(hasMore({ page: 1, totalPages: 2 }), false);
+});
+
+// ── 세트 평점 목록 ────────────────────────────────────────
+
+test('실제 세트 평점 응답을 옮긴다: 양 팀 5명씩, 미평가는 0', () => {
+  const g = toGameRatings(read('game-ratings.json'));
+  assert.equal(g.rateable, true);
+  assert.equal(g.teams.length, 2);
+  assert.equal(g.players.length, 10);
+  // 실측: 비로그인이면 myRating 이 null 로 온다
+  assert.ok(g.players.every((p) => p.myRating === 0));
+  assert.ok(g.players.every((p) => p.participantId > 0 && p.playerName !== ''));
+});
+
+test('세트 평점: 객체가 아니면 던진다', () => {
+  assert.throws(() => toGameRatings([]), TypeError);
 });

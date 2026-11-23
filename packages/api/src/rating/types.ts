@@ -118,3 +118,34 @@ export type MyReviewPage = {
 /** 다음 페이지가 있는가. Dart `MyReviewPage.hasMore` 와 같은 판정이다. */
 export const hasMore = (p: { page: number; totalPages: number }): boolean =>
   p.page + 1 < p.totalPages;
+
+/** 팀별 평점 요약. */
+export type TeamRatingSummary = {
+  teamSide: string;
+  teamName: string;
+  averageRating: number;
+  ratingCount: number;
+};
+
+/** 세트 평점 목록의 선수 한 명. **`myRating` 은 0 이면 미평가다**(Dart 와 같다). */
+export type RatingPlayer = {
+  participantId: number;
+  playerId: number;
+  playerName: string;
+  playerImageUrl: string;
+  teamSide: string;
+  role: string;
+  championName: string;
+  averageRating: number;
+  ratingCount: number;
+  myRating: number;
+};
+
+/** 세트(게임) 전체 선수 평점 목록 — `GET /live/games/{gameId}/ratings`. */
+export type GameRatings = {
+  gameId: string;
+  /** 평점 작성 가능 여부(세트 종료 후 true). */
+  rateable: boolean;
+  teams: TeamRatingSummary[];
+  players: RatingPlayer[];
+};
