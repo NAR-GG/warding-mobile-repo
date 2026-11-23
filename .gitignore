@@ -77,3 +77,6 @@ apps/web/next-env.d.ts
 
 # 웹뷰 확인용 임시 진입점 (run-webview 스킬)
 apps/mobile/lib/webview_probe.dart
+
+# hlens 산출물 (intent·코드 흐름·녹화)
+.features/
