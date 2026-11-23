@@ -29,8 +29,6 @@ import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_layout.dart';
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_viewmodel.dart';
 import 'package:warding/features/home/presentation/screens/home_screen.dart';
-import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
-import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:warding/features/subscription/presentation/widgets/date_filter_chip.dart';
 import 'package:warding/features/subscription/presentation/widgets/notification_card_skeleton.dart';
 import 'package:warding/features/subscription/presentation/widgets/player_filter_chip.dart';
@@ -580,9 +578,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
     if (tab == AppNavTab.home) {
       _leaveTo(const HomeScreen(), AnalyticsPage.home);
     } else if (tab == AppNavTab.schedule) {
-      _leaveTo(const ScheduleScreen(), AnalyticsPage.schedule);
+      // 일정은 웹뷰다 — 탭 전환 창구를 쓴다(분기가 또 갈리지 않게).
+      replaceWithTabScreen(context, AppNavTab.schedule);
     } else if (tab == AppNavTab.matchList) {
-      _leaveTo(const MatchListScreen(), AnalyticsPage.matchList);
+      replaceWithTabScreen(context, AppNavTab.schedule);
     } else if (tab == AppNavTab.community) {
       // 커뮤니티는 웹뷰다(`WebViewTabScreen`). 다른 탭과 달리 화면을
       // 직접 짓지 않고 탭 전환 창구를 쓴다 — 분기가 또 갈리지 않게.

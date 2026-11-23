@@ -16,12 +16,10 @@ import 'package:warding/core/util/tab_route.dart';
 import 'package:warding/features/home/presentation/viewmodels/home_viewmodel.dart';
 import 'package:warding/features/community/presentation/screens/post_detail_screen.dart';
 import 'package:warding/features/match_detail/presentation/widgets/match_detail_team_rating_section.dart';
-import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
 import 'package:warding/app/navigation/webview_open.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/features/notice/presentation/screens/notice_detail_screen.dart';
 import 'package:warding/features/player_rating/presentation/screens/player_rating_screen.dart';
-import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:warding/app/bridge/webview_tab_screen.dart';
 
 import 'package:warding/features/home/presentation/widgets/home_community_section.dart';
@@ -159,13 +157,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// 오늘 경기 "일정 전체" — 일정 탭으로 전환한다(spec 사용자 흐름 4).
   void _openSchedule() {
-    Navigator.of(context).pushReplacement(tabRoute(const ScheduleScreen()));
+    Navigator.of(context).pushReplacement(
+      tabRoute(
+        const WebViewTabScreen(route: scheduleRoute, tab: AppNavTab.schedule),
+      ),
+    );
   }
 
   /// 월즈 순위표 "전체 대진" — 경기 리스트 탭으로 전환한다. 월즈 전용
   /// 대진표 화면이 따로 없어 하단 네비 '리스트' 탭과 같은 경로를 쓴다.
   void _openMatchList() {
-    Navigator.of(context).pushReplacement(tabRoute(const MatchListScreen()));
+    Navigator.of(context).pushReplacement(
+      tabRoute(
+        const WebViewTabScreen(route: scheduleRoute, tab: AppNavTab.schedule),
+      ),
+    );
   }
 
   /// "구독 N명 전체"·조용한 상태 줄 — 내 선수 화면. push 라서 뒤로가기가

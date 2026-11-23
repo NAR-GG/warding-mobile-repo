@@ -4,8 +4,6 @@ import 'package:warding/app/bridge/webview_tab_screen.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/features/home/presentation/screens/home_screen.dart';
-import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
-import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
@@ -34,8 +32,26 @@ void handleNavTabSelected(
 
   final (Widget screen, String page) = switch (tab) {
     AppNavTab.home => (const HomeScreen(), AnalyticsPage.home),
-    AppNavTab.schedule => (const ScheduleScreen(), AnalyticsPage.schedule),
-    AppNavTab.matchList => (const MatchListScreen(), AnalyticsPage.matchList),
+    // 일정(경기리스트 포함)도 웹뷰다. 네이티브 `ScheduleScreen` 은 되돌릴 길로 남겨 둔다 —
+    // 웹 배포가 막히면 이 두 줄만 되돌린다. 위젯 딥링크(`home_widget_service.dart`)는
+    // 위젯과 달을 맞추는 네이티브 코드라 계속 `ScheduleScreen` 을 연다.
+    // 라이브 점수가 바뀌는 화면이라 들어올 때마다 다시 받는다(`reloadOnEnter`).
+    AppNavTab.schedule => (
+      const WebViewTabScreen(
+        route: scheduleRoute,
+        tab: AppNavTab.schedule,
+        reloadOnEnter: true,
+      ),
+      AnalyticsPage.schedule,
+    ),
+    AppNavTab.matchList => (
+      const WebViewTabScreen(
+        route: scheduleRoute,
+        tab: AppNavTab.schedule,
+        reloadOnEnter: true,
+      ),
+      AnalyticsPage.schedule,
+    ),
     // 커뮤니티는 웹뷰다. 네이티브 화면(`community_screen.dart`)은 되돌릴
     // 길을 남겨 두려고 지우지 않았다 — 웹 배포가 막히면 여기만 되돌린다.
     AppNavTab.community => (
@@ -72,8 +88,25 @@ void handleNavTabSelected(
 void replaceWithTabScreen(BuildContext context, AppNavTab tab) {
   final (Widget screen, String page) = switch (tab) {
     AppNavTab.home => (const HomeScreen(), AnalyticsPage.home),
-    AppNavTab.schedule => (const ScheduleScreen(), AnalyticsPage.schedule),
-    AppNavTab.matchList => (const MatchListScreen(), AnalyticsPage.matchList),
+    // 일정(경기리스트 포함)도 웹뷰다. 네이티브 `ScheduleScreen` 은 되돌릴 길로 남겨 둔다 —
+    // 웹 배포가 막히면 이 두 줄만 되돌린다. 위젯 딥링크(`home_widget_service.dart`)는
+    // 위젯과 달을 맞추는 네이티브 코드라 계속 `ScheduleScreen` 을 연다.
+    AppNavTab.schedule => (
+      const WebViewTabScreen(
+        route: scheduleRoute,
+        tab: AppNavTab.schedule,
+        reloadOnEnter: true,
+      ),
+      AnalyticsPage.schedule,
+    ),
+    AppNavTab.matchList => (
+      const WebViewTabScreen(
+        route: scheduleRoute,
+        tab: AppNavTab.schedule,
+        reloadOnEnter: true,
+      ),
+      AnalyticsPage.schedule,
+    ),
     // 커뮤니티는 웹뷰다. 네이티브 화면(`community_screen.dart`)은 되돌릴
     // 길을 남겨 두려고 지우지 않았다 — 웹 배포가 막히면 여기만 되돌린다.
     AppNavTab.community => (

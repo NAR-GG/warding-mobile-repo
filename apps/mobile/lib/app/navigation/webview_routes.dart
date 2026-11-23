@@ -192,11 +192,12 @@ const myPlayersRoute = WebRoute(path: '/my-players', stage: BridgeStage.a);
 /// 이동한다(`WebLink`).
 const worldsSoloRoute = WebRoute(path: '/my-players/worlds', stage: BridgeStage.a);
 
-/// 일정(월 캘린더 + 하루 경기). 쿼리 `month`·`date`·`league` 가 상태다.
-///
-/// **탭 진입(`tab_navigation.dart`)은 아직 이 경로로 바꾸지 않았다** — 경기 상세로
-/// 가는 이동이 브리지 메시지를 요구하고 팀 필터·시즌 목록·경기 알림이 옮겨지지 않아
-/// 네이티브 일정보다 기능이 적다. 화면과 경로만 준비해 둔 상태다.
+/// 일정(월 캘린더 + 이어지는 경기 목록). 쿼리 `month`·`date`·`league`·`season`·`sort`·`team`
+/// 이 상태다. 하단 탭 '경기일정'(경기리스트 포함)과 홈의 '일정 전체'가 이 경로를 연다 —
+/// 경기 카드는 웹 안의 `/match/:id` 로 가고(`WebLink`), 알림 벨 로그인만 기존
+/// `navigate('login')` 이라 Stage A 다. 필터는 `getPref`/`setPref('matchListFilter')`
+/// 로 네이티브 경기리스트와 같은 저장 키를 공유한다. 네이티브 `ScheduleScreen` 은 남겨
+/// 둔다(되돌리려면 `tab_navigation.dart`·홈·마이구독의 일정 진입을 `ScheduleScreen` 으로).
 const scheduleRoute = WebRoute(path: '/schedule', stage: BridgeStage.a);
 
 /// 경기 상세. `MatchDetailRouter` 가 여는 유일한 창구다 — 경기 목록·일정·알림·푸시·
