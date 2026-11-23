@@ -30,7 +30,10 @@ export function PlayerTabs({
             className={`pl-tab${tab === k ? ' pl-tab--on' : ''}`}
             onClick={() => setTab(k)}
           >
-            {k === 'worlds' ? t('tabWorlds') : t('tabSolo')}
+            <span className="pl-tab__in">
+              <span className="pl-tab__text">{k === 'worlds' ? t('tabWorlds') : t('tabSolo')}</span>
+              <span className="pl-tab__line" aria-hidden="true" />
+            </span>
           </button>
         ))}
       </div>

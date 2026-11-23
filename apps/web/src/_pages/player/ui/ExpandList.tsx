@@ -14,6 +14,7 @@ export function ExpandList({
   preview,
   moreLabel,
   inCard = false,
+  cardItems = false,
 }: {
   items: ReactNode[];
   preview: number;
@@ -21,25 +22,32 @@ export function ExpandList({
   moreLabel: string;
   /** 카드 안 하단에 붙는 모양인가. */
   inCard?: boolean;
+  /** 행들을 카드로 감싸고 '더 보기' 는 카드 밖 독립 버튼으로 둔다(Dart `NarCard` + `NarMoreButton`). */
+  cardItems?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const shown = open ? items : items.slice(0, preview);
   const canExpand = !open && items.length > preview;
-  return (
+  const rows = shown.map((row, i) => <Fragment key={i}>{row}</Fragment>);
+  const more = canExpand ? (
+    <button
+      type="button"
+      className={`pl-more${inCard ? ' pl-more--card' : ''}${cardItems ? ' pl-more--solo' : ''}`}
+      onClick={() => setOpen(true)}
+    >
+      {moreLabel}
+      <span aria-hidden="true">⌄</span>
+    </button>
+  ) : null;
+  return cardItems ? (
     <>
-      {shown.map((row, i) => (
-        <Fragment key={i}>{row}</Fragment>
-      ))}
-      {canExpand ? (
-        <button
-          type="button"
-          className={`pl-more${inCard ? ' pl-more--card' : ''}`}
-          onClick={() => setOpen(true)}
-        >
-          {moreLabel}
-          <span aria-hidden="true">⌄</span>
-        </button>
-      ) : null}
+      <div className="pl-card">{rows}</div>
+      {more}
+    </>
+  ) : (
+    <>
+      {rows}
+      {more}
     </>
   );
 }

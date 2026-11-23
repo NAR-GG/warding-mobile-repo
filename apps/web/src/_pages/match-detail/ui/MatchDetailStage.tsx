@@ -127,11 +127,26 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
     <>
       <MatchDetailHeader
         bell={
+          <>
+          {games.length > 0 ? (
+            <label className="md-set">
+              <span className="md-sr">{t('selectSet')}</span>
+              <select value={set} onChange={(e) => void select(Number(e.target.value))}>
+                {games.map((g) => (
+                  <option key={g.gameId} value={g.gameOrder}>
+                    SET {g.gameOrder}{g.status === 'LIVE' ? ' · LIVE' : ''}
+                  </option>
+                ))}
+              </select>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </label>
+          ) : null}
           <button type="button" className={`md-bell${alarm.on ? ' md-bell--on' : ''}`} aria-label={t('alarm')} onClick={alarm.onTap}>
             <svg viewBox="0 0 24 24" fill={alarm.on ? 'currentColor' : 'none'} aria-hidden="true">
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
+          </>
         }
       />
 
@@ -146,18 +161,6 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
           <Team side="RED" team={side.red} />
         </div>
         {game !== undefined && setLabel(match, game, set, setText) ? <p className="md-score__set">{setLabel(match, game, set, setText)}</p> : null}
-        {games.length > 0 ? (
-          <label className="md-set">
-            <span className="md-sr">{t('selectSet')}</span>
-            <select value={set} onChange={(e) => void select(Number(e.target.value))}>
-              {games.map((g) => (
-                <option key={g.gameId} value={g.gameOrder}>
-                  SET {g.gameOrder}{g.status === 'LIVE' ? ' · LIVE' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
         {action.href ? (
           <a className="md-action" href={action.href} target="_blank" rel="noreferrer noopener">{action.label}</a>
         ) : links.length > 1 && isLive ? (

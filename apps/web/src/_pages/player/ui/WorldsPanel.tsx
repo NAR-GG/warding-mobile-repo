@@ -91,11 +91,10 @@ export function WorldsPanel({
         <>
           {w.stats.length > 0 ? <StatGrid stats={w.stats} position={position} /> : null}
           <SectionTitle title={t('worldsGames')} />
-          <div className="pl-card">
-            <ExpandList
+          <ExpandList
               preview={GAMES_PREVIEW}
               moreLabel={t('soloMore', { count: w.matches.length - GAMES_PREVIEW })}
-              inCard
+              cardItems
               items={w.matches.map((g, i) => (
                 <ResultRow key={g.gameId || i} win={g.win} first={i === 0}>
                   <ChampionIcon name={g.championName} url={resolveImageUrl(g.championImageUrl, host)} size={34} />
@@ -104,7 +103,7 @@ export function WorldsPanel({
                       <span className={g.win ? 'pl-win pl-strong' : 'pl-dim pl-strong'}>
                         {g.win ? t('win') : t('loss')}
                       </span>
-                      <span className="pl-dim"> · vs </span>
+                      <span className="pl-dim pl-row__vs"> · vs </span>
                       {g.opponentTeamCode !== '' || (g.opponentTeamImageUrl ?? '') !== '' ? (
                         <TeamLogo
                           code={g.opponentTeamCode}
@@ -117,7 +116,7 @@ export function WorldsPanel({
                           .filter((x) => x !== '')
                           .join('  ')}
                         {g.playedAt !== null ? (
-                          <span className="pl-dim">{`  ${formatMonthDay(g.playedAt, locale)}`}</span>
+                          <span className="pl-dim pl-row__date">{`  ${formatMonthDay(g.playedAt, locale)}`}</span>
                         ) : null}
                       </span>
                     </p>
@@ -138,7 +137,6 @@ export function WorldsPanel({
                 </ResultRow>
               ))}
             />
-          </div>
         </>
       )}
 

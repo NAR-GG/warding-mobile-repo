@@ -93,8 +93,7 @@ export function HeroCard({
               </span>
               {' '}
               {t('gameLine', { champion: last.championName, minutes: Math.floor(last.durationSeconds / 60) })}
-              {' · '}
-              <Kda k={last.kills} d={last.deaths} a={last.assists} />
+              {` · ${last.kills}/${last.deaths}/${last.assists}`}
             </p>
           </div>
         ) : null}

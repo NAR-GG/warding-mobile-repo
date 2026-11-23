@@ -63,7 +63,7 @@ export function ChampionSection({
         <div hidden={sort !== 'worlds'}>{worlds}</div>
       </div>
       {!open && total > CHAMPION_PREVIEW ? (
-        <button type="button" className="pl-more" onClick={() => setOpen(true)}>
+        <button type="button" className="pl-more pl-more--solo" onClick={() => setOpen(true)}>
           {labels.seeAll}
           <span aria-hidden="true">⌄</span>
         </button>
