@@ -17,8 +17,8 @@ import 'package:warding/features/home/presentation/viewmodels/home_viewmodel.dar
 import 'package:warding/features/community/presentation/screens/post_detail_screen.dart';
 import 'package:warding/features/match_detail/presentation/widgets/match_detail_team_rating_section.dart';
 import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
-import 'package:warding/features/my_players/presentation/screens/my_players_screen.dart';
-import 'package:warding/features/player/presentation/screens/player_screen.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/features/notice/presentation/screens/notice_detail_screen.dart';
 import 'package:warding/features/player_rating/presentation/screens/player_rating_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
@@ -32,8 +32,6 @@ import 'package:warding/features/home/presentation/widgets/home_standings_sectio
 import 'package:warding/features/home/presentation/widgets/home_today_matches_section.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
-import 'package:warding/app/navigation/webview_open.dart';
-import 'package:warding/app/navigation/webview_routes.dart';
 
 /// 홈 화면 — 구독 선수 솔랭 상태 · 오늘 경기 · 순위표 · 커뮤니티 · 콘텐츠 ·
 /// 평점 한줄평 6개 섹션 + 하단 네비 '홈' 탭에 해당한다.
@@ -174,33 +172,42 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// 홈으로 돌아온다(spec 사용자 흐름 3). 그 사이 선수가 솔랭을 시작·종료했을
   /// 수 있어 돌아오면 홈 솔랭 상태를 다시 불러온다(알림함과 같은 방식).
   Future<void> _openMyPlayers() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: AnalyticsPage.myPlayers),
-        builder: (_) => const MyPlayersScreen(),
-      ),
+    await openWebRoute(
+      context,
+      route: myPlayersRoute,
+      analyticsPage: AnalyticsPage.myPlayers,
     );
+    if (!mounted) return;
     await _viewModel.refreshSoloOnReturn();
   }
 
   /// 월즈 솔랭 화면. 거기서 구독을 바꿀 수 있어 돌아오면 구독 목록까지 다시 부른다.
   Future<void> _openWorlds() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        // 내 선수와 **다른 이름**이다. 같은 화면 코드를 쓰지만 사용자에게는
-        // 다른 화면이고, 같은 이름이면 `page_view` 가 합쳐져 월즈 솔랭 진입을
-        // 따로 볼 수 없다.
-        settings: const RouteSettings(name: AnalyticsPage.worldsSolo),
-        builder: (_) => const MyPlayersScreen(worlds: true),
-      ),
+    // 내 선수와 **다른 이름**이다. 같은 화면 코드를 쓰지만 사용자에게는
+    // 다른 화면이고, 같은 이름이면 `page_view` 가 합쳐져 월즈 솔랭 진입을
+    // 따로 볼 수 없다.
+    await openWebRoute(
+      context,
+      route: worldsSoloRoute,
+      analyticsPage: AnalyticsPage.worldsSolo,
     );
+    if (!mounted) return;
     await _viewModel.refreshSubscriptionsOnReturn();
   }
 
-  /// 선수 페이지. 홈 응원 컨트롤러를 넘겨 응원 수를 맞추고, 거기서 구독을
-  /// 바꿀 수 있어 돌아오면 구독 목록을 다시 부른다.
+  /// 선수 페이지(웹). **응원 컨트롤러를 넘기지 못한다** — 네이티브는 홈의
+  /// `SoloCheerController` 를 공유해 카드와 응원 수가 함께 움직였는데, 웹은
+  /// 그 객체를 못 받는다. 대신 돌아올 때 솔랭 카드와 구독 목록을 다시 불러
+  /// 맞춘다(웹 1단계는 응원을 보내지 못해 어긋날 일도 적다).
   Future<void> _openPlayer(int playerId) async {
-    await PlayerScreen.open(context, playerId, cheers: _viewModel.cheers);
+    await openWebRoute(
+      context,
+      route: playerRoute,
+      params: {'id': '$playerId'},
+      analyticsPage: AnalyticsPage.playerDetail,
+    );
+    if (!mounted) return;
+    await _viewModel.refreshSoloOnReturn();
     await _viewModel.refreshSubscriptionsOnReturn();
   }
 

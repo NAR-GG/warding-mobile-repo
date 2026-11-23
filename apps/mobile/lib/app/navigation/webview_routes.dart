@@ -168,6 +168,29 @@ const mySubscriptionSettingRoute = WebRoute(path: '/my-subscription-setting', st
 /// 구독 설정(팀·선수 구독 관리). 홈 빈 카드의 '선수 구독하기' 와 마이 구독 설정의
 /// '구독 관리' 가 연다.
 const subscriptionSettingsRoute = WebRoute(path: '/subscription-settings', stage: BridgeStage.a);
+/// 선수 페이지. 홈 솔랭 카드·월즈 솔랭 목록(내 선수)에서 진입한다.
+///
+/// **읽기 전용 1단계다.** 구독 시트·응원·경기 알림·5초 실시간 폴링은 아직
+/// 웹에 없고, 그 동안은 네이티브 `PlayerScreen` 이 남아 있다(되돌리려면 두
+/// 진입점의 `openWebRoute` 를 `PlayerScreen.open` 으로 바꾼다). 선수 → 선수
+/// (같이 만난 선수) 이동도 웹 안의 `WebLink` 라 브리지를 거치지 않는다.
+/// 뒤로가기만 위임하므로 Stage A 다.
+const playerRoute = WebRoute(path: '/player/:id', stage: BridgeStage.a);
+
+/// 내 선수(구독 전체). 홈 "구독 N명 전체"에서 진입한다.
+///
+/// 보기 전용이라 줄을 눌러도 이동하지 않는다(네이티브와 같다). 로그인이 필요해
+/// 비회원은 빈 목록이다 — 로그인 유도 버튼도 두지 않는다. 브리지는 뒤로가기뿐인
+/// Stage A 다. 네이티브 `MyPlayersScreen` 은 남겨 둔다(되돌리려면 홈의
+/// `_openMyPlayers` 를 `MyPlayersScreen` push 로 바꾼다).
+const myPlayersRoute = WebRoute(path: '/my-players', stage: BridgeStage.a);
+
+/// 월즈 솔랭. 같은 화면 코드를 쓰지만 명단·탭·구독 벨이 있다.
+///
+/// 구독 시트의 "구독하기" 가 비회원이면 로그인 화면으로 보낸다 — 새 메시지 없이
+/// 기존 `navigate('login')`(Stage A)을 쓴다. 줄을 누르면 웹 안의 `/player/:id` 로
+/// 이동한다(`WebLink`).
+const worldsSoloRoute = WebRoute(path: '/my-players/worlds', stage: BridgeStage.a);
 
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.
 const webviewRoutes = <WebRoute>[
@@ -186,6 +209,9 @@ const webviewRoutes = <WebRoute>[
   calendarSettingRoute,
   matchListSettingRoute,
   cheerAdRoute,
+  playerRoute,
+  myPlayersRoute,
+  worldsSoloRoute,
   playerRatingRoute,
   notificationsRoute,
   mySubscriptionSettingRoute,

@@ -58,6 +58,9 @@ export type {
   UploadSignature,
 } from './community';
 
+export { toMatchAlarmBody, toMatchIds, toMatchSubscriptionStatus } from './match-alarm';
+export type { MatchAlarmFlags, MatchSubscriptionStatus } from './match-alarm';
+
 export {
   toPlayerDetail,
   toPlayerReview,
@@ -87,6 +90,19 @@ export type {
   PlayerWorldsRating,
   PlayerWorldsStat,
 } from './player';
+
+export {
+  overseasRegion,
+  toSoloRankSnapshot,
+  toWorldsSoloSnapshot,
+} from './solo-rank';
+export type {
+  FinishedSoloPlayer,
+  LiveSoloPlayer,
+  SoloRankSnapshot,
+  WorldsSoloSnapshot,
+  WorldsTodayRecord,
+} from './solo-rank';
 
 export { toTeam, toTeams, toUserProfile } from './auth';
 export type { ProfileUpdate, Team, UserProfile } from './auth';
