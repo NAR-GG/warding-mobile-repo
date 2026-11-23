@@ -10,6 +10,9 @@ import {
   nextCheerBatch,
 } from '../lib/cheer';
 
+/** 일반 실패 뒤 재시도 간격. */
+const CHEER_RETRY_MS = 5000;
+
 type Cheer = { total: number; mine: number };
 
 /**
@@ -43,6 +46,8 @@ export function useCheers({
   const debounce = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   const maxWait = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   const inflight = useRef(new Map<number, Promise<void>>());
+  const alive = useRef(true);
+  const retry = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   const [, bump] = useReducer((n: number) => n + 1, 0);
 
   const loginRef = useRef(onLogin);
@@ -63,7 +68,7 @@ export function useCheers({
   }, []);
 
   const flush = useCallback(
-    (playerId: number): Promise<void> => {
+    function flush(playerId: number): Promise<void> {
       const running = inflight.current.get(playerId);
       if (running !== undefined) return running;
       if ((pending.current.get(playerId) ?? 0) === 0) return Promise.resolve();
@@ -84,6 +89,16 @@ export function useCheers({
               pending.current.set(playerId, 0);
               loginRef.current();
             } else {
+              // 일반 실패 — 미결로 남기되 재시도를 건다(사용자가 다시 누르지 않아도 나간다).
+              if (alive.current && !retry.current.has(playerId)) {
+                retry.current.set(
+                  playerId,
+                  setTimeout(() => {
+                    retry.current.delete(playerId);
+                    void flush(playerId);
+                  }, CHEER_RETRY_MS),
+                );
+              }
               break;
             }
           }
@@ -142,6 +157,9 @@ export function useCheers({
     window.addEventListener('pagehide', leave);
     document.addEventListener('visibilitychange', hidden);
     return () => {
+      alive.current = false;
+      retry.current.forEach((t) => clearTimeout(t));
+      retry.current.clear();
       window.removeEventListener('pagehide', leave);
       document.removeEventListener('visibilitychange', hidden);
       leave();

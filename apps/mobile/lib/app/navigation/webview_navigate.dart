@@ -92,12 +92,14 @@ final Map<String, NativeRoute> kNativeRoutes = {
     fullscreenDialog: true,
     builder: (_, p) => ShortsFeedScreen(
       initialVideos: parseShortsData(p['data']),
-      startIndex: int.tryParse(p['start'] ?? '') ?? 0,
+      startIndex: _positiveOr(p['start'], 0, allowZero: true),
       filter: p['filter'] == 'team'
           ? ShortsFeedFilter.team
           : ShortsFeedFilter.all,
-      initialPageSize:
-          int.tryParse(p['size'] ?? '') ?? ShortsFeedViewModel.defaultPageSize,
+      initialPageSize: _positiveOr(
+        p['size'],
+        ShortsFeedViewModel.defaultPageSize,
+      ),
       resolveTeamCode: () async {
         final team = p['team'];
         return team == null || team.isEmpty ? null : team;
@@ -177,4 +179,13 @@ Future<bool> openNativeRoute(BuildContext context, String target) async {
     ),
   );
   return true;
+}
+
+/// 웹이 넘긴 정수 파라미터를 검증한다. 숫자가 아니거나 범위 밖(0 이하, 상한 초과)이면
+/// [fallback] — `size=0`·음수가 다음 페이지 요청을 깨뜨리지 않게 한다.
+int _positiveOr(String? raw, int fallback, {bool allowZero = false}) {
+  final v = int.tryParse(raw ?? '');
+  if (v == null || v > 1000) return fallback;
+  if (v < 0 || (v == 0 && !allowZero)) return fallback;
+  return v;
 }
