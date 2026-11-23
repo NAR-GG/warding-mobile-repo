@@ -36,14 +36,61 @@ function PickRow({ p }: { p: ChampionPick }) {
 }
 
 function TeamBlock({ team, name }: { team: ChampionTeam; name: string }) {
-  const t = useTranslations('matchDetail');
   return (
     <div className="md-teamblock">
       <h3 className="md-h">{team.teamCode ?? name}</h3>
-      <ul className="md-bans" aria-label={t('bans')}>
-        {team.bans.map((b, i) => (b.championImageUrl ? <li key={i}><img src={b.championImageUrl} alt={b.championName} loading="lazy" /></li> : <li key={i} />))}
-      </ul>
       <ul className="md-picks">{team.picks.map((p, i) => <PickRow key={i} p={p} />)}</ul>
+    </div>
+  );
+}
+
+function SectionHeader({ label }: { label: string }) {
+  return <h2 className="md-sec">{label}</h2>;
+}
+
+function BanTile({ url }: { url: string | null }) {
+  return <li className="md-ban">{url ? <img src={url} alt="" loading="lazy" /> : null}<i aria-hidden="true" /></li>;
+}
+
+function PickTile({ url, player }: { url: string | null; player: string }) {
+  return (
+    <li className="md-pt">
+      {url ? <img src={url} alt="" loading="lazy" /> : null}
+      <span className="md-pt__shade" aria-hidden="true" />
+      <span className="md-pt__name">{player}</span>
+    </li>
+  );
+}
+
+/** 네이티브 `_TeamPickFrame` — 블루는 밴→픽→팀줄, 레드는 팀줄→픽→밴(오른쪽 정렬). */
+function TeamFrame({ side, team, name }: { side: 'BLUE' | 'RED'; team: ChampionTeam; name: string }) {
+  const blue = side === 'BLUE';
+  const bans = team.bans.map((x) => x.championImageUrl ?? null);
+  const hasBan = bans.some((u) => u !== null && u !== '');
+  const bansRow = hasBan ? <ul className="md-bans2">{bans.map((u, i) => <BanTile key={i} url={u} />)}</ul> : null;
+  const picksRow = <ul className="md-picks2">{team.picks.map((p, i) => <PickTile key={i} url={p.championImageUrl ?? null} player={p.playerName} />)}</ul>;
+  const meta = (
+    <div className="md-meta">
+      {blue ? <span className="md-team__side md-team__side--blue">BLUE</span> : null}
+      <strong>{name}</strong>
+      {blue ? null : <span className="md-team__side md-team__side--red">RED</span>}
+    </div>
+  );
+  return (
+    <div className={`md-frame ${blue ? 'md-frame--blue' : 'md-frame--red'}`}>
+      {blue ? <>{bansRow}{picksRow}{meta}</> : <>{meta}{picksRow}{bansRow}</>}
+    </div>
+  );
+}
+
+/** 챔피언 픽 보드 — 네이티브 `MatchDetailChampionPickSection`. */
+function PickBoard({ data, blueName, redName }: { data: MatchChampionPick; blueName: string; redName: string }) {
+  const hasBan = data.blueTeam.bans.some((x) => x.championImageUrl);
+  return (
+    <div className="md-board">
+      <TeamFrame side="BLUE" team={data.blueTeam} name={blueName} />
+      <TeamFrame side="RED" team={data.redTeam} name={redName} />
+      <span className={`md-vs${hasBan ? '' : ' md-vs--nobans'}`} aria-hidden="true">vs</span>
     </div>
   );
 }
@@ -90,14 +137,18 @@ export function PickPanel({ data, locked, loading, side }: Common & { data: Matc
   const r = data.redTeam.summary;
   return (
     <div className="md-panel">
+      <SectionHeader label="Champion Pick" />
+      <PickBoard data={data} blueName={side.blue.teamName} redName={side.red.teamName} />
+      <SectionHeader label="Player Stats" />
       <TeamBlock team={data.blueTeam} name={side.blue.teamName} />
-      <div className="md-objrow"><Objectives o={data.objectives.blueTeam} /><Objectives o={data.objectives.redTeam} /></div>
       <TeamBlock team={data.redTeam} name={side.red.teamName} />
-      <h3 className="md-h">{t('teamSummary')}</h3>
+      <SectionHeader label="Team Summary" />
       <Bar label={t('kill')} blue={b.kills} red={r.kills} />
       <Bar label={t('gold')} blue={b.totalGoldEarned} red={r.totalGoldEarned} fmt={formatGold} />
       <Bar label={t('wardsPlaced')} blue={bw} red={rw} />
       <Bar label={t('wardsDestroyed')} blue={bk} red={rk} />
+      <SectionHeader label="Objectives" />
+      <div className="md-objrow"><Objectives o={data.objectives.blueTeam} /><Objectives o={data.objectives.redTeam} /></div>
     </div>
   );
 }

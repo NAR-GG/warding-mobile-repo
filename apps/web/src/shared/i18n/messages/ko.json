@@ -229,7 +229,9 @@
     "ratingLoadFailed": "선수 평점을 불러오지 못했어요",
     "teamAverage": "평균 {avg} ({count})",
     "myRating": "내 평점 {rating}",
-    "raters": "{count}명"
+    "raters": "{count}명",
+    "setLabel": "세트 {order}",
+    "refreshDone": "최신 이벤트 반영 완료!"
   },
   "accountSetting": {
     "title": "계정 설정",

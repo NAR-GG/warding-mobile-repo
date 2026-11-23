@@ -229,7 +229,9 @@
     "ratingLoadFailed": "Failed to load player ratings",
     "teamAverage": "평균 {avg} ({count})",
     "myRating": "내 평점 {rating}",
-    "raters": "{count}"
+    "raters": "{count}",
+    "setLabel": "Set {order}",
+    "refreshDone": "Latest events applied!"
   },
   "accountSetting": {
     "title": "Account Settings",
