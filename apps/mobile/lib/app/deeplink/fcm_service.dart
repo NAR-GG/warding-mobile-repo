@@ -8,7 +8,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/features/community/presentation/screens/post_detail_screen.dart';
-import 'package:warding/features/subscription/presentation/screens/subscription_screen.dart';
+import 'package:warding/app/bridge/webview_tab_screen.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
+import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/app/navigation/match_detail_router.dart';
 import 'package:warding/core/util/sentry_logger.dart';
 import 'package:warding/features/auth/data/device_repository.dart';
@@ -90,11 +92,10 @@ class FcmService {
         _handlePayload(response.payload);
       },
     );
-    final android =
-        _localNotifications
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >();
+    final android = _localNotifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await android?.createNotificationChannel(_channel);
     await android?.createNotificationChannel(_quietChannel);
 
@@ -134,7 +135,9 @@ class FcmService {
       final payload = launch?.notificationResponse?.payload;
       if (payload != null && payload.isNotEmpty) {
         try {
-          _deliverColdStartDeepLink(jsonDecode(payload) as Map<String, dynamic>);
+          _deliverColdStartDeepLink(
+            jsonDecode(payload) as Map<String, dynamic>,
+          );
         } catch (e) {
           debugPrint('[FCM] 로컬 알림 payload 파싱 실패: $e');
         }
@@ -357,7 +360,10 @@ class FcmService {
       navigatorKey.currentState?.push(
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: AnalyticsPage.subscription),
-          builder: (_) => const SubscriptionScreen(),
+          builder: (_) => const WebViewTabScreen(
+            route: subscriptionFeedRoute,
+            tab: AppNavTab.subscription,
+          ),
         ),
       );
       return;

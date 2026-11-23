@@ -22,7 +22,7 @@ import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/features/notice/presentation/screens/notice_detail_screen.dart';
 import 'package:warding/features/player_rating/presentation/screens/player_rating_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
-import 'package:warding/features/subscription/presentation/screens/subscription_screen.dart';
+import 'package:warding/app/bridge/webview_tab_screen.dart';
 
 import 'package:warding/features/home/presentation/widgets/home_community_section.dart';
 import 'package:warding/features/home/presentation/widgets/home_content_section.dart';
@@ -222,7 +222,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// [HomeViewModel.unreadNotificationCount] 는 이 화면의 피드와 같은
   /// 범위(전체)로 세고 있다.
   void _openSubscription() {
-    Navigator.of(context).pushReplacement(tabRoute(const SubscriptionScreen()));
+    Navigator.of(context).pushReplacement(
+      tabRoute(
+        const WebViewTabScreen(
+          route: subscriptionFeedRoute,
+          tab: AppNavTab.subscription,
+        ),
+      ),
+    );
   }
 
   /// 구독 0명 빈 카드의 "선수 구독하기" — 실제로 선수를 고르는 구독 설정
