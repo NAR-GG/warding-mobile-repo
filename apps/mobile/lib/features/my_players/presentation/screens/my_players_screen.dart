@@ -13,7 +13,9 @@ import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/features/schedule/presentation/widgets/league_icon.dart';
 import 'package:warding/features/my_players/presentation/viewmodels/my_players_viewmodel.dart';
 import 'package:warding/features/my_players/presentation/widgets/my_player_tile.dart';
-import 'package:warding/features/player/presentation/screens/player_screen.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
+import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/features/my_players/presentation/widgets/worlds_player_sheet.dart';
 
 /// 내 선수(구독 전체) 화면 — 홈 "구독 N명 전체"의 목적지.
@@ -331,7 +333,12 @@ class _MyPlayersScreenState extends State<MyPlayersScreen>
             // 타일은 선수 페이지로, 벨은 알림 토글 시트로.
             onTap: vm.isWorlds
                 ? () async {
-                    await PlayerScreen.open(context, player.playerId);
+                    await openWebRoute(
+                      context,
+                      route: playerRoute,
+                      params: {'id': '${player.playerId}'},
+                      analyticsPage: AnalyticsPage.playerDetail,
+                    );
                     // 선수 페이지에서 구독을 바꿨을 수 있다.
                     await vm.refresh();
                   }

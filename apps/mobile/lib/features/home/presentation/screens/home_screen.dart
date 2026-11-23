@@ -18,7 +18,8 @@ import 'package:warding/features/community/presentation/screens/post_detail_scre
 import 'package:warding/features/match_detail/presentation/widgets/match_detail_team_rating_section.dart';
 import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
 import 'package:warding/features/my_players/presentation/screens/my_players_screen.dart';
-import 'package:warding/features/player/presentation/screens/player_screen.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/features/notice/presentation/screens/notice_detail_screen.dart';
 import 'package:warding/features/player_rating/presentation/screens/player_rating_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
@@ -196,10 +197,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await _viewModel.refreshSubscriptionsOnReturn();
   }
 
-  /// 선수 페이지. 홈 응원 컨트롤러를 넘겨 응원 수를 맞추고, 거기서 구독을
-  /// 바꿀 수 있어 돌아오면 구독 목록을 다시 부른다.
+  /// 선수 페이지(웹). **응원 컨트롤러를 넘기지 못한다** — 네이티브는 홈의
+  /// `SoloCheerController` 를 공유해 카드와 응원 수가 함께 움직였는데, 웹은
+  /// 그 객체를 못 받는다. 대신 돌아올 때 솔랭 카드와 구독 목록을 다시 불러
+  /// 맞춘다(웹 1단계는 응원을 보내지 못해 어긋날 일도 적다).
   Future<void> _openPlayer(int playerId) async {
-    await PlayerScreen.open(context, playerId, cheers: _viewModel.cheers);
+    await openWebRoute(
+      context,
+      route: playerRoute,
+      params: {'id': '$playerId'},
+      analyticsPage: AnalyticsPage.playerDetail,
+    );
+    if (!mounted) return;
+    await _viewModel.refreshSoloOnReturn();
     await _viewModel.refreshSubscriptionsOnReturn();
   }
 

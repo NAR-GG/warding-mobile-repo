@@ -160,6 +160,15 @@ const matchListSettingRoute = WebRoute(path: '/match-list-setting', stage: Bridg
 /// 브리지는 뒤로가기뿐인 Stage A 다.
 const cheerAdRoute = WebRoute(path: '/cheer-ad', stage: BridgeStage.a);
 
+/// 선수 페이지. 홈 솔랭 카드·월즈 솔랭 목록(내 선수)에서 진입한다.
+///
+/// **읽기 전용 1단계다.** 구독 시트·응원·경기 알림·5초 실시간 폴링은 아직
+/// 웹에 없고, 그 동안은 네이티브 `PlayerScreen` 이 남아 있다(되돌리려면 두
+/// 진입점의 `openWebRoute` 를 `PlayerScreen.open` 으로 바꾼다). 선수 → 선수
+/// (같이 만난 선수) 이동도 웹 안의 `WebLink` 라 브리지를 거치지 않는다.
+/// 뒤로가기만 위임하므로 Stage A 다.
+const playerRoute = WebRoute(path: '/player/:id', stage: BridgeStage.a);
+
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.
 const webviewRoutes = <WebRoute>[
   communityListRoute,
@@ -177,6 +186,7 @@ const webviewRoutes = <WebRoute>[
   calendarSettingRoute,
   matchListSettingRoute,
   cheerAdRoute,
+  playerRoute,
   playerRatingRoute,
   notificationsRoute,
 ];
