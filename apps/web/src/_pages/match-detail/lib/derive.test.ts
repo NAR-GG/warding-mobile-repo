@@ -46,3 +46,10 @@ test('세트 라벨', () => {
   assert.equal(setLabel(m, { ...g(1, 'ENDED'), winnerTeamCode: 'HLE' }, 1), 'SET 1 HLE 승');
   assert.equal(setLabel(m, g(3, 'SCHEDULED'), 3), null);
 });
+
+test('세트 라벨은 호출부가 넘긴 문구를 쓴다', () => {
+  const m = { matchStatus: 'live', teamA: { teamCode: 'GEN' }, teamB: { teamCode: 'HLE' } } as never;
+  const en = { inProgress: (n: number) => `SET ${n} In Progress`, winner: (n: number, c: string) => `SET ${n} ${c} Win` };
+  assert.equal(setLabel(m, g(2, 'LIVE'), 2, en), 'SET 2 In Progress');
+  assert.equal(setLabel(m, { ...g(1, 'ENDED'), winnerTeamCode: 'HLE' }, 1, en), 'SET 1 HLE Win');
+});

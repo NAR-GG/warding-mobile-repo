@@ -1,7 +1,8 @@
 import '../styles/globals.css';
 
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { UiLabelsProvider } from 'warding-ui';
 
 import { BridgeProvider } from './BridgeProvider';
 
@@ -16,11 +17,15 @@ import { BridgeProvider } from './BridgeProvider';
  */
 export async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
+  const common = await getTranslations('common');
   return (
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          <BridgeProvider>{children}</BridgeProvider>
+          {/* `packages/ui` 는 번역 라이브러리를 모른다 — 공용 컴포넌트의 기본 문구를 여기서 내려 준다. */}
+          <UiLabelsProvider labels={{ cancel: common('cancel'), confirm: common('confirm') }}>
+            <BridgeProvider>{children}</BridgeProvider>
+          </UiLabelsProvider>
         </NextIntlClientProvider>
       </body>
     </html>

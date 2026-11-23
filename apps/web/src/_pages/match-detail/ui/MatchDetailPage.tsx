@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchChampionPick, fetchGameRatings, fetchLiveEvents, fetchMatchGames, fetchMatchInfo } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -27,6 +28,7 @@ const asInt = (v: string | undefined, max: number): number | null => {
  */
 export async function MatchDetailPage({ matchId, searchParams }: { matchId: string; searchParams: Promise<Search> }) {
   const sp = await searchParams;
+  const t = await getTranslations('matchDetail');
   const token = await readAuthToken();
   const noStore = { cache: 'no-store' as const };
 
@@ -36,7 +38,7 @@ export async function MatchDetailPage({ matchId, searchParams }: { matchId: stri
     return (
       <>
         <MatchDetailHeader />
-        <p className="activity-empty">경기 정보를 불러오지 못했어요</p>
+        <p className="activity-empty">{t('loadInfoFailed')}</p>
       </>
     );
   }

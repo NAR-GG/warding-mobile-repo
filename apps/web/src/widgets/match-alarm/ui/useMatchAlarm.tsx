@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import {
@@ -40,6 +41,7 @@ export function useMatchAlarm({
    */
   initialOn?: boolean | null;
 }): { on: boolean; onTap: () => void; sheet: ReactNode } {
+  const t = useTranslations('matchAlarm');
   const [on, setOn] = useState(false);
   const [sheet, setSheet] = useState<{ key: number; initial: MatchAlarmDraft } | null>(null);
   const seq = useRef(0);
@@ -88,10 +90,10 @@ export function useMatchAlarm({
       if (r.kind === 'ok') {
         wrote.current = true;
         setOn(false);
-        onToast('경기 알림이 해제되었어요');
+        onToast(t('removed'));
       } else {
         if (r.kind === 'unauthorized') onLogin();
-        onToast('알림 해제에 실패했어요. 다시 시도해주세요');
+        onToast(t('removeFailed'));
       }
       return;
     }
@@ -105,15 +107,15 @@ export function useMatchAlarm({
       // 수정이 실패해도 알림은 여전히 켜져 있다.
       onToast(
         r.kind === 'ok'
-          ? '경기 알림 설정을 바꿨어요'
-          : '알림 설정 변경에 실패했어요. 다시 시도해주세요',
+          ? t('updated')
+          : t('updateFailed'),
       );
     } else if (r.kind === 'ok') {
       wrote.current = true;
       setOn(true);
-      onToast('경기 알림이 등록되었어요');
+      onToast(t('registered'));
     } else {
-      onToast('알림 등록에 실패했어요. 다시 시도해주세요');
+      onToast(t('registerFailed'));
     }
   }
 

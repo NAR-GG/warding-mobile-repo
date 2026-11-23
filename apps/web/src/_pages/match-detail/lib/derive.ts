@@ -50,15 +50,32 @@ export function sideTeams(
   return swapped ? { blue: match.teamB, red: match.teamA } : { blue: match.teamA, red: match.teamB };
 }
 
+/** 스코어 아래 라벨 문구. 로케일마다 다르므로 호출부가 번역해 넘긴다. */
+export type SetLabelText = {
+  inProgress: (set: number) => string;
+  winner: (set: number, teamCode: string) => string;
+};
+
+const KO_SET_LABEL: SetLabelText = {
+  inProgress: (n) => `SET ${n} 진행중`,
+  winner: (n, w) => `SET ${n} ${w} 승`,
+};
+
 /** 스코어 아래 라벨: 진행 중이면 `SET n 진행중`, 끝난 세트는 `SET n XXX 승`. */
-export function setLabel(match: ScheduleMatch, game: MatchGame | undefined, set: number): string | null {
+export function setLabel(
+  match: ScheduleMatch,
+  game: MatchGame | undefined,
+  set: number,
+  text: SetLabelText = KO_SET_LABEL,
+): string | null {
   if (game?.status === 'LIVE') {
     const s = match.matchStatus;
-    return s.includes('진행') || s.toUpperCase().includes('SET') ? s : `SET ${set} 진행중`;
+    // 서버가 내려준 상태 문구는 그대로 쓴다(서버 데이터는 번역하지 않는다).
+    return s.includes('진행') || s.toUpperCase().includes('SET') ? s : text.inProgress(set);
   }
   if (game?.status !== 'ENDED' || !game.winnerTeamCode) return null;
   const w = game.winnerTeamCode;
-  return w === match.teamA.teamCode || w === match.teamB.teamCode ? `SET ${set} ${w} 승` : null;
+  return w === match.teamA.teamCode || w === match.teamB.teamCode ? text.winner(set, w) : null;
 }
 
 /** 드래곤 속성(한국어·영어) → 에셋. 모르면 기본 드래곤(Dart `dragonAssetFor`). */
