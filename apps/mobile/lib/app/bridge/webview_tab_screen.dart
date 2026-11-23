@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_handler.dart';
-import 'package:warding/app/bridge/webview_screen.dart';
 import 'package:warding/app/bridge/webview_warmup.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/app/navigation/webview_navigate.dart';
@@ -16,12 +17,9 @@ import 'package:warding/features/community/presentation/widgets/post_list_item_s
 
 /// 하단 탭이 붙은 웹뷰 화면.
 ///
-/// **미리 데워 둔 웹뷰를 재사용한다**(→ [WebViewWarmup]). 탭마다 새로 만들면
-/// WKWebView 생성·JS 하이드레이션으로 1.5초가 걸리는데, 그 비용을 앱 시작
-/// 때 한 번만 치른다.
-///
-/// 워밍업이 아직 안 됐거나 실패했으면 **평소대로 새로 만든다**([WebViewScreen]).
-/// 최적화가 없는 경로로 조용히 떨어질 뿐 화면이 안 뜨지는 않는다.
+/// **탭마다 자기 웹뷰를 갖는다**(→ [WebViewWarmup.of]). 홈 탭은 홈, 일정 탭은 일정,
+/// 커뮤니티 탭은 커뮤니티 웹 화면만 본다 — 웹뷰를 탭끼리 돌려쓰지 않는다. 한 번 만든
+/// 웹뷰는 그 탭이 계속 쓰므로 다시 들어올 때 1.5초 로드를 또 치르지 않는다.
 ///
 /// 웹은 **본문만** 그리고 탭은 네이티브가 그린다. 웹뷰가 탭까지 그리면
 /// 네이티브 탭과 두 겹이 되고, 탭 전환이 웹 라우팅이 되어 다른 탭(홈·일정)
@@ -51,7 +49,8 @@ class WebViewTabScreen extends StatefulWidget {
 }
 
 class _WebViewTabScreenState extends State<WebViewTabScreen> {
-  final _warmup = WebViewWarmup.instance;
+  /// 이 탭의 웹뷰. 탭에 고정이라 다른 탭과 섞이지 않는다.
+  late final WebViewWarmup _warmup = WebViewWarmup.of(widget.tab);
   BridgeHandler? _bridge;
 
   /// 웹이 하이드레이션을 마치고 `ready` 를 보냈는가. 가림막은 `onPageFinished` 만 기다리지
@@ -59,36 +58,26 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   /// 화면(웹 스켈레톤 포함)을 네이티브 가림막이 오래 가린다.
   bool _webReady = false;
 
+  void _rebuildSafely() {
+    // 빌드 중에 불려도 안전하게 — 다음 프레임에 갱신한다.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   @override
   void initState() {
     super.initState();
 
-    final controller = _warmup.controller;
-    if (controller == null) return;
+    // 웹뷰가 없으면 만든다(첫 방문). 컨트롤러는 즉시 생기고 로드는 뒤에서 진행된다.
+    unawaited(_warmup.warm());
+    final controller = _warmup.controller!;
 
     _attachBridge(controller);
+    _warmup.addLoadListener(_rebuildSafely);
 
-    // 워밍업 컨트롤러는 탭들이 나눠 쓴다. 다른 탭이 남긴 주소면 내 경로로
-    // 바꾼다(같은 주소면 아무 일도 없다).
-    _warmup.showRoute(
-      widget.route,
-      params: widget.params,
-      reloadIfSame: widget.reloadOnEnter,
-    );
-
-    // **`reload()` 를 부르지 않는다.** 들어올 때마다 전체를 다시 받으면
-    // 로드·하이드레이션을 또 치르게 되어 워밍업으로 아낀 것을 그대로
-    // 반납한다(실측: 탭 전환마다 1.4~2.1초짜리 재로드가 돌았다).
-    //
-    // 내용이 낡는 문제는 **웹이 푼다** — 목록은 `revalidate: 15` 라 서버가
-    // 15초마다 다시 받고, 글을 쓰거나 좋아요를 누르면 그 자리에서 갱신된다.
-    // 그래도 부족하면 당겨서 새로고침(pull-to-refresh)을 웹에 붙이는 쪽이
-    // 네이티브가 통째로 리로드하는 것보다 싸다.
-
-    // 로드가 아직이면 끝났을 때 다시 그린다(가림막 제거).
-    _warmup.onLoaded = () {
-      if (mounted) setState(() {});
-    };
+    // 이미 떠 있던 웹뷰에 다시 들어왔을 때만 의미가 있다(첫 방문은 이미 로드 중이다).
+    unawaited(_warmup.enter(reload: widget.reloadOnEnter));
   }
 
   @override
@@ -96,7 +85,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
     // 컨트롤러는 워밍업이 들고 있으므로 버리지 않는다. 브리지만 뗀다 —
     // 다음 진입에서 새 화면이 다시 붙인다.
     _bridge?.detach();
-    _warmup.onLoaded = null;
+    _bridge = null;
+    _warmup.removeLoadListener(_rebuildSafely);
     super.dispose();
   }
 
@@ -186,38 +176,34 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = _warmup.controller;
+    final controller = _warmup.controller!;
 
     return Scaffold(
       backgroundColor: AppColors.narDark800,
       body: Stack(
         children: [
-          if (controller == null)
-            // 워밍업 전이면 평소 경로로 만든다.
-            WebViewScreen(route: widget.route, params: widget.params)
-          else
-            SafeArea(
-              bottom: false,
-              child: Stack(
-                children: [
-                  WebViewWidget(controller: controller),
-                  // 웹이 아직 안 떴으면 **네이티브 스켈레톤**을 덮는다.
-                  //
-                  // 전에는 불투명 검정이었는데, 워밍업이 끝나기 전에 탭을
-                  // 누르면 빈 화면이 그대로 보였다. 웹 스켈레톤은 웹뷰가
-                  // 로드돼야 그려지므로 이 구간을 덮을 수 없다 — 네이티브가
-                  // 그려야 한다.
-                  //
-                  // 모양이 웹 스켈레톤과 두 벌이 되는 것은 감수한다. 둘 다
-                  // `PostCard`·`PostListItem` 의 수치를 따르므로 어긋나면
-                  // 눈에 띈다.
-                  if (_warmup.failed)
-                    _loadError(context)
-                  else if (!_warmup.loaded && !_webReady)
-                    _placeholder(context),
-                ],
-              ),
+          SafeArea(
+            bottom: false,
+            child: Stack(
+              children: [
+                WebViewWidget(controller: controller),
+                // 웹이 아직 안 떴으면 **네이티브 스켈레톤**을 덮는다.
+                //
+                // 전에는 불투명 검정이었는데, 워밍업이 끝나기 전에 탭을
+                // 누르면 빈 화면이 그대로 보였다. 웹 스켈레톤은 웹뷰가
+                // 로드돼야 그려지므로 이 구간을 덮을 수 없다 — 네이티브가
+                // 그려야 한다.
+                //
+                // 모양이 웹 스켈레톤과 두 벌이 되는 것은 감수한다. 둘 다
+                // `PostCard`·`PostListItem` 의 수치를 따르므로 어긋나면
+                // 눈에 띈다.
+                if (_warmup.failed)
+                  _loadError(context)
+                else if (!_warmup.loaded && !_webReady)
+                  _placeholder(context),
+              ],
             ),
+          ),
           Positioned(
             left: 0,
             right: 0,

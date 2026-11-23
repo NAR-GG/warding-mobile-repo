@@ -197,11 +197,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     // 이미 받아둔 팀은 존재 확인만 하고 넘어간다.
     liveActivityLogoPrefetcher.prefetchLeague();
 
-    // 커뮤니티 웹뷰를 미리 만들어 둔다. 탭을 누를 때 만들면 WKWebView
+    // 홈 웹뷰를 미리 만들어 둔다. 탭을 누를 때 만들면 WKWebView
     // 생성·JS 하이드레이션으로 1.5초가 걸린다(실측) — 그 비용을 시작 때
     // 한 번만 치른다. 첫 프레임을 막지 않게 뒤로 미룬다.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      WebViewWarmup.instance.warm();
+      // 홈 탭을 먼저 데우고, 홈이 뜬 뒤 나머지 탭을 하나씩 데운다.
+      unawaited(WebViewWarmup.warmAll());
     });
   }
 

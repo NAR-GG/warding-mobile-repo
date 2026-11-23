@@ -10,39 +10,82 @@ import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/webview/external_link.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
 
-/// 탭 웹뷰를 **미리 만들어 두고 재사용한다.**
+/// 탭마다 웹뷰를 **하나씩 만들어 두고 그 탭이 계속 쓴다.**
 ///
 /// 왜 필요한가 — 탭을 누를 때마다 웹뷰를 새로 만들면 1.5초가 걸린다
-/// (실측 2026-11-20, iOS 시뮬레이터):
+/// (실측 2026-11-20, iOS 시뮬레이터): 쿠키 330ms + WKWebView 생성 ~400ms +
+/// JS 하이드레이션 ~800ms, 서버 HTML 은 13ms 다. 그래서 탭의 웹뷰를 만들어 두고
+/// 다시 들어오면 그대로 보여 준다.
 ///
-/// | 구간 | 시간 |
-/// |---|---|
-/// | 쿠키 심기 | 330ms |
-/// | WKWebView 생성 | ~400ms |
-/// | HTML 수신 | **13ms** |
-/// | JS 하이드레이션 | ~800ms |
+/// **웹뷰 하나를 여러 탭이 돌려쓰지 않는다.** 한때 컨트롤러 하나의 주소를 탭마다
+/// 갈아 끼웠는데, 탭 전환 중에는 이전·새 화면이 겹쳐 살아 있어서 같은 컨트롤러를 두
+/// `WebViewWidget` 이 동시에 그리게 되고(`recreating_view`), 브리지 채널이 두 번
+/// 등록되며(`WardingBridge already exists`), 홈 탭에 커뮤니티가 뜨는 일이 생겼다.
+/// 탭마다 컨트롤러가 따로면 이 문제가 구조적으로 없다 — **각 탭은 자기 주소 하나만
+/// 본다.** 일정·경기리스트 탭은 같은 웹 화면이라 한 웹뷰를 쓴다.
 ///
-/// **서버는 13ms 다.** 나머지가 전부 네이티브·브라우저 초기화라, 아무리
-/// 웹을 가볍게 해도 매번 새로 만드는 한 줄어들지 않는다. 클라이언트
-/// 컴포넌트를 하나라도 쓰면 React 런타임(800KB)이 딸려오고, 그 파싱·실행이
-/// 하이드레이션 시간의 대부분이다 — 우리 화면 코드는 3KB 뿐이다.
-///
-/// 그래서 **앱이 뜰 때 한 번 만들어 로드해 두고**, 탭 전환에서는 그 컨트롤러를
-/// 그대로 보여 준다.
+/// 앱이 뜰 때 홈 탭을 먼저 데우고, 홈이 뜬 뒤 나머지 탭을 하나씩 데운다([warmAll]).
 ///
 /// **한계를 적어 둔다.**
-/// - 웹뷰 하나가 계속 메모리에 상주한다. 탭 화면은 어차피 앱 수명 내내
-///   살아 있는 것이라 받아들인다.
-/// - 상세·검색·글쓰기처럼 push 로 열리는 화면은 여전히 새로 만든다. 그쪽은
-///   사용자가 "뭔가 열린다" 를 기대하는 전환이라 체감이 다르다.
-/// - 데이터가 낡을 수 있다 — 탭에 들어올 때 [refresh] 로 다시 받는다.
+/// - 방문한 탭만큼 웹뷰가 메모리에 상주한다(최대 5개).
+/// - 상세·검색·글쓰기처럼 push 로 열리는 화면은 여전히 새로 만든다.
+/// - 데이터가 낡을 수 있다 — `reloadOnEnter` 인 탭은 들어올 때 다시 받는다.
 class WebViewWarmup {
-  WebViewWarmup._();
+  WebViewWarmup._(this.tab, this.route);
 
-  static final WebViewWarmup instance = WebViewWarmup._();
+  /// 탭별 인스턴스. 일정·경기리스트는 같은 웹 화면이라 한 인스턴스다.
+  static final Map<AppNavTab, WebViewWarmup> _byTab = {};
+
+  static WebViewWarmup of(AppNavTab tab) {
+    final key = tab == AppNavTab.matchList ? AppNavTab.schedule : tab;
+    return _byTab.putIfAbsent(key, () => WebViewWarmup._(key, _routeFor(key)));
+  }
+
+  static WebRoute _routeFor(AppNavTab tab) => switch (tab) {
+    AppNavTab.home => homeRoute,
+    AppNavTab.schedule || AppNavTab.matchList => scheduleRoute,
+    AppNavTab.community => communityListRoute,
+    AppNavTab.subscription => subscriptionFeedRoute,
+    AppNavTab.mypage => mypageRoute,
+  };
+
+  /// 앱이 뜬 뒤 호출한다. 홈 탭을 먼저 데우고, **홈이 다 뜬 뒤** 나머지 탭을 하나씩 데운다
+  /// (동시에 만들면 첫 화면이 느려진다). 처음 들어올 때 1.5초를 치르지 않게 하는 용도다.
+  static Future<void> warmAll() async {
+    final home = of(AppNavTab.home);
+    final done = Completer<void>();
+    void onHome() {
+      if (home.loaded || home.failed) {
+        home.removeLoadListener(onHome);
+        if (!done.isCompleted) done.complete();
+      }
+    }
+
+    home.addLoadListener(onHome);
+    unawaited(home.warm());
+    // 홈이 끝내 안 떠도 무한히 기다리지 않는다.
+    await done.future.timeout(const Duration(seconds: 15), onTimeout: () {});
+    home.removeLoadListener(onHome);
+
+    for (final tab in [
+      AppNavTab.subscription,
+      AppNavTab.schedule,
+      AppNavTab.community,
+      AppNavTab.mypage,
+    ]) {
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await of(tab).warm();
+    }
+  }
+
+  final AppNavTab tab;
+
+  /// 이 탭이 보여 주는 웹 경로(탭에 고정).
+  final WebRoute route;
 
   WebViewController? _controller;
 
@@ -50,42 +93,38 @@ class WebViewWarmup {
   bool _loaded = false;
   bool get loaded => _loaded;
 
-  /// 로드가 실패했는가.
-  ///
-  /// **이걸 안 보면 스켈레톤이 영원히 떠 있는다.** 네트워크가 끊기거나
-  /// 서버가 죽으면 `onPageFinished` 가 오지 않아 [loaded] 가 false 로
-  /// 남는데, 화면은 "곧 뜨겠지" 하며 계속 기다린다.
+  /// 로드가 실패했는가. **이걸 안 보면 스켈레톤이 영원히 떠 있는다.**
   bool _failed = false;
   bool get failed => _failed;
 
   /// 준비된 컨트롤러. 아직 데우지 않았으면 null.
   WebViewController? get controller => _controller;
 
-  /// 컨트롤러가 만들어졌을 때 호출된다 — 브리지를 붙이는 쪽이 받는다.
-  void Function(WebViewController controller)? onControllerCreated;
+  /// 로드 상태(로드 완료·실패·재요청)가 바뀔 때 부르는 구독자들.
+  final List<VoidCallback> _loadListeners = [];
+  void addLoadListener(VoidCallback l) => _loadListeners.add(l);
+  void removeLoadListener(VoidCallback l) => _loadListeners.remove(l);
+  void _notify() {
+    for (final l in List<VoidCallback>.of(_loadListeners)) {
+      l();
+    }
+  }
 
-  /// 로드 상태가 바뀌었다(성공·실패). 화면이 붙어 있으면 다시 그린다.
-  VoidCallback? onLoaded;
-
-  /// 앱이 뜬 뒤 **한 번** 부른다. 두 번째부터는 아무 일도 하지 않는다.
+  /// 웹뷰를 만들고 이 탭의 주소를 로드한다. 두 번째부터는 아무 일도 하지 않는다.
   ///
-  /// 실패해도 조용히 넘어간다 — 워밍업은 최적화지 필수 경로가 아니다.
-  /// 안 되면 탭에서 평소대로 새로 만든다.
+  /// **컨트롤러는 첫 `await` 전에 만들어진다** — 호출 직후 [controller] 를 바로 쓸 수
+  /// 있다(탭 화면이 `initState` 에서 부르고 곧바로 그린다).
   Future<void> warm() async {
     if (_controller != null) return;
 
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(AppColors.narDark800);
-
     _controller = controller;
 
     controller.setNavigationDelegate(
       NavigationDelegate(
-        // 외부 링크는 바깥 브라우저로 보낸다. **`WardingWebView` 와 같은
-        // 규칙을 여기도 둔다** — 워밍업은 컨트롤러를 직접 만들어서 그쪽
-        // 델리게이트를 타지 않는다. 빠뜨리면 커뮤니티 탭에서만 외부
-        // 사이트가 웹뷰 안에 열려 돌아올 길이 없어진다.
+        // 외부 링크는 바깥 브라우저로 보낸다. `WardingWebView` 와 같은 규칙이다.
         onNavigationRequest: (request) async {
           if (shouldOpenInWebView(
             request.url,
@@ -106,78 +145,51 @@ class WebViewWarmup {
         onPageFinished: (_) {
           _loaded = true;
           _failed = false;
-          onLoaded?.call();
-          // 능력 목록을 알린다 — 이게 없으면 웹이 `isSupported()` 에서
-          // 전부 false 를 받아 브리지를 아예 안 쓴다.
+          _notify();
+          // 능력 목록을 알린다 — 이게 없으면 웹이 `isSupported()` 에서 전부 false 를 받는다.
           unawaited(_broadcastEnv());
         },
         onWebResourceError: (error) {
-          // **메인 문서가 실패했을 때만 막는다.** 이미지 하나가 404 라고
-          // 화면을 에러로 덮으면 안 된다 — 글은 멀쩡히 읽힌다.
+          // 메인 문서가 실패했을 때만 막는다(이미지 하나가 404 라고 화면을 덮지 않는다).
           if (error.isForMainFrame != true) return;
 
-          // -999(NSURLErrorCancelled)는 실패가 아니다 — 진행 중이던 로드를 새 `loadRequest`
-          // 가 대체했거나(탭 진입 때 `showRoute`), `onNavigationRequest` 가 이동을 막았을 때
-          // 나온다. 이걸 실패로 세우면 멀쩡히 뜨는 화면을 로드 오류가 덮는다.
+          // -999(NSURLErrorCancelled)는 실패가 아니다 — 새 요청이 진행 중인 로드를
+          // 대체했거나 `onNavigationRequest` 가 이동을 막았을 때 나온다.
           if (error.errorCode == -999) {
-            debugPrint('[Warmup] 로드가 대체되었다(취소): ${error.description}');
+            debugPrint('[Warmup:${tab.name}] 로드가 대체되었다(취소)');
             return;
           }
 
-          debugPrint('[Warmup] 로드 실패: ${error.errorCode} ${error.description}');
+          debugPrint(
+            '[Warmup:${tab.name}] 로드 실패: ${error.errorCode} ${error.description}',
+          );
           _failed = true;
-          onLoaded?.call();
+          _notify();
         },
       ),
     );
-
-    onControllerCreated?.call(controller);
 
     // 쿠키를 먼저 심는다 — 토큰 없이 로드되면 SSR 이 비로그인 화면을 그린다.
     final token = await AuthService.instance.jwt;
     await WebViewAuth().apply(webHost: ApiConfig.webViewHost, token: token);
 
-    await controller.loadRequest(Uri.parse(_currentUrl));
+    await controller.loadRequest(Uri.parse(route.url()));
   }
 
-  /// 지금 컨트롤러가 보고 있는 주소. 처음엔 커뮤니티 목록이다.
-  String _currentUrl = communityListRoute.url();
-
-  /// 탭 화면이 자기 경로를 보여 달라고 요청한다.
-  ///
-  /// **워밍업 컨트롤러는 하나라 탭마다 주소를 갈아 끼운다.** 이미 그 주소면 아무
-  /// 일도 하지 않는다(재로드 비용을 또 치르지 않는다). 다르면 가림막이 다시
-  /// 서도록 [loaded] 를 내리고 새로 읽는다. 떠나는 화면의 `pagehide` 가 웹에
-  /// 이탈을 알린다(마이구독이 읽음 처리를 거기서 한다).
-  Future<void> showRoute(
-    WebRoute route, {
-    Map<String, String> params = const {},
-    bool reloadIfSame = false,
-  }) async {
+  /// 탭에 (다시) 들어왔다. [reload] 면 이미 떠 있는 문서를 다시 받는다 — 문서가 살아
+  /// 있어 웹이 재진입을 알 수 없는 화면(마이구독 피드·일정의 라이브 점수)만 켠다.
+  Future<void> enter({bool reload = false}) async {
     final c = _controller;
-    if (c == null) return;
-    final url = route.url(params: params);
-    if (url == _currentUrl) {
-      // 문서가 살아 있어 `pagehide` 도 재진입 신호도 없는 화면(마이구독 피드)만 쓴다.
-      if (reloadIfSame && _loaded) {
-        _loaded = false;
-        onLoaded?.call();
-        await c.reload();
-      }
-      return;
-    }
-    _currentUrl = url;
+    if (c == null || !reload || !_loaded) return;
     _loaded = false;
-    _failed = false;
-    onLoaded?.call();
-    await c.loadRequest(Uri.parse(url));
+    _notify();
+    await c.reload();
   }
 
   /// 환경(능력 목록·로그인 여부)을 웹에 알린다.
   ///
-  /// **컨트롤러로 직접 보낸다.** 로드가 끝나는 시점에 탭 화면이 아직 안
-  /// 붙어 있을 수 있어서(워밍업은 백그라운드다) 브리지 핸들러를 기다리면
-  /// 능력 목록을 영영 못 받는 경우가 생긴다.
+  /// **컨트롤러로 직접 보낸다.** 로드가 끝나는 시점에 탭 화면이 아직 안 붙어 있을 수
+  /// 있어서(워밍업은 백그라운드다) 브리지 핸들러를 기다리면 능력 목록을 못 받는다.
   Future<void> _broadcastEnv() async {
     final c = _controller;
     if (c == null) return;
@@ -193,30 +205,17 @@ class WebViewWarmup {
         'window.__wardingReceive && window.__wardingReceive($payload)',
       );
     } catch (e) {
-      // 웹 수신기가 아직 없으면 조용히 넘어간다 — 화면이 붙을 때 다시 보낸다.
-      debugPrint('[Warmup] env 전달 실패: $e');
+      debugPrint('[Warmup:${tab.name}] env 전달 실패: $e');
     }
   }
 
-  /// 실패한 로드를 다시 시도한다.
-  ///
-  /// 사용자가 "다시 시도" 를 눌렀을 때 쓴다. 성공하면 `onPageFinished` 가
-  /// [_failed] 를 내린다.
+  /// 실패한 로드를 다시 시도한다("다시 시도" 버튼).
   Future<void> retry() async {
     final c = _controller;
     if (c == null) return;
 
     _failed = false;
-    onLoaded?.call();
-    await c.loadRequest(Uri.parse(_currentUrl));
-  }
-
-  /// 탭에 다시 들어왔을 때 데이터를 새로 받는다.
-  ///
-  /// 살려 두는 대가로 내용이 낡는다 — 글이 올라왔는데 안 보이면 안 된다.
-  Future<void> refresh() async {
-    final c = _controller;
-    if (c == null) return;
-    await c.reload();
+    _notify();
+    await c.loadRequest(Uri.parse(route.url()));
   }
 }

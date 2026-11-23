@@ -63,6 +63,11 @@ class BridgeHandler {
 
   /// 웹뷰에 채널을 등록한다.
   void attach() {
+    // 같은 이름의 채널이 남아 있으면(화면이 겹쳐 살아 있던 전환) 먼저 뗀다 — 없으면
+    // `A JavaScriptChannel with name ... already exists` 로 던진다.
+    try {
+      controller.removeJavaScriptChannel(kBridgeChannel);
+    } catch (_) {}
     controller.addJavaScriptChannel(
       kBridgeChannel,
       onMessageReceived: (message) => _handle(message.message),
