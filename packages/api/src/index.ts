@@ -88,6 +88,31 @@ export type {
   PlayerWorldsStat,
 } from './player';
 
+export {
+  FALLBACK_LEAGUE_CODES,
+  dateOnly,
+  expandAllLeagues,
+  isLiveMatchStatus,
+  liveSetNumber,
+  toCalendarDays,
+  toFilterOptions,
+  toMatchPage,
+  toScheduleMatch,
+  toScheduleMatches,
+} from './match';
+export type {
+  CalendarMatchBrief,
+  FilterLeague,
+  FilterTeam,
+  MatchCalendarDay,
+  MatchPage,
+  MatchSet,
+  MatchTeam,
+  ScheduleFilterOptions,
+  ScheduleMatch,
+  StreamLink,
+} from './match';
+
 export { toTeam, toTeams, toUserProfile } from './auth';
 export type { ProfileUpdate, Team, UserProfile } from './auth';
 

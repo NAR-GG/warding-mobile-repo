@@ -160,6 +160,13 @@ const matchListSettingRoute = WebRoute(path: '/match-list-setting', stage: Bridg
 /// 브리지는 뒤로가기뿐인 Stage A 다.
 const cheerAdRoute = WebRoute(path: '/cheer-ad', stage: BridgeStage.a);
 
+/// 일정(월 캘린더 + 하루 경기). 쿼리 `month`·`date`·`league` 가 상태다.
+///
+/// **탭 진입(`tab_navigation.dart`)은 아직 이 경로로 바꾸지 않았다** — 경기 상세로
+/// 가는 이동이 브리지 메시지를 요구하고 팀 필터·시즌 목록·경기 알림이 옮겨지지 않아
+/// 네이티브 일정보다 기능이 적다. 화면과 경로만 준비해 둔 상태다.
+const scheduleRoute = WebRoute(path: '/schedule', stage: BridgeStage.a);
+
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.
 const webviewRoutes = <WebRoute>[
   communityListRoute,
@@ -179,4 +186,5 @@ const webviewRoutes = <WebRoute>[
   cheerAdRoute,
   playerRatingRoute,
   notificationsRoute,
+  scheduleRoute,
 ];
