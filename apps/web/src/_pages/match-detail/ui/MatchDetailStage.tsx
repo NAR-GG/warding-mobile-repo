@@ -12,6 +12,7 @@ import { POLL_MS, isCompletedStatus, shortDate, sideTeams, stageOf, setLabel } f
 
 import { MatchDetailHeader } from './MatchDetailHeader';
 import { EventsPanel, PickPanel, RatingPanel } from './Panels';
+import { TwoLineName } from './TwoLineName';
 
 export type Initial = { match: ScheduleMatch; games: MatchGame[]; set: number; tab: number; data: SetData };
 
@@ -209,7 +210,7 @@ function Team({ side, team }: { side: 'BLUE' | 'RED'; team: ScheduleMatch['teamA
       <span className="md-team__box">
         {team.teamImageUrl ? <img className="md-team__logo" src={cloudinaryScaled(team.teamImageUrl, 120)} alt="" /> : null}
       </span>
-      <span className="md-team__name">{team.teamName || team.teamCode}</span>
+      <TwoLineName className="md-team__name" text={team.teamName || team.teamCode} />
     </span>
   );
 }

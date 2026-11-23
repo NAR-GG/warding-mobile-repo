@@ -6518,3 +6518,12 @@ span.ss-logo {
 .md-meta strong { color: var(--color-nar-text-tertiary); font-family: -apple-system, "SF Pro Display", "Pretendard", sans-serif; font-size: calc(22 * var(--scale)); font-weight: 600; line-height: calc(26 / 22); }
 .md-vs { position: absolute; top: calc(190 * var(--scale)); left: 50%; transform: translateX(-50%); background: linear-gradient(to bottom right, var(--color-match-team-blue), var(--color-match-team-red)); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: calc(50 * var(--scale)); font-weight: 700; line-height: calc(75 / 50); pointer-events: none; }
 .md-vs--nobans { top: calc(144.6 * var(--scale)); }
+
+/* 경기 상세 팀 이름 — 첫 줄 단어 단위, 마지막 줄 글자 단위 말줄임(TwoLineName) */
+.md-team__name--two { display: block; }
+.md-team__line { display: block; overflow: hidden; white-space: nowrap; }
+.md-team__line--last { text-overflow: ellipsis; }
+
+/* 선수 지표 상자 — 네이티브 라벨·값 줄 높이(1.5) */
+.pl-stat__label { line-height: 1.5; }
+.pl-stat__value { line-height: 1.5; }
