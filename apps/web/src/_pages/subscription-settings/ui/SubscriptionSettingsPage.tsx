@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import {
   fetchAvailablePlayers,
   fetchAvailableTeams,
@@ -15,8 +16,9 @@ import { SubscriptionSettingsView } from './SubscriptionSettingsView';
  * 병렬로 받는다 — Dart `SubscriptionSettingsViewModel.load` 와 같다.
  */
 export async function SubscriptionSettingsPage() {
+  const t = await getTranslations('subscriptionSettings');
   const token = await readAuthToken();
-  if (token === null) return <Notice>로그인 후 사용 가능</Notice>;
+  if (token === null) return <Notice>{t('loginRequired')}</Notice>;
 
   const opts = { token, cache: 'no-store' } as const;
   const [subscribed, teams, players] = await Promise.all([
@@ -29,7 +31,7 @@ export async function SubscriptionSettingsPage() {
     const unauthorized = [subscribed, teams, players].some(
       (r) => !r.ok && r.failure.kind === 'unauthorized',
     );
-    return <Notice>{unauthorized ? '로그인 후 사용 가능' : '구독 정보를 불러오지 못했어요'}</Notice>;
+    return <Notice>{unauthorized ? t('loginRequired') : t('loadFailed')}</Notice>;
   }
 
   return (

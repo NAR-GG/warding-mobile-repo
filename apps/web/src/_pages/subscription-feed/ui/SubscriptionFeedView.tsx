@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { ConfirmDialog } from 'warding-ui';
 import { type MemberNotification, type NotificationPage, matchId, opggUrl } from 'warding-api';
@@ -17,7 +18,7 @@ import {
   removeFeedNotification,
 } from '../api/actions';
 import {
-  TYPE_LABELS,
+  TYPE_LABEL_KEYS,
   type TypeKey,
   flatten,
   markedDays,
@@ -27,7 +28,7 @@ import {
 } from '../lib/feed';
 import { SubscriptionFeedHeader } from './SubscriptionFeedHeader';
 
-const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
+const WEEKDAYS = ['weekMon', 'weekTue', 'weekWed', 'weekThu', 'weekFri', 'weekSat', 'weekSun'] as const;
 
 /**
  * 마이구독 피드 — 필터 칩·날짜 점프·무한 스크롤·좌스와이프 삭제.
@@ -44,6 +45,7 @@ export function SubscriptionFeedView({
   /** 구독한 선수 이름. 조회 실패면 빈 목록(가짜 placeholder 를 보이지 않는다). */
   players: string[];
 }) {
+  const t = useTranslations('subscriptionFeed');
   const [items, setItems] = useState<MemberNotification[]>(initial.notifications);
   const [page, setPage] = useState(initial.page);
   const [hasMore, setHasMore] = useState(initial.page + 1 < initial.totalPages);
@@ -114,7 +116,7 @@ export function SubscriptionFeedView({
   async function refresh() {
     const fresh = await reloadFeed();
     if (fresh === null) {
-      setError('알림을 불러오지 못했습니다.');
+      setError(t('loadFailed'));
       return;
     }
     setError(null);
@@ -169,13 +171,14 @@ export function SubscriptionFeedView({
 
   const playerChip =
     picked.size === 0
-      ? { label: '선수전체', badge: null as string | null, on: false }
+      ? { label: t('allPlayers'), badge: null as string | null, on: false, all: false }
       : players.length > 0 && picked.size >= players.length
-        ? { label: '선수', badge: '전체', on: true }
+        ? { label: t('player'), badge: t('allBadge'), on: true, all: true }
         : {
-            label: players.find((p) => picked.has(p)) ?? [...picked][0] ?? '선수',
+            label: players.find((p) => picked.has(p)) ?? [...picked][0] ?? t('player'),
             badge: String(picked.size),
             on: true,
+            all: false,
           };
 
   return (
@@ -192,7 +195,7 @@ export function SubscriptionFeedView({
             className={`sf-chip${types.has(k) ? ' sf-chip--on' : ''}`}
             onClick={() => onTypes(k)}
           >
-            {TYPE_LABELS[k]}
+            {t(TYPE_LABEL_KEYS[k])}
           </button>
         ))}
         <button
@@ -202,10 +205,10 @@ export function SubscriptionFeedView({
         >
           {playerChip.label}
           {playerChip.badge === null ? null : <span className="sf-chip__badge">{playerChip.badge}</span>}
-          {playerChip.badge === '전체' ? (
+          {playerChip.all ? (
             <span
               role="button"
-              aria-label="선수 필터 해제"
+              aria-label={t('clearPlayerAria')}
               className="sf-chip__x"
               onClick={(e) => {
                 e.stopPropagation();
@@ -223,13 +226,13 @@ export function SubscriptionFeedView({
           className={`sf-chip sf-chip--drop${pickedDay === null ? '' : ' sf-chip--active'}`}
           onClick={() => setSheet('date')}
         >
-          {pickedDay === null ? '날짜' : monthDay(pickedDay)}
+          {pickedDay === null ? t('date') : monthDay(pickedDay, t)}
           {pickedDay === null ? (
             <span aria-hidden="true">▾</span>
           ) : (
             <span
               role="button"
-              aria-label="날짜 선택 해제"
+              aria-label={t('clearDateAria')}
               className="sf-chip__x"
               onClick={(e) => {
                 e.stopPropagation();
@@ -245,13 +248,13 @@ export function SubscriptionFeedView({
       {error !== null && items.length === 0 ? (
         <p className="sf-empty">{error}</p>
       ) : flat.length === 0 ? (
-        <p className="sf-empty">받은 알림이 없습니다.</p>
+        <p className="sf-empty">{t('empty')}</p>
       ) : (
         <ul className="noti-list">
           {flat.map((it) =>
             it.kind === 'header' ? (
               <li key={`h-${it.day}`} id={`sf-day-${it.day}`} className="sf-date">
-                {monthDay(it.day)}
+                {monthDay(it.day, t)}
               </li>
             ) : (
               <NotificationSwipeRow
@@ -289,14 +292,14 @@ export function SubscriptionFeedView({
       ) : null}
 
       <button type="button" className="sf-refresh" onClick={() => void refresh()}>
-        새로고침
+        {t('refresh')}
       </button>
 
-      <Sheet open={sheet === 'player'} onClose={() => setSheet(null)} label="선수 선택">
+      <Sheet open={sheet === 'player'} onClose={() => setSheet(null)} label={t('pickPlayer')}>
         <PlayerPicker players={players} initial={picked} onApply={applyPlayers} />
       </Sheet>
 
-      <Sheet open={sheet === 'date'} onClose={() => setSheet(null)} label="날짜 선택">
+      <Sheet open={sheet === 'date'} onClose={() => setSheet(null)} label={t('pickDate')}>
         <DatePicker
           initial={items.find((n) => flat.some((f) => f.kind === 'notification' && f.notification.id === n.id))?.createdAt ?? new Date()}
           marked={(y, m) => markedDays(items, types, picked, y, m)}
@@ -306,9 +309,9 @@ export function SubscriptionFeedView({
 
       <ConfirmDialog
         open={confirmClear}
-        title="알림 모두 삭제"
-        message="받은 알림을 모두 삭제할까요?"
-        confirmLabel="삭제"
+        title={t('deleteTitle')}
+        message={t('deleteMessage')}
+        confirmLabel={t('delete')}
         pending={clearing}
         onCancel={() => setConfirmClear(false)}
         onConfirm={() =>
@@ -323,7 +326,7 @@ export function SubscriptionFeedView({
             if (!ok) {
               // 실패하면 복구한다(Dart 도 백업으로 되돌리고 문구를 띄운다).
               setItems(backup);
-              setError('삭제하지 못했습니다.');
+              setError(t('deleteFailed'));
             } else {
               setHasMore(false);
             }
@@ -344,11 +347,12 @@ function PlayerPicker({
   initial: Set<string>;
   onApply: (s: Set<string>) => void;
 }) {
+  const t = useTranslations('subscriptionFeed');
   const [sel, setSel] = useState(() => new Set(initial));
   return (
     <div className="sf-sheet">
-      <h2 className="sf-sheet__title">선수 선택</h2>
-      <p className="sf-sheet__label">구독한 선수</p>
+      <h2 className="sf-sheet__title">{t('pickPlayer')}</h2>
+      <p className="sf-sheet__label">{t('subscribedPlayer')}</p>
       <div className="sf-sheet__chips">
         {players.map((p) => (
           <button
@@ -370,10 +374,10 @@ function PlayerPicker({
       </div>
       <div className="sf-sheet__actions">
         <button type="button" className="sf-sheet__reset" onClick={() => setSel(new Set())}>
-          초기화
+          {t('reset')}
         </button>
         <button type="button" className="sf-sheet__apply" onClick={() => onApply(sel)}>
-          조회
+          {t('apply')}
         </button>
       </div>
     </div>
@@ -390,34 +394,35 @@ function DatePicker({
   marked: (year: number, month: number) => Set<number>;
   onPick: (day: string) => void;
 }) {
+  const t = useTranslations('subscriptionFeed');
   const [ym, setYm] = useState({ y: initial.getFullYear(), m: initial.getMonth() + 1 });
   const dots = marked(ym.y, ym.m);
   const last = new Date(ym.y, ym.m, 0).getDate();
   const lead = (new Date(ym.y, ym.m - 1, 1).getDay() + 6) % 7; // 월요일 시작(Dart 와 같다)
   const shift = (d: number) =>
     setYm(({ y, m }) => {
-      const t = new Date(y, m - 1 + d, 1);
-      return { y: t.getFullYear(), m: t.getMonth() + 1 };
+      const next = new Date(y, m - 1 + d, 1);
+      return { y: next.getFullYear(), m: next.getMonth() + 1 };
     });
   const p = (n: number) => String(n).padStart(2, '0');
 
   return (
     <div className="sf-sheet">
       <div className="sf-cal__nav">
-        <button type="button" aria-label="이전 달" onClick={() => shift(-1)}>
+        <button type="button" aria-label={t('prevMonth')} onClick={() => shift(-1)}>
           ‹
         </button>
         <span>
           {ym.y}.{p(ym.m)}
         </span>
-        <button type="button" aria-label="다음 달" onClick={() => shift(1)}>
+        <button type="button" aria-label={t('nextMonth')} onClick={() => shift(1)}>
           ›
         </button>
       </div>
       <div className="sf-cal__grid">
         {WEEKDAYS.map((w) => (
           <span key={w} className="sf-cal__wd">
-            {w}
+            {t(w)}
           </span>
         ))}
         {Array.from({ length: lead }, (_, i) => (

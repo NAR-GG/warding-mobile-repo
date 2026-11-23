@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { DetailHeader } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
@@ -22,6 +23,7 @@ export function PlayerHeader({
   /** 기본은 바로 뒤로가기. 쌓인 응원을 먼저 보내야 하는 화면이 바꾼다. */
   onBack?: () => void;
 }) {
+  const t = useTranslations('player');
   return (
     <DetailHeader
       title={title}
@@ -32,7 +34,7 @@ export function PlayerHeader({
           <button
             type="button"
             className={`pl-bell${subscribed ? ' pl-bell--on' : ''}`}
-            aria-label={subscribed ? `${title} 구독 해제` : `${title} 구독`}
+            aria-label={subscribed ? t('unsubscribeAria', { name: title }) : t('subscribeAria', { name: title })}
             onClick={onBell}
           >
             <svg viewBox="0 0 24 24" fill={subscribed ? 'currentColor' : 'none'} aria-hidden="true">

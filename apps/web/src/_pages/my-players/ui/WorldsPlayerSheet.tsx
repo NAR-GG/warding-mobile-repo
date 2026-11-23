@@ -1,13 +1,15 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { WorldsTodayRecord } from 'warding-api';
 import { overseasRegion } from 'warding-api';
 
-import { championSplashUrl, positionFromRole, resolveImageUrl } from '@/shared/lib';
+import { championSplashUrl, resolveImageUrl } from '@/shared/lib';
 import { Sheet, Switch } from '@/shared/ui';
 
 import type { MyPlayerEntry } from '../lib/classify';
+import { positionLabel } from '../lib/position';
 import { StatusLine } from './PlayerRow';
 import { LiveElapsed, PlayerAvatar, RegionChip } from './parts';
 
@@ -37,6 +39,7 @@ export function WorldsPlayerSheet({
   onToggleSubscribe: (next: boolean, start: boolean, end: boolean) => void;
   onAlarms: (start: boolean, end: boolean) => void;
 }) {
+  const t = useTranslations('myPlayers');
   const [draftStart, setDraftStart] = useState(true);
   const [draftEnd, setDraftEnd] = useState(true);
 
@@ -45,7 +48,7 @@ export function WorldsPlayerSheet({
   const subscribed = p.subscribed;
   const start = subscribed ? p.startEnabled : draftStart;
   const end = subscribed ? p.endEnabled : draftEnd;
-  const sub = [p.teamCode, positionFromRole(p.role)].filter((x) => x !== '').join(' · ');
+  const sub = [p.teamCode, positionLabel(p.role, t)].filter((x) => x !== '').join(' · ');
 
   function setAlarm(next: { start?: boolean; end?: boolean }) {
     const s = next.start ?? start;
@@ -69,7 +72,7 @@ export function WorldsPlayerSheet({
   const region = live === undefined ? null : overseasRegion(live.platform);
 
   return (
-    <Sheet open onClose={onClose} label={`${p.playerName} 구독`}>
+    <Sheet open onClose={onClose} label={t('subscribeAria', { name: p.playerName })}>
       <div className="mp-sheet__head">
         <PlayerAvatar
           name={p.playerName}
@@ -96,7 +99,7 @@ export function WorldsPlayerSheet({
           <div className="mp-banner__body">
             <span className="mp-banner__pill">
               <span className="mp-banner__dot" aria-hidden="true" />
-              솔로 랭크 진행 중
+              {t('sheetLive')}
             </span>
             <div className="mp-banner__row">
               <span className="mp-banner__clock">
@@ -116,15 +119,15 @@ export function WorldsPlayerSheet({
       {record !== null ? (
         <div className="mp-stats">
           <div className="mp-stat">
-            <span className="mp-stat__label">오늘 솔랭</span>
-            <span className="mp-stat__value">{record.games}판</span>
+            <span className="mp-stat__label">{t('todayGames')}</span>
+            <span className="mp-stat__value">{t('gamesCount', { count: record.games })}</span>
           </div>
           <div className="mp-stat">
-            <span className="mp-stat__label">오늘 전적</span>
+            <span className="mp-stat__label">{t('todayRecord')}</span>
             <span className="mp-stat__value">
               <span className="mp-stat__win">{record.wins}</span>
-              <span className="mp-stat__unit">승</span> {record.losses}
-              <span className="mp-stat__unit">패</span>
+              <span className="mp-stat__unit">{t('unitWin')}</span> {record.losses}
+              <span className="mp-stat__unit">{t('unitLoss')}</span>
             </span>
           </div>
         </div>
@@ -132,12 +135,12 @@ export function WorldsPlayerSheet({
 
       <div className="mp-toggles">
         <div className="mp-toggles__row">
-          <span>솔랭 시작 알림</span>
-          <Switch checked={start} onChange={(v) => setAlarm({ start: v })} label="솔랭 시작 알림" />
+          <span>{t('soloStartAlarm')}</span>
+          <Switch checked={start} onChange={(v) => setAlarm({ start: v })} label={t('soloStartAlarm')} />
         </div>
         <div className="mp-toggles__row">
-          <span>솔랭 종료 알림</span>
-          <Switch checked={end} onChange={(v) => setAlarm({ end: v })} label="솔랭 종료 알림" />
+          <span>{t('soloEndAlarm')}</span>
+          <Switch checked={end} onChange={(v) => setAlarm({ end: v })} label={t('soloEndAlarm')} />
         </div>
       </div>
 
@@ -149,9 +152,9 @@ export function WorldsPlayerSheet({
           onToggleSubscribe(!subscribed, start, end);
         }}
       >
-        {subscribed ? '구독 해제' : '구독하기'}
+        {subscribed ? t('unsubscribe') : t('subscribe')}
       </button>
-      <p className="mp-sheet__hint">마이페이지에서 언제든 끌 수 있어요</p>
+      <p className="mp-sheet__hint">{t('sheetHint')}</p>
     </Sheet>
   );
 }

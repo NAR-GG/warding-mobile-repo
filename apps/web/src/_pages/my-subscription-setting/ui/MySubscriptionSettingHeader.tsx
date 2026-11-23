@@ -1,9 +1,11 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { DetailHeader } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
 
 export function MySubscriptionSettingHeader() {
-  return <DetailHeader title="마이 구독 설정" onBack={goBack} />;
+  const t = useTranslations('mySubscriptionSetting');
+  return <DetailHeader title={t('title')} onBack={goBack} />;
 }

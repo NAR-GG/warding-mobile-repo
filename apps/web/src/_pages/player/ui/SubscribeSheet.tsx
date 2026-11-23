@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { PlayerDetail } from 'warding-api';
 
@@ -33,13 +34,14 @@ export function SubscribeSheet({
   onToggleSubscribe: (next: boolean, start: boolean, end: boolean) => void;
   onAlarms: (start: boolean, end: boolean) => void;
 }) {
+  const t = useTranslations('player');
   const [draftStart, setDraftStart] = useState(true);
   const [draftEnd, setDraftEnd] = useState(true);
 
   const subscribed = detail.subscribed;
   const start = subscribed ? detail.startEnabled : draftStart;
   const end = subscribed ? detail.endEnabled : draftEnd;
-  const role = positionFromRole(detail.role);
+  const role = positionFromRole(detail.role, t);
   const sub = [detail.teamCode, role].filter((x) => x !== '').join(' · ');
 
   function setAlarm(next: { start?: boolean; end?: boolean }) {
@@ -55,7 +57,7 @@ export function SubscribeSheet({
   const photo = resolveImageUrl(detail.playerImageUrl, host);
 
   return (
-    <Sheet open={open} onClose={onClose} label={`${detail.playerName} 구독`}>
+    <Sheet open={open} onClose={onClose} label={t('subscribeAria', { name: detail.playerName })}>
       <div className="pl-sub__head">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -75,12 +77,12 @@ export function SubscribeSheet({
 
       <div className="pl-sub__toggles">
         <div className="pl-sub__row">
-          <span>솔랭 시작 알림</span>
-          <Switch checked={start} onChange={(v) => setAlarm({ start: v })} label="솔랭 시작 알림" />
+          <span>{t('soloStartAlarm')}</span>
+          <Switch checked={start} onChange={(v) => setAlarm({ start: v })} label={t('soloStartAlarm')} />
         </div>
         <div className="pl-sub__row">
-          <span>솔랭 종료 알림</span>
-          <Switch checked={end} onChange={(v) => setAlarm({ end: v })} label="솔랭 종료 알림" />
+          <span>{t('soloEndAlarm')}</span>
+          <Switch checked={end} onChange={(v) => setAlarm({ end: v })} label={t('soloEndAlarm')} />
         </div>
       </div>
 
@@ -92,9 +94,9 @@ export function SubscribeSheet({
           onToggleSubscribe(!subscribed, start, end);
         }}
       >
-        {subscribed ? '구독 해제' : '구독하기'}
+        {subscribed ? t('unsubscribe') : t('subscribe')}
       </button>
-      <p className="pl-sub__hint">마이페이지에서 언제든 끌 수 있어요</p>
+      <p className="pl-sub__hint">{t('sheetHint')}</p>
     </Sheet>
   );
 }

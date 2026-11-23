@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from 'next-intl';
 import type { PlayerDetail, PlayerWorlds, PlayerWorldsStat } from 'warding-api';
 import { StarRating } from 'warding-ui';
 
@@ -14,6 +15,8 @@ import {
   statLabel,
   statValue,
 } from '../lib/format';
+import type { Locale } from '@/shared/i18n';
+
 import { ChampionSection } from './ChampionSection';
 import { ExpandList } from './ExpandList';
 import { ChampionIcon, Kda, ResultRow, SectionTitle, TeamLogo, WinLoss } from './parts';
@@ -38,16 +41,18 @@ export function WorldsPanel({
   host: string;
   now: Date;
 }) {
+  const t = useTranslations('player');
+  const locale = useLocale() as Locale;
   const w = worlds;
-  const position = positionFromRole(detail.role);
+  const position = positionFromRole(detail.role, t);
   const rating = w?.rating ?? null;
 
   const lastOf = (name: string, source: 'solo' | 'worlds'): string => {
-    const t =
+    const last =
       source === 'solo'
         ? latestTime(soloGames.filter((g) => g.championName === name).map((g) => g.endedAt))
         : latestTime((w?.matches ?? []).filter((g) => g.championName === name).map((g) => g.playedAt));
-    return t === null ? '' : agoLabel(t, now);
+    return last === null ? '' : agoLabel(last, now, t);
   };
 
   const championRow = (c: PlayerWorlds['champions'][number]) => (
@@ -76,20 +81,20 @@ export function WorldsPanel({
   return (
     <>
       <SectionTitle
-        title="월즈 성적"
-        sub={w === null ? undefined : `${w.games}경기 · ${w.wins}승 ${w.losses}패`}
+        title={t('worldsRecord')}
+        sub={w === null ? undefined : t('worldsRecordSub', { games: w.games, wins: w.wins, losses: w.losses })}
       />
 
       {w === null || w.matches.length === 0 ? (
-        <div className="pl-card pl-pending">경기 기록 집계 중</div>
+        <div className="pl-card pl-pending">{t('worldsPending')}</div>
       ) : (
         <>
           {w.stats.length > 0 ? <StatGrid stats={w.stats} position={position} /> : null}
-          <SectionTitle title="경기별 기록" />
+          <SectionTitle title={t('worldsGames')} />
           <div className="pl-card">
             <ExpandList
               preview={GAMES_PREVIEW}
-              moreLabel={`${w.matches.length - GAMES_PREVIEW}판 더 보기`}
+              moreLabel={t('soloMore', { count: w.matches.length - GAMES_PREVIEW })}
               inCard
               items={w.matches.map((g, i) => (
                 <ResultRow key={g.gameId || i} win={g.win} first={i === 0}>
@@ -97,7 +102,7 @@ export function WorldsPanel({
                   <div className="pl-row__main">
                     <p className="pl-row__title">
                       <span className={g.win ? 'pl-win pl-strong' : 'pl-dim pl-strong'}>
-                        {g.win ? '승리' : '패배'}
+                        {g.win ? t('win') : t('loss')}
                       </span>
                       <span className="pl-dim"> · vs </span>
                       {g.opponentTeamCode !== '' || (g.opponentTeamImageUrl ?? '') !== '' ? (
@@ -109,16 +114,16 @@ export function WorldsPanel({
                       ) : null}
                       <span className="pl-row__opp">
                         {[g.opponentTeamCode !== '' ? g.opponentTeamCode : g.opponentTeamName, g.stage]
-                          .filter((t) => t !== '')
+                          .filter((x) => x !== '')
                           .join('  ')}
                         {g.playedAt !== null ? (
-                          <span className="pl-dim">{`  ${formatMonthDay(g.playedAt)}`}</span>
+                          <span className="pl-dim">{`  ${formatMonthDay(g.playedAt, locale)}`}</span>
                         ) : null}
                       </span>
                     </p>
                     <p className="pl-row__sub">
                       <Kda k={g.kills} d={g.deaths} a={g.assists} />
-                      <span className="pl-dim">{`  CS ${g.cs} · 딜 ${compactNumber(g.damage)}`}</span>
+                      <span className="pl-dim">{`  ${t('gameCsDamage', { cs: g.cs, damage: compactNumber(g.damage, locale) })}`}</span>
                     </p>
                   </div>
                   {g.rating !== null ? (
@@ -127,7 +132,7 @@ export function WorldsPanel({
                         {oneDecimal(g.rating.average)}
                         <small>/5</small>
                       </span>
-                      <small>팬 평점</small>
+                      <small>{t('fanRating')}</small>
                     </div>
                   ) : null}
                 </ResultRow>
@@ -139,20 +144,20 @@ export function WorldsPanel({
 
       {champions.length > 0 ? (
         <>
-          <SectionTitle title="솔랭 vs 월즈 챔피언" />
+          <SectionTitle title={t('champions')} />
           <ChampionSection
             solo={<div className="pl-champ-list">{sortChampions(champions, 'solo').map(championRow)}</div>}
             worlds={<div className="pl-champ-list">{sortChampions(champions, 'worlds').map(championRow)}</div>}
             total={champions.length}
             labels={{
-              sortSolo: '솔랭순',
-              sortWorlds: '월즈순',
-              seeAll: `전체 ${champions.length}개 보기`,
+              sortSolo: t('sortSolo'),
+              sortWorlds: t('sortWorlds'),
+              seeAll: t('seeAllCount', { count: champions.length }),
               header: (
                 <div className="pl-champ-row pl-champ-row--head">
-                  <span>챔피언</span>
-                  <span>솔랭</span>
-                  <span>월즈</span>
+                  <span>{t('colChampion')}</span>
+                  <span>{t('colSolo')}</span>
+                  <span>{t('colWorlds')}</span>
                 </div>
               ),
             }}
@@ -163,8 +168,8 @@ export function WorldsPanel({
       {rating !== null && w !== null ? (
         <>
           <SectionTitle
-            title="월즈 평점"
-            sub={`월즈 ${w.games}경기 · ${formatCount(rating.count)}명`}
+            title={t('worldsRating')}
+            sub={t('worldsRatingSub', { games: w.games, count: formatCount(rating.count) })}
           />
           <div className="pl-card">
             <section className="rating-dist">
@@ -173,9 +178,9 @@ export function WorldsPanel({
                 <StarRating
                   rating={rating.average}
                   starSize={20}
-                  label={`평균 별점 ${oneDecimal(rating.average)}점`}
+                  label={t('avgStarAria', { value: oneDecimal(rating.average) })}
                 />
-                <span className="rating-dist__count">총 {rating.count}명 참여</span>
+                <span className="rating-dist__count">{t('totalParticipants', { count: rating.count })}</span>
               </div>
               <ul className="rating-dist__rows">
                 {[5, 4, 3, 2, 1].map((score) => {
@@ -210,19 +215,20 @@ export function WorldsPanel({
 
 /** 지표 3열 격자. 순위가 있으면 `{포지션} N위`, 없으면 `대회 평균 N`(Dart `_StatGrid`). */
 function StatGrid({ stats, position }: { stats: PlayerWorldsStat[]; position: string }) {
+  const t = useTranslations('player');
   return (
     <div className="pl-card pl-statgrid">
       {stats.map((s) => {
         const rank = s.positionRank;
         const sub =
           rank !== null && position !== ''
-            ? `${position} ${rank}위`
+            ? t('statRank', { position, rank })
             : s.positionAvg !== null
-              ? `대회 평균 ${statValue(s.key, s.positionAvg)}`
+              ? t('statAvg', { avg: statValue(s.key, s.positionAvg) })
               : null;
         return (
           <div key={s.key} className="pl-statgrid__cell">
-            <span className="pl-statgrid__label">{statLabel(s.key)}</span>
+            <span className="pl-statgrid__label">{statLabel(s.key, t)}</span>
             <strong className="pl-statgrid__value">{statValue(s.key, s.value)}</strong>
             {sub !== null ? (
               <span className={`pl-statgrid__sub${rank !== null && rank <= 3 ? ' pl-red' : ''}`}>{sub}</span>

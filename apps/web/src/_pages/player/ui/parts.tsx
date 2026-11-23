@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { winLossParts } from '../lib/format';
@@ -80,7 +81,8 @@ export function Kda({ k, d, a }: { k: number; d: number; a: number }) {
 
 /** `3승 2패` — 승 부분만 색을 입힌다. 둘 다 0 이면 `—`(Dart `WinLossText`). */
 export function WinLoss({ wins, losses }: { wins: number; losses: number }) {
-  const p = winLossParts(wins, losses);
+  const t = useTranslations('player');
+  const p = winLossParts(wins, losses, t);
   if (p === null) return <span className="pl-dim">—</span>;
   return (
     <>

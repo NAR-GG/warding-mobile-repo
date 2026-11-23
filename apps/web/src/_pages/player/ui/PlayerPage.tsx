@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import {
   API_HOST,
   fetchPlayerDetail,
@@ -25,6 +26,7 @@ import { WorldsPanel } from './WorldsPanel';
  * 따로 잡는다 — 탭 하나가 죽어도 화면은 선다).
  */
 export async function PlayerPage({ playerId }: { playerId: number }) {
+  const t = await getTranslations('player');
   const token = await readAuthToken();
   const options = token === null ? { revalidate: 15 } : { token, cache: 'no-store' as const };
 
@@ -40,7 +42,7 @@ export async function PlayerPage({ playerId }: { playerId: number }) {
       <>
         <PlayerHeader title="" />
         <p className="activity-empty">
-          {notFound ? '선수 정보를 찾을 수 없어요' : '선수 정보를 불러오지 못했어요'}
+          {notFound ? t('notFound') : t('loadFailed')}
         </p>
       </>
     );

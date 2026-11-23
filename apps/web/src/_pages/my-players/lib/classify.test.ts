@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { FinishedSoloPlayer, LiveSoloPlayer, PlayerSubscription } from 'warding-api';
 
+import { createTestTx } from '../../../shared/i18n/index.testing';
+
 import {
   QUIET_VISIBLE_CAP,
   classify,
@@ -186,8 +188,11 @@ test('경과 표기: m:ss, 한 시간 넘으면 h:mm:ss', () => {
 });
 
 test('몇 분 전: 60분부터 시간 단위(내림)', () => {
-  assert.equal(formatMinutesAgo(0), '0분 전');
-  assert.equal(formatMinutesAgo(59), '59분 전');
-  assert.equal(formatMinutesAgo(60), '1시간 전');
-  assert.equal(formatMinutesAgo(179), '2시간 전');
+  const tx = (locale: 'ko' | 'en') => createTestTx(locale, 'myPlayers');
+  assert.equal(formatMinutesAgo(0, tx('ko')), '0분 전');
+  assert.equal(formatMinutesAgo(59, tx('ko')), '59분 전');
+  assert.equal(formatMinutesAgo(60, tx('ko')), '1시간 전');
+  assert.equal(formatMinutesAgo(179, tx('ko')), '2시간 전');
+  assert.equal(formatMinutesAgo(59, tx('en')), '59m ago');
+  assert.equal(formatMinutesAgo(179, tx('en')), '2h ago');
 });

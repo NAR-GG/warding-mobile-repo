@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { PlayerSubscription, TeamSubscription } from 'warding-api';
 import { CommonButton } from 'warding-ui';
@@ -28,12 +29,12 @@ type TeamFlag = keyof ReturnType<typeof teamAlarmOf>;
 const teamId = (t: TeamSubscription) => t.teamId;
 const playerId = (p: PlayerSubscription) => p.playerId;
 
-const OBJECTS: { key: TeamFlag; label: string }[] = [
-  { key: 'killEnabled', label: '킬' },
-  { key: 'baronEnabled', label: '바론' },
-  { key: 'dragonEnabled', label: '드래곤' },
-  { key: 'towerEnabled', label: '타워' },
-  { key: 'inhibitorEnabled', label: '억제기' },
+const OBJECTS: { key: TeamFlag; label: 'kill' | 'baron' | 'dragon' | 'tower' | 'inhibitor' }[] = [
+  { key: 'killEnabled', label: 'kill' },
+  { key: 'baronEnabled', label: 'baron' },
+  { key: 'dragonEnabled', label: 'dragon' },
+  { key: 'towerEnabled', label: 'tower' },
+  { key: 'inhibitorEnabled', label: 'inhibitor' },
 ];
 
 function readStash() {
@@ -53,6 +54,7 @@ export function MySubscriptionSettingForm({
   initialTeams: TeamSubscription[];
   initialPlayers: PlayerSubscription[];
 }) {
+  const t = useTranslations('mySubscriptionSetting');
   const [tab, setTab] = useState<Tab>('team');
   const [savedTeams, setSavedTeams] = useState(initialTeams);
   const [savedPlayers, setSavedPlayers] = useState(initialPlayers);
@@ -170,82 +172,82 @@ export function MySubscriptionSettingForm({
       return;
     }
     setError(
-      teamFailed ? '팀 알림 설정을 저장하지 못했어요' : '선수 알림 설정을 저장하지 못했어요',
+      teamFailed ? t('teamSaveFailed') : t('playerSaveFailed'),
     );
     setSaving(false);
   }
 
-  if (loginNeeded) return <p className="activity-empty">로그인 후 사용 가능</p>;
+  if (loginNeeded) return <p className="activity-empty">{t('loginRequired')}</p>;
 
   return (
     <>
       <section className="ss-manage">
-        <h2 className="ss-section-title">구독 관리</h2>
+        <h2 className="ss-section-title">{t('manage')}</h2>
         <div onClickCapture={stashBeforeLeave}>
           <WebLink href="/subscription-settings" className="ss-manage__row">
-            <span>팀/ 선수 구독 관리</span>
+            <span>{t('manageTeamPlayer')}</span>
             <span aria-hidden="true">›</span>
           </WebLink>
         </div>
-        <p className="ss-desc">마이구독 설정 페이지로 이동합니다.</p>
+        <p className="ss-desc">{t('manageDesc')}</p>
       </section>
 
-      <h2 className="ss-section-title ss-section-title--pad">구독 알림 세부 설정</h2>
+      <h2 className="ss-section-title ss-section-title--pad">{t('alarmDetail')}</h2>
       <div className="activity-tabs" role="tablist">
-        {(['team', 'player'] as const).map((t) => (
+        {(['team', 'player'] as const).map((k) => (
           <button
-            key={t}
+            key={k}
             type="button"
             role="tab"
-            aria-selected={tab === t}
-            className={`activity-tab${tab === t ? ' activity-tab--on' : ''}`}
-            onClick={() => setTab(t)}
+            aria-selected={tab === k}
+            className={`activity-tab${tab === k ? ' activity-tab--on' : ''}`}
+            onClick={() => setTab(k)}
           >
-            {t === 'team' ? '팀' : '선수'}
+            {k === 'team' ? t('tabTeam') : t('tabPlayer')}
           </button>
         ))}
       </div>
 
       {tab === 'team' ? (
         teams.length === 0 ? (
-          <p className="ss-empty">구독중인 팀이 없어요.</p>
+          <p className="ss-empty">{t('noTeam')}</p>
         ) : (
-          teams.map((t) => (
-            <section key={t.teamId} className="account-card ss-card">
+          teams.map((tm) => (
+            <section key={tm.teamId} className="account-card ss-card">
               <div className="ss-card__head">
-                {t.teamImageUrl ? (
+                {tm.teamImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="ss-logo" src={t.teamImageUrl} alt="" />
+                  <img className="ss-logo" src={tm.teamImageUrl} alt="" />
                 ) : (
                   <span className="ss-logo" />
                 )}
-                <span className="ss-card__name">{t.teamName}</span>
+                <span className="ss-card__name">{tm.teamName}</span>
               </div>
               <Toggle
-                label="세트 시작 알림"
-                on={t.setStartEnabled}
-                onChange={(v) => patchTeam(t.teamId, { setStartEnabled: v })}
+                label={t('setStart')}
+                on={tm.setStartEnabled}
+                onChange={(v) => patchTeam(tm.teamId, { setStartEnabled: v })}
               />
               <Toggle
-                label="세트 종료 알림"
-                on={t.setEndEnabled}
-                onChange={(v) => patchTeam(t.teamId, { setEndEnabled: v })}
+                label={t('setEnd')}
+                on={tm.setEndEnabled}
+                onChange={(v) => patchTeam(tm.teamId, { setEndEnabled: v })}
               />
               <Toggle
-                label="라이브 이벤트 알림"
-                on={t.liveEventEnabled}
-                onChange={(v) => patchTeam(t.teamId, { liveEventEnabled: v })}
+                label={t('liveEvent')}
+                on={tm.liveEventEnabled}
+                onChange={(v) => patchTeam(tm.teamId, { liveEventEnabled: v })}
               />
-              {t.liveEventEnabled ? (
+              {tm.liveEventEnabled ? (
                 <div className="ss-objects">
                   {OBJECTS.map((o) => (
                     <label key={o.key} className="ss-check">
                       <input
                         type="checkbox"
-                        checked={t[o.key]}
-                        onChange={(e) => patchTeam(t.teamId, { [o.key]: e.target.checked })}
+                        checked={tm[o.key]}
+                        onChange={(e) => patchTeam(tm.teamId, { [o.key]: e.target.checked })}
                       />
-                      <span>{o.label}</span>
+                      <span>{t(o.label)}</span>
                     </label>
                   ))}
                 </div>
@@ -254,7 +256,7 @@ export function MySubscriptionSettingForm({
           ))
         )
       ) : players.length === 0 ? (
-        <p className="ss-empty">구독중인 선수가 없어요.</p>
+        <p className="ss-empty">{t('noPlayer')}</p>
       ) : (
         players.map((p) => (
           <section key={p.playerId} className="account-card ss-card">
@@ -264,12 +266,12 @@ export function MySubscriptionSettingForm({
               </span>
             </div>
             <Toggle
-              label="솔랭 시작 알림"
+              label={t('soloStart')}
               on={p.startEnabled}
               onChange={(v) => patchPlayer(p.playerId, { startEnabled: v })}
             />
             <Toggle
-              label="솔랭 종료 알림"
+              label={t('soloEnd')}
               on={p.endEnabled}
               onChange={(v) => patchPlayer(p.playerId, { endEnabled: v })}
             />
@@ -284,7 +286,7 @@ export function MySubscriptionSettingForm({
       ) : null}
       <div className="pref-done">
         <CommonButton variant="light" disabled={!dirty || saving} onClick={onDone}>
-          완료
+          {t('done')}
         </CommonButton>
       </div>
     </>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlayerReview } from 'warding-api';
 
@@ -26,6 +27,7 @@ export function ReviewList({
   /** 한줄평 전체 개수. 미리보기보다 많을 때만 이어 받는다. */
   totalCount: number;
 }) {
+  const t = useTranslations('player');
   const [all, setAll] = useState<PlayerReview[] | null>(null);
   const [hasNext, setHasNext] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -86,10 +88,10 @@ export function ReviewList({
             setFailed(false);
           }}
         >
-          다시 시도
+          {t('retry')}
         </button>
       ) : canLoad || loading ? (
-        <div ref={sentinel} className="pl-loader" role="status" aria-label="불러오는 중" />
+        <div ref={sentinel} className="pl-loader" role="status" aria-label={t('loading')} />
       ) : null}
     </>
   );
