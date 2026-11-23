@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
@@ -28,7 +29,6 @@ import 'package:warding/app/navigation/match_detail_router.dart';
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_layout.dart';
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_viewmodel.dart';
-import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:warding/features/subscription/presentation/widgets/date_filter_chip.dart';
@@ -578,7 +578,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
       AnalyticsProp.tabName: tab.analyticsValue,
     });
     if (tab == AppNavTab.home) {
-      _leaveTo(const HomeScreen(), AnalyticsPage.home);
+      _leaveTo(buildHomeScreen(), AnalyticsPage.home);
     } else if (tab == AppNavTab.schedule) {
       _leaveTo(const ScheduleScreen(), AnalyticsPage.schedule);
     } else if (tab == AppNavTab.matchList) {

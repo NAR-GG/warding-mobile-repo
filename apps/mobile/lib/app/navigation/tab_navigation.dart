@@ -1,9 +1,9 @@
+import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
 
 import 'package:warding/app/bridge/webview_tab_screen.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
-import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:warding/core/util/analytics.dart';
@@ -33,7 +33,7 @@ void handleNavTabSelected(
   if (tab == current) return;
 
   final (Widget screen, String page) = switch (tab) {
-    AppNavTab.home => (const HomeScreen(), AnalyticsPage.home),
+    AppNavTab.home => (buildHomeScreen(), AnalyticsPage.home),
     AppNavTab.schedule => (const ScheduleScreen(), AnalyticsPage.schedule),
     AppNavTab.matchList => (const MatchListScreen(), AnalyticsPage.matchList),
     // 커뮤니티는 웹뷰다. 네이티브 화면(`community_screen.dart`)은 되돌릴
@@ -71,7 +71,7 @@ void handleNavTabSelected(
 /// 하단 네비 클릭이 아니므로 `bottom_nav_tab_click` 은 찍지 않는다.
 void replaceWithTabScreen(BuildContext context, AppNavTab tab) {
   final (Widget screen, String page) = switch (tab) {
-    AppNavTab.home => (const HomeScreen(), AnalyticsPage.home),
+    AppNavTab.home => (buildHomeScreen(), AnalyticsPage.home),
     AppNavTab.schedule => (const ScheduleScreen(), AnalyticsPage.schedule),
     AppNavTab.matchList => (const MatchListScreen(), AnalyticsPage.matchList),
     // 커뮤니티는 웹뷰다. 네이티브 화면(`community_screen.dart`)은 되돌릴
@@ -109,7 +109,7 @@ void replaceWithTabScreen(BuildContext context, AppNavTab tab) {
 void resetToHome(BuildContext context, {String? prevPage}) {
   AnalyticsRouteObserver.instance.overridePrevPage(prevPage);
   Navigator.of(context).pushAndRemoveUntil(
-    tabRoute(const HomeScreen(), name: AnalyticsPage.home),
+    tabRoute(buildHomeScreen(), name: AnalyticsPage.home),
     (route) => false,
   );
 }

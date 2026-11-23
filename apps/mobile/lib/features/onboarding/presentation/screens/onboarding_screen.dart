@@ -1,3 +1,4 @@
+import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:warding/l10n/app_localizations.dart';
 
@@ -7,7 +8,6 @@ import 'package:warding/app/di_container.dart';
 import 'package:warding/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart';
-import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/features/onboarding/presentation/widgets/onboarding_progress_bar.dart';
 import 'package:warding/features/onboarding/presentation/screens/step/league_step.dart';
 import 'package:warding/features/onboarding/presentation/screens/step/notification_step.dart';
@@ -72,7 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     // 비회원 선호 팀 로컬 저장은 OnboardingViewModel 이 끝낸 뒤 호출한다.
     // (회원 백엔드 온보딩 완료 API 연동은 추후)
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => buildHomeScreen()),
       (route) => false,
     );
   }
