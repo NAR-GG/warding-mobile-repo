@@ -1,7 +1,7 @@
 'use server';
 
-import type { UploadSignature } from 'warding-api';
-import { createPost, fetchUploadSignature } from 'warding-api/server';
+import type { LinkPreview, NewPoll, UploadSignature } from 'warding-api';
+import { createPost, fetchLinkPreview, fetchUploadSignature } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 
@@ -44,28 +44,54 @@ export async function createPostAction({
   body,
   bodyFormat = 'PLAIN',
   imageUrls,
+  poll = null,
 }: {
   title: string;
   body: string;
   /** 'BLOCKS' 면 `body` 가 블록 JSON 문자열이다. */
   bodyFormat?: string;
   imageUrls: string[];
+  /** 투표(작성 시에만). 질문·선택지 검증은 화면이 끝냈다. */
+  poll?: NewPoll | null;
 }): Promise<WriteResult<number>> {
   const t = title.trim();
   const b = body.trim();
   // 서버도 막지만 왕복을 아낀다. 버튼이 비활성이라 정상 경로로는 오지 않는다.
   // 블록 본문은 사진만 있어도 성립하므로 빈 배열(`[]`)만 거른다.
   if (t === '') return { kind: 'failed' };
-  if (bodyFormat === 'BLOCKS' ? b === '[]' : b === '') return { kind: 'failed' };
+  // 투표만 있는 글도 허용한다 — 질문이 곧 내용이다(Dart `_submittable`).
+  if (bodyFormat === 'BLOCKS' ? b === '[]' && poll === null : b === '') {
+    return { kind: 'failed' };
+  }
 
   const token = await readAuthToken();
   if (token === null) return { kind: 'unauthorized' };
 
-  const r = await createPost({ title: t, body: b, bodyFormat, imageUrls }, { token });
+  const r = await createPost({ title: t, body: b, bodyFormat, imageUrls, poll }, { token });
   if (!r.ok) {
     return r.failure.kind === 'unauthorized'
       ? { kind: 'unauthorized' }
       : { kind: 'failed' };
   }
   return { kind: 'ok', value: r.value };
+}
+
+/**
+ * 링크 프리뷰. 실패하면 `url` 만 든 값을 돌려준다 — 맨 링크 카드가 폴백이다
+ * (Dart `PostWriteViewModel.fetchLinkPreview` 는 던지지 않고 같은 값을 준다).
+ */
+export async function fetchLinkPreviewAction(url: string): Promise<LinkPreview> {
+  const bare: LinkPreview = {
+    url,
+    title: null,
+    description: null,
+    imageUrl: null,
+    siteName: null,
+  };
+
+  const token = await readAuthToken();
+  if (token === null) return bare;
+
+  const r = await fetchLinkPreview(url, { token });
+  return r.ok ? r.value : bare;
 }

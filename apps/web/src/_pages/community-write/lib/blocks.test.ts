@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  embedBlock,
+  isPollValid,
+  linkBlock,
+  newPollDraft,
+  toNewPoll,
   ensureTextEdges,
   hasContent,
   imageBlock,
@@ -152,4 +157,56 @@ test('사진만 있어도 내용이 있는 것으로 본다', () => {
   assert.equal(hasContent([textBlock(''), imageBlock('u')]), true);
   assert.equal(hasContent([textBlock('  ')]), false);
   assert.equal(hasContent([textBlock('글')]), true);
+});
+
+test('링크·임베드 블록은 null 필드를 싣지 않는다(Dart toJson 과 같다)', () => {
+  const blocks = [
+    textBlock('앞'),
+    linkBlock('https://a.dev/x', { title: '제목', siteName: null }),
+    embedBlock('youtube', 'https://youtu.be/abc'),
+    textBlock(''),
+  ];
+  assert.deepEqual(JSON.parse(toBodyJson(blocks)), [
+    { type: 'text', text: '앞' },
+    { type: 'link', url: 'https://a.dev/x', title: '제목' },
+    { type: 'embed', provider: 'youtube', url: 'https://youtu.be/abc' },
+  ]);
+});
+
+test('링크만 있어도 내용이 있다', () => {
+  assert.equal(hasContent([textBlock(''), linkBlock('https://a.dev')]), true);
+});
+
+test('링크를 끼워도 앞뒤는 텍스트 블록이다', () => {
+  const t = textBlock('앞뒤');
+  const r = insertMedia([t], [linkBlock('https://a.dev')], t.id, 1);
+  assert.equal(r.blocks[0]!.type, 'text');
+  assert.equal(r.blocks[r.blocks.length - 1]!.type, 'text');
+  assert.equal(r.blocks.some((b) => b.type === 'link'), true);
+});
+
+test('투표는 질문과 선택지 2개 이상이 차야 유효하다', () => {
+  assert.equal(isPollValid(null), true);
+
+  const p = newPollDraft();
+  assert.equal(isPollValid(p), false);
+  assert.equal(isPollValid({ ...p, question: '질문', options: ['가', ''] }), false);
+  assert.equal(isPollValid({ ...p, question: '질문', options: ['가', '나'] }), true);
+  assert.equal(isPollValid({ ...p, question: '  ', options: ['가', '나'] }), false);
+});
+
+test('보낼 투표는 빈 선택지를 버리고 마감은 null 이다', () => {
+  const r = toNewPoll({
+    question: ' 질문 ',
+    options: ['가 ', '', ' 나', '  '],
+    allowMultiple: true,
+    alwaysShowResults: false,
+  });
+  assert.deepEqual(r, {
+    question: '질문',
+    options: ['가', '나'],
+    allowMultiple: true,
+    alwaysShowResults: false,
+    closesHours: null,
+  });
 });

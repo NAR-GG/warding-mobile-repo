@@ -28,6 +28,7 @@ export {
 export type { Failure, FailureKind, Result } from './failure';
 
 export {
+  embedProviderOf,
   isHeading,
   parseBlocks,
   toAuthor,
@@ -41,12 +42,15 @@ export {
   toPostList,
   toPostSummary,
   toPostViewer,
+  youtubeVideoId,
 } from './community';
 export type {
   Author,
   Comment,
   CommentList,
   CommentStatus,
+  LinkPreview,
+  NewPoll,
   Poll,
   PollOption,
   PostBlock,

@@ -5,6 +5,8 @@ import { cloudinaryScaled, timeAgo } from '@/shared/lib';
 
 import { WebLink } from '@/shared/ui';
 
+import { PostPreview } from './PostPreview';
+
 /**
  * 글 한 줄 — Flutter `features/community/presentation/widgets/
  * post_list_item.dart` 의 웹 구현.
@@ -43,7 +45,7 @@ export async function PostCard({ post }: { post: PostSummary }) {
             {post.title}
           </h2>
 
-          <p className="post-item__preview">{post.bodyPreview}</p>
+          <PostPreview text={post.bodyPreview} />
 
           <div className="post-item__meta">
             {/* 추천·댓글은 0 이면 그리지 않는다. 아무도 반응하지 않은 글에

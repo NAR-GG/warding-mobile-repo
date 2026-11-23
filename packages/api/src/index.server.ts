@@ -58,6 +58,7 @@ export {
   createPost,
   fetchCommunityUnreadCount,
   fetchComments,
+  fetchLinkPreview,
   fetchPostDetail,
   fetchPosts,
   fetchUploadSignature,

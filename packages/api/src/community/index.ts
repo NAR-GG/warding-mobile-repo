@@ -6,6 +6,8 @@
 
 export type {
   Author,
+  LinkPreview,
+  NewPoll,
   Comment,
   CommentList,
   CommentStatus,
@@ -21,6 +23,7 @@ export type {
   UploadSignature,
 } from './types';
 export { isHeading } from './types';
+export { embedProviderOf, youtubeVideoId } from './embed';
 
 export {
   parseBlocks,

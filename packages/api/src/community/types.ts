@@ -175,6 +175,30 @@ export type UploadSignature = {
 };
 
 /**
+ * 링크 프리뷰(OG 스냅샷) — `GET /mobile/community/link-preview?url=`.
+ *
+ * 글쓰기에서 일반 링크를 붙일 때 카드에 채운다. Dart `CommunityLinkPreview` 와
+ * 같은 필드다. 실패해도 `url` 만 든 값으로 쓴다(맨 링크 카드가 폴백이다).
+ */
+export type LinkPreview = {
+  url: string;
+  title: string | null;
+  description: string | null;
+  imageUrl: string | null;
+  siteName: string | null;
+};
+
+/** 글 작성 때 붙이는 투표. Dart `createPost` 의 `poll` 레코드와 같다. */
+export type NewPoll = {
+  question: string;
+  options: string[];
+  allowMultiple: boolean;
+  alwaysShowResults: boolean;
+  /** v1 작성 UI 는 마감을 노출하지 않아 항상 null(무기한). */
+  closesHours: number | null;
+};
+
+/**
  * 목록 항목. 상세(`PostDetail`)와 **다른 타입이다.**
  *
  * 서버가 목록에는 `bodyPreview`(본문 일부)만 주고 `body`·`viewer`·`poll` 은
