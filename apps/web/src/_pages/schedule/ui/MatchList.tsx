@@ -16,6 +16,7 @@ import {
 } from '../lib/list';
 import { isAlarmLeague } from '../lib/alarm';
 
+import { LeagueHeader, leagueRuns } from './LeagueHeader';
 import { MatchCard } from './MatchCard';
 
 type Cursors = { next: string | null; prev: string | null; hasFuture: boolean; hasPast: boolean };
@@ -250,7 +251,6 @@ export function MatchList({
   const retry = () => window.location.reload();
 
   const yearOf = (d: string) => d.slice(0, 4);
-  const thisYear = yearOf(today);
 
   return (
     <div
@@ -278,16 +278,15 @@ export function MatchList({
       ) : (
         groups.map((g, i) => {
           const date = g.date;
+          // 네이티브는 연도가 같아도 항상 'yyyy년 M월 d일' 이다(`_formatDate`).
           const text =
             date === null
               ? ''
-              : yearOf(date) === thisYear
-                ? t('monthDay', { month: Number(date.slice(5, 7)), day: Number(date.slice(8, 10)) })
-                : t('yearMonthDay', {
-                    year: Number(yearOf(date)),
-                    month: Number(date.slice(5, 7)),
-                    day: Number(date.slice(8, 10)),
-                  });
+              : t('yearMonthDay', {
+                  year: Number(yearOf(date)),
+                  month: Number(date.slice(5, 7)),
+                  day: Number(date.slice(8, 10)),
+                });
           return (
             <section key={date ?? `none-${i}`} data-group={i} className="sc-group">
               <h2 className="sc-date">
@@ -295,19 +294,24 @@ export function MatchList({
                 {date === today ? <em>{t('today')}</em> : null}
                 <hr />
               </h2>
-              <ul className="sc-cards">
-                {g.matches.map((m) => (
-                  <MatchCard
-                    key={m.matchId}
-                    match={m}
-                    showBell={isAlarmLeague(m.leagueInfo, alarmSet)}
-                    loggedIn={loggedIn}
-                    alarmOn={alarmIds === null ? null : alarmIds.has(m.matchId)}
-                    alarmLabel={t('alarmBell')}
-                    onToast={onToast}
-                  />
-                ))}
-              </ul>
+              {leagueRuns(g.matches).map((run, ri) => (
+                <div key={`${run.league}-${ri}`}>
+                  <LeagueHeader name={run.league} />
+                  <ul className="sc-cards">
+                    {run.matches.map((m) => (
+                      <MatchCard
+                        key={m.matchId}
+                        match={m}
+                        showBell={isAlarmLeague(m.leagueInfo, alarmSet)}
+                        loggedIn={loggedIn}
+                        alarmOn={alarmIds === null ? null : alarmIds.has(m.matchId)}
+                        alarmLabel={t('alarmBell')}
+                        onToast={onToast}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </section>
           );
         })

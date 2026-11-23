@@ -144,6 +144,24 @@ export function ScheduleStage({
     router.replace(scheduleHref({ month: displayMonth, filterQs: filterQuery(next) }));
   }
 
+  // 달력을 좌우로 쓸면 달이 넘어간다(네이티브 월 페이저). 목록 스크롤과 섞이지 않게 가로가
+  // 세로의 1.5배를 넘고 50px 이상일 때만 센다.
+  const swipeAt = useRef<{ x: number; y: number } | null>(null);
+  const onSwipeStart = (e: React.TouchEvent) => {
+    const t0 = e.touches[0];
+    swipeAt.current = t0 ? { x: t0.clientX, y: t0.clientY } : null;
+  };
+  const onSwipeEnd = (e: React.TouchEvent) => {
+    const from = swipeAt.current;
+    swipeAt.current = null;
+    const t1 = e.changedTouches[0];
+    if (from === null || !t1) return;
+    const dx = t1.clientX - from.x;
+    const dy = t1.clientY - from.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    router.replace(scheduleHref({ month: shiftMonth(displayMonth, dx < 0 ? 1 : -1), filterQs }));
+  };
+
   const hasActiveFilter =
     filter.league !== defaults.league || filter.teams.length > 0 || filter.season !== defaults.season;
 
@@ -208,45 +226,21 @@ export function ScheduleStage({
     <SpoilerScope>
       <main className="sc sc--stage">
         <ScheduleHeader
-          trailing={
-            <button
-              type="button"
-              className={`sc-filterbtn${hasActiveFilter ? ' sc-filterbtn--on' : ''}`}
-              onClick={() => setFilterOpen(true)}
-            >
-              {t('filter')}
-            </button>
-          }
+          monthLabel={displayMonth.replace('-', '.')}
+          onMonthTap={() => setPickerOpen(true)}
+          onFilterTap={() => setFilterOpen(true)}
+          filterActive={hasActiveFilter}
         />
 
-        <div className="sc-month">
-          <Link
-            className="sc-month__nav"
-            href={scheduleHref({ month: shiftMonth(displayMonth, -1), filterQs })}
-            replace
-            aria-label={t('prevMonth')}
-          >
-            ‹
-          </Link>
-          <button type="button" className="sc-month__label" onClick={() => setPickerOpen(true)}>
-            {displayMonth.replace('-', '.')}
-          </button>
-          <Link
-            className="sc-month__nav"
-            href={scheduleHref({ month: shiftMonth(displayMonth, 1), filterQs })}
-            replace
-            aria-label={t('nextMonth')}
-          >
-            ›
-          </Link>
-          <SpoilerToggle />
-        </div>
-
-        <div className={`sc-calwrap${mode === 'hidden' ? ' sc-calwrap--hidden' : ''}`}>
+        <div
+          className={`sc-calwrap${mode === 'hidden' ? ' sc-calwrap--hidden' : ''}`}
+          onTouchStart={onSwipeStart}
+          onTouchEnd={onSwipeEnd}
+        >
           <div className="sc-calwrap__inner">
             <CalendarGrid
               month={displayMonth}
-              selected={pickedSelected}
+              selected={pickedSelected ?? today}
               today={today}
               filterQs={filterQs}
               chips={chipCache[displayMonth] ?? {}}
@@ -264,7 +258,7 @@ export function ScheduleStage({
                 changeMode(modeRef.current === 'month' ? 'week' : 'month');
               }}
             >
-              <span aria-hidden />
+              <img src="/icons/chevron-down.svg" alt="" />
             </button>
           </div>
         </div>
