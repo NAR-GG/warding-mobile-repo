@@ -5,10 +5,12 @@ import {
   type RequestOptions,
   type Result,
 } from '../client';
-import { isObject, boolOr, numOr, strOr } from '../json';
+import { isObject, boolOr, numOr, str, strOr } from '../json';
 import { toCommentList, toPoll, toPostDetail, toPostList } from './mappers';
 import type {
   CommentList,
+  LinkPreview,
+  NewPoll,
   Poll,
   PostDetail,
   PostList,
@@ -282,12 +284,15 @@ export function createPost(
     imageUrls = [],
     bodyFormat = 'PLAIN',
     boardTeamId = null,
+    poll = null,
   }: {
     title: string;
     body: string;
     imageUrls?: string[];
     bodyFormat?: string;
     boardTeamId?: number | null;
+    /** 투표는 작성 시에만 붙는다(서버 계약). 없으면 `poll` 키 자체를 싣지 않는다. */
+    poll?: NewPoll | null;
   },
   options: RequestOptions = {},
 ): Promise<Result<number>> {
@@ -299,8 +304,42 @@ export function createPost(
     },
     {
       ...options,
-      body: { boardTeamId, title, body, bodyFormat, imageUrls },
+      body: {
+        boardTeamId,
+        title,
+        body,
+        bodyFormat,
+        imageUrls,
+        // Dart `createPost` 와 같다 — 투표가 없으면 키를 싣지 않는다.
+        ...(poll === null ? {} : { poll }),
+      },
     },
+  );
+}
+
+/**
+ * 링크 프리뷰 — `GET /mobile/community/link-preview?url=` (인증 필수).
+ *
+ * Dart `fetchLinkPreview` 와 같은 경로다. 호출부는 실패해도 막지 않고
+ * `url` 만 든 맨 링크 카드로 넣는다(Dart `PostWriteViewModel` 과 같다).
+ */
+export function fetchLinkPreview(
+  url: string,
+  options: RequestOptions = {},
+): Promise<Result<LinkPreview>> {
+  return getJson(
+    `${API_BASE_URL}/mobile/community/link-preview?url=${encodeURIComponent(url)}`,
+    (json) => {
+      if (!isObject(json)) throw new TypeError('linkPreview: 객체가 아니다');
+      return {
+        url: strOr(json.url, url),
+        title: str(json.title),
+        description: str(json.description),
+        imageUrl: str(json.imageUrl),
+        siteName: str(json.siteName),
+      };
+    },
+    options,
   );
 }
 

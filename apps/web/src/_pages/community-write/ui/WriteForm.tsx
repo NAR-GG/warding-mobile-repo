@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
-import { DetailHeader } from 'warding-ui';
+import { embedProviderOf } from 'warding-api';
+import { ConfirmDialog, DetailHeader } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
 import {
@@ -17,19 +18,27 @@ import {
 } from '@/shared/lib';
 
 import {
+  embedBlock,
   ensureTextEdges,
   hasContent,
   imageBlock,
   imageUrlsOf,
   insertMedia,
+  isPollValid,
+  linkBlock,
+  newPollDraft,
   textBlock,
   toBodyJson,
+  toNewPoll,
   type EditorBlock,
+  type PollDraft,
 } from '../lib/blocks';
 import { RULES_FULL, RULES_SUMMARY } from '../lib/rules';
 import { Sheet } from '@/shared/ui';
-import { createPostAction, signUploadAction } from '../api/actions';
+import { createPostAction, fetchLinkPreviewAction, signUploadAction } from '../api/actions';
 import { BlockEditor } from './BlockEditor';
+import { LinkDialog } from './LinkDialog';
+import { PollComposer, PollIcon } from './PollComposer';
 
 /** 한 글에 붙일 수 있는 사진 수. Dart 와 같은 상한이다. */
 /** 네이티브 `PostWriteViewModel.maxPhotos` 와 같다. */
@@ -50,7 +59,9 @@ const AUTOSAVE_MS = 2000;
  * 넣으면 그 상태가 드래프트에 섞이고, 복원했을 때 이어갈 수 없는 항목이
  * 된다. 진행 중인 것은 따로 줄에 보여 준다.
  *
- * 투표 작성·링크 프리뷰는 아직 없다.
+ * **링크·투표도 Dart 와 같다.** 링크는 유튜브·치지직·SOOP·X 면 임베드 블록,
+ * 아니면 서버 link-preview 를 붙인 카드(실패해도 맨 링크 카드)로 끼운다.
+ * 투표는 글당 1개이고 질문 + 선택지 2~4개가 차야 등록이 열린다.
  */
 export function WriteForm() {
   const t = useTranslations('communityWrite');
@@ -64,6 +75,12 @@ export function WriteForm() {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
+  /** 투표 작성 블록. null 이면 투표 없는 글이다(글당 1개). */
+  const [poll, setPoll] = useState<PollDraft | null>(null);
+  const [linkOpen, setLinkOpen] = useState(false);
+  /** 이 기기에 저장된 임시저장 수 — 웹은 한 칸이라 0 또는 1 이다. */
+  const [draftCount, setDraftCount] = useState(0);
+  const [loadConfirmOpen, setLoadConfirmOpen] = useState(false);
 
   /** 커서가 있는 텍스트 블록과 그 안의 위치 — 사진을 여기에 끼운다. */
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -78,27 +95,30 @@ export function WriteForm() {
     const draft = loadDraft();
     if (draft === null) return;
 
-    setTitle(draft.title);
-    // 드래프트의 본문은 블록 JSON 이다. 깨졌으면 빈 본문으로 연다 —
-    // 복원 실패로 글쓰기 자체를 막지 않는다.
-    setBlocks(parseDraftBody(draft.body));
+    setDraftCount(1);
+    applyDraft(draft);
     setRestored(true);
   }, []);
 
+  /** 저장된 드래프트를 에디터에 채운다. 본문이 깨졌으면 빈 본문으로 연다 —
+   *  복원 실패로 글쓰기 자체를 막지 않는다. */
+  function applyDraft(draft: NonNullable<ReturnType<typeof loadDraft>>) {
+    setTitle(draft.title);
+    setBlocks(parseDraftBody(draft.body));
+    setPoll(parsePollDraft(draft.poll));
+  }
+
   // 자동 저장. 본문은 블록 JSON 으로, 이미지는 이미 URL 이다.
   useEffect(() => {
-    if (title === '' && !hasContent(blocks)) return;
+    if (title === '' && !hasContent(blocks) && poll === null) return;
 
     const timer = setTimeout(() => {
-      saveDraft({
-        title,
-        body: toBodyJson(blocks),
-        imageUrls: imageUrlsOf(blocks),
-      });
+      saveDraft(draftOf(title, blocks, poll));
+      setDraftCount(1);
     }, AUTOSAVE_MS);
 
     return () => clearTimeout(timer);
-  }, [title, blocks]);
+  }, [title, blocks, poll]);
 
   async function onPick(files: FileList | null) {
     if (files === null || files.length === 0) return;
@@ -152,12 +172,75 @@ export function WriteForm() {
 
   /** 임시저장 수동 실행. 자동 저장이 2초 뒤라 "지금 저장" 이 필요하다. */
   function onSaveDraft() {
-    saveDraft({ title, body: toBodyJson(blocks), imageUrls: imageUrlsOf(blocks) });
+    if (title.trim() === '' && !hasContent(blocks) && poll === null) return;
+    saveDraft(draftOf(title, blocks, poll));
+    setDraftCount(1);
     setNotice(t('draftSaved'));
   }
 
+  /** "저장N" — 저장된 임시글을 불러온다. 쓰던 내용이 있으면 먼저 묻는다(Dart 와 같다). */
+  function onOpenDraft() {
+    if (title.trim() !== '' || hasContent(blocks) || poll !== null) {
+      setLoadConfirmOpen(true);
+      return;
+    }
+    loadSavedDraft();
+  }
+
+  function loadSavedDraft() {
+    setLoadConfirmOpen(false);
+    const draft = loadDraft();
+    if (draft === null) {
+      setDraftCount(0);
+      return;
+    }
+    applyDraft(draft);
+    setRestored(true);
+  }
+
+  /** 링크 추가 — http/https 만 받는다. 임베드 제공자면 임베드, 아니면 OG 카드. */
+  async function onLinkConfirm(raw: string) {
+    setLinkOpen(false);
+    if (raw === '') return;
+
+    let valid = false;
+    try {
+      const u = new URL(raw);
+      valid = u.protocol === 'http:' || u.protocol === 'https:';
+    } catch {
+      valid = false;
+    }
+    if (!valid) {
+      setNotice(t('linkInvalid'));
+      return;
+    }
+    setNotice(null);
+
+    const provider = embedProviderOf(raw);
+    const media =
+      provider !== null
+        ? embedBlock(provider, raw)
+        : // 프리뷰가 실패해도 맨 링크 카드로 들어간다.
+          linkBlock(raw, await fetchLinkPreviewAction(raw));
+
+    setBlocks((prev) => {
+      const r = insertMedia(prev, [media], focusedId, cursor.current);
+      setFocusAfterInsert(r.focusId);
+      return r.blocks;
+    });
+  }
+
+  /** 투표는 글당 1개 — 다시 누르면 접는다(Dart `_togglePoll`). */
+  function onTogglePoll() {
+    setPoll((p) => (p === null ? newPollDraft() : null));
+  }
+
   const ready =
-    title.trim() !== '' && hasContent(blocks) && pendingCount === 0 && !submitting;
+    title.trim() !== '' &&
+    (hasContent(blocks) || poll !== null) &&
+    isPollValid(poll) &&
+    pendingCount === 0 &&
+    !submitting;
 
   async function onSubmit() {
     if (!ready) return;
@@ -177,6 +260,7 @@ export function WriteForm() {
       body: toBodyJson(blocks),
       bodyFormat: 'BLOCKS',
       imageUrls: imageUrlsOf(blocks),
+      poll: poll === null ? null : toNewPoll(poll),
     });
 
     setSubmitting(false);
@@ -191,6 +275,7 @@ export function WriteForm() {
     }
 
     clearDraft();
+    setDraftCount(0);
     // 등록이 끝나면 네이티브가 목록으로 되돌린다. 웹 히스토리를 쓰면
     // 네이티브 스택과 어긋난다.
     goBack();
@@ -211,6 +296,11 @@ export function WriteForm() {
             <button type="button" className="write__header-btn" onClick={onSaveDraft}>
               {t('draft')}
             </button>
+            {draftCount > 0 ? (
+              <button type="button" className="write__header-btn" onClick={onOpenDraft}>
+                {t('draftCount', { count: draftCount })}
+              </button>
+            ) : null}
             <button
               type="button"
               className="write__header-btn write__header-btn--submit"
@@ -244,15 +334,19 @@ export function WriteForm() {
         }}
         focusId={focusAfterInsert}
         // 내용이 하나라도 생기면 안내를 걷는다(Dart 와 같다).
-        showHint={!hasContent(blocks)}
+        showHint={!hasContent(blocks) && poll === null}
       />
+
+      {poll === null ? null : (
+        <PollComposer poll={poll} onChange={setPoll} onClose={onTogglePoll} />
+      )}
 
       {pendingCount > 0 ? (
         <p className="write__uploading">{t('photoUploading', { count: pendingCount })}</p>
       ) : null}
 
       {/* 이용규칙 안내는 빈 화면에서만 — 쓰기 시작하면 걷는다(네이티브와 같다). */}
-      {!hasContent(blocks) ? <WriteRules /> : null}
+      {!hasContent(blocks) && poll === null ? <WriteRules /> : null}
 
       <div className="write__tools">
         <button
@@ -263,6 +357,28 @@ export function WriteForm() {
         >
           <span className="write__tool-icon" aria-hidden />
           {photoCount === 0 ? t('attachPhoto') : t('photoCountShort', { count: photoCount, max: MAX_PHOTOS })}
+        </button>
+
+        <button type="button" className="write__tool" onClick={() => setLinkOpen(true)}>
+          <svg className="write__tool-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {t('addLink')}
+        </button>
+
+        <button
+          type="button"
+          className={poll !== null ? 'write__tool write__tool--on' : 'write__tool'}
+          onClick={onTogglePoll}
+        >
+          <PollIcon className="write__tool-svg" />
+          {t('pollLabel')}
         </button>
 
         {/* `accept` 에 HEIC 을 넣지 않는다 — iOS 가 자동으로 JPEG 로 바꿔
@@ -283,6 +399,22 @@ export function WriteForm() {
 
       {notice === null ? null : <p className="write__notice">{notice}</p>}
 
+      <LinkDialog
+        open={linkOpen}
+        onCancel={() => setLinkOpen(false)}
+        onConfirm={(url) => void onLinkConfirm(url)}
+      />
+
+      <ConfirmDialog
+        open={loadConfirmOpen}
+        title={t('draftLoadTitle')}
+        message={t('draftLoadMessage')}
+        cancelLabel={t('cancel')}
+        confirmLabel={t('draftLoadConfirm')}
+        onCancel={() => setLoadConfirmOpen(false)}
+        onConfirm={loadSavedDraft}
+      />
+
       {/* 임시저장 보존 기간(브라우저가 7일간 방문 없는 사이트의 저장 데이터를 지운다)은 네이티브
           화면에 없는 문구라 보이지 않게 두고, 스크린리더에만 읽힌다. */}
       <p className="write__draft-note">{t('draftKeep', { days: DRAFT_MAX_AGE_DAYS })}</p>
@@ -290,7 +422,6 @@ export function WriteForm() {
   );
 }
 
-/** 드래프트 본문(블록 JSON) → 편집 블록. 깨졌으면 빈 본문으로 연다. */
 /** 이용규칙 요약 + 전체 보기 시트 — 네이티브 `PostWriteRules`. */
 function WriteRules() {
   const t = useTranslations('communityWrite');
@@ -325,6 +456,42 @@ function WriteRules() {
   );
 }
 
+/** 저장할 드래프트 한 건. 투표는 shared 가 몰라도 되게 JSON 문자열로 싣는다. */
+function draftOf(title: string, blocks: EditorBlock[], poll: PollDraft | null) {
+  return {
+    title,
+    body: toBodyJson(blocks),
+    imageUrls: imageUrlsOf(blocks),
+    ...(poll === null ? {} : { poll: JSON.stringify(poll) }),
+  };
+}
+
+/** 드래프트의 투표(JSON 문자열) → 편집 투표. 없거나 깨졌으면 null. */
+function parsePollDraft(raw: string | undefined): PollDraft | null {
+  if (raw === undefined) return null;
+  try {
+    const p: unknown = JSON.parse(raw);
+    if (typeof p !== 'object' || p === null) return null;
+    const o = p as Partial<PollDraft>;
+
+    const options = Array.isArray(o.options)
+      ? o.options.filter((x): x is string => typeof x === 'string')
+      : [];
+    // `onTogglePoll` 이 항상 지키는 최소 2칸 불변식을 여기서도 맞춘다(Dart 와 같다).
+    while (options.length < 2) options.push('');
+
+    return {
+      question: typeof o.question === 'string' ? o.question : '',
+      options: options.slice(0, 4),
+      allowMultiple: o.allowMultiple === true,
+      alwaysShowResults: o.alwaysShowResults === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** 드래프트 본문(블록 JSON) → 편집 블록. 깨졌으면 빈 본문으로 연다. */
 function parseDraftBody(body: string): EditorBlock[] {
   try {
     const parsed: unknown = JSON.parse(body);
@@ -332,9 +499,33 @@ function parseDraftBody(body: string): EditorBlock[] {
 
     const blocks = parsed.flatMap((raw): EditorBlock[] => {
       if (typeof raw !== 'object' || raw === null) return [];
-      const b = raw as { type?: unknown; text?: unknown; style?: unknown; url?: unknown };
+      const b = raw as {
+        type?: unknown;
+        text?: unknown;
+        style?: unknown;
+        url?: unknown;
+        title?: unknown;
+        description?: unknown;
+        imageUrl?: unknown;
+        siteName?: unknown;
+        provider?: unknown;
+      };
+      const optStr = (v: unknown) => (typeof v === 'string' ? v : null);
 
       if (b.type === 'image' && typeof b.url === 'string') return [imageBlock(b.url)];
+      if (b.type === 'link' && typeof b.url === 'string') {
+        return [
+          linkBlock(b.url, {
+            title: optStr(b.title),
+            description: optStr(b.description),
+            imageUrl: optStr(b.imageUrl),
+            siteName: optStr(b.siteName),
+          }),
+        ];
+      }
+      if (b.type === 'embed' && typeof b.url === 'string' && typeof b.provider === 'string') {
+        return [embedBlock(b.provider, b.url)];
+      }
       if (b.type === 'text' && typeof b.text === 'string') {
         return [textBlock(b.text, b.style === 'heading')];
       }

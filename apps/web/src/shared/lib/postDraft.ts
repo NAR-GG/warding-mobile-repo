@@ -30,6 +30,11 @@ export type PostDraft = {
   body: string;
   /** 이미 업로드된 사진의 `secure_url`. 로컬 경로가 아니다. */
   imageUrls: string[];
+  /**
+   * 투표 작성 상태(JSON 문자열). 없으면 투표 없는 글이다. shared 가 글쓰기의
+   * 투표 타입을 알 필요가 없어 문자열로 둔다 — 해석은 화면이 한다.
+   */
+  poll?: string;
   /** 저장 시각(epoch ms). 화면이 "N분 전 저장" 을 띄우는 데 쓴다. */
   savedAt: number;
 };
@@ -65,6 +70,7 @@ export function loadDraft(): PostDraft | null {
       imageUrls: Array.isArray(d.imageUrls)
         ? d.imageUrls.filter((u): u is string => typeof u === 'string')
         : [],
+      ...(typeof d.poll === 'string' ? { poll: d.poll } : {}),
       savedAt: d.savedAt,
     };
   } catch {
