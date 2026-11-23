@@ -80,22 +80,65 @@ body {
  * 그때 올린다(`core/ui` 에 한 기능 전용 위젯을 두지 않는 규칙과 같다). */
 
 .post {
-  padding: calc(20 * var(--scale));
+  /* Flutter `_body` — 패딩 20/14/20/16, 아래 구분선. */
+  padding: calc(14 * var(--scale)) calc(20 * var(--scale)) calc(16 * var(--scale));
+  border-bottom: 1px solid var(--color-nar-line);
 }
 
 .post__meta {
   display: flex;
   align-items: center;
-  gap: calc(8 * var(--scale));
+  gap: calc(9 * var(--scale));
+}
+
+.post__avatar {
+  flex: 0 0 auto;
+  width: calc(34 * var(--scale));
+  height: calc(34 * var(--scale));
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.post__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .post__author {
-  color: var(--color-nar-text2);
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--scale));
+  color: var(--color-nar-text);
   font-size: calc(13 * var(--scale));
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.post__nickname {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.post__team {
+  flex: 0 0 auto;
+  width: calc(14 * var(--scale));
+  height: calc(14 * var(--scale));
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.post__ago {
+  color: var(--color-nar-text2);
+  font-size: calc(11 * var(--scale));
+  font-weight: 400;
+  line-height: 1.45;
 }
 
 .post__title {
-  margin-top: calc(12 * var(--scale));
+  margin-top: calc(14 * var(--scale));
   font-size: calc(18 * var(--scale));
   font-weight: 700;
   line-height: 1.4;
@@ -113,7 +156,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: calc(12 * var(--scale));
-  margin-top: calc(16 * var(--scale));
+  margin-top: calc(10 * var(--scale));
 }
 
 .post__heading {
@@ -128,6 +171,8 @@ body {
   font-size: calc(14 * var(--scale));
   font-weight: 400;
   line-height: 1.65;
+  /* 본문의 줄바꿈을 그대로 둔다(Dart `Text`). */
+  white-space: pre-wrap;
   /* 긴 URL 이 가로 스크롤을 만들지 않게 한다 — 웹뷰에서 가로 스크롤은
    * 네이티브 제스처와 충돌한다. */
   overflow-wrap: anywhere;
@@ -340,8 +385,9 @@ body {
 .comment-input {
   position: sticky;
   bottom: 0;
+  /* 아래는 홈 인디케이터 영역만큼 더 띄운다(네이티브 SafeArea). */
   padding: calc(10 * var(--scale)) calc(16 * var(--scale))
-    calc(12 * var(--scale));
+    calc(12 * var(--scale) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--color-nar-line);
   background: var(--color-nar-dark800);
 }
@@ -385,7 +431,7 @@ body {
 .comment-input__row {
   display: flex;
   align-items: flex-end;
-  gap: calc(8 * var(--scale));
+  gap: calc(10 * var(--scale));
 }
 
 .comment-input__field {
@@ -393,13 +439,17 @@ body {
   min-width: 0;
   /* 여러 줄을 쳐도 너무 길어지지 않게 막는다 — 그 위 본문이 다 가려진다. */
   max-height: calc(96 * var(--scale));
-  padding: calc(9 * var(--scale)) calc(12 * var(--scale));
-  border: 1px solid var(--color-nar-line);
-  border-radius: calc(18 * var(--scale));
+  /* Dart: 최소 높이 40, 좌우 14, 테두리 1 narLine2, 반경 20, 글 13/1.45 w400. */
+  box-sizing: border-box;
+  min-height: calc(40 * var(--scale));
+  padding: calc(10 * var(--scale)) calc(14 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: calc(20 * var(--scale));
   background: var(--color-nar-dark600);
   color: var(--color-nar-text);
   font-family: inherit;
-  font-size: calc(13.5 * var(--scale));
+  font-size: calc(13 * var(--scale));
+  font-weight: 400;
   line-height: 1.45;
   /* 기본 세로 리사이즈 핸들은 웹뷰에서 어색하다. */
   resize: none;
@@ -410,25 +460,25 @@ body {
 }
 
 .comment-input__field::placeholder {
-  color: var(--color-nar-dark300);
+  color: var(--color-nar-text2);
 }
 
+/* Dart: 배경 없는 글자 버튼 — 준비되면 violet3, 아니면 dark300. 세로 패딩 10. */
 .comment-input__submit {
   flex: 0 0 auto;
-  padding: calc(9 * var(--scale)) calc(14 * var(--scale));
+  padding: calc(10 * var(--scale)) 0;
   border: 0;
-  border-radius: calc(18 * var(--scale));
-  background: var(--color-nar-violet3);
-  color: var(--color-nar-dark800);
+  background: none;
+  color: var(--color-nar-violet3);
   font-family: inherit;
-  font-size: calc(13.5 * var(--scale));
+  font-size: calc(13 * var(--scale));
   font-weight: 700;
+  line-height: 1.45;
 }
 
 /* 빈 입력이면 누를 수 없다 — 빈 댓글이 서버로 가지 않게 한다. */
 .comment-input__submit:disabled {
-  background: var(--color-nar-dark400);
-  color: var(--color-nar-text2);
+  color: var(--color-nar-dark300);
 }
 
 .comment-input__notice {
@@ -808,6 +858,8 @@ body {
   font-size: calc(14 * var(--scale));
   font-weight: 400;
   line-height: 1.5;
+  /* Dart `Text` 는 본문의 줄바꿈을 그대로 둔다 — 두 문단이 한 줄로 이어 붙지 않게 한다. */
+  white-space: pre-line;
 }
 
 .post-item__meta {
@@ -874,7 +926,7 @@ body {
   width: calc(13 * var(--scale));
   height: calc(13 * var(--scale));
   border-radius: 50%;
-  background: var(--color-nar-dark500);
+  /* 투명 PNG 로고 뒤에 색을 깔지 않는다 — Dart `ClipOval` 도 이미지만 그린다. */
   object-fit: cover;
 }
 
@@ -933,9 +985,15 @@ body {
   min-height: 100dvh;
 }
 
+/* Dart ListView 패딩 좌우 20. */
 .write > :not(.wd-detail-header) {
-  margin-right: calc(16 * var(--scale));
-  margin-left: calc(16 * var(--scale));
+  margin-right: calc(20 * var(--scale));
+  margin-left: calc(20 * var(--scale));
+}
+
+.write > .write__tools {
+  margin-right: 0;
+  margin-left: 0;
 }
 
 /* 헤더는 공용 `DetailHeader` 를 쓰고, 우측 버튼만 여기서 꾸민다.
@@ -978,9 +1036,12 @@ body {
 }
 
 .write__title {
-  padding: calc(10 * var(--scale)) 0;
-  border-bottom: 1px solid var(--color-nar-line);
-  font-size: calc(17 * var(--scale));
+  box-sizing: border-box;
+  width: auto;
+  margin-top: calc(10 * var(--scale));
+  padding: calc(8 * var(--scale)) 0;
+  border-bottom: 1px solid var(--color-nar-line2);
+  font-size: calc(16 * var(--scale));
   font-weight: 700;
 }
 
@@ -1009,7 +1070,7 @@ body {
 
 .blocks {
   flex: 1 1 auto;
-  padding: calc(8 * var(--scale)) 0;
+  padding: calc(14 * var(--scale)) 0 calc(8 * var(--scale));
 }
 
 .blocks__row {
@@ -1020,6 +1081,8 @@ body {
 
 .blocks__text {
   flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   /* 높이는 `rows` 가 정한다 — 빈 화면은 4줄, 그 외는 1줄(Dart `minLines`).
    * 여기서 min-height 를 주면 짧은 문단 밑에 빈 줄이 남는다. */
@@ -1105,21 +1168,103 @@ body {
   font-size: calc(12 * var(--scale));
 }
 
+/* 하단 툴바 — 화면 폭 전체, 홈 인디케이터 위로 띄운다(Dart `_toolbar`). */
 .write__tools {
+  position: sticky;
+  bottom: 0;
   display: flex;
-  padding: calc(10 * var(--scale)) 0;
+  gap: calc(8 * var(--scale));
+  padding: calc(10 * var(--scale)) calc(16 * var(--scale))
+    calc(10 * var(--scale) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--color-nar-line);
+  background: var(--color-nar-dark800);
 }
 
 .write__tool {
-  padding: calc(8 * var(--scale)) calc(12 * var(--scale));
-  border: 1px solid var(--color-nar-line);
-  border-radius: calc(8 * var(--scale));
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: calc(5 * var(--scale));
+  height: calc(38 * var(--scale));
+  padding: 0 calc(12 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: calc(9 * var(--scale));
+  background: none;
+  color: var(--color-nar-text3);
+  font-family: inherit;
+  font-size: calc(12.5 * var(--scale));
+  font-weight: 600;
+}
+
+.write__tool--on {
+  border-color: var(--color-nar-chip-active);
+  background: var(--color-nar-chip-badge-bg);
+  color: var(--color-nar-violet3);
+}
+
+.write__tool:disabled {
+  color: var(--color-nar-dark300);
+}
+
+/* photo-edit.svg 를 마스크로 써 글자색을 따른다. */
+.write__tool-icon {
+  width: calc(18 * var(--scale));
+  height: calc(18 * var(--scale));
+  background: currentColor;
+  -webkit-mask: url('/icons/photo-edit.svg') center / contain no-repeat;
+  mask: url('/icons/photo-edit.svg') center / contain no-repeat;
+}
+
+/* 이용규칙 — Dart `PostWriteRules`. 빈 화면에서만 보인다. */
+.write-rules {
+  margin-top: calc(24 * var(--scale));
+  padding-bottom: calc(24 * var(--scale));
+}
+
+.write-rules__all {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(2 * var(--scale));
+  padding: calc(6 * var(--scale)) calc(10 * var(--scale));
+  border: 0;
+  border-radius: calc(14 * var(--scale));
   background: var(--color-nar-dark500);
   color: var(--color-nar-text3);
   font-family: inherit;
-  font-size: calc(13 * var(--scale));
+  font-size: calc(12 * var(--scale));
   font-weight: 600;
+}
+
+.write-rules__all svg {
+  width: calc(14 * var(--scale));
+  height: calc(14 * var(--scale));
+}
+
+.write-rules__summary {
+  margin-top: calc(12 * var(--scale));
+  color: var(--color-nar-text2);
+  font-size: calc(12 * var(--scale));
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.write-rules__full {
+  padding: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(24 * var(--scale));
+  color: var(--color-nar-text3);
+  font-size: calc(13 * var(--scale));
+  line-height: 1.6;
+}
+
+.write-rules__heading {
+  margin-top: calc(16 * var(--scale));
+  color: var(--color-nar-text);
+  font-size: calc(14 * var(--scale));
+  font-weight: 700;
+}
+
+.write-rules__line {
+  margin-top: calc(4 * var(--scale));
 }
 
 /* 파일 입력은 숨기고 버튼이 대신 연다 — 기본 입력은 모양을 맞출 수 없다. */
@@ -1133,10 +1278,15 @@ body {
   font-size: calc(12.5 * var(--scale));
 }
 
+/* 네이티브에 없는 문구라 화면에서는 숨기고 스크린리더에만 남긴다. */
 .write__draft-note {
-  padding-bottom: calc(20 * var(--scale));
-  color: var(--color-nar-text2);
-  font-size: calc(11.5 * var(--scale));
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ── 커뮤니티 검색 ─────────────────────────────────────────
@@ -1229,10 +1379,16 @@ body {
   height: calc(17 * var(--scale));
 }
 
-/* 안내·빈 결과·실패 문구. Dart 는 세로 가운데였지만 웹은 문서 흐름이라
- * 위에서부터 띄운다 — 웹뷰 높이가 콘텐츠에 따라 달라져 가운데 기준이 없다. */
+/* 안내·빈 결과·실패 문구. Dart 와 같이 검색 바 아래 남은 영역의 세로 가운데에 둔다 —
+ * 웹뷰 높이(100dvh)에서 상태바(~59)와 검색 바(~60)를 뺀 만큼을 최소 높이로 잡는다. */
 .search-message {
-  padding: calc(60 * var(--scale)) calc(40 * var(--scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(100dvh - 119 * var(--scale));
+  margin: 0;
+  padding: 0 calc(40 * var(--scale));
   color: var(--color-nar-text2);
   font-size: calc(13.5 * var(--scale));
   line-height: 1.5;
@@ -5576,3 +5732,53 @@ body {
 .hm-sk__listrow { padding: calc(11 * var(--scale)) calc(14 * var(--scale)); }
 .hm-sk__newsrow { display: flex; align-items: flex-start; padding: calc(11 * var(--scale)) calc(13 * var(--scale)); }
 .hm-sk__newsbody { flex: 1; min-width: 0; margin-left: calc(11 * var(--scale)); }
+
+/* ── NarTabBar(page 변형) ─────────────────────────────────
+ * Flutter `nar_tab_bar.dart` — 균등 폭 칸 안에서 라벨(좌우 6)을 가운데 두고, 활성 탭은 라벨 폭 + 12
+ * 의 2px 그라데이션 stroke 를 깐다. 컨테이너 좌우 27.5, 아래 보더 1px narLine2(전체 폭). */
+.nartabs {
+  display: flex;
+  box-sizing: border-box;
+  padding: 0 calc(27.5 * var(--scale));
+  border-bottom: 1px solid var(--color-nar-line2);
+}
+
+.nartab {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  height: calc(45 * var(--scale));
+  text-decoration: none;
+}
+
+.nartab__in {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.nartab__label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(6 * var(--scale));
+  color: var(--color-nar-text3);
+  font-size: calc(16 * var(--scale));
+  font-weight: 500;
+  line-height: calc(25 / 16);
+  white-space: nowrap;
+}
+
+.nartab__bar {
+  height: calc(2 * var(--scale));
+}
+
+.nartab--on .nartab__label {
+  color: var(--color-nar-text-tertiary);
+  font-weight: 700;
+}
+
+.nartab--on .nartab__bar {
+  background: var(--gradient-nar-bg);
+}

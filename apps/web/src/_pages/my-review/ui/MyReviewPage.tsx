@@ -72,20 +72,17 @@ export async function MyReviewPage() {
         <span className="review-count__value">{t('countValue', { count: totalElements })}</span>
       </div>
 
-      {ratings.length === 0 ? (
-        <p className="activity-empty">{t('empty')}</p>
-      ) : (
-        [...groups].map(([date, items]) => (
-          <section key={date}>
-            <h2 className="review-date">{date}</h2>
-            <ul className="review-list">
-              {items.map((item) => (
-                <ReviewCard key={item.ratingId} item={item} />
-              ))}
-            </ul>
-          </section>
-        ))
-      )}
+      {/* 네이티브는 평가가 없으면 아무것도 그리지 않는다(빈 안내 문구 없음). */}
+      {[...groups].map(([date, items]) => (
+        <section key={date}>
+          <h2 className="review-date">{date}</h2>
+          <ul className="review-list">
+            {items.map((item) => (
+              <ReviewCard key={item.ratingId} item={item} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </>
   );
 }

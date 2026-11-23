@@ -26,11 +26,14 @@ import {
   toBodyJson,
   type EditorBlock,
 } from '../lib/blocks';
+import { RULES_FULL, RULES_SUMMARY } from '../lib/rules';
+import { Sheet } from '@/shared/ui';
 import { createPostAction, signUploadAction } from '../api/actions';
 import { BlockEditor } from './BlockEditor';
 
 /** 한 글에 붙일 수 있는 사진 수. Dart 와 같은 상한이다. */
-const MAX_PHOTOS = 10;
+/** 네이티브 `PostWriteViewModel.maxPhotos` 와 같다. */
+const MAX_PHOTOS = 5;
 
 /** 자동 저장 간격. 타이핑마다 쓰면 localStorage 가 과하게 돈다. */
 const AUTOSAVE_MS = 2000;
@@ -248,13 +251,18 @@ export function WriteForm() {
         <p className="write__uploading">{t('photoUploading', { count: pendingCount })}</p>
       ) : null}
 
+      {/* 이용규칙 안내는 빈 화면에서만 — 쓰기 시작하면 걷는다(네이티브와 같다). */}
+      {!hasContent(blocks) ? <WriteRules /> : null}
+
       <div className="write__tools">
         <button
           type="button"
-          className="write__tool"
+          className={photoCount > 0 ? 'write__tool write__tool--on' : 'write__tool'}
+          disabled={photoCount + pendingCount >= MAX_PHOTOS}
           onClick={() => fileInput.current?.click()}
         >
-          {t('photoCount', { count: photoCount, max: MAX_PHOTOS })}
+          <span className="write__tool-icon" aria-hidden />
+          {photoCount === 0 ? t('attachPhoto') : t('photoCountShort', { count: photoCount, max: MAX_PHOTOS })}
         </button>
 
         {/* `accept` 에 HEIC 을 넣지 않는다 — iOS 가 자동으로 JPEG 로 바꿔
@@ -275,16 +283,48 @@ export function WriteForm() {
 
       {notice === null ? null : <p className="write__notice">{notice}</p>}
 
-      {/* 보존 기간을 알린다. 브라우저가 7일간 방문이 없는 사이트의 저장
-          데이터를 지우기 때문이고, 네이티브보다 짧은 것은 감수한 선택이다. */}
-      <p className="write__draft-note">
-        {t('draftKeep', { days: DRAFT_MAX_AGE_DAYS })}
-      </p>
+      {/* 임시저장 보존 기간(브라우저가 7일간 방문 없는 사이트의 저장 데이터를 지운다)은 네이티브
+          화면에 없는 문구라 보이지 않게 두고, 스크린리더에만 읽힌다. */}
+      <p className="write__draft-note">{t('draftKeep', { days: DRAFT_MAX_AGE_DAYS })}</p>
     </div>
   );
 }
 
 /** 드래프트 본문(블록 JSON) → 편집 블록. 깨졌으면 빈 본문으로 연다. */
+/** 이용규칙 요약 + 전체 보기 시트 — 네이티브 `PostWriteRules`. */
+function WriteRules() {
+  const t = useTranslations('communityWrite');
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="write-rules">
+      <button type="button" className="write-rules__all" onClick={() => setOpen(true)}>
+        {t('rulesSeeAll')}
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <p className="write-rules__summary">{RULES_SUMMARY}</p>
+
+      <Sheet open={open} onClose={() => setOpen(false)} label={t('rulesSeeAll')}>
+        <div className="write-rules__full">
+          {RULES_FULL.split('\n').map((line, i) =>
+            line.startsWith('## ') ? (
+              <h3 key={i} className="write-rules__heading">
+                {line.slice(3)}
+              </h3>
+            ) : line.trim() === '' ? null : (
+              <p key={i} className="write-rules__line">
+                {line}
+              </p>
+            ),
+          )}
+        </div>
+      </Sheet>
+    </div>
+  );
+}
+
 function parseDraftBody(body: string): EditorBlock[] {
   try {
     const parsed: unknown = JSON.parse(body);

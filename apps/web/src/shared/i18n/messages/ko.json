@@ -648,7 +648,9 @@
       "like": "추천",
       "likeCount": "추천 {count}",
       "commentCount": "댓글 {count}",
-      "scrap": "스크랩"
+      "scrap": "스크랩",
+      "boardAll": "전체 게시판",
+      "boardTeam": "{team} 게시판"
     },
     "poll": {
       "voteFailed": "투표하지 못했어요. 잠시 후 다시 시도해 주세요",
@@ -705,7 +707,10 @@
     "submitFailed": "등록하지 못했어요. 잠시 후 다시 시도해 주세요",
     "moveUp": "위로",
     "moveDown": "아래로",
-    "remove": "삭제"
+    "remove": "삭제",
+    "rulesSeeAll": "커뮤니티 이용규칙 전체 보기",
+    "attachPhoto": "사진",
+    "photoCountShort": "{count}/{max}"
   },
   "myActivity": {
     "title": "내 활동",
