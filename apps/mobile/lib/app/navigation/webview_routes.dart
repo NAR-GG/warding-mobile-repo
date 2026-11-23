@@ -160,6 +160,15 @@ const matchListSettingRoute = WebRoute(path: '/match-list-setting', stage: Bridg
 /// 브리지는 뒤로가기뿐인 Stage A 다.
 const cheerAdRoute = WebRoute(path: '/cheer-ad', stage: BridgeStage.a);
 
+/// 마이 구독 설정(팀·선수 알림 세부 설정). 쓰기는 웹의 서버 액션이 하고, 로그인이
+/// 필요하면 `requestNavigate('login')` 으로 네이티브가 로그인을 띄운다.
+/// 구독 관리(`/subscription-settings`)로는 웹끼리 이어지므로 Stage A 다.
+const mySubscriptionSettingRoute = WebRoute(path: '/my-subscription-setting', stage: BridgeStage.a);
+
+/// 구독 설정(팀·선수 구독 관리). 홈 빈 카드의 '선수 구독하기' 와 마이 구독 설정의
+/// '구독 관리' 가 연다.
+const subscriptionSettingsRoute = WebRoute(path: '/subscription-settings', stage: BridgeStage.a);
+
 /// 전환된 화면 전체. 배포 파이프라인의 브리지 계약 가드가 읽는 목록이다.
 const webviewRoutes = <WebRoute>[
   communityListRoute,
@@ -179,4 +188,6 @@ const webviewRoutes = <WebRoute>[
   cheerAdRoute,
   playerRatingRoute,
   notificationsRoute,
+  mySubscriptionSettingRoute,
+  subscriptionSettingsRoute,
 ];

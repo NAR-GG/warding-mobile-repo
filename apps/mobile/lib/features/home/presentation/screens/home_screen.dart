@@ -23,7 +23,6 @@ import 'package:warding/features/notice/presentation/screens/notice_detail_scree
 import 'package:warding/features/player_rating/presentation/screens/player_rating_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:warding/features/subscription/presentation/screens/subscription_screen.dart';
-import 'package:warding/features/subscription/presentation/screens/subscription_settings_screen.dart';
 
 import 'package:warding/features/home/presentation/widgets/home_community_section.dart';
 import 'package:warding/features/home/presentation/widgets/home_content_section.dart';
@@ -33,6 +32,8 @@ import 'package:warding/features/home/presentation/widgets/home_standings_sectio
 import 'package:warding/features/home/presentation/widgets/home_today_matches_section.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
 
 /// 홈 화면 — 구독 선수 솔랭 상태 · 오늘 경기 · 순위표 · 커뮤니티 · 콘텐츠 ·
 /// 평점 한줄평 6개 섹션 + 하단 네비 '홈' 탭에 해당한다.
@@ -222,11 +223,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// 구독 목록·솔랭 상태를 다시 불러온다 — 안 그러면 방금 구독한 선수가
   /// 반영되지 않고 빈 카드가 그대로 남는다.
   Future<void> _openSubscriptionSettings() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: AnalyticsPage.subscriptionSettings),
-        builder: (_) => const SubscriptionSettingsScreen(),
-      ),
+    await openWebRoute(
+      context,
+      route: subscriptionSettingsRoute,
+      analyticsPage: AnalyticsPage.subscriptionSettings,
     );
     await _viewModel.refreshSubscriptionsOnReturn();
   }

@@ -148,3 +148,19 @@ export type {
   NotificationPage,
   NotificationType,
 } from './notification';
+export {
+  hasMorePlayers,
+  sortPlayers,
+  toPlayerSubscription,
+  toPlayerSubscriptionPage,
+  toPlayerSubscriptions,
+  toTeamSubscription,
+  toTeamSubscriptions,
+} from './subscription';
+export type {
+  PlayerAlarmUpdate,
+  PlayerSubscription,
+  PlayerSubscriptionPage,
+  TeamAlarmUpdate,
+  TeamSubscription,
+} from './subscription';

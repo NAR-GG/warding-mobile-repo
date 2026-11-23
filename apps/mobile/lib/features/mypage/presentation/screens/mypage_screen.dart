@@ -17,7 +17,6 @@ import 'package:warding/features/mypage/presentation/viewmodels/mypage_viewmodel
 import 'package:warding/features/mypage/presentation/widgets/language_setting_sheet.dart';
 import 'package:warding/core/ui/settings_card_section.dart';
 import 'package:warding/features/mypage/presentation/widgets/quiet_hours_section.dart';
-import 'package:warding/features/my_subscription_setting/presentation/screens/my_subscription_setting_screen.dart';
 import 'package:warding/app/navigation/webview_open.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/features/schedule/data/schedule_widget_writer.dart';
@@ -232,18 +231,11 @@ class _MypageScreenState extends State<MypageScreen> {
                           MypageCardItem(
                             title: AppLocalizations.of(context)!.mySubscription,
                             leadingIcon: 'assets/icons/empty-stars.svg',
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  settings: const RouteSettings(
-                                    name: AnalyticsPage.mySubscriptionSetting,
-                                  ),
-                                  builder:
-                                      (_) =>
-                                          const MySubscriptionSettingScreen(),
-                                ),
-                              );
-                            },
+                            onTap: () => openWebRoute(
+                              context,
+                              route: mySubscriptionSettingRoute,
+                              analyticsPage: AnalyticsPage.mySubscriptionSetting,
+                            ),
                           ),
                           MypageCardItem(
                             title:
