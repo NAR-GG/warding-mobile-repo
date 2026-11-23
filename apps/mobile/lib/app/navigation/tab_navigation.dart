@@ -7,7 +7,6 @@ import 'package:warding/features/home/presentation/screens/home_screen.dart';
 import 'package:warding/features/match_list/presentation/screens/match_list_screen.dart';
 import 'package:warding/features/mypage/presentation/screens/mypage_screen.dart';
 import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
-import 'package:warding/features/subscription/presentation/screens/subscription_screen.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
@@ -47,8 +46,13 @@ void handleNavTabSelected(
       ),
       AnalyticsPage.community,
     ),
+    // 마이구독도 웹뷰다. 네이티브 `SubscriptionScreen` 은 되돌릴 길로 남겨 둔다 —
+    // 웹 배포가 막히면 여기만 되돌린다. 알림 권한 안내 배너는 웹에 없다.
     AppNavTab.subscription => (
-      const SubscriptionScreen(),
+      const WebViewTabScreen(
+        route: subscriptionFeedRoute,
+        tab: AppNavTab.subscription,
+      ),
       AnalyticsPage.subscription,
     ),
     AppNavTab.mypage => (const MypageScreen(), AnalyticsPage.mypage),
@@ -73,8 +77,13 @@ void replaceWithTabScreen(BuildContext context, AppNavTab tab) {
       ),
       AnalyticsPage.community,
     ),
+    // 마이구독도 웹뷰다. 네이티브 `SubscriptionScreen` 은 되돌릴 길로 남겨 둔다 —
+    // 웹 배포가 막히면 여기만 되돌린다. 알림 권한 안내 배너는 웹에 없다.
     AppNavTab.subscription => (
-      const SubscriptionScreen(),
+      const WebViewTabScreen(
+        route: subscriptionFeedRoute,
+        tab: AppNavTab.subscription,
+      ),
       AnalyticsPage.subscription,
     ),
     AppNavTab.mypage => (const MypageScreen(), AnalyticsPage.mypage),
