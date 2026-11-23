@@ -5,9 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MatchGame, ScheduleMatch } from 'warding-api';
 import { isLiveMatchStatus } from 'warding-api';
 
-import { requestNavigate } from '@/shared/bridge';
 import { cloudinaryScaled } from '@/shared/lib';
-import { useMatchAlarm } from '@/widgets/match-alarm';
 
 import { loadSetAction, pollSetAction, refreshMatchAction, type SetData } from '../api/actions';
 import { POLL_MS, isCompletedStatus, shortDate, sideTeams, stageOf, setLabel } from '../lib/derive';
@@ -27,7 +25,7 @@ const EMPTY: SetData = { pick: null, events: null, ratings: null };
  * 세트마다 받은 데이터를 캐시해 두고 되돌아올 때 다시 받지 않는다. 오래된 응답이
  * 늦게 도착해 다른 세트 화면을 덮지 않도록 요청마다 번호를 매긴다.
  */
-export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; loggedIn: boolean }) {
+export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boolean }) {
   const t = useTranslations('matchDetail');
   const [match, setMatch] = useState(initial.match);
   const [games, setGames] = useState(initial.games);
@@ -35,21 +33,16 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
   const [tab, setTab] = useState(initial.tab);
   const [cache, setCache] = useState<Record<number, SetData>>({ [initial.set]: initial.data });
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [refreshDone, setRefreshDone] = useState(false);
   const seq = useRef(0);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const game = games.find((g) => g.gameOrder === set);
   const data = cache[set] ?? EMPTY;
   const live = game?.status === 'LIVE';
   const locked = !loading && game !== undefined && game.status === 'SCHEDULED';
 
-  const showToast = useCallback((m: string) => {
-    setToast(m);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2500);
-  }, []);
-  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+  useEffect(() => () => { if (doneTimer.current) clearTimeout(doneTimer.current); }, []);
 
   const select = useCallback(
     async (next: number) => {
@@ -75,6 +68,10 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
       const d = await loadSetAction(g.gameId);
       setCache((c) => ({ ...c, [set]: d }));
     }
+    // 네이티브 새로고침 캡슐처럼 2초간 완료 문구를 보여 준다.
+    setRefreshDone(true);
+    if (doneTimer.current) clearTimeout(doneTimer.current);
+    doneTimer.current = setTimeout(() => setRefreshDone(false), 2000);
   }, [match.matchId, games, set]);
 
   // 5초 폴링 — LIVE 세트가 선택돼 있을 때만.
@@ -95,16 +92,6 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
     return () => clearInterval(timer);
   }, [live, game, set]);
 
-  const label = (t: { teamCode: string; teamName: string }) => (t.teamCode !== '' ? t.teamCode : t.teamName);
-  const alarm = useMatchAlarm({
-    matchId: match.matchId,
-    loggedIn,
-    homeName: label(match.teamA),
-    awayName: label(match.teamB),
-    onLogin: () => requestNavigate('login'),
-    onToast: showToast,
-  });
-
   const setText = {
     inProgress: (n: number) => t('setInProgress', { set: n }),
     winner: (n: number, code: string) => t('setWinner', { set: n, team: code }),
@@ -123,44 +110,61 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
   else if (isCompletedStatus(status)) action = { label: vod ? t('replay') : t('ended'), href: vod };
   else action = { label: t('preparing'), href: null };
 
+  const setName = (n: number) => t('setLabel', { order: n });
+  const setTextLabel = game !== undefined ? setLabel(match, game, set, setText) : null;
+  // 승자 점수는 빨강, 패자·동점은 회색(네이티브 `_ScoreColumn._colorFor`).
+  const blueCls = side.blue.score > side.red.score ? 'md-score__num--win' : '';
+  const redCls = side.red.score > side.blue.score ? 'md-score__num--win' : '';
+  const date = shortDate(match.date);
+
   return (
     <>
       <MatchDetailHeader
         bell={
-          <>
-          {games.length > 0 ? (
+          games.length > 0 ? (
             <label className="md-set">
               <span className="md-sr">{t('selectSet')}</span>
+              {/* 보이는 라벨은 '세트 N' 한 가지다(LIVE 표식은 목록 안에서만) — 선택 UI 는 투명한 select 가 맡는다. */}
+              <span className="md-set__label" aria-hidden="true">{setName(set)}</span>
+              <img className="md-set__chev" src="/icons/chevron-down.svg" alt="" aria-hidden="true" />
               <select value={set} onChange={(e) => void select(Number(e.target.value))}>
                 {games.map((g) => (
                   <option key={g.gameId} value={g.gameOrder}>
-                    SET {g.gameOrder}{g.status === 'LIVE' ? ' · LIVE' : ''}
+                    {setName(g.gameOrder)}{g.status === 'LIVE' ? ' · LIVE' : ''}
                   </option>
                 ))}
               </select>
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </label>
-          ) : null}
-          <button type="button" className={`md-bell${alarm.on ? ' md-bell--on' : ''}`} aria-label={t('alarm')} onClick={alarm.onTap}>
-            <svg viewBox="0 0 24 24" fill={alarm.on ? 'currentColor' : 'none'} aria-hidden="true">
-              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          </>
+          ) : undefined
         }
       />
 
       <section className="md-score">
         <div className="md-score__meta">
-          <span>{[match.leagueInfo, stage].filter(Boolean).join(' ')}{shortDate(match.date) ? ` · ${shortDate(match.date)}` : ''}</span>
-          {isLive ? <span className="md-live">LIVE</span> : match.scheduledTime ? <span>{match.scheduledTime}</span> : null}
+          <span className="md-score__league">{[match.leagueInfo, stage].filter(Boolean).join(' ')}</span>
+          {date ? <><i className="md-score__dot" aria-hidden="true" /><span className="md-score__date">{date}</span></> : null}
+          <span className="md-score__fill" />
+          {isLive ? (
+            <span className="md-badge md-badge--live"><i aria-hidden="true" />LIVE</span>
+          ) : match.scheduledTime ? (
+            <span className="md-badge">{match.scheduledTime}</span>
+          ) : null}
         </div>
         <div className="md-score__row">
           <Team side="BLUE" team={side.blue} />
-          <strong className="md-score__num">{side.blue.score} : {side.red.score}</strong>
+          <div className="md-score__mid">
+            <div className="md-score__nums">
+              <strong className={`md-score__num ${blueCls}`}>{side.blue.score}</strong>
+              <strong className="md-score__num md-score__colon">:</strong>
+              <strong className={`md-score__num ${redCls}`}>{side.red.score}</strong>
+            </div>
+            {setTextLabel ? <p className="md-score__set">{setTextLabel}</p> : null}
+          </div>
           <Team side="RED" team={side.red} />
         </div>
-        {game !== undefined && setLabel(match, game, set, setText) ? <p className="md-score__set">{setLabel(match, game, set, setText)}</p> : null}
+      </section>
+
+      <div className="md-actionrow">
         {action.href ? (
           <a className="md-action" href={action.href} target="_blank" rel="noreferrer noopener">{action.label}</a>
         ) : links.length > 1 && isLive ? (
@@ -172,33 +176,40 @@ export function MatchDetailStage({ initial, loggedIn }: { initial: Initial; logg
         ) : (
           <span className="md-action md-action--off">{action.label}</span>
         )}
-      </section>
+      </div>
 
       <div className="md-tabs" role="tablist">
         {TAB_KEYS.map((k, i) => (
           <button key={k} type="button" role="tab" aria-selected={tab === i} className={`md-tab${tab === i ? ' md-tab--on' : ''}`} onClick={() => setTab(i)}>
-            {t(k)}
+            <span className="md-tab__in">
+              <span className="md-tab__text">{t(k)}</span>
+              <span className="md-tab__bar" />
+            </span>
           </button>
         ))}
-        <button type="button" className="md-refresh" onClick={() => void refresh()}>{t('refresh')}</button>
       </div>
 
       {tab === 0 ? <PickPanel data={data.pick} locked={locked} loading={loading} match={match} side={side} /> : null}
       {tab === 1 ? <EventsPanel data={data.events} locked={locked} loading={loading} /> : null}
       {tab === 2 ? <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} locked={locked} loading={loading} /> : null}
 
-      {alarm.sheet}
-      {toast !== null ? <p className="md-toast" role="status">{toast}</p> : null}
+      <button type="button" className="md-refresh" onClick={() => void refresh()}>
+        <span>{refreshDone ? t('refreshDone') : t('refresh')}</span>
+        <img src="/icons/reload.svg" alt="" aria-hidden="true" />
+      </button>
     </>
   );
 }
 
-function Team({ side, team }: { side: string; team: ScheduleMatch['teamA'] }) {
+function Team({ side, team }: { side: 'BLUE' | 'RED'; team: ScheduleMatch['teamA'] }) {
+  const blue = side === 'BLUE';
   return (
     <span className="md-team">
-      <span className="md-team__side">{side}</span>
-      {team.teamImageUrl ? <img className="md-team__logo" src={cloudinaryScaled(team.teamImageUrl, 56)} alt="" /> : <span className="md-team__logo" />}
-      <span className="md-team__name">{team.teamCode || team.teamName}</span>
+      <span className={`md-team__side ${blue ? 'md-team__side--blue' : 'md-team__side--red'}`}>{side}</span>
+      <span className="md-team__box">
+        {team.teamImageUrl ? <img className="md-team__logo" src={cloudinaryScaled(team.teamImageUrl, 120)} alt="" /> : null}
+      </span>
+      <span className="md-team__name">{team.teamName || team.teamCode}</span>
     </span>
   );
 }

@@ -10,5 +10,5 @@ import { goBack } from '@/shared/bridge';
 export function MatchDetailHeader({ bell }: { bell?: ReactNode }) {
   const t = useTranslations('matchDetail');
   const c = useTranslations('common');
-  return <DetailHeader title={t('title')} align="start" onBack={goBack} trailing={bell} backLabel={c('back')} />;
+  return <DetailHeader title={t('title')} onBack={goBack} trailing={bell} backLabel={c('back')} />;
 }
