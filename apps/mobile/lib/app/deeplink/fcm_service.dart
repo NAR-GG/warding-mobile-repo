@@ -357,7 +357,9 @@ class FcmService {
         );
 
     if (type == FcmNotificationType.playerSoloRankStarted) {
-      navigatorKey.currentState?.push(
+      // 탭 화면이라 스택을 비우고 연다 — push 하면 스택 아래의 같은 탭 화면과 한 웹뷰를
+      // 동시에 그리게 된다.
+      navigatorKey.currentState?.pushAndRemoveUntil(
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: AnalyticsPage.subscription),
           builder: (_) => const WebViewTabScreen(
@@ -366,6 +368,7 @@ class FcmService {
             reloadOnEnter: true,
           ),
         ),
+        (route) => false,
       );
       return;
     }

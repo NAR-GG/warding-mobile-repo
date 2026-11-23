@@ -9,6 +9,7 @@ import 'package:warding/app/bridge/bridge_protocol.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
+import 'package:warding/core/config/app_language.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/webview/external_link.dart';
@@ -171,6 +172,7 @@ class WebViewWarmup {
 
     // 쿠키를 먼저 심는다 — 토큰 없이 로드되면 SSR 이 비로그인 화면을 그린다.
     final token = await AuthService.instance.jwt;
+    _loadedKey = await _authKey();
     await WebViewAuth().apply(webHost: ApiConfig.webViewHost, token: token);
 
     await controller.loadRequest(Uri.parse(route.url()));
@@ -180,11 +182,34 @@ class WebViewWarmup {
   /// 있어 웹이 재진입을 알 수 없는 화면(마이구독 피드·일정의 라이브 점수)만 켠다.
   Future<void> enter({bool reload = false}) async {
     final c = _controller;
-    if (c == null || !reload || !_loaded) return;
+    if (c == null) return;
+
+    // 로그인·로그아웃·계정 전환·언어 변경 뒤에 이 웹뷰가 **낡은 쿠키로 만들어진 문서**를 들고
+    // 있을 수 있다(워밍업은 로그인 전에 끝났을 수 있고, 다른 탭에서 바꾼 언어는 이 문서에
+    // 닿지 않는다). 인증·언어 키가 로드 때와 다르면 쿠키를 다시 심고 처음부터 받는다.
+    final key = await _authKey();
+    if (_loadedKey != null && key != _loadedKey) {
+      _loadedKey = key;
+      _loaded = false;
+      _failed = false;
+      _notify();
+      final token = await AuthService.instance.jwt;
+      await WebViewAuth().apply(webHost: ApiConfig.webViewHost, token: token);
+      await c.loadRequest(Uri.parse(route.url()));
+      return;
+    }
+
+    if (!reload || !_loaded) return;
     _loaded = false;
     _notify();
     await c.reload();
   }
+
+  /// 로드 시점의 인증·언어. [enter] 가 이것과 지금 값을 비교한다.
+  String? _loadedKey;
+
+  Future<String> _authKey() async =>
+      '${await AuthService.instance.jwt ?? ''}|${AppLanguage.instance.current.name}';
 
   /// 환경(능력 목록·로그인 여부)을 웹에 알린다.
   ///
