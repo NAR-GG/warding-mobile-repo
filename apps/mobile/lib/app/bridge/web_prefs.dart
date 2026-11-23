@@ -12,6 +12,9 @@
 /// **키를 추가하면 웹 쪽 호출부(`usePref`)와 이름을 맞춘다.** 코드 생성이 없다.
 library;
 
+import 'package:warding/app/bridge/webview_auth.dart';
+import 'package:warding/core/config/api_config.dart';
+import 'package:warding/core/config/app_language.dart';
 import 'package:warding/core/config/secure_storage.dart';
 import 'package:warding/features/calendar_setting/data/calendar_week_start_preference_repository.dart';
 import 'package:warding/features/calendar_setting/domain/calendar_week_start.dart';
@@ -51,6 +54,18 @@ final Map<String, WebPref> kWebPrefs = {
         throw ArgumentError('spoilerPrevention: $value');
       }
       await SpoilerPreferenceRepository.instance.save(value == 'true');
+    },
+  ),
+  // 'ko' | 'en' — 앱 언어. 원본은 `AppLanguage` 하나다(웹은 쿠키로 읽기만 한다).
+  // 저장 뒤 **쿠키까지 심고 나서** 돌아가야 웹의 `router.refresh()` 가 새 언어를 받는다.
+  // `setLanguage` 가 notifyListeners 로 `MaterialApp` 로케일(하단 네비 등)도 바꾼다.
+  'appLanguage': WebPref(
+    read: () async => AppLanguage.instance.current.name,
+    write: (value) async {
+      final v = AppLang.values.where((e) => e.name == value);
+      if (v.isEmpty) throw ArgumentError('appLanguage: $value');
+      await AppLanguage.instance.setLanguage(v.first);
+      await WebViewAuth().applyLanguage(webHost: ApiConfig.webViewHost);
     },
   ),
   // 'true' | 'false' — 응원팀 자동설정 안내 배너를 **눌러 봤는지**.

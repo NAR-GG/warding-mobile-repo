@@ -1,3 +1,8 @@
+import createNextIntlPlugin from 'next-intl/plugin';
+
+// 로케일은 쿠키(`warding_lang`)에서 읽는다 — URL 접두어 없는 구성이다.
+const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // 웹뷰에서 쓰는 페이지라 이미지 최적화 라우트를 거치지 않는다 — 서버 왕복이
@@ -10,4 +15,4 @@ const nextConfig = {
   // Next 가 직접 컴파일하게 두는 편이 단계가 하나 적다.
   transpilePackages: ['warding-ui', 'warding-api'],
 };
-export default nextConfig;
+export default withNextIntl(nextConfig);

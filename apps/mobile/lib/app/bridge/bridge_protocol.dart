@@ -28,6 +28,11 @@ const String kBridgeEventPrefix = 'warding:';
 /// 요청부터 서버가 토큰을 들고** API 를 부를 수 있다.
 const String kAuthCookieName = 'warding_jwt';
 
+/// 네이티브가 웹에 앱 언어(`ko`|`en`)를 넘기는 쿠키 이름. 웹 `shared/i18n/locale.ts`
+/// 의 `LANG_COOKIE` 와 짝이다(코드 생성이 없다). 원본은 `AppLanguage` 하나고,
+/// 웹은 이 쿠키를 읽기만 한다.
+const String kLangCookieName = 'warding_lang';
+
 /// Stage A 메시지 종류. 웹이 보내는 쪽이다.
 enum BridgeNotify {
   height,

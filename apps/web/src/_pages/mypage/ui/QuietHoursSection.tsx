@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { QuietHours } from 'warding-api';
 import { isSameTime } from 'warding-api';
@@ -17,6 +18,7 @@ import { saveQuietHoursAction } from '../api/actions';
  * 잠자기가 켜졌다고 착각한다. 저장 중에는 토글·시각을 막아 요청이 겹치지 않게 한다.
  */
 export function QuietHoursSection({ initial }: { initial: QuietHours | null }) {
+  const t = useTranslations('mypage');
   const [settings, setSettings] = useState<QuietHours | null>(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +28,7 @@ export function QuietHoursSection({ initial }: { initial: QuietHours | null }) {
   async function save(next: QuietHours) {
     if (saving) return;
     if (next.enabled && isSameTime(next)) {
-      setError('시작과 종료가 같으면 안 됩니다. 다른 시간을 골라주세요.');
+      setError(t('quietSameTime'));
       return;
     }
     const previous = settings;
@@ -41,35 +43,35 @@ export function QuietHoursSection({ initial }: { initial: QuietHours | null }) {
     }
     setSettings(previous);
     if (r.kind === 'unauthorized') requestNavigate('login');
-    else setError('설정을 저장하지 못했어요. 잠시 후 다시 시도해주세요.');
+    else setError(t('quietSaveFailed'));
   }
 
   return (
     <section className="mpg-section">
-      <h2 className="mpg-label">일반 설정</h2>
+      <h2 className="mpg-label">{t('generalSetting')}</h2>
       <div className="mpg-card">
         <div className="mpg-toggle">
           <div className="mpg-toggle__head">
-            <span className="mpg-title">방해 금지 모드</span>
+            <span className="mpg-title">{t('quietTitle')}</span>
             <Switch
               checked={settings.enabled}
-              label="방해 금지 모드"
+              label={t('quietTitle')}
               onChange={(v) => {
                 if (!saving) void save({ ...settings, enabled: v });
               }}
             />
           </div>
-          <p className="mpg-desc">설정된 시간 동안 푸시 알림 없이 앱 내 알림함에만 쌓입니다</p>
+          <p className="mpg-desc">{t('quietDesc')}</p>
           {settings.enabled ? (
             <div className="mpg-time-rows">
               <TimeRow
-                label="시작"
+                label={t('quietStart')}
                 value={settings.start}
                 disabled={saving}
                 onPick={(t) => void save({ ...settings, start: t })}
               />
               <TimeRow
-                label="종료"
+                label={t('quietEnd')}
                 value={settings.end}
                 disabled={saving}
                 onPick={(t) => void save({ ...settings, end: t })}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { onBroadcast } from '@/shared/bridge';
@@ -12,6 +13,7 @@ import { onBroadcast } from '@/shared/bridge';
  * '최신 버전입니다.' 는 네이티브도 판정 없이 고정 문구로 보인다(같은 동작).
  */
 export function AppInfo() {
+  const t = useTranslations('mypage');
   const [version, setVersion] = useState('');
 
   useEffect(
@@ -25,10 +27,10 @@ export function AppInfo() {
 
   return (
     <div className="mpg-appinfo">
-      <span className="mpg-appinfo__title">앱정보</span>
+      <span className="mpg-appinfo__title">{t('appInfo')}</span>
       <span className="mpg-appinfo__ver">
-        <span>최신 버전입니다.</span>
-        <span>{version === '' ? '' : `(현재 버전 ${version})`}</span>
+        <span>{t('latestVersion')}</span>
+        <span>{version === '' ? '' : t('currentVersion', { version })}</span>
       </span>
     </div>
   );

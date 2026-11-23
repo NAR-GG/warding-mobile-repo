@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 
 import { pushWebDepth, usePref } from '@/shared/bridge';
@@ -15,6 +16,7 @@ import { pushWebDepth, usePref } from '@/shared/bridge';
  */
 export function TeamBanner() {
   const { value, save } = usePref('mypageTeamBannerTapped');
+  const t = useTranslations('mypage');
   const router = useRouter();
 
   if (value !== 'false') return null;
@@ -28,7 +30,7 @@ export function TeamBanner() {
   return (
     <button type="button" className="mpg-banner" onClick={() => void open()}>
       <span aria-hidden="true">♡</span>
-      <span>설문 기반으로 응원하는 팀이 자동으로 설정됐어요!</span>
+      <span>{t('teamBanner')}</span>
     </button>
   );
 }

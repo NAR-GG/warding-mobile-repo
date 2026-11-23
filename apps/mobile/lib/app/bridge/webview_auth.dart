@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_protocol.dart';
+import 'package:warding/core/config/app_language.dart';
 
 /// 웹뷰에 인증 토큰을 쿠키로 심는다.
 ///
@@ -36,6 +37,9 @@ class WebViewAuth {
   /// 저절로 다시 심는다 — 따로 무효화를 부를 필요가 없다.
   static String? _lastApplied;
 
+  /// 마지막으로 심은 언어 쿠키 키(`host|lang`). [_lastApplied] 와 같은 이유로 둔다.
+  static String? _lastLang;
+
   /// 토큰을 심는다. `token` 이 null 이면 비로그인 상태로 둔다.
   ///
   /// [webHost] 는 웹이 떠 있는 오리진(`https://nar.kr` 등)이고, 쿠키 도메인은
@@ -51,6 +55,9 @@ class WebViewAuth {
     // 삭제(clearCookies)뿐이라, 다른 쿠키까지 날리지 않으려면 이 편이 낫다.
     final value = token ?? '';
 
+    // 언어 쿠키도 같이 심는다 — 첫 요청부터 서버가 앱 언어로 그리게 한다.
+    await applyLanguage(webHost: webHost);
+
     // 같은 값이면 건너뛴다 — 심는 데 314ms 가 든다(위 주석).
     final key = '$host|$value';
     if (_lastApplied == key) return;
@@ -65,11 +72,30 @@ class WebViewAuth {
     _lastApplied = key;
   }
 
+  /// 앱 언어를 쿠키로 심는다. 같은 값이면 건너뛴다.
+  ///
+  /// 웹이 `setPref('appLanguage')` 로 언어를 바꾸면 저장 직후 이걸 불러, 응답이
+  /// 웹에 돌아가기 **전에** 쿠키가 바뀌어 있게 한다(웹이 곧바로 서버 렌더를 다시 받는다).
+  Future<void> applyLanguage({required String webHost}) async {
+    final host = Uri.tryParse(webHost)?.host;
+    if (host == null || host.isEmpty) return;
+
+    final lang = AppLanguage.instance.current.name;
+    final key = '$host|$lang';
+    if (_lastLang == key) return;
+
+    await _cookies.setCookie(
+      WebViewCookie(name: kLangCookieName, value: lang, domain: host),
+    );
+    _lastLang = key;
+  }
+
   /// 로그아웃 등으로 모든 쿠키를 지운다.
   Future<void> clear() async {
     // 캐시를 먼저 비운다 — 안 그러면 다음 `apply` 가 "이미 심었다" 로 보고
     // 건너뛰어, 지워진 쿠키가 되살아나지 않는다.
     _lastApplied = null;
+    _lastLang = null;
     await _cookies.clearCookies();
   }
 }

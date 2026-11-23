@@ -1,9 +1,12 @@
+import { useTranslations } from 'next-intl';
+
 /** 마이페이지를 받는 동안 보이는 화면. */
 export function MypageSkeleton() {
+  const t = useTranslations('mypage');
   return (
     <div className="mpg-root" aria-hidden="true">
       <header className="mpg-header">
-        <h1>마이 페이지</h1>
+        <h1>{t('title')}</h1>
       </header>
       <section className="mpg-profile">
         <span className="mpg-avatar mpg-avatar--empty" />

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { requestNavigate } from '@/shared/bridge';
 
 /**
@@ -8,10 +10,11 @@ import { requestNavigate } from '@/shared/bridge';
  * `WebViewScreen` 이 쿠키를 다시 심고 웹을 새로 받으므로 여기서 할 일은 없다.
  */
 export function GuestLock() {
+  const t = useTranslations('mypage');
   return (
     <div className="mpg-lock">
       <button type="button" className="mpg-lock__btn" onClick={() => requestNavigate('login')}>
-        로그인 후 사용 가능
+        {t('loginRequired')}
       </button>
     </div>
   );

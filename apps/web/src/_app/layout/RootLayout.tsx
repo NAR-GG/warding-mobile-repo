@@ -1,5 +1,8 @@
 import '../styles/globals.css';
 
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale } from 'next-intl/server';
+
 import { BridgeProvider } from './BridgeProvider';
 
 /**
@@ -7,12 +10,18 @@ import { BridgeProvider } from './BridgeProvider';
  *
  * 전역 CSS import 가 여기 있는 이유: 토큰 → 컴포넌트 스타일 → 리셋 순서가
  * 한 파일(`globals.css`)에 고정돼 있고, 그 파일이 `_app` 레이어에 속한다.
+ *
+ * 언어는 쿠키 `warding_lang` 에서 읽는다(`shared/i18n/request.ts`). 번역된
+ * 화면의 클라이언트 컴포넌트가 `useTranslations` 를 쓰도록 공급자를 둔다.
  */
-export function RootLayout({ children }: { children: React.ReactNode }) {
+export async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="ko">
+    <html lang={locale}>
       <body>
-        <BridgeProvider>{children}</BridgeProvider>
+        <NextIntlClientProvider>
+          <BridgeProvider>{children}</BridgeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

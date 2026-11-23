@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import {
   API_HOST,
@@ -13,6 +15,7 @@ import { WebLink } from '@/shared/ui';
 
 import { AppInfo } from './AppInfo';
 import { GuestLock } from './GuestLock';
+import { LanguageButton } from './LanguageButton';
 import { NativeRow } from './NativeRow';
 import { QuietHoursSection } from './QuietHoursSection';
 import { TeamBanner } from './TeamBanner';
@@ -33,6 +36,7 @@ const WEB = 'https://nar.kr';
  * 셸이 네이티브에서 얹는다(`WebViewTabScreen`).
  */
 export async function MypagePage() {
+  const t = await getTranslations('mypage');
   const token = await readAuthToken();
   const guest = token === null;
   const opts = { token: token ?? undefined, cache: 'no-store' as const };
@@ -58,7 +62,8 @@ export async function MypagePage() {
   return (
     <div className="mpg-root">
       <header className="mpg-header">
-        <h1>마이 페이지</h1>
+        <h1>{t('title')}</h1>
+        <LanguageButton />
       </header>
 
       <div className={guest ? 'mpg-body mpg-body--guest' : 'mpg-body'} aria-hidden={guest || undefined}>
@@ -72,7 +77,7 @@ export async function MypagePage() {
           <div className="mpg-profile__text">
             <div className="mpg-profile__name">
               <span className="mpg-profile__nick">
-                {me === null || me.nickname === '' ? '닉네임' : me.nickname}
+                {me === null || me.nickname === '' ? t('nicknameFallback') : me.nickname}
               </span>
               {teamLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -84,39 +89,39 @@ export async function MypagePage() {
             <span className="mpg-profile__email">{me?.email ?? ''}</span>
           </div>
           <WebLink href="/profile-edit" className="mpg-profile__edit">
-            프로필 수정
+            {t('profileEdit')}
           </WebLink>
         </section>
 
         {guest ? null : <TeamBanner />}
 
-        <Section label="내 활동">
-          <LinkRow href="/my-review" title="내 리뷰/평점" count={reviewCount} />
-          <LinkRow href="/my-activity/posts" title="내가 쓴 글" />
-          <LinkRow href="/my-activity/comments" title="내가 쓴 댓글" />
-          <LinkRow href="/my-activity/scraps" title="스크랩" />
+        <Section label={t('myActivity')}>
+          <LinkRow href="/my-review" title={t('reviews')} count={reviewCount} />
+          <LinkRow href="/my-activity/posts" title={t('posts')} />
+          <LinkRow href="/my-activity/comments" title={t('comments')} />
+          <LinkRow href="/my-activity/scraps" title={t('scraps')} />
         </Section>
 
-        <Section label="화면 설정">
-          <LinkRow href="/my-subscription-setting" title="마이 구독" />
-          <LinkRow href="/match-list-setting" title="경기 리스트" />
-          <LinkRow href="/calendar-setting" title="캘린더" />
+        <Section label={t('screenSetting')}>
+          <LinkRow href="/my-subscription-setting" title={t('mySubscription')} />
+          <LinkRow href="/match-list-setting" title={t('matchList')} />
+          <LinkRow href="/calendar-setting" title={t('calendar')} />
         </Section>
 
         <QuietHoursSection initial={quiet?.ok ? quiet.value : null} />
 
-        <Section label="고객 지원">
-          <LinkRow href="/notice" title="공지사항" />
-          <NativeRow route="guide" title="와딩 사용가이드" />
-          <ExternalRow href={SERVICE_FORM} title="고객센터/문의" />
-          <LinkRow href="/ad-guide" title="광고 안내" />
-          <LinkRow href="/account-setting" title="계정" />
-          <ExternalRow href={`${WEB}/terms`} title="이용약관" />
-          <ExternalRow href={`${WEB}/privacy`} title="개인정보처리방침" />
+        <Section label={t('customerSupport')}>
+          <LinkRow href="/notice" title={t('notice')} />
+          <NativeRow route="guide" title={t('guide')} />
+          <ExternalRow href={SERVICE_FORM} title={t('customerService')} />
+          <LinkRow href="/ad-guide" title={t('adGuide')} />
+          <LinkRow href="/account-setting" title={t('account')} />
+          <ExternalRow href={`${WEB}/terms`} title={t('terms')} />
+          <ExternalRow href={`${WEB}/privacy`} title={t('privacy')} />
           <ExternalRow
             href={`${WEB}/`}
-            title="나르지지 웹사이트"
-            description="선수 스탯부터 상세 경기 데이터까지, 한눈에 분석해 보세요"
+            title={t('narWebsite')}
+            description={t('narWebsiteDesc')}
           />
         </Section>
 
@@ -138,13 +143,14 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function RowBody({ title, count, description }: { title: string; count?: number | null; description?: string }) {
+  const t = useTranslations('mypage');
   return (
     <>
       <span className="mpg-row__main">
         <span className="mpg-row__title">{title}</span>
         {description ? <span className="mpg-row__desc">{description}</span> : null}
       </span>
-      {count != null ? <span className="mpg-row__count">{count}건</span> : null}
+      {count != null ? <span className="mpg-row__count">{t('countUnit', { count })}</span> : null}
       <span className="mpg-chevron" aria-hidden="true">
         ›
       </span>

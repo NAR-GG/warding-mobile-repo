@@ -4916,7 +4916,7 @@ body {
 
 /* ── 마이페이지(mpg-) ───────────────────────────────────── */
 .mpg-root { position: relative; padding-bottom: calc(166 * var(--scale)); }
-.mpg-header { padding: calc(17 * var(--scale)) calc(20 * var(--scale)) 0; }
+.mpg-header { display: flex; align-items: center; justify-content: space-between; padding: calc(17 * var(--scale)) calc(20 * var(--scale)) 0; }
 .mpg-header h1 { margin: 0; color: var(--color-nar-text); font-size: calc(22 * var(--scale)); font-weight: 700; line-height: 1.4; }
 .mpg-body--guest { filter: blur(6px); pointer-events: none; user-select: none; }
 .mpg-lock { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -5186,3 +5186,10 @@ body {
 .hm-skel--hero { height: calc(196 * var(--scale)); }
 .hm-skel--box { height: calc(120 * var(--scale)); }
 @keyframes hm-pulse { 50% { opacity: 0.5; } }
+
+/* 마이페이지 언어 설정 — 지구본 버튼과 시트(Dart language_setting_sheet.dart 와 같은 치수) */
+.mpg-globe { display: flex; align-items: center; justify-content: center; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); padding: 0; border: 0; background: none; color: var(--color-nar-text); }
+.mpg-globe svg { width: 100%; height: 100%; }
+.mpg-lang__title { margin: 0 0 calc(16 * var(--scale)); color: var(--color-nar-text); font-size: calc(18 * var(--scale)); font-weight: 700; line-height: 1.4; }
+.mpg-lang__opt { display: flex; align-items: center; width: 100%; height: calc(48 * var(--scale)); padding: 0 calc(16 * var(--scale)); border: 0; border-radius: 10px; background: transparent; color: var(--color-nar-text-tertiary); font-size: calc(15 * var(--scale)); font-weight: 400; line-height: 1.55; text-align: left; }
+.mpg-lang__opt--on { background: var(--color-nar-bg-tertiary); color: var(--color-nar-text); font-weight: 600; }
