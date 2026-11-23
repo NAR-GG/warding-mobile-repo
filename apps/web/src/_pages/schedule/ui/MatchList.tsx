@@ -111,9 +111,12 @@ export function MatchList({
   useLayoutEffect(() => {
     const el = box.current;
     if (el === null) return;
-    const i = anchorIndex(groups, anchor, filter.sort);
+    const i = anchorIndex(groups, anchor, filter.sort, anchor === today);
     const target = el.querySelector<HTMLElement>(`[data-group="${i}"]`);
-    if (target !== null) el.scrollTop = target.offsetTop - el.offsetTop;
+    if (target !== null) {
+      // offsetTop 은 offsetParent 기준이라 박스가 위치 지정 요소가 아니면 어긋난다 — 화면 좌표 차로 잰다.
+      el.scrollTop += target.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    }
     lastTop.current = el.scrollTop;
     setReady(true);
     // 마운트 때 한 번만 — 이후 그룹이 늘어도 다시 끌고 가지 않는다.

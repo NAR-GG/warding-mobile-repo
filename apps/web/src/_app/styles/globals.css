@@ -1417,7 +1417,12 @@ body {
 /* 하단 고정 버튼이 있는 화면은 마지막 줄이 가려지지 않게 비워 둔다.
    Dart `BottomActionBar.scrollInset`(막 40 + 버튼 50 + 아래 24)과 같다. */
 .notice--landing {
+  /* Dart `_buildScroll`: 위 8 · 좌우 20 · 제목 아래 20(상세는 16). */
+  padding-top: calc(8 * var(--scale));
   padding-bottom: calc(114 * var(--scale));
+}
+.notice--landing .notice__body {
+  margin-top: calc(20 * var(--scale));
 }
 
 .notice__date {
@@ -2441,7 +2446,12 @@ body {
 
 /* 빈 상태는 화면 가운데다 — Dart 의 `Center`. */
 .noti-empty {
-  padding: calc(240 * var(--scale)) calc(20 * var(--scale));
+  /* 헤더(46) 아래 남은 높이 전체의 한가운데 — Dart `Expanded(child: Center)`. */
+  min-height: calc(100dvh - 46 * var(--scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(20 * var(--scale));
   color: var(--color-nar-text2);
   font-size: calc(13 * var(--scale));
   text-align: center;
@@ -2794,8 +2804,12 @@ body {
   width: calc(33 * var(--scale));
   height: calc(33 * var(--scale));
   border-radius: 50%;
-  background: var(--color-nar-dark200);
   object-fit: cover;
+}
+
+/* 회색 원은 URL 이 없을 때의 placeholder 뿐이다(Dart `_TeamLogo`) — 로고 뒤에는 깔지 않는다. */
+span.pe-team__logo {
+  background: var(--color-nar-dark200);
 }
 
 .pe-team__name {
@@ -3007,6 +3021,9 @@ body {
 }
 
 .cheer-ad__thumb {
+  box-sizing: border-box;
+  /* 이미지의 고유 크기가 칸을 밀어 키우지 않게 — Dart 는 height 를 width*1.25 로 고정한다. */
+  overflow: hidden;
   aspect-ratio: 1 / 1.25;
   padding: calc(10 * var(--scale));
   border-radius: calc(12 * var(--scale));
@@ -3014,6 +3031,7 @@ body {
 }
 
 .cheer-ad__img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -5069,8 +5087,12 @@ body {
   width: calc(33 * var(--scale));
   height: calc(33 * var(--scale));
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
   object-fit: contain;
+}
+
+/* Dart `_TeamLogo`: URL 이 없을 때만 narDark200 회색 원. */
+span.ss-logo {
+  background: var(--color-nar-dark200);
 }
 
 .ss-item {

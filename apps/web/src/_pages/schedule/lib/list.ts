@@ -95,12 +95,26 @@ export function orient(groups: readonly DayGroup[], sort: ScheduleFilter['sort']
   return [...groups].reverse().map((g) => ({ date: g.date, matches: [...g.matches].reverse() }));
 }
 
-/** 처음 보여 줄 날짜 그룹의 인덱스(화면 방향 기준). 앵커 날짜 이상(최근순이면 이하)인 첫 그룹. */
+/**
+ * 처음 보여 줄 날짜 그룹의 인덱스(화면 방향 기준).
+ *
+ * 앵커가 **오늘**이면 네이티브 `_findTargetDate` 와 같이 '오늘 이하 중 가장 가까운 날'이다
+ * (오늘 경기가 없으면 직전 경기일 — 월초가 아니다). 전부 미래면 가장 이른 그룹.
+ * 다른 앵커(다른 달 1일·캘린더에서 고른 날)는 앵커 이상(최근순이면 이하)인 첫 그룹이다.
+ */
 export function anchorIndex(
   oriented: readonly DayGroup[],
   anchor: string,
   sort: ScheduleFilter['sort'],
+  isToday = false,
 ): number {
+  if (isToday && sort === 1) {
+    let last = -1;
+    oriented.forEach((g, i) => {
+      if (g.date !== null && g.date <= anchor) last = i;
+    });
+    if (last >= 0) return last;
+  }
   const i = oriented.findIndex((g) => g.date !== null && (sort === 0 ? g.date <= anchor : g.date >= anchor));
   return i < 0 ? 0 : i;
 }
