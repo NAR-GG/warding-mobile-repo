@@ -3,12 +3,14 @@
  * `rating_mapping.dart`·`player_detail.dart`(`tierCrest`) 의 복제다.
  *
  * Dart 와 코드를 공유하지 않으므로 **한쪽을 고치면 반드시 다른 쪽도 본다.**
- * 라벨은 `app_ko.arb` 의 한국어 값과 같다(웹엔 번역 리소스가 아직 없다).
+ * 라벨은 `t`(`player` 네임스페이스 번역 함수)로 받는다 — 값은 `app_ko.arb`·`app_en.arb` 를 따른다.
  *
  * **시각은 전부 KST 로 그린다.** Dart 는 `toLocal()` 로 기기 시간대를 쓰지만
  * 이쪽은 서버 컴포넌트라 "로컬" 이 서버의 시간대(Vercel 은 UTC)다 — 그대로 쓰면
  * 경기 시각이 9시간 어긋난다. 앱 사용자가 한국에 몰려 있어 KST 로 고정한다.
  */
+
+import type { Locale, Tx } from '@/shared/i18n';
 
 export const oneDecimal = (v: number): string => v.toFixed(1);
 
@@ -17,8 +19,8 @@ export const formatCount = (n: number): string =>
   new Intl.NumberFormat('en-US').format(n);
 
 /** Dart `NumberFormat.compact(locale: ko)..significantDigits = 2`. */
-export const compactNumber = (n: number): string =>
-  new Intl.NumberFormat('ko-KR', {
+export const compactNumber = (n: number, locale: Locale = 'ko'): string =>
+  new Intl.NumberFormat(locale === 'ko' ? 'ko-KR' : 'en-US', {
     notation: 'compact',
     maximumSignificantDigits: 2,
   }).format(n);
@@ -27,57 +29,58 @@ export const gameKda = (k: number, d: number, a: number): number =>
   (k + a) / (d === 0 ? 1 : d);
 
 /** `{wins}승 {losses}패`. */
-export const winLossLabel = (wins: number, losses: number): string =>
-  `${wins}승 ${losses}패`;
+export const winLossLabel = (wins: number, losses: number, t: Tx): string =>
+  t('winLoss', { wins, losses });
 
 /** 승 부분만 색을 입히려고 첫 공백에서 가른다(Dart `WinLossText`). 둘 다 0 이면 null. */
 export function winLossParts(
   wins: number,
   losses: number,
+  t: Tx,
 ): { win: string; rest: string } | null {
   if (wins + losses === 0) return null;
-  const text = winLossLabel(wins, losses);
+  const text = winLossLabel(wins, losses, t);
   const i = text.indexOf(' ');
   return i < 0 ? { win: text, rest: '' } : { win: text.slice(0, i), rest: text.slice(i) };
 }
 
 /** 포지션 한글명. 모르는 값은 그대로(Dart `positionFromRole`). */
-export function positionFromRole(role: string): string {
+export function positionFromRole(role: string, t: Tx): string {
   switch (role.toUpperCase()) {
     case 'TOP':
-      return '탑';
+      return t('laneTop');
     case 'JUNGLE':
-      return '정글';
+      return t('laneJungle');
     case 'MID':
     case 'MIDDLE':
-      return '미드';
+      return t('laneMid');
     case 'BOTTOM':
     case 'BOT':
     case 'ADC':
-      return '원딜';
+      return t('laneBot');
     case 'SUPPORT':
     case 'UTILITY':
-      return '서폿';
+      return t('laneSupport');
     default:
       return role;
   }
 }
 
 /** 지표 키 → 라벨(Dart `_StatGrid.label`). */
-export function statLabel(key: string): string {
+export function statLabel(key: string, t: Tx): string {
   switch (key) {
     case 'KDA':
-      return 'KDA';
+      return t('statKda');
     case 'KP':
-      return '킬 관여';
+      return t('statKp');
     case 'DPM':
-      return '분당 딜';
+      return t('statDpm');
     case 'CSPM':
-      return '분당 CS';
+      return t('statCspm');
     case 'GD15':
-      return '15분 골드 차';
+      return t('statGd15');
     case 'VSPM':
-      return '분당 시야 점수';
+      return t('statVspm');
     default:
       return key;
   }
@@ -125,14 +128,25 @@ function kstParts(d: Date) {
   };
 }
 
-/** `11월 7일` — Dart `DateFormat.MMMd('ko')`. */
-export function formatMonthDay(d: Date): string {
+/** `11월 7일`(en `Nov 7`) — Dart `DateFormat.MMMd(locale)`. */
+export function formatMonthDay(d: Date, locale: Locale = 'ko'): string {
+  if (locale === 'en') {
+    return new Intl.DateTimeFormat('en-US', { timeZone: KST, month: 'short', day: 'numeric' }).format(d);
+  }
   const p = kstParts(d);
   return `${p.month}월 ${p.day}일`;
 }
 
-/** `11월 7일 (금)` — Dart `DateFormat.MMMEd('ko')`. */
-export function formatMonthDayWeekday(d: Date): string {
+/** `11월 7일 (금)`(en `Fri, Nov 7`) — Dart `DateFormat.MMMEd(locale)`. */
+export function formatMonthDayWeekday(d: Date, locale: Locale = 'ko'): string {
+  if (locale === 'en') {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: KST,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    }).format(d);
+  }
   const p = kstParts(d);
   return `${p.month}월 ${p.day}일 (${p.weekday})`;
 }
@@ -147,15 +161,15 @@ export function formatClock(d: Date): string {
  * 상대 시각 — Dart `ratingTimeAgo`. 1분 미만 방금 전, 60분 미만 N분 전,
  * 24시간 미만 N시간 전, 7일 미만 N일 전, 그 이상은 `YYYY.MM.DD`(KST).
  */
-export function agoLabel(time: Date | null, now: Date): string {
+export function agoLabel(time: Date | null, now: Date, t: Tx): string {
   if (time === null) return '';
   const minutes = Math.floor(Math.max(now.getTime() - time.getTime(), 0) / 60_000);
-  if (minutes < 1) return '방금 전';
-  if (minutes < 60) return `${minutes}분 전`;
+  if (minutes < 1) return t('justNow');
+  if (minutes < 60) return t('minutesAgo', { minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}시간 전`;
+  if (hours < 24) return t('hoursAgo', { hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}일 전`;
+  if (days < 7) return t('daysAgo', { days });
   const p = kstParts(time);
   return `${p.year}.${String(p.month).padStart(2, '0')}.${String(p.day).padStart(2, '0')}`;
 }
@@ -174,8 +188,8 @@ export function daysUntil(at: Date, now: Date): number | null {
 export const ddayLabel = (days: number): string => (days === 0 ? 'D-DAY' : `D-${days}`);
 
 /** 단판이면 '단판', 아니면 `{n}판 {m}선승`. */
-export const bestOfLabel = (bestOf: number): string =>
-  bestOf <= 1 ? '단판' : `${bestOf}판 ${Math.floor(bestOf / 2) + 1}선승`;
+export const bestOfLabel = (bestOf: number, t: Tx): string =>
+  bestOf <= 1 ? t('singleGame') : t('bestOf', { games: bestOf, wins: Math.floor(bestOf / 2) + 1 });
 
 /** 걸린 것 라벨을 첫 공백에서 갈라 뒷부분만 굵게(Dart `stakeSpan`). */
 export function stakeParts(label: string): { head: string; bold: string } {

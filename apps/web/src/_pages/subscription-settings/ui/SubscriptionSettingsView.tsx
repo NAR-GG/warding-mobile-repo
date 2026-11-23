@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   hasMorePlayers,
@@ -29,6 +30,7 @@ export function SubscriptionSettingsView({
   initialTeams: TeamSubscription[];
   initialPlayersPage: PlayerSubscriptionPage;
 }) {
+  const t = useTranslations('subscriptionSettings');
   const [sort, setSort] = useState<SortMode>('position');
   const [subPlayers, setSubPlayers] = useState(() =>
     sortPlayers(initialSubscribedPlayers, 'position'),
@@ -192,12 +194,12 @@ export function SubscriptionSettingsView({
 
   const subscribedSections = (
     <>
-      <Section title="구독중인 팀">
+      <Section title={t('subscribedTeams')}>
         {subTeams.map((t) => (
           <Item key={t.teamId} row={teamRow(t)} onToggle={() => toggleTeam(t)} />
         ))}
       </Section>
-      <Section title="구독중인 선수">
+      <Section title={t('subscribedPlayers')}>
         {subPlayers.map((p) => (
           <Item key={p.playerId} row={playerRow(p)} onToggle={() => togglePlayer(p)} />
         ))}
@@ -206,31 +208,31 @@ export function SubscriptionSettingsView({
   );
 
   const allSection = (
-    <Section title="전체 목록">
+    <Section title={t('fullList')}>
       <div className="ss-tabbar">
         <div className="activity-tabs ss-tabs" role="tablist">
-          {(['team', 'player'] as const).map((t) => (
+          {(['team', 'player'] as const).map((k) => (
             <button
-              key={t}
+              key={k}
               type="button"
               role="tab"
-              aria-selected={tab === t}
-              className={`activity-tab${tab === t ? ' activity-tab--on' : ''}`}
-              onClick={() => setTab(t)}
+              aria-selected={tab === k}
+              className={`activity-tab${tab === k ? ' activity-tab--on' : ''}`}
+              onClick={() => setTab(k)}
             >
-              {t === 'team' ? '팀' : '선수'}
+              {k === 'team' ? t('tabTeam') : t('tabPlayer')}
             </button>
           ))}
         </div>
         {tab === 'player' ? (
           <select
             className="ss-sort"
-            aria-label="선수 정렬"
+            aria-label={t('sortAria')}
             value={sort}
             onChange={(e) => changeSort(e.target.value === 'name' ? 'name' : 'position')}
           >
-            <option value="position">포지션순</option>
-            <option value="name">이름순</option>
+            <option value="position">{t('sortPosition')}</option>
+            <option value="name">{t('sortName')}</option>
           </select>
         ) : null}
       </div>
@@ -239,8 +241,8 @@ export function SubscriptionSettingsView({
         : avail.map((p) => (
             <Item key={p.playerId} row={playerRow(p)} onToggle={() => togglePlayer(p)} />
           ))}
-      {tab === 'player' && searching ? <p className="ss-more">불러오는 중…</p> : null}
-      {tab === 'player' && loadingMore ? <p className="ss-more">불러오는 중…</p> : null}
+      {tab === 'player' && searching ? <p className="ss-more">{t('loading')}</p> : null}
+      {tab === 'player' && loadingMore ? <p className="ss-more">{t('loading')}</p> : null}
       <div ref={sentinel} aria-hidden="true" />
     </Section>
   );
@@ -252,11 +254,11 @@ export function SubscriptionSettingsView({
           className="ss-search__input"
           type="search"
           enterKeyHint="search"
-          placeholder="팀 또는 선수 검색.."
+          placeholder={t('searchPlaceholder')}
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />
-        <button type="submit" className="ss-search__btn" aria-label="검색">
+        <button type="submit" className="ss-search__btn" aria-label={t('searchAria')}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
@@ -278,7 +280,7 @@ export function SubscriptionSettingsView({
         <button
           type="button"
           className="ss-top"
-          aria-label="맨 위로"
+          aria-label={t('toTop')}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
           ↑
@@ -298,6 +300,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Item({ row, onToggle }: { row: Row; onToggle: () => void }) {
+  const t = useTranslations('subscriptionSettings');
   return (
     <div className="ss-item">
       {row.logo ? (
@@ -313,7 +316,7 @@ function Item({ row, onToggle }: { row: Row; onToggle: () => void }) {
         disabled={row.busy}
         onClick={onToggle}
       >
-        {row.subscribed ? '구독중' : '구독'}
+        {row.subscribed ? t('subscribed') : t('subscribe')}
       </button>
     </div>
   );

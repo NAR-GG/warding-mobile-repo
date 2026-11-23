@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PlayerDetail } from 'warding-api';
 
@@ -59,6 +60,7 @@ export function PlayerStage({
   loggedIn: boolean;
   children: ReactNode;
 }) {
+  const t = useTranslations('player');
   const playerId = initial.playerId;
   const [detail, setDetail] = useState<PlayerDetail>(initial);
   const [now, setNow] = useState(initialNow);
@@ -153,11 +155,11 @@ export function PlayerStage({
     // 서버가 계속 안 되는데 화면에 갇히면 안 된다.
     if (pending.current > 0 && !backWarned.current) {
       backWarned.current = true;
-      showToast('응원을 아직 보내지 못했어요. 한 번 더 누르면 나가요');
+      showToast(t('cheerNotSent'));
       return;
     }
     goBack();
-  }, [flushCheers, showToast]);
+  }, [flushCheers, showToast, t]);
 
   const tapCheer = useCallback(() => {
     if (!loggedIn) {

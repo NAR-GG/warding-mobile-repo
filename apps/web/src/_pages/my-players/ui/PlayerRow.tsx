@@ -1,15 +1,18 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { formatMinutesAgo, type MyPlayerEntry } from '../lib/classify';
-import { positionFromRole, resolveImageUrl } from '@/shared/lib';
+import { positionLabel } from '../lib/position';
+import { resolveImageUrl } from '@/shared/lib';
 import { WebLink } from '@/shared/ui';
 import { BellIcon, LiveElapsed, PlayerAvatar, RegionChip } from './parts';
 import { overseasRegion } from 'warding-api';
 
 /** 오늘 상태 한 줄 — 솔랭 중은 점 + "챔피언 · 경과", 오늘 경기함은 "N분 전 · 승/패", 소식 없음은 흐린 문구. */
 export function StatusLine({ entry, initialNow }: { entry: MyPlayerEntry; initialNow: Date }) {
+  const t = useTranslations('myPlayers');
   if (entry.status === 'live' && entry.live !== undefined) {
     const live = entry.live;
     const region = overseasRegion(live.platform);
@@ -28,11 +31,11 @@ export function StatusLine({ entry, initialNow }: { entry: MyPlayerEntry; initia
     const f = entry.finished;
     return (
       <span className={`mp-status${f.won ? ' mp-status--win' : ''}`}>
-        {formatMinutesAgo(f.minutesAgo)} · {f.won ? '승' : '패'}
+        {formatMinutesAgo(f.minutesAgo, t)} · {f.won ? t('won') : t('lost')}
       </span>
     );
   }
-  return <span className="mp-status mp-status--quiet">오늘 솔랭 없음</span>;
+  return <span className="mp-status mp-status--quiet">{t('noGameToday')}</span>;
 }
 
 /**
@@ -56,8 +59,9 @@ export function PlayerRow({
   worlds: boolean;
   onBell: (playerId: number) => void;
 }) {
+  const t = useTranslations('myPlayers');
   const p = entry.player;
-  const role = positionFromRole(p.role);
+  const role = positionLabel(p.role, t);
   const sub = [p.teamCode, role].filter((x) => x !== '').join(' · ');
 
   const main: ReactNode = (
@@ -91,7 +95,7 @@ export function PlayerRow({
         <button
           type="button"
           className={`mp-bell${p.subscribed ? ' mp-bell--on' : ''}`}
-          aria-label={p.subscribed ? `${p.playerName} 구독 해제` : `${p.playerName} 구독`}
+          aria-label={p.subscribed ? t('unsubscribeAria', { name: p.playerName }) : t('subscribeAria', { name: p.playerName })}
           onClick={() => onBell(p.playerId)}
         >
           <BellIcon checked={p.subscribed} />

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -15,20 +16,21 @@ export function PlayerTabs({
   worlds: ReactNode;
   solo: ReactNode;
 }) {
+  const t = useTranslations('player');
   const [tab, setTab] = useState<'worlds' | 'solo'>('worlds');
   return (
     <>
       <div className="pl-tabs" role="tablist">
-        {(['worlds', 'solo'] as const).map((t) => (
+        {(['worlds', 'solo'] as const).map((k) => (
           <button
-            key={t}
+            key={k}
             type="button"
             role="tab"
-            aria-selected={tab === t}
-            className={`pl-tab${tab === t ? ' pl-tab--on' : ''}`}
-            onClick={() => setTab(t)}
+            aria-selected={tab === k}
+            className={`pl-tab${tab === k ? ' pl-tab--on' : ''}`}
+            onClick={() => setTab(k)}
           >
-            {t === 'worlds' ? '월즈' : '솔랭'}
+            {k === 'worlds' ? t('tabWorlds') : t('tabSolo')}
           </button>
         ))}
       </div>

@@ -1,5 +1,7 @@
 import { type MemberNotification, isCommunityType } from 'warding-api';
 
+import type { Tx } from '@/shared/i18n';
+
 /**
  * 마이구독 피드의 필터·묶음 계산 — 순수 함수만.
  *
@@ -16,11 +18,12 @@ export type TypeKey = 'ALL' | 'SET_START' | 'SET_END' | 'LIVE_EVENT';
 
 export const TYPE_KEYS: readonly TypeKey[] = ['ALL', 'SET_START', 'SET_END', 'LIVE_EVENT'];
 
-export const TYPE_LABELS: Record<TypeKey, string> = {
-  ALL: '전체',
-  SET_START: '세트 시작',
-  SET_END: '세트 종료',
-  LIVE_EVENT: '라이브 이벤트',
+/** 칩 라벨의 메시지 키(`subscriptionFeed.*`). */
+export const TYPE_LABEL_KEYS: Record<TypeKey, string> = {
+  ALL: 'typeAll',
+  SET_START: 'typeSetStart',
+  SET_END: 'typeSetEnd',
+  LIVE_EVENT: 'typeLive',
 };
 
 const TYPE_OF: Record<Exclude<TypeKey, 'ALL'>, MemberNotification['type']> = {
@@ -136,8 +139,8 @@ export function markedDays(
   return days;
 }
 
-/** `M월 D일` — 헤더·날짜 칩 문구. */
-export function monthDay(day: string): string {
+/** `M월 D일`(en `M/D`) — 헤더·날짜 칩 문구. `t` 는 `subscriptionFeed` 네임스페이스다. */
+export function monthDay(day: string, t: Tx): string {
   const [, m, d] = day.split('-');
-  return `${Number(m)}월 ${Number(d)}일`;
+  return t('monthDay', { month: Number(m), day: Number(d) });
 }

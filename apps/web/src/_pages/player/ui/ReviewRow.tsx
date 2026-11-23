@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { PlayerReview } from 'warding-api';
 import { StarRating } from 'warding-ui';
 
@@ -9,6 +10,7 @@ import { WebLink } from '@/shared/ui';
  * 웹 안의 이동이라 브리지를 거치지 않는다(Dart `canOpen`).
  */
 export function ReviewRow({ review: r }: { review: PlayerReview }) {
+  const t = useTranslations('player');
   const meta = [
     r.opponentTeamCode !== '' ? `vs ${r.opponentTeamCode}` : null,
     r.stage !== '' ? r.stage : null,
@@ -19,7 +21,7 @@ export function ReviewRow({ review: r }: { review: PlayerReview }) {
   const body = (
     <>
       <div className="pl-review__top">
-        <StarRating rating={r.rating} starSize={14} label={`${r.rating}점`} />
+        <StarRating rating={r.rating} starSize={14} label={t('ratingPoints', { rating: r.rating })} />
         {meta !== '' ? <span className="pl-review__meta">{meta}</span> : null}
       </div>
       {r.comment !== '' ? <p className="pl-review__comment">{r.comment}</p> : null}

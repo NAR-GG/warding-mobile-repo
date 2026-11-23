@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchMyPlayerSubscriptions, fetchMyTeamSubscriptions } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -12,8 +13,9 @@ import { MySubscriptionSettingForm } from './MySubscriptionSettingForm';
  * 섹션을 숨기고 로그인 안내만 둔다.
  */
 export async function MySubscriptionSettingPage() {
+  const t = await getTranslations('mySubscriptionSetting');
   const token = await readAuthToken();
-  if (token === null) return <Notice>로그인 후 사용 가능</Notice>;
+  if (token === null) return <Notice>{t('loginRequired')}</Notice>;
 
   const [teams, players] = await Promise.all([
     fetchMyTeamSubscriptions({ token, cache: 'no-store' }),
@@ -24,14 +26,14 @@ export async function MySubscriptionSettingPage() {
     const unauthorized =
       (!teams.ok && teams.failure.kind === 'unauthorized') ||
       (!players.ok && players.failure.kind === 'unauthorized');
-    return <Notice>{unauthorized ? '로그인 후 사용 가능' : '구독 정보를 불러오지 못했어요'}</Notice>;
+    return <Notice>{unauthorized ? t('loginRequired') : t('loadFailed')}</Notice>;
   }
 
   return (
     <>
       <MySubscriptionSettingHeader />
       <MySubscriptionSettingForm
-        initialTeams={teams.value.filter((t) => t.subscribed)}
+        initialTeams={teams.value.filter((team) => team.subscribed)}
         initialPlayers={players.value}
       />
     </>

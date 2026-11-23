@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import { toMemberNotification } from 'warding-api';
 
+import { createTestTx } from '../../../shared/i18n/index.testing';
+
 import {
   type TypeKey,
   flatten,
@@ -104,5 +106,7 @@ test('markedDays — 그 달·필터 통과분만 센다', () => {
 });
 
 test('monthDay', () => {
-  assert.equal(monthDay('2026-11-03'), '11월 3일');
+  const tx = (locale: 'ko' | 'en') => createTestTx(locale, 'subscriptionFeed');
+  assert.equal(monthDay('2026-11-03', tx('ko')), '11월 3일');
+  assert.equal(monthDay('2026-11-03', tx('en')), '11/3');
 });

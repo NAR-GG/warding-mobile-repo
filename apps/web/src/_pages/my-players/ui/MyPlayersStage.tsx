@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { DetailHeader } from 'warding-ui';
 import type { PlayerSubscription, SoloRankSnapshot, WorldsTodayRecord } from 'warding-api';
@@ -71,6 +72,7 @@ export function MyPlayersStage({
   initialNow: Date;
   loggedIn: boolean;
 }) {
+  const t = useTranslations('myPlayers');
   const [players, setPlayers] = useState(initialPlayers);
   const [query, setQuery] = useState('');
   const [teamCode, setTeamCode] = useState<string | null>(null);
@@ -158,12 +160,12 @@ export function MyPlayersStage({
   const emptyMessage =
     players.length === 0
       ? worlds
-        ? '아직 월즈 솔랭 명단이 없어요'
-        : '구독한 선수가 없어요'
+        ? t('emptyRoster')
+        : t('empty')
       : worlds && subscribedOnly && subscribedInRoster === 0
-        ? '구독한 선수가 없어요'
+        ? t('empty')
         : live.length === 0 && played.length === 0 && quiet.length === 0
-          ? '찾는 선수가 없어요'
+          ? t('noResult')
           : null;
 
   const rows = (list: readonly MyPlayerEntry[]) => (
@@ -185,7 +187,7 @@ export function MyPlayersStage({
     <section>
       <h2 className="mp-group">
         <span>{title}</span>
-        <span className="mp-group__count">{count}명</span>
+        <span className="mp-group__count">{t('groupCount', { count })}</span>
       </h2>
       {rows(list)}
     </section>
@@ -194,7 +196,7 @@ export function MyPlayersStage({
   return (
     <>
       <DetailHeader
-        title={worlds ? '월즈 솔랭' : '내 선수'}
+        title={worlds ? t('worldsTitle') : t('title')}
         align="start"
         onBack={goBack}
         titleLeading={
@@ -208,18 +210,18 @@ export function MyPlayersStage({
       {worlds ? (
         <div className="mp-tabs" role="tablist">
           {[
-            { label: `전체 ${players.length}`, only: false },
-            { label: `구독 선수 ${subscribedInRoster}`, only: true },
-          ].map((t) => (
+            { label: `${t('tabAll')} ${players.length}`, only: false },
+            { label: `${t('tabSubscribed')} ${subscribedInRoster}`, only: true },
+          ].map((tab) => (
             <button
-              key={t.label}
+              key={tab.label}
               type="button"
               role="tab"
-              aria-selected={subscribedOnly === t.only}
-              className={`mp-tab${subscribedOnly === t.only ? ' mp-tab--on' : ''}`}
-              onClick={() => setSubscribedOnly(t.only)}
+              aria-selected={subscribedOnly === tab.only}
+              className={`mp-tab${subscribedOnly === tab.only ? ' mp-tab--on' : ''}`}
+              onClick={() => setSubscribedOnly(tab.only)}
             >
-              <span className="mp-tab__label">{t.label}</span>
+              <span className="mp-tab__label">{tab.label}</span>
             </button>
           ))}
         </div>
@@ -237,15 +239,15 @@ export function MyPlayersStage({
           enterKeyHint="search"
           autoComplete="off"
           autoCorrect="off"
-          placeholder="선수 검색"
-          aria-label="선수 검색"
+          placeholder={t('searchHint')}
+          aria-label={t('searchHint')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
 
       {worlds && leagueCodes.length > 1 ? (
-        <div className="mp-chips mp-chips--tight" role="group" aria-label="리그">
+        <div className="mp-chips mp-chips--tight" role="group" aria-label={t('leagueAria')}>
           {[ALL, ...leagueCodes].map((v) => {
             const on = (leagueCode ?? ALL) === v;
             const icon = v === ALL ? undefined : LEAGUE_ICON[v];
@@ -270,7 +272,7 @@ export function MyPlayersStage({
                     aria-hidden="true"
                   />
                 ) : null}
-                {v === ALL ? '전체' : v}
+                {v === ALL ? t('filterAll') : v}
               </button>
             );
           })}
@@ -278,7 +280,7 @@ export function MyPlayersStage({
       ) : null}
 
       {teamCodes.length > 0 ? (
-        <div className={`mp-chips${worlds ? ' mp-chips--tight' : ''}`} role="group" aria-label="팀">
+        <div className={`mp-chips${worlds ? ' mp-chips--tight' : ''}`} role="group" aria-label={t('teamAria')}>
           {[ALL, ...teamCodes].map((v) => {
             const on = (teamCode ?? ALL) === v;
             const logo = v === ALL ? null : resolveImageUrl(all.teamLogos[v] ?? '', host);
@@ -291,7 +293,7 @@ export function MyPlayersStage({
                 onClick={() => setTeamCode(v === ALL ? null : v)}
               >
                 {worlds && v !== ALL ? <TeamBadge code={v} url={logo} size={16} /> : null}
-                {v === ALL ? (worlds ? '전체 팀' : '전체') : v}
+                {v === ALL ? (worlds ? t('allTeams') : t('filterAll')) : v}
               </button>
             );
           })}
@@ -302,11 +304,11 @@ export function MyPlayersStage({
         <p className="mp-message">{emptyMessage}</p>
       ) : (
         <>
-          {live.length > 0 ? group('지금 솔랭 중', live.length, live) : null}
-          {played.length > 0 ? group('마지막 솔랭 기록', played.length, played) : null}
+          {live.length > 0 ? group(t('groupLive'), live.length, live) : null}
+          {played.length > 0 ? group(t('groupPlayed'), played.length, played) : null}
           {quiet.length > 0 ? (
             <>
-              {group('오늘 솔랭 경기 없음', quiet.length, quietVisible)}
+              {group(t('groupQuiet'), quiet.length, quietVisible)}
               {collapsible ? (
                 <button
                   type="button"
@@ -314,7 +316,7 @@ export function MyPlayersStage({
                   aria-expanded={quietExpanded}
                   onClick={() => setQuietExpanded((v) => !v)}
                 >
-                  {quietExpanded ? '접기' : `${hidden}명 더 보기`}
+                  {quietExpanded ? t('showLess') : t('showMore', { count: hidden })}
                   <svg
                     className={`mp-more__chev${quietExpanded ? ' mp-more__chev--up' : ''}`}
                     viewBox="0 0 24 24"

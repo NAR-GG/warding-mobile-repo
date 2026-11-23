@@ -7,6 +7,8 @@
  */
 import type { FinishedSoloPlayer, LiveSoloPlayer, PlayerSubscription, SoloRankSnapshot } from 'warding-api';
 
+import type { Tx } from '@/shared/i18n';
+
 export type MyPlayerStatus = 'live' | 'played' | 'quiet';
 
 /** 목록 한 줄 — 구독(명단) 선수와 오늘 솔랭 상태. */
@@ -196,5 +198,7 @@ export function formatElapsed(seconds: number): string {
 }
 
 /** 끝난 판 "N분 전" / "N시간 전"(Dart 의 `homeMinutesAgo`·`homeHoursAgo`). */
-export const formatMinutesAgo = (minutes: number): string =>
-  minutes < 60 ? `${minutes}분 전` : `${Math.trunc(minutes / 60)}시간 전`;
+export const formatMinutesAgo = (minutes: number, t: Tx): string =>
+  minutes < 60
+    ? t('minutesAgo', { minutes })
+    : t('hoursAgo', { hours: Math.trunc(minutes / 60) });

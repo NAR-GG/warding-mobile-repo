@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { fetchMyPlayerSubscriptions, fetchNotifications } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -19,12 +20,13 @@ import { SubscriptionFeedView } from './SubscriptionFeedView';
  * 화면에 남는다 — 아래 보고 참고).
  */
 export async function SubscriptionFeedPage() {
+  const t = await getTranslations('subscriptionFeed');
   const token = await readAuthToken();
   if (token === null) {
     return (
       <>
         <SubscriptionFeedHeader />
-        <p className="sf-empty">로그인 후 사용 가능</p>
+        <p className="sf-empty">{t('loginRequired')}</p>
         <LoginButton />
       </>
     );
@@ -39,8 +41,8 @@ export async function SubscriptionFeedPage() {
   if (!feed.ok) {
     const message =
       feed.failure.kind === 'unauthorized'
-        ? '로그인이 필요합니다'
-        : '알림을 불러오지 못했습니다.';
+        ? t('needLogin')
+        : t('loadFailed');
     return (
       <>
         <SubscriptionFeedHeader />

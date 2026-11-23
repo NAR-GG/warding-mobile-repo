@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { createTestTx } from '../../../shared/i18n/index.testing';
+
 import {
   agoLabel,
   bestOfLabel,
@@ -21,6 +23,9 @@ import {
   winLossParts,
 } from './format';
 
+const tx = (locale: 'ko' | 'en') => createTestTx(locale, 'player');
+const t = tx('ko');
+
 test('KDA: 데스 0 은 1 로 나눈다', () => {
   assert.equal(gameKda(5, 0, 5), 10);
   assert.equal(gameKda(4, 2, 2), 3);
@@ -28,8 +33,8 @@ test('KDA: 데스 0 은 1 로 나눈다', () => {
 });
 
 test('승패: 둘 다 0 이면 null, 승 부분만 가른다', () => {
-  assert.equal(winLossParts(0, 0), null);
-  assert.deepEqual(winLossParts(3, 2), { win: '3승', rest: ' 2패' });
+  assert.equal(winLossParts(0, 0, t), null);
+  assert.deepEqual(winLossParts(3, 2, t), { win: '3승', rest: ' 2패' });
 });
 
 test('지표 값: 킬관여 % · 15분 골드 차 부호', () => {
@@ -44,10 +49,10 @@ test('지표 값: 킬관여 % · 15분 골드 차 부호', () => {
 });
 
 test('포지션: 별칭을 같은 한글로, 모르면 원문', () => {
-  assert.equal(positionFromRole('Top'), '탑');
-  assert.equal(positionFromRole('adc'), '원딜');
-  assert.equal(positionFromRole('Utility'), '서폿');
-  assert.equal(positionFromRole('Flex'), 'Flex');
+  assert.equal(positionFromRole('Top', t), '탑');
+  assert.equal(positionFromRole('adc', t), '원딜');
+  assert.equal(positionFromRole('Utility', t), '서폿');
+  assert.equal(positionFromRole('Flex', t), 'Flex');
 });
 
 test('시각은 KST 로 그린다 (서버가 UTC 여도)', () => {
@@ -59,17 +64,30 @@ test('시각은 KST 로 그린다 (서버가 UTC 여도)', () => {
   assert.equal(formatMonthDay(new Date('2026-11-07T15:30:00Z')), '11월 8일');
 });
 
+test('영어: 날짜·승패·상대 시각·몇 선승', () => {
+  const te = tx('en');
+  const d = new Date('2026-11-07T01:06:38Z');
+  assert.equal(formatMonthDay(d, 'en'), 'Nov 7');
+  assert.equal(formatMonthDayWeekday(d, 'en'), 'Sat, Nov 7');
+  assert.deepEqual(winLossParts(3, 2, te), { win: '3W', rest: ' 2L' });
+  const now = new Date('2026-11-20T00:00:00Z');
+  assert.equal(agoLabel(new Date(now.getTime() - 5 * 60_000), now, te), '5m ago');
+  assert.equal(bestOfLabel(1, te), 'Bo1');
+  assert.equal(bestOfLabel(3, te), 'Bo3');
+  assert.equal(positionFromRole('adc', te), 'ADC');
+});
+
 test('상대 시각 경계', () => {
   const now = new Date('2026-11-20T00:00:00Z');
-  const ago = (ms: number) => agoLabel(new Date(now.getTime() - ms), now);
+  const ago = (ms: number) => agoLabel(new Date(now.getTime() - ms), now, t);
   assert.equal(ago(30_000), '방금 전');
   assert.equal(ago(5 * 60_000), '5분 전');
   assert.equal(ago(3 * 3_600_000), '3시간 전');
   assert.equal(ago(2 * 86_400_000), '2일 전');
   assert.equal(ago(10 * 86_400_000), '2026.11.10');
-  assert.equal(agoLabel(null, now), '');
+  assert.equal(agoLabel(null, now, t), '');
   // 미래는 방금 전으로 접는다
-  assert.equal(agoLabel(new Date(now.getTime() + 60_000), now), '방금 전');
+  assert.equal(agoLabel(new Date(now.getTime() + 60_000), now, t), '방금 전');
 });
 
 test('D-day: KST 달력 날짜 기준, 지났으면 null', () => {
@@ -82,10 +100,10 @@ test('D-day: KST 달력 날짜 기준, 지났으면 null', () => {
 });
 
 test('몇 판 몇 선승', () => {
-  assert.equal(bestOfLabel(1), '단판');
-  assert.equal(bestOfLabel(0), '단판');
-  assert.equal(bestOfLabel(3), '3판 2선승');
-  assert.equal(bestOfLabel(5), '5판 3선승');
+  assert.equal(bestOfLabel(1, t), '단판');
+  assert.equal(bestOfLabel(0, t), '단판');
+  assert.equal(bestOfLabel(3, t), '3판 2선승');
+  assert.equal(bestOfLabel(5, t), '5판 3선승');
 });
 
 test('걸린 것 라벨은 첫 공백에서 가른다', () => {
