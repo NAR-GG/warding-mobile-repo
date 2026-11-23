@@ -1,11 +1,15 @@
 'use server';
 
 import type { FilterTeam } from 'warding-api';
-import { fetchScheduleFilters, fetchSubscribedMatchIds } from 'warding-api/server';
+import {
+  fetchScheduleCalendar,
+  fetchScheduleFilters,
+  fetchSubscribedMatchIds,
+} from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 
-import { isValidDate } from '../lib/calendar';
+import { isValidDate, isValidMonth } from '../lib/calendar';
 import { resolveFilter } from '../lib/filter';
 
 import { extendChunk, type ChunkResult, type Direction } from './load';
@@ -68,6 +72,31 @@ export async function loadTeamsAction(
   if (typeof league !== 'string' || !LEAGUE_RE.test(league)) return { ok: false };
   const r = await fetchScheduleFilters(league, { revalidate: 3600 });
   return r.ok ? { ok: true, teams: r.value.teams } : { ok: false };
+}
+
+/**
+ * 목록 스크롤을 따라 캘린더가 다른 달로 넘어갈 때 그 달의 날짜별 경기 칩. URL 을 바꾸지 않고
+ * (목록을 다시 쌓지 않고) 캘린더만 갱신하려고 따로 둔다. 실패하면 null — 칩 없이 그린다.
+ */
+export async function loadCalendarChipsAction(
+  input: unknown,
+): Promise<Record<string, { blue: string; red: string }[]> | null> {
+  if (typeof input !== 'object' || input === null) return null;
+  const i = input as Record<string, unknown>;
+  if (!isValidMonth(i.month) || typeof i.league !== 'string' || !LEAGUE_RE.test(i.league)) return null;
+  const teamIds = Array.isArray(i.teamIds)
+    ? i.teamIds.filter((n): n is number => Number.isSafeInteger(n) && n > 0).slice(0, 30)
+    : [];
+  const r = await fetchScheduleCalendar(
+    { month: i.month, leagues: [i.league], teamIds },
+    { revalidate: 60 },
+  );
+  if (!r.ok) return null;
+  const chips: Record<string, { blue: string; red: string }[]> = {};
+  for (const d of r.value) {
+    chips[d.date] = d.matches.map((m) => ({ blue: m.blueTeamCode, red: m.redTeamCode }));
+  }
+  return chips;
 }
 
 /**

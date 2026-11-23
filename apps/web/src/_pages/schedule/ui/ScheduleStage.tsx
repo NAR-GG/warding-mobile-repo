@@ -9,7 +9,9 @@ import type { FilterTeam } from 'warding-api';
 import { usePref } from '@/shared/bridge';
 
 import type { ListChunk } from '../api/load';
-import { shiftMonth } from '../lib/calendar';
+import { loadCalendarChipsAction } from '../api/actions';
+import { monthOf, shiftMonth, weekRow, monthGrid } from '../lib/calendar';
+import { collapseStep, type CalendarMode } from '../lib/collapse';
 import { filterQuery, parseSavedFilter, sameFilter, serializeFilter, type ScheduleFilter } from '../lib/filter';
 import { scheduleHref } from '../lib/href';
 
@@ -73,7 +75,29 @@ export function ScheduleStage({
   const saveChain = useRef<Promise<void>>(Promise.resolve());
   const filterQs = filterQuery(filter);
 
-  const [collapsed, setCollapsed] = useState(false);
+  const [mode, setMode] = useState<CalendarMode>('month');
+  const modeRef = useRef<CalendarMode>('month');
+  const accRef = useRef(0);
+  const changeMode = useCallback((next: CalendarMode) => {
+    modeRef.current = next;
+    accRef.current = 0;
+    setMode(next);
+  }, []);
+
+  // 캘린더가 보는 달·선택·주 기준 날짜. 처음엔 URL 의 값이고, 목록을 스크롤하면 따라간다.
+  const initialFocus = selected ?? (today.startsWith(month) ? today : `${month}-01`);
+  const [displayMonth, setDisplayMonth] = useState(month);
+  const displayMonthRef = useRef(month);
+  const [pickedSelected, setPickedSelected] = useState<string | null>(selected);
+  const [weekFocus, setWeekFocus] = useState(initialFocus);
+  const weekFocusRef = useRef(initialFocus);
+  const [chipCache, setChipCache] = useState<Record<string, Record<string, DayChip[]>>>({
+    [month]: chips,
+  });
+  const chipCacheRef = useRef(chipCache);
+  chipCacheRef.current = chipCache;
+  /** 사용자가 방금 고른 달이다 — 목록이 다른 달 경기를 보여 줘도 캘린더는 여기 머문다. */
+  const pickedByUser = useRef(true);
   const [filterOpen, setFilterOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -117,18 +141,69 @@ export function ScheduleStage({
     // 연속으로 저장해도 마지막 선택이 마지막에 쓰이도록 줄을 세운다.
     const value = serializeFilter(next, leagues);
     saveChain.current = saveChain.current.then(() => pref.save(value)).then(() => undefined);
-    router.replace(scheduleHref({ month, filterQs: filterQuery(next) }));
+    router.replace(scheduleHref({ month: displayMonth, filterQs: filterQuery(next) }));
   }
 
   const hasActiveFilter =
     filter.league !== defaults.league || filter.teams.length > 0 || filter.season !== defaults.season;
 
-  const onUserScroll = useCallback((dir: 'down' | 'up' | 'top') => {
-    // 내리면 접고, 맨 위에 닿으면 편다. 조금 올렸다고 펴지는 않는다(보던 자리가 밀린다).
-    if (dir === 'down') setCollapsed(true);
-    if (dir === 'top') setCollapsed(false);
+  // 따라간 달의 칩이 없으면 받아 온다(URL·목록은 그대로 둔다).
+  const teamIds = teams.filter((tm) => filter.teams.includes(tm.teamName)).map((tm) => tm.teamId);
+  useEffect(() => {
+    if (chipCache[displayMonth] !== undefined) return;
+    let alive = true;
+    void loadCalendarChipsAction({ month: displayMonth, league: filter.league, teamIds }).then((r) => {
+      if (alive) setChipCache((prev) => ({ ...prev, [displayMonth]: r ?? {} }));
+    });
+    return () => {
+      alive = false;
+    };
+    // teamIds 는 렌더마다 새 배열이라 의존성에서 뺀다 — 필터가 바뀌면 부모가 key 로 다시 만든다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayMonth, chipCache, filter.league]);
+
+  /** 접힘은 **사용자가 민 스크롤만** 센다(네이티브 `_handleListScroll`). */
+  const onUserScroll = useCallback(
+    (delta: number, atTop: boolean) => {
+      const r = collapseStep({ mode: modeRef.current, acc: accRef.current }, delta, atTop);
+      accRef.current = r.acc;
+      if (r.mode !== modeRef.current) changeMode(r.mode);
+    },
+    [changeMode],
+  );
+
+  const onUserScrollStart = useCallback(() => {
+    // 목록을 직접 밀기 시작하면 '고른 달' 고정을 푼다 — 이제부터는 보는 위치를 따라간다.
+    pickedByUser.current = false;
   }, []);
 
+  /** 목록 맨 위 날짜로 캘린더를 맞춘다(네이티브 `_followListDate`). */
+  const onVisibleDate = useCallback((date: string) => {
+    // 경기 없는 달을 보고 있으면 따라가지 않는다 — 목록엔 이전 달 내용이 남아 있어
+    // 따라가면 방금 넘긴 달에서 도로 끌려 나온다.
+    const shown = chipCacheRef.current[displayMonthRef.current];
+    if (shown !== undefined && Object.values(shown).every((d) => d.length === 0)) return;
+
+    if (monthOf(date) !== displayMonthRef.current) {
+      // 사용자가 방금 고른 달이면 그대로 둔다(그 달에 경기가 없어 목록이 다음 달을 보여 주는 경우).
+      if (pickedByUser.current) return;
+      displayMonthRef.current = monthOf(date);
+      setDisplayMonth(monthOf(date));
+      // 달이 바뀌면 선택 강조는 더 이상 보이는 범위가 아니다.
+      setPickedSelected(null);
+    }
+
+    // 고른 날짜의 주를 벗어나도록 스크롤했으면 선택 강조를 놓는다.
+    setPickedSelected((sel) => {
+      if (sel === null) return sel;
+      const grid = monthGrid(displayMonthRef.current);
+      return weekRow(grid, sel).includes(date) ? sel : null;
+    });
+
+    // 주간 줄이 안 보이는 동안은 기준 날짜만 조용히 갱신하고, 보일 때만 다시 그린다.
+    weekFocusRef.current = date;
+    if (modeRef.current === 'week') setWeekFocus(date);
+  }, []);
   return (
     <SpoilerScope>
       <main className="sc sc--stage">
@@ -147,18 +222,18 @@ export function ScheduleStage({
         <div className="sc-month">
           <Link
             className="sc-month__nav"
-            href={scheduleHref({ month: shiftMonth(month, -1), filterQs })}
+            href={scheduleHref({ month: shiftMonth(displayMonth, -1), filterQs })}
             replace
             aria-label={t('prevMonth')}
           >
             ‹
           </Link>
           <button type="button" className="sc-month__label" onClick={() => setPickerOpen(true)}>
-            {month.replace('-', '.')}
+            {displayMonth.replace('-', '.')}
           </button>
           <Link
             className="sc-month__nav"
-            href={scheduleHref({ month: shiftMonth(month, 1), filterQs })}
+            href={scheduleHref({ month: shiftMonth(displayMonth, 1), filterQs })}
             replace
             aria-label={t('nextMonth')}
           >
@@ -167,24 +242,32 @@ export function ScheduleStage({
           <SpoilerToggle />
         </div>
 
-        <CalendarGrid
-          month={month}
-          selected={selected}
-          today={today}
-          filterQs={filterQs}
-          chips={chips}
-          collapsed={collapsed}
-          focus={selected ?? (today.startsWith(month) ? today : `${month}-01`)}
-        />
-        <button
-          type="button"
-          className={`sc-handle${collapsed ? ' sc-handle--collapsed' : ''}`}
-          aria-label={t('calendarToggle')}
-          aria-expanded={!collapsed}
-          onClick={() => setCollapsed((c) => !c)}
-        >
-          <span aria-hidden />
-        </button>
+        <div className={`sc-calwrap${mode === 'hidden' ? ' sc-calwrap--hidden' : ''}`}>
+          <div className="sc-calwrap__inner">
+            <CalendarGrid
+              month={displayMonth}
+              selected={pickedSelected}
+              today={today}
+              filterQs={filterQs}
+              chips={chipCache[displayMonth] ?? {}}
+              week={mode === 'week'}
+              focus={mode === 'week' ? weekFocus : weekFocusRef.current}
+            />
+            <button
+              type="button"
+              className={`sc-handle${mode === 'week' ? ' sc-handle--collapsed' : ''}`}
+              aria-label={t('calendarToggle')}
+              aria-expanded={mode === 'month'}
+              onClick={() => {
+                // 월간으로 펴는 길은 손잡이뿐이다. 월간 ↔ 주간을 뒤집는다.
+                if (mode === 'week') setWeekFocus(weekFocusRef.current);
+                changeMode(modeRef.current === 'month' ? 'week' : 'month');
+              }}
+            >
+              <span aria-hidden />
+            </button>
+          </div>
+        </div>
 
         <MatchList
           initial={initial}
@@ -196,6 +279,8 @@ export function ScheduleStage({
           loggedIn={loggedIn}
           onToast={showToast}
           onUserScroll={onUserScroll}
+          onUserScrollStart={onUserScrollStart}
+          onVisibleDate={onVisibleDate}
         />
 
         {toast !== null ? (
@@ -217,7 +302,7 @@ export function ScheduleStage({
         <MonthPickerSheet
           open={pickerOpen}
           onClose={() => setPickerOpen(false)}
-          month={month}
+          month={displayMonth}
           onPick={(m) => {
             setPickerOpen(false);
             router.replace(scheduleHref({ month: m, filterQs }));
