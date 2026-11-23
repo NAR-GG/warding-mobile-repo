@@ -44,6 +44,8 @@ export function MatchList({
   loggedIn,
   onToast,
   onUserScroll,
+  onUserScrollStart,
+  onVisibleDate,
 }: {
   /** 서버가 받은 첫 페이지. null 이면 조회 실패. */
   initial: ListChunk | null;
@@ -54,8 +56,15 @@ export function MatchList({
   alarmCodes: readonly string[];
   loggedIn: boolean;
   onToast: (message: string) => void;
-  /** 사용자가 목록을 밀 때(캘린더 접기·펴기용). */
-  onUserScroll?: (dir: 'down' | 'up' | 'top') => void;
+  /**
+   * 사용자가 목록을 밀 때 움직인 양(`delta`, 아래로 +)과 맨 위 여부 — 캘린더 접기·펴기용.
+   * 코드가 거는 스크롤(처음 위치 잡기·위쪽에 붙일 때의 보정)은 보내지 않는다.
+   */
+  onUserScroll?: (delta: number, atTop: boolean) => void;
+  /** 사용자가 목록을 밀기 시작했을 때(네이티브 `ScrollStartNotification` 의 dragDetails). */
+  onUserScrollStart?: () => void;
+  /** 목록 맨 위에 보이는 날짜가 바뀔 때(캘린더가 따라가는 용도). */
+  onVisibleDate?: (date: string) => void;
 }) {
   const t = useTranslations('schedule');
   const [matches, setMatches] = useState<ScheduleMatch[]>(initial?.matches ?? []);
@@ -77,6 +86,10 @@ export function MatchList({
   /** 위쪽에 붙이기 전의 scrollHeight. 붙인 뒤 차이만큼 scrollTop 을 올린다. */
   const heightBefore = useRef<number | null>(null);
   const lastTop = useRef(0);
+  /** 사용자가 직접 미는 중인가 — 터치·휠로 시작하고 스크롤이 멎으면 끝난다. */
+  const userScrolling = useRef(false);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastVisible = useRef<string | null>(null);
 
   const groups = useMemo(() => orient(groupByDate(matches), filter.sort), [matches, filter.sort]);
   const alarmSet = useMemo(() => new Set(alarmCodes), [alarmCodes]);
@@ -182,14 +195,55 @@ export function MatchList({
     };
   }, [more, ready, filter.sort, matches.length]);
 
+  /** 터치·휠이 시작됐다 — 이후 멎을 때까지의 스크롤을 사용자 것으로 본다(손을 뗀 뒤 미끄러짐 포함). */
+  function beginUserScroll() {
+    if (!userScrolling.current) onUserScrollStart?.();
+    userScrolling.current = true;
+    if (idleTimer.current !== null) clearTimeout(idleTimer.current);
+  }
+  /** 손을 뗐다 — 스크롤 이벤트가 더 안 오면 사용자 스크롤을 끝낸다. */
+  function endUserScrollSoon() {
+    if (idleTimer.current !== null) clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => {
+      userScrolling.current = false;
+    }, 180);
+  }
+  useEffect(
+    () => () => {
+      if (idleTimer.current !== null) clearTimeout(idleTimer.current);
+    },
+    [],
+  );
+
   function onScroll() {
     const el = box.current;
-    if (el === null || onUserScroll === undefined) return;
+    if (el === null) return;
     const y = el.scrollTop;
-    if (y <= 1) onUserScroll('top');
-    else if (y - lastTop.current > 12) onUserScroll('down');
-    else if (lastTop.current - y > 12) onUserScroll('up');
-    if (Math.abs(y - lastTop.current) > 12 || y <= 1) lastTop.current = y;
+    const delta = y - lastTop.current;
+    lastTop.current = y;
+
+    if (userScrolling.current) {
+      // 미끄러지는 동안에도 이벤트가 이어지므로 멎는 시점을 다시 잰다.
+      endUserScrollSoon();
+      onUserScroll?.(delta, y <= 1);
+    }
+
+    // 맨 위에 보이는 날짜 — 첫 그룹 중 아래쪽이 화면 위 끝을 넘은 것.
+    if (onVisibleDate !== undefined) {
+      const top = el.getBoundingClientRect().top;
+      const groupsEl = el.querySelectorAll<HTMLElement>('[data-group]');
+      for (const g of groupsEl) {
+        if (g.getBoundingClientRect().bottom > top + 8) {
+          const idx = Number(g.dataset.group);
+          const date = groups[idx]?.date ?? null;
+          if (date !== null && date !== lastVisible.current) {
+            lastVisible.current = date;
+            onVisibleDate(date);
+          }
+          break;
+        }
+      }
+    }
   }
 
   // 첫 페이지는 서버가 URL 로 받는다 — 다시 받으려면 문서를 새로 읽는 수밖에 없다.
@@ -199,7 +253,18 @@ export function MatchList({
   const thisYear = yearOf(today);
 
   return (
-    <div ref={box} className="sc-listbox" onScroll={onScroll}>
+    <div
+      ref={box}
+      className="sc-listbox"
+      onScroll={onScroll}
+      onTouchStart={beginUserScroll}
+      onTouchEnd={endUserScrollSoon}
+      onTouchCancel={endUserScrollSoon}
+      onWheel={() => {
+        beginUserScroll();
+        endUserScrollSoon();
+      }}
+    >
       <div ref={topEl} className="sc-sentinel" aria-hidden />
       {failed ? (
         <div className="sc-empty">
