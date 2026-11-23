@@ -5,6 +5,9 @@ const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // dev 서버의 'N / 1 Issue' 배지가 웹뷰 화면(댓글 입력창·목록 하단)을 가린다 — 끈다.
+  devIndicators: false,
+
   // 빌드 산출물 폴더. 기본은 `.next` 다. **dev 서버가 떠 있는 동안 같은 폴더로 `next build`
   // 를 돌리면 dev 캐시가 깨져** `__webpack_modules__[moduleId] is not a function` 500 이
   // 난다 — 검증용 빌드는 `NEXT_DIST_DIR=.next-check pnpm build` 로 따로 돌린다.
