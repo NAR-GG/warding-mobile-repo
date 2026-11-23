@@ -1,0 +1,71 @@
+// 일정 화면의 순수 날짜 계산. 날짜는 전부 `YYYY-MM-DD` 문자열이다 —
+// 서버(UTC)와 브라우저 시간대가 달라 `Date` 를 들고 다니면 하루씩 어긋난다.
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** KST 기준 오늘(`YYYY-MM-DD`). 사용자는 한국이고 SSR 서버는 UTC 라 +9h 로 옮긴다. */
+export function todayKst(now: Date = new Date()): string {
+  const k = new Date(now.getTime() + 9 * 3600_000);
+  return `${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())}`;
+}
+
+export const monthOf = (date: string) => date.slice(0, 7);
+
+export function isValidDate(s: unknown): s is string {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+export function isValidMonth(s: unknown): s is string {
+  return typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+}
+
+export function shiftMonth(month: string, delta: number): string {
+  const y = Number(month.slice(0, 4));
+  const m = Number(month.slice(5, 7)) - 1 + delta;
+  return `${y + Math.floor(m / 12)}-${pad(((m % 12) + 12) % 12 + 1)}`;
+}
+
+export type WeekStart = 'monday' | 'sunday';
+
+/** 기기 설정 `calendarWeekStart` 값 → 주 시작 요일. 모르는 값·미설정은 월요일(네이티브 기본값). */
+export const toWeekStart = (v: string | null): WeekStart => (v === 'sunday' ? 'sunday' : 'monday');
+
+export const weekdayLabels = (start: WeekStart): string[] =>
+  start === 'sunday' ? ['일', '월', '화', '수', '목', '금', '토'] : ['월', '화', '수', '목', '금', '토', '일'];
+
+/** 날짜에 `n` 일을 더한다(`YYYY-MM-DD`, UTC 계산이라 시간대에 안 흔들린다). */
+export function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * 월 격자 — 네이티브처럼 **항상 6주(42칸)** 이고 앞뒤는 인접 달 날짜로 채운다.
+ * 주 시작은 기기 설정(`calendarWeekStart`)을 따른다.
+ */
+export function monthGrid(month: string, start: WeekStart = 'monday'): string[] {
+  const first = `${month}-01`;
+  const dow = new Date(`${first}T00:00:00Z`).getUTCDay(); // 0=일
+  const lead = start === 'sunday' ? dow : (dow + 6) % 7;
+  const from = addDays(first, -lead);
+  return Array.from({ length: 42 }, (_, i) => addDays(from, i));
+}
+
+/**
+ * 선택 날짜 결정: 유효한 `date` 쿼리 → 없으면 (보는 달이 이번 달이면) 오늘 →
+ * 아니면 그 달의 첫 경기일 → 없으면 그 달 1일.
+ */
+export function pickDate(opts: {
+  date: unknown;
+  month: string;
+  today: string;
+  matchDates: readonly string[];
+}): string {
+  const { date, month, today, matchDates } = opts;
+  if (isValidDate(date) && monthOf(date) === month) return date;
+  if (monthOf(today) === month) return today;
+  return [...matchDates].sort()[0] ?? `${month}-01`;
+}

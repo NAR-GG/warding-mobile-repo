@@ -30,6 +30,13 @@ export {
   fetchMyWorldsSoloRank,
 } from './solo-rank/index.server';
 export {
+  UTC_OFFSET_MINUTES,
+  fetchMatches,
+  fetchScheduleCalendar,
+  fetchScheduleFilters,
+  fetchSchedulesByDate,
+} from './match/index.server';
+export {
   fetchMyProfile,
   fetchOnboardingTeams,
   fetchProfileImageSignature,
