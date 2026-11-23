@@ -14,6 +14,7 @@ import {
   toMyRating,
   toMyReviewPage,
   toPlayerRatingDetail,
+  toRecentRatings,
   toReview,
 } from './mappers';
 import { hasMore } from './types';
@@ -106,6 +107,22 @@ test('목록이 배열이 아니면 빈 목록', () => {
 
 test('목록이 객체가 아니면 던진다', () => {
   assert.throws(() => toMyReviewPage(null), TypeError);
+});
+
+test('홈 한줄평(recent): 실제 응답을 옮기고 평점 상세로 가는 키가 있다', () => {
+  const list = toRecentRatings(read('recent.json'));
+  assert.ok(list.length > 0);
+  const r = list[0]!;
+  assert.equal(typeof r.stars, 'number');
+  assert.equal(typeof r.comment, 'string');
+  // 서버 필드명이 `playerTeamCode`·`championName` 이라 이름이 다르다.
+  assert.ok(r.teamCode.length > 0);
+  assert.ok(r.champion.length > 0);
+  assert.equal(typeof r.gameId, 'string');
+  assert.equal(typeof r.participantId, 'number');
+  assert.equal(typeof r.playerId, 'number');
+  assert.ok(r.createdAt instanceof Date);
+  assert.throws(() => toRecentRatings([]), TypeError);
 });
 
 test('hasMore 는 page+1 < totalPages', () => {

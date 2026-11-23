@@ -84,8 +84,12 @@ export {
   fetchGameRatings,
   fetchMyRatings,
   fetchPlayerRatingDetail,
+  fetchRecentRatings,
   saveMyRating,
 } from './rating/index.server';
+export { fetchHomeNews } from './news/index.server';
+export { fetchShortsPage } from './shorts/index.server';
+export { fetchStandings } from './standings/index.server';
 export {
   deleteAllNotifications,
   deleteNotification,
