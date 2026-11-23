@@ -9,6 +9,8 @@ export const toShortsVideo = (j: Json): ShortsVideo => ({
   thumbnailUrl: strOr(j.thumbnailUrl, ''),
   viewCount: numOr(j.viewCount, 0),
   teamCode: strOr(j.teamCode, ''),
+  channelName: strOr(j.channelName, ''),
+  channelProfileUrl: strOr(j.channelProfileUrl, ''),
 });
 
 /** Spring `Page` — 목록이 `content` 래퍼 안에 있다. */

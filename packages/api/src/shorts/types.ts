@@ -9,6 +9,9 @@ export type ShortsVideo = {
   viewCount: number;
   /** 채널의 팀 코드. LCK 공식 채널 등은 빈 문자열. */
   teamCode: string;
+  /** 채널 이름·프로필 — 네이티브 쇼츠 피드에 그대로 넘긴다. */
+  channelName: string;
+  channelProfileUrl: string;
 };
 
 export type ShortsPage = { videos: ShortsVideo[]; last: boolean };
