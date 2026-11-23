@@ -61,17 +61,28 @@ class BridgeHandler {
   /// 기기 설정 쓰기 (Stage C). 모르는 키·값이면 던진다.
   final Future<void> Function(String key, String value)? setPref;
 
+  /// 같은 컨트롤러에 대한 등록을 줄 세운다. `removeJavaScriptChannel` 이 비동기라, 기본
+  /// 핸들러와 화면 핸들러가 겹쳐 부르면 뗌이 끝나기 전에 다시 붙여 `already exists` 로 던진다.
+  static final Expando<Future<void>> _attachChain = Expando<Future<void>>();
+
   /// 웹뷰에 채널을 등록한다.
+  ///
+  /// 같은 이름의 채널이 남아 있으면(화면이 겹쳐 살아 있던 전환) 먼저 뗀다. 등록은 비동기로
+  /// 끝나지만 호출 순서는 지킨다.
   void attach() {
-    // 같은 이름의 채널이 남아 있으면(화면이 겹쳐 살아 있던 전환) 먼저 뗀다 — 없으면
-    // `A JavaScriptChannel with name ... already exists` 로 던진다.
-    try {
-      controller.removeJavaScriptChannel(kBridgeChannel);
-    } catch (_) {}
-    controller.addJavaScriptChannel(
-      kBridgeChannel,
-      onMessageReceived: (message) => _handle(message.message),
-    );
+    final c = controller;
+    final prev = _attachChain[c] ?? Future<void>.value();
+    _attachChain[c] = prev.then((_) async {
+      try {
+        await c.removeJavaScriptChannel(kBridgeChannel);
+      } catch (_) {}
+      try {
+        await c.addJavaScriptChannel(
+          kBridgeChannel,
+          onMessageReceived: (message) => _handle(message.message),
+        );
+      } catch (_) {}
+    });
   }
 
   /// 채널을 뗀다.
@@ -80,7 +91,15 @@ class BridgeHandler {
   /// 컨트롤러가 살아 있으면 채널이 남고, 다음 화면이 `attach` 할 때 같은
   /// 이름으로 두 번 등록된다. 콜백이 죽은 화면을 붙들고 있어 메시지가
   /// 엉뚱한 곳으로 간다.
-  void detach() => controller.removeJavaScriptChannel(kBridgeChannel);
+  void detach() {
+    final c = controller;
+    final prev = _attachChain[c] ?? Future<void>.value();
+    _attachChain[c] = prev.then((_) async {
+      try {
+        await c.removeJavaScriptChannel(kBridgeChannel);
+      } catch (_) {}
+    });
+  }
 
   /// 테스트에서 채널을 거치지 않고 직접 넣는 통로.
   ///
@@ -118,9 +137,7 @@ class BridgeHandler {
       case BridgeNotify.ready:
         final at = (json['at'] as num?)?.toInt();
         onReady(
-          at == null
-              ? DateTime.now()
-              : DateTime.fromMillisecondsSinceEpoch(at),
+          at == null ? DateTime.now() : DateTime.fromMillisecondsSinceEpoch(at),
         );
       case BridgeNotify.back:
         onBack();
@@ -195,12 +212,11 @@ class BridgeHandler {
     required bool ok,
     Object? value,
     String? error,
-  }) =>
-      _push({
-        'id': id,
-        'ok': ok,
-        if (ok) 'value': value else 'error': error ?? '알 수 없는 오류',
-      });
+  }) => _push({
+    'id': id,
+    'ok': ok,
+    if (ok) 'value': value else 'error': error ?? '알 수 없는 오류',
+  });
 
   /// Stage B 브로드캐스트 — 환경 변경.
   Future<void> broadcastEnv(BridgeEnv env) =>
