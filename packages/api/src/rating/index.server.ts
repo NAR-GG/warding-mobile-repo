@@ -6,8 +6,21 @@ import {
   type RequestOptions,
   type Result,
 } from '../client';
-import { toMyRating, toMyReviewPage, toPlayerRatingDetail } from './mappers';
-import type { MyRating, MyReviewPage, PlayerRatingDetail } from './types';
+import { toMyRating, toMyReviewPage, toPlayerRatingDetail, toRecentRatings } from './mappers';
+import type { MyRating, MyReviewPage, PlayerRatingDetail, RecentRating } from './types';
+
+/**
+ * 홈 "평점 한줄평" — 최근 평가 목록.
+ *
+ * `GET /api/mobile/ratings/recent?size=` — 비회원 조회가 열려 있다(실측 2026-11-24,
+ * HTTP 200). 로그인이면 차단 회원 평가를 빼므로 **토큰이 있으면 캐시하지 않는다.**
+ */
+export function fetchRecentRatings(
+  { size = 20 }: { size?: number } = {},
+  options: RequestOptions = {},
+): Promise<Result<RecentRating[]>> {
+  return getJson(`${API_BASE_URL}/mobile/ratings/recent?size=${size}`, toRecentRatings, options);
+}
 
 /**
  * 선수 평점 상세 + 리뷰 목록.

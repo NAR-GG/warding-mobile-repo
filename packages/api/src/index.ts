@@ -157,6 +157,8 @@ export {
   toRatedMatch,
   toRatingDistribution,
   toRatingPlayerDetail,
+  toRecentRating,
+  toRecentRatings,
   toReview,
 } from './rating';
 export type {
@@ -167,8 +169,24 @@ export type {
   RatedMatch,
   RatingDistribution,
   RatingPlayerDetail,
+  RecentRating,
   Review,
 } from './rating';
+export { decodeEntities, toNewsArticle, toNewsArticles } from './news';
+export type { NewsArticle } from './news';
+export { shortsUrl, toShortsPage, toShortsVideo, verticalThumbnailUrl } from './shorts';
+export type { ShortsPage, ShortsVideo } from './shorts';
+export { hasBracket, toStandingsResult } from './standings';
+export type {
+  BracketMatch,
+  BracketRound,
+  BracketSwissRow,
+  BracketTeam,
+  StandingGroup,
+  StandingRow,
+  StandingsBracket,
+  StandingsResult,
+} from './standings';
 export {
   championName,
   gameDurationSeconds,

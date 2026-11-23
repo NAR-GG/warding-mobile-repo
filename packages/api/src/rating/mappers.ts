@@ -4,8 +4,10 @@ import {
   date,
   isObject,
   list,
+  num,
   numOr,
   obj,
+  serverDate,
   str,
   strOr,
 } from '../json';
@@ -15,10 +17,35 @@ import type {
   MyReviewPage,
   PlayerRatingDetail,
   RatedMatch,
+  RecentRating,
   RatingDistribution,
   RatingPlayerDetail,
   Review,
 } from './types';
+
+/** 홈 한줄평 한 건 — Dart `ApiReviewSource._review` 와 같다. */
+export function toRecentRating(j: Json): RecentRating {
+  return {
+    ratingId: num(j.ratingId),
+    gameId: str(j.gameId),
+    participantId: num(j.participantId),
+    playerId: num(j.playerId),
+    playerName: strOr(j.playerName, ''),
+    champion: strOr(j.championName, ''),
+    stars: numOr(j.rating, 0),
+    comment: strOr(j.comment, ''),
+    nickname: strOr(j.nickname, ''),
+    teamCode: strOr(j.playerTeamCode, ''),
+    teamSide: str(j.teamSide),
+    createdAt: serverDate(j.createdAt),
+  };
+}
+
+/** `GET /api/mobile/ratings/recent` — `{ ratings: [...] }`. */
+export function toRecentRatings(json: unknown): RecentRating[] {
+  if (!isObject(json)) throw new TypeError('recent ratings: 객체가 아니다');
+  return list(json.ratings, toRecentRating);
+}
 
 export function toRatingDistribution(json: Json): RatingDistribution {
   return {

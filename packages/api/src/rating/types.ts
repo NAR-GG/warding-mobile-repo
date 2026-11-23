@@ -115,6 +115,29 @@ export type MyReviewPage = {
   totalPages: number;
 };
 
+/**
+ * 홈 "평점 한줄평" 한 건. `GET /api/mobile/ratings/recent` 의 `ratings[]`.
+ *
+ * Flutter `ReviewItem`(`features/player_rating/domain`)과 같다. 평점 상세로 가려면
+ * `gameId`·`participantId`·`playerId` 가 모두 있어야 한다.
+ */
+export type RecentRating = {
+  ratingId: number | null;
+  gameId: string | null;
+  participantId: number | null;
+  playerId: number | null;
+  playerName: string;
+  champion: string;
+  stars: number;
+  comment: string;
+  nickname: string;
+  /** 선수 소속 팀 코드. */
+  teamCode: string;
+  /** `Blue`·`Red`. */
+  teamSide: string | null;
+  createdAt: Date | null;
+};
+
 /** 다음 페이지가 있는가. Dart `MyReviewPage.hasMore` 와 같은 판정이다. */
 export const hasMore = (p: { page: number; totalPages: number }): boolean =>
   p.page + 1 < p.totalPages;

@@ -9,6 +9,7 @@ export type {
   RatedMatch,
   RatingDistribution,
   RatingPlayerDetail,
+  RecentRating,
   Review,
 } from './types';
 export { hasMore } from './types';
@@ -20,5 +21,7 @@ export {
   toRatedMatch,
   toRatingDistribution,
   toRatingPlayerDetail,
+  toRecentRating,
+  toRecentRatings,
   toReview,
 } from './mappers';
