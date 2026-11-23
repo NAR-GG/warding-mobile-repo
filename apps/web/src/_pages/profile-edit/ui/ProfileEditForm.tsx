@@ -153,7 +153,8 @@ export function ProfileEditForm({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatar} alt="" className="pe-avatar__img" />
         ) : (
-          <div className="pe-avatar__img pe-avatar__img--empty" />
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/images/person.png" alt="" className="pe-avatar__img" />
         )}
         <label className="pe-avatar__edit" aria-label={t('editPhoto')}>
           <input
@@ -183,7 +184,7 @@ export function ProfileEditForm({
         <label className="pe-field">
           <span className="pe-field__label">{t('nameLabel')}</span>
           <input
-            className="pe-field__input"
+            className={`pe-field__input${nameError ? ' pe-field__input--error' : ''}`}
             value={name}
             placeholder={t('namePlaceholder')}
             onChange={(e) => onName(e.target.value)}
@@ -193,7 +194,7 @@ export function ProfileEditForm({
         <label className="pe-field pe-field--tag">
           <span className="pe-field__label">{t('tagLabel')}</span>
           <input
-            className="pe-field__input"
+            className={`pe-field__input${tagError ? ' pe-field__input--error' : ''}`}
             value={tag}
             placeholder={t('tagPlaceholder')}
             onChange={(e) => onTag(e.target.value)}
@@ -202,9 +203,22 @@ export function ProfileEditForm({
         </label>
       </div>
 
-      <p className="pe-team-current">
-        {t('currentTeam', { team: team?.name ?? t('noTeam') })}
-      </p>
+      <div className="pe-cheer">
+        <div className="pe-cheer__text">
+          <p className="pe-cheer__title">{t('cheerSetting')}</p>
+          <p className="pe-cheer__desc">{t('cheerDesc1')}</p>
+          <p className="pe-cheer__desc">{t('cheerDesc2')}</p>
+        </div>
+        <div className="pe-cheer__logo">
+          {team?.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={team.imageUrl} alt="" />
+          ) : (
+            <span />
+          )}
+        </div>
+      </div>
+
       <ul className="pe-teams">
         {teams.map((tm) => (
           <li key={tm.id}>
@@ -214,9 +228,22 @@ export function ProfileEditForm({
               aria-pressed={tm.id === teamId}
               onClick={() => selectTeam(tm.id)}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={tm.imageUrl} alt="" className="pe-team__logo" />
-              <span>{tm.name}</span>
+              <span className="pe-team__who">
+                {tm.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={tm.imageUrl} alt="" className="pe-team__logo" />
+                ) : (
+                  <span className="pe-team__logo" />
+                )}
+                <span className="pe-team__name">{tm.name}</span>
+              </span>
+              <span className="pe-team__heart">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={tm.id === teamId ? '/icons/heart.svg' : '/icons/heart-empty.svg'}
+                  alt=""
+                />
+              </span>
             </button>
           </li>
         ))}
@@ -240,7 +267,7 @@ export function ProfileEditForm({
           {formError}
         </p>
       ) : null}
-      <div className="withdraw-submit">
+      <div className="pe-bottom">
         <CommonButton variant="light" disabled={!canSubmit} onClick={submit}>
           {t('done')}
         </CommonButton>

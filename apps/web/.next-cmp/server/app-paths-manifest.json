@@ -1,0 +1,10 @@
+{
+  "/subscription-feed/page": "app/subscription-feed/page.js",
+  "/schedule/page": "app/schedule/page.js",
+  "/home/page": "app/home/page.js",
+  "/community/page": "app/community/page.js",
+  "/notice/page": "app/notice/page.js",
+  "/ad-guide/page": "app/ad-guide/page.js",
+  "/mypage/page": "app/mypage/page.js",
+  "/cheer-ad/page": "app/cheer-ad/page.js"
+}

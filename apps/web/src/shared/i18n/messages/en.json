@@ -279,7 +279,10 @@
     "done": "Done",
     "confirmTitle": "Change your team?",
     "confirmMessage": "Switching to {team} locks your team for 30 days.",
-    "confirmButton": "Change"
+    "confirmButton": "Change",
+    "cheerSetting": "Cheer Team",
+    "cheerDesc1": "1. Setting a cheer team adds a badge next to your nickname",
+    "cheerDesc2": "2. You also get a cheer-team filter in the calendar"
   },
   "calendarSetting": {
     "title": "Calendar Settings",
