@@ -29,8 +29,9 @@ export function TeamBanner() {
 
   return (
     <button type="button" className="mpg-banner" onClick={() => void open()}>
-      <span aria-hidden="true">♡</span>
-      <span>{t('teamBanner')}</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/icons/mypage/heart.svg" alt="" width={24} height={24} />
+      <span className="mpg-banner__text">{t('teamBanner')}</span>
     </button>
   );
 }

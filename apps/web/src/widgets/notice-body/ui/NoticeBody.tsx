@@ -47,10 +47,14 @@ export function NoticeBody({ content }: { content: string }) {
               </Tag>
             );
           }
+          case 'spacer':
+            return <div key={key} className="notice__spacer" aria-hidden="true" />;
           case 'listItem':
             return (
               <p key={key} className="notice__li">
-                <Spans spans={b.spans} />
+                <span>
+                  <Spans spans={b.spans} />
+                </span>
               </p>
             );
           case 'image':

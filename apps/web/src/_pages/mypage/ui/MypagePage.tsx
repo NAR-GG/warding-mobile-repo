@@ -72,7 +72,9 @@ export async function MypagePage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img className="mpg-avatar" src={avatar} alt="" width={59} height={59} />
           ) : (
-            <span className="mpg-avatar mpg-avatar--empty" aria-hidden="true" />
+            // 사진이 없으면 네이티브와 같은 기본 이미지(`assets/images/person.png`).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="mpg-avatar" src="/images/person.png" alt="" width={59} height={59} />
           )}
           <div className="mpg-profile__text">
             <div className="mpg-profile__name">
@@ -94,6 +96,7 @@ export async function MypagePage() {
         </section>
 
         {guest ? null : <TeamBanner />}
+        <div className="mpg-gap" aria-hidden="true" />
 
         <Section label={t('myActivity')}>
           <LinkRow href="/my-review" title={t('reviews')} count={reviewCount} />
@@ -103,9 +106,9 @@ export async function MypagePage() {
         </Section>
 
         <Section label={t('screenSetting')}>
-          <LinkRow href="/my-subscription-setting" title={t('mySubscription')} />
-          <LinkRow href="/match-list-setting" title={t('matchList')} />
-          <LinkRow href="/calendar-setting" title={t('calendar')} />
+          <LinkRow href="/my-subscription-setting" title={t('mySubscription')} icon="empty-stars" />
+          <LinkRow href="/match-list-setting" title={t('matchList')} icon="layout-list" />
+          <LinkRow href="/calendar-setting" title={t('calendar')} icon="calendar-event" />
         </Section>
 
         <QuietHoursSection initial={quiet?.ok ? quiet.value : null} />
@@ -142,27 +145,56 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function RowBody({ title, count, description }: { title: string; count?: number | null; description?: string }) {
+function RowBody({
+  title,
+  count,
+  description,
+  icon,
+}: {
+  title: string;
+  count?: number | null;
+  description?: string;
+  icon?: string;
+}) {
   const t = useTranslations('mypage');
   return (
     <>
       <span className="mpg-row__main">
-        <span className="mpg-row__title">{title}</span>
+        <span className="mpg-row__line">
+          {icon ? (
+            // 44 칩 안에 24 아이콘 — 시안 아이콘 색이 제각각이라 흰색으로 통일한다(네이티브와 같다).
+            <span className="mpg-row__icon" aria-hidden="true">
+              <span className="mpg-ico" style={{ maskImage: `url(/icons/mypage/${icon}.svg)`, WebkitMaskImage: `url(/icons/mypage/${icon}.svg)` }} />
+            </span>
+          ) : null}
+          <span className="mpg-row__title">{title}</span>
+        </span>
         {description ? <span className="mpg-row__desc">{description}</span> : null}
       </span>
       {count != null ? <span className="mpg-row__count">{t('countUnit', { count })}</span> : null}
       <span className="mpg-chevron" aria-hidden="true">
-        ›
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/mypage/chevron-right.svg" alt="" width={24} height={24} />
       </span>
     </>
   );
 }
 
 /** 같은 웹 안의 화면 — 웹 깊이를 기록해 뒤로가기가 웹뷰를 닫지 않게 한다. */
-function LinkRow({ href, title, count }: { href: string; title: string; count?: number | null }) {
+function LinkRow({
+  href,
+  title,
+  count,
+  icon,
+}: {
+  href: string;
+  title: string;
+  count?: number | null;
+  icon?: string;
+}) {
   return (
-    <WebLink href={href} className="mpg-row">
-      <RowBody title={title} count={count} />
+    <WebLink href={href} className={icon ? 'mpg-row mpg-row--icon' : 'mpg-row'}>
+      <RowBody title={title} count={count} icon={icon} />
     </WebLink>
   );
 }

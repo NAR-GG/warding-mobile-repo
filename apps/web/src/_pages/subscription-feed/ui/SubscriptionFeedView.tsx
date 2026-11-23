@@ -261,6 +261,7 @@ export function SubscriptionFeedView({
                 key={it.notification.id}
                 notification={it.notification}
                 now={now}
+                showUnread={false}
                 openable
                 onOpen={() => open(it.notification)}
                 onDelete={() => removeFeedNotification(it.notification.id)}
