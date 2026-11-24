@@ -47,8 +47,23 @@ export function ConfirmDialog({
     const el = ref.current;
     if (el === null) return;
     // 이미 열린 dialog 에 showModal 을 다시 부르면 예외가 난다.
-    if (open && !el.open) el.showModal();
-    if (!open && el.open) el.close();
+    if (open) {
+      el.removeAttribute('data-closing');
+      if (!el.open) el.showModal();
+      return;
+    }
+    if (!el.open) return;
+    // 네이티브 `showDialog` 처럼 150ms 페이드로 사라진다(`styles.css` `wd-dialog-fade`). 동작 줄이기면 바로 닫는다.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.close();
+      return;
+    }
+    el.setAttribute('data-closing', '');
+    const timer = setTimeout(() => {
+      el.removeAttribute('data-closing');
+      if (el.open) el.close();
+    }, 150);
+    return () => clearTimeout(timer);
   }, [open]);
 
   return (

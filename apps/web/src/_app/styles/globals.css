@@ -853,16 +853,17 @@ body {
   animation: skeleton-pulse 1.1s ease-in-out infinite alternate;
 }
 
+/* Flutter `NarSkeleton`: 1.1초 주기, 투명도 0.5 ↔ 1.0, easeInOut. */
 @keyframes skeleton-pulse {
-  from { opacity: 0.3; }
-  to { opacity: 0.6; }
+  from { opacity: 0.5; }
+  to { opacity: 1; }
 }
 
-/* 기기 "동작 줄이기" 를 켰으면 깜빡이지 않는다 — 중간 밝기로 고정한다. */
+/* 기기 "동작 줄이기" 를 켰으면 깜빡이지 않는다 — Dart 도 불투명(1)로 고정한다. */
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
-    opacity: 0.45;
+    opacity: 1;
   }
 }
 
@@ -3404,8 +3405,19 @@ span.pe-team__logo {
   border: 0;
   border-radius: calc(19 * var(--scale) / 2);
   background: var(--color-nar-text2);
-  transition: background 0.15s ease-in-out;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ON 트랙의 그라데이션은 `background` 로는 전환이 안 되므로 덮개로 깔고 투명도만 150ms 오간다
+ * (Flutter `AnimatedContainer`: 150ms easeInOut). */
+.pref-switch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gradient-nar-bg);
+  opacity: 0;
+  transition: opacity 0.15s ease-in-out;
 }
 
 .pref-switch::after {
@@ -3422,8 +3434,8 @@ span.pe-team__logo {
     background 0.15s ease-in-out;
 }
 
-.pref-switch--on {
-  background: var(--gradient-nar-bg);
+.pref-switch--on::before {
+  opacity: 1;
 }
 
 .pref-switch--on::after {
@@ -3668,6 +3680,8 @@ span.pe-team__logo {
   margin-right: calc(6 * var(--scale));
   border-radius: 50%;
   background: var(--color-nar-red500);
+  /* Flutter `NarLiveDot`: 1.2초, 투명도 1 → 0.3, easeInOut(`wd-live-blink` 는 packages/ui 에 있다). */
+  animation: wd-live-blink 1200ms ease-in-out infinite alternate;
 }
 
 .pl-live-dot--small {
@@ -4356,9 +4370,9 @@ span.pe-team__logo {
 
 /* 스켈레톤 */
 .pl-skel {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
-  background-size: 200% 100%;
-  animation: pl-shimmer 1.4s linear infinite;
+  background: rgba(255, 255, 255, 0.07);
+  /* Flutter `NarSkeleton` 과 같은 박자 — 옆으로 흐르는 shimmer 가 아니라 통째로 숨 쉰다(0.5 ↔ 1.0, 1.1초). */
+  animation: skeleton-pulse 1.1s ease-in-out infinite alternate;
 }
 
 .pl-skel--hero {
@@ -4379,12 +4393,6 @@ span.pe-team__logo {
 .pl-skel--block {
   height: calc(160 * var(--scale));
   margin-top: calc(16 * var(--scale));
-}
-
-@keyframes pl-shimmer {
-  to {
-    background-position: -200% 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4537,13 +4545,13 @@ span.pe-team__logo {
 
 /* 네이티브 모달 바텀시트(Material 3): 올라올 때 250ms, 내려갈 때 200ms, 배경도 같이 번진다. */
 .pl-sheet[open] {
-  animation: pl-sheet-in 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: pl-sheet-in 250ms cubic-bezier(0, 0, 0.2, 1);
 }
 .pl-sheet[open]::backdrop {
   animation: pl-sheet-fade-in 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .pl-sheet--closing {
-  animation: pl-sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards !important;
+  animation: pl-sheet-out 200ms cubic-bezier(0.8, 0, 1, 1) forwards !important;
 }
 .pl-sheet--closing::backdrop {
   animation: pl-sheet-fade-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards !important;
@@ -6281,7 +6289,7 @@ span.ss-logo {
 .hm-hero__link .hm-face { width: calc(84 * var(--scale)); height: calc(84 * var(--scale)); }
 .hm-hero__meta { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: calc(4 * var(--scale)); }
 .hm-hero__badge { display: inline-flex; align-items: center; gap: calc(6 * var(--scale)); color: var(--color-nar-solo-text); font-size: calc(12 * var(--scale)); font-weight: 600; }
-.hm-hero__dot { width: calc(6 * var(--scale)); height: calc(6 * var(--scale)); border-radius: 50%; background: var(--color-nar-solo-dot); }
+.hm-hero__dot { width: calc(6 * var(--scale)); height: calc(6 * var(--scale)); border-radius: 50%; background: var(--color-nar-solo-dot); animation: wd-live-blink 1200ms ease-in-out infinite alternate; }
 .hm-hero__name { font-size: calc(22 * var(--scale)); font-weight: 700; }
 .hm-hero__team { color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); }
 .hm-hero__champ { color: var(--color-nar-text3); font-size: calc(13 * var(--scale)); }
@@ -6310,7 +6318,7 @@ span.ss-logo {
 .hm-match__meta { display: flex; align-items: center; gap: calc(6 * var(--scale)); margin-bottom: calc(10 * var(--scale)); }
 .hm-match__badge { display: inline-flex; align-items: center; gap: calc(5 * var(--scale)); height: calc(22 * var(--scale)); padding: 0 calc(8 * var(--scale)); border: 1px solid var(--color-nar-line2); border-radius: calc(8 * var(--scale)); color: var(--color-nar-text-tertiary); font-size: calc(12 * var(--scale)); font-weight: 600; line-height: 1; }
 .hm-match__badge--live { border-color: var(--color-nar-red500); color: var(--color-nar-red500); }
-.hm-live-dot { width: calc(5 * var(--scale)); height: calc(5 * var(--scale)); border-radius: 50%; background: var(--color-nar-red500); }
+.hm-live-dot { width: calc(5 * var(--scale)); height: calc(5 * var(--scale)); border-radius: 50%; background: var(--color-nar-red500); animation: wd-live-blink 1200ms ease-in-out infinite alternate; }
 .hm-match__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); font-weight: 600; }
 .hm-match__row { display: flex; align-items: center; gap: calc(8 * var(--scale)); }
 .hm-match__row + .hm-match__row { margin-top: calc(6 * var(--scale)); }
@@ -6409,10 +6417,10 @@ span.ss-logo {
 .hm-shorts__show { padding: calc(8 * var(--scale)) calc(12 * var(--scale)); border: 0; background: none; color: var(--color-nar-chip-active); font-family: inherit; font-size: calc(14 * var(--scale)); font-weight: 500; }
 
 /* 스켈레톤 */
-.hm-skel { margin: calc(16 * var(--scale)) calc(20 * var(--scale)) 0; border-radius: calc(14 * var(--scale)); background: var(--color-nar-bg-tertiary); animation: hm-pulse 1.4s ease-in-out infinite; }
+.hm-skel { margin: calc(16 * var(--scale)) calc(20 * var(--scale)) 0; border-radius: calc(14 * var(--scale)); background: var(--color-nar-bg-tertiary); animation: skeleton-pulse 1.1s ease-in-out infinite alternate; }
 .hm-skel--hero { height: calc(196 * var(--scale)); }
 .hm-skel--box { height: calc(120 * var(--scale)); }
-@keyframes hm-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .hm-skel { animation: none; } }
 
 /* 마이페이지 언어 설정 — 지구본 버튼과 시트(Dart language_setting_sheet.dart 와 같은 치수) */
 .mpg-globe { display: flex; align-items: center; justify-content: center; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); padding: 0; border: 0; background: none; color: var(--color-nar-text); }
@@ -6518,8 +6526,8 @@ span.ss-logo {
 .hm-sc__clock strong { font-size: calc(30 * var(--scale)); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .hm-sc__clock span { padding-bottom: calc(3 * var(--scale)); color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); }
 .hm-sc__badge { display: inline-flex; align-items: center; gap: calc(6 * var(--scale)); height: calc(24 * var(--scale)); margin-top: auto; padding: 0 calc(10 * var(--scale)); border: 1px solid var(--color-nar-solo-line); border-radius: calc(12 * var(--scale)); background: var(--gradient-nar-solo-tint); color: var(--color-nar-solo-text); font-size: calc(13 * var(--scale)); font-weight: 600; }
-.hm-sc__dot { flex: none; display: inline-block; border-radius: 50%; background: var(--color-nar-solo-dot); animation: hm-sc-pulse 1.4s ease-in-out infinite; }
-@keyframes hm-sc-pulse { 50% { opacity: 0.45; } }
+.hm-sc__dot { flex: none; display: inline-block; border-radius: 50%; background: var(--color-nar-solo-dot); animation: wd-live-blink 1200ms ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .hm-sc__dot { animation: none; } }
 
 /* 응원 줄(74) */
 .hm-sc__cheer { display: flex; align-items: center; justify-content: space-between; height: calc(74 * var(--scale)); padding: 0 calc(14 * var(--scale)); border-top: 1px solid var(--color-nar-dark500); background: var(--color-nar-bg-tertiary); }
@@ -7376,4 +7384,97 @@ span.ss-logo {
 .draft-sheet__delete svg {
   width: calc(18 * var(--scale));
   height: calc(18 * var(--scale));
+}
+
+/* ── 화면 전환(Cupertino push/pop) ─────────────────────────────────────
+ * `shared/bridge/pageTransition.ts` 가 `<html data-vt="forward|back">` 를 달고 View Transition 을 건다.
+ * Flutter `CupertinoPageTransition`(iOS 의 `MaterialPageRoute`) 값 그대로:
+ *   - 500ms (`CupertinoRouteTransitionMixin.kTransitionDuration`)
+ *   - 들어오는/나가는 화면: 오른쪽 끝 ↔ 제자리, 곡선 `Curves.fastEaseInToSlowEaseOut`(역방향은 flipped 라 같은 모양)
+ *   - 아래 깔린 화면: 제자리 ↔ 왼쪽으로 1/3, 곡선 `Curves.linearToEaseOut`(역방향 `easeInToLinear` 의 시간 반전과 같다)
+ *   - 아래 깔린 화면 위에 `Color(0x18000000)` 배리어(≈ 밝기 0.906), 위 화면 왼쪽 가장자리에 아주 옅은 그림자.
+ * 지원하지 않는 웹뷰·'동작 줄이기'에서는 전환 없이 바로 이동한다. */
+html[data-vt]::view-transition {
+  background: var(--color-nar-dark800);
+}
+
+html[data-vt]::view-transition-old(root),
+html[data-vt]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation-duration: 500ms;
+  animation-fill-mode: both;
+}
+
+/* 깔린 쪽(push 의 이전 화면, pop 의 돌아오는 화면): linearToEaseOut */
+html[data-vt='forward']::view-transition-old(root) {
+  z-index: 1;
+  animation-name: vt-push-under;
+  animation-timing-function: cubic-bezier(0.35, 0.91, 0.33, 0.97);
+}
+
+html[data-vt='back']::view-transition-new(root) {
+  z-index: 1;
+  animation-name: vt-pop-under;
+  animation-timing-function: cubic-bezier(0.35, 0.91, 0.33, 0.97);
+}
+
+/* 위에 얹힌 쪽(push 의 새 화면, pop 의 떠나는 화면): fastEaseInToSlowEaseOut.
+ * 앞 선언은 `linear()` 를 모르는 웹뷰용 근사(cubic-bezier), 뒤 선언이 실제 곡선을 표본 추출한 값이다. */
+html[data-vt='forward']::view-transition-new(root) {
+  z-index: 2;
+  animation-name: vt-push-over;
+  animation-timing-function: cubic-bezier(0.18, 0.9, 0.2, 1);
+  animation-timing-function: linear(0, 0.019 2%, 0.082 5%, 0.172 8%, 0.272 11%, 0.372 14%, 0.464 17%, 0.541 19.8%, 0.623 23%, 0.708 27%, 0.776 31%, 0.841 36%, 0.896 42%, 0.933 48%, 0.96 55%, 0.977 62%, 0.988 70%, 0.994 80%, 0.998 90%, 1);
+  box-shadow: -5vw 0 5vw rgba(0, 0, 0, 0.016);
+}
+
+html[data-vt='back']::view-transition-old(root) {
+  z-index: 2;
+  animation-name: vt-pop-over;
+  animation-timing-function: cubic-bezier(0.18, 0.9, 0.2, 1);
+  animation-timing-function: linear(0, 0.019 2%, 0.082 5%, 0.172 8%, 0.272 11%, 0.372 14%, 0.464 17%, 0.541 19.8%, 0.623 23%, 0.708 27%, 0.776 31%, 0.841 36%, 0.896 42%, 0.933 48%, 0.96 55%, 0.977 62%, 0.988 70%, 0.994 80%, 0.998 90%, 1);
+  box-shadow: -5vw 0 5vw rgba(0, 0, 0, 0.016);
+}
+
+@keyframes vt-push-under {
+  from { transform: none; filter: brightness(1); }
+  to { transform: translateX(-33.3333%); filter: brightness(0.906); }
+}
+
+@keyframes vt-push-over {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+@keyframes vt-pop-under {
+  from { transform: translateX(-33.3333%); filter: brightness(0.906); }
+  to { transform: none; filter: brightness(1); }
+}
+
+@keyframes vt-pop-over {
+  from { transform: none; }
+  to { transform: translateX(100%); }
+}
+
+/* ── 모달 공통 ──────────────────────────────────────────────────────────
+ * `ConfirmDialog` 는 `packages/ui` 가 페이드(150ms)를 가진다. 이 파일의 나머지 `<dialog>` 는 열릴 때만
+ * 같은 페이드를 준다(닫힘은 즉시). 바닥 시트 모양인 이용규칙은 `Sheet` 와 같은 슬라이드(250ms)다. */
+dialog[open]:not(.pl-sheet):not(.wd-dialog):not(.rules-dialog),
+dialog[open]:not(.pl-sheet):not(.wd-dialog):not(.rules-dialog)::backdrop {
+  animation: wd-dialog-fade-in 150ms cubic-bezier(0, 0, 0.58, 1);
+}
+
+.rules-dialog[open] {
+  animation: pl-sheet-in 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.rules-dialog[open]::backdrop {
+  animation: pl-sheet-fade-in 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open]:not(.pl-sheet):not(.wd-dialog),
+  dialog[open]:not(.pl-sheet):not(.wd-dialog)::backdrop {
+    animation: none;
+  }
 }
