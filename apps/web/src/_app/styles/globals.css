@@ -6519,19 +6519,35 @@ span.ss-logo {
 
 
 .sc-toast { position: fixed; right: calc(15 * var(--scale)); bottom: calc(10 * var(--scale) + var(--nav-clear)); left: calc(15 * var(--scale)); z-index: 5; box-sizing: border-box; margin: 0; padding: calc(14 * var(--scale)) calc(16 * var(--scale)); border-radius: 8px; background: var(--color-nar-dark600); color: var(--color-nar-text); font-size: 14px; font-weight: 500; line-height: 1.43; }
-.sc-fs { display: flex; flex-direction: column; gap: calc(20 * var(--scale)); padding: calc(8 * var(--scale)) calc(24 * var(--scale)) calc(24 * var(--scale)); }
-.sc-fs__head { display: flex; align-items: center; justify-content: space-between; }
-.sc-fs__head h2 { margin: 0; color: var(--color-nar-text); font-size: calc(17 * var(--scale)); font-weight: 700; }
-.sc-fs__btn { width: calc(44 * var(--scale)); height: calc(44 * var(--scale)); border: 0; background: none; color: var(--color-nar-text2); font-size: calc(22 * var(--scale)); }
-.sc-fs__field { display: flex; flex-direction: column; gap: calc(8 * var(--scale)); }
-.sc-fs__field > span { color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); }
-.sc-fs__field select { padding: calc(12 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(10 * var(--scale)); background: var(--color-nar-dark800); color: var(--color-nar-text); font-size: calc(15 * var(--scale)); }
-.sc-fs__note { margin: 0; color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); }
-.sc-fs__chips { display: flex; flex-wrap: wrap; gap: calc(8 * var(--scale)); }
-.sc-fs__chip { padding: calc(7 * var(--scale)) calc(12 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(16 * var(--scale)); background: none; color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); }
-.sc-fs__chip--on { border-color: var(--color-nar-text); background: var(--color-nar-text); color: var(--color-nar-button1-text); }
-.sc-fs__apply { padding: calc(14 * var(--scale)); border: 0; border-radius: calc(12 * var(--scale)); background: var(--color-nar-button1-bg); color: var(--color-nar-button1-text); font-size: calc(15 * var(--scale)); font-weight: 700; }
-.sc-fs__apply:disabled { background: var(--color-nar-button-disabled-bg); color: var(--color-nar-button-disabled-text); }
+/* 일정 필터 시트 — Dart `NarFilterSheet`·`NarSheetHeader`(375 기준). 틀(.pl-sheet--frame)이 위 12·좌우 16 을 준다.
+   헤더 위아래 24, 아이콘 버튼 44(reset 은 viewBox 44 째로, close 는 24), 본문 좌우 24·필드 사이 24, 조회 버튼 좌우 8·본문과 24 간격. */
+.sc-fs { display: flex; flex-direction: column; }
+.sc-fs__head { display: flex; align-items: center; justify-content: space-between; padding: calc(24 * var(--scale)) 0; }
+.sc-fs__head h2 { margin: 0; color: var(--color-nar-text-gnb-default); font-size: calc(16 * var(--scale)); font-weight: 700; line-height: 1.5; }
+.sc-fs__btn { display: flex; align-items: center; justify-content: center; width: calc(44 * var(--scale)); height: calc(44 * var(--scale)); padding: 0; border: 0; background: none; }
+.sc-fs__reset { display: block; width: calc(44 * var(--scale)); height: calc(44 * var(--scale)); }
+.sc-fs__close { display: block; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
+.sc-fs__body { display: flex; flex-direction: column; gap: calc(24 * var(--scale)); padding: 0 calc(24 * var(--scale)); }
+.sc-fs__team { display: flex; flex-direction: column; gap: calc(8 * var(--scale)); }
+.sc-fs__note { margin: 0; color: var(--color-nar-text3); font-size: calc(13 * var(--scale)); }
+.sc-fs__apply { padding: calc(24 * var(--scale)) calc(8 * var(--scale)) 0; }
+/* 라벨 + 셀렉트 박스 + 펼침 드롭다운 — Dart `LabeledField`·`AppSelectBox`·`NarSelectDropdownField`. */
+.nsf { display: flex; flex-direction: column; }
+.nsf__label { margin-bottom: calc(4 * var(--scale)); color: var(--color-nar-text-secondary); font-size: calc(16 * var(--scale)); font-weight: 500; line-height: calc(22 / 16); }
+.nsf__box { box-sizing: border-box; width: 100%; height: calc(45 * var(--scale)); padding: 0; border: 0; border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-last); text-align: left; }
+.nsf__box--selected { padding: calc(2 * var(--scale)); background: var(--gradient-nar-bg); }
+.nsf__boxin { display: flex; align-items: center; gap: calc(8 * var(--scale)); box-sizing: border-box; width: 100%; height: 100%; padding: 0 calc(16 * var(--scale)); border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-last); }
+.nsf__box--selected .nsf__boxin { border-radius: calc(8 * var(--scale)); }
+.nsf__text { flex: 1; min-width: 0; overflow: hidden; color: var(--color-nar-text3); font-size: calc(16 * var(--scale)); font-weight: 400; line-height: calc(22 / 16); text-overflow: ellipsis; white-space: nowrap; }
+.nsf__chev { flex: none; width: calc(16 * var(--scale)); height: calc(16 * var(--scale)); background: url('/icons/chevron-down.svg') center / contain no-repeat; }
+.nsf__list { box-sizing: border-box; max-height: calc(45 * 5 * var(--scale)); margin: calc(4 * var(--scale)) 0 0; padding: 0; overflow-y: auto; border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-last); list-style: none; }
+.nsf__list { scrollbar-width: none; }
+.nsf__list::-webkit-scrollbar { display: none; }
+.nsf__item { display: flex; align-items: center; box-sizing: border-box; width: 100%; padding: calc(11.5 * var(--scale)) calc(16 * var(--scale)); border: 0; background: none; color: var(--color-nar-text3); font-size: calc(16 * var(--scale)); font-weight: 400; line-height: calc(22 / 16); text-align: left; }
+.nsf__item--on { background: var(--color-nar-red-opacity25); color: var(--color-nar-text); }
+.nsf__lead { flex: none; width: calc(22 * var(--scale)); height: calc(22 * var(--scale)); margin-right: calc(6 * var(--scale)); background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.nsf__check { flex: none; width: calc(16 * var(--scale)); height: calc(16 * var(--scale)); margin-right: calc(4 * var(--scale)); background: var(--color-nar-text); -webkit-mask: url('/icons/check.svg') center / contain no-repeat; mask: url('/icons/check.svg') center / contain no-repeat; }
+.nsf__name { flex: 1; min-width: 0; }
 /* 날짜 피커 — Dart `month_picker_sheet.dart`(375 기준). 좌우 31.5 들여쓰기, 날짜 칸 40x40. */
 .sc-mp { padding: 0 0 calc(8 * var(--scale)); }
 .sc-mp__nav { display: flex; align-items: center; justify-content: center; gap: calc(15.5 * var(--scale)); margin-bottom: calc(24 * var(--scale)); }
