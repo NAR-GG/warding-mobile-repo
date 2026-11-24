@@ -34,3 +34,6 @@ export {
 } from './client';
 
 export { usePref } from './usePref';
+
+export { ROUTE_EVENT, canAnimatePageTransition, runPageTransition } from './pageTransition';
+export type { PageDirection } from './pageTransition';

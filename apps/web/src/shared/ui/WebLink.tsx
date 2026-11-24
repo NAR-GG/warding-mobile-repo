@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { pushWebDepth } from '@/shared/bridge';
+import { canAnimatePageTransition, pushWebDepth, runPageTransition } from '@/shared/bridge';
 
 /**
  * 웹 내부 이동 링크.
@@ -33,11 +34,30 @@ export function WebLink({
   /** 아이콘만 있는 링크(알림 벨 등)는 라벨이 있어야 읽힌다. */
   'aria-label'?: string;
 }) {
+  const router = useRouter();
   return (
     <Link
       className={className}
       href={href}
-      onClick={pushWebDepth}
+      onClick={(e) => {
+        pushWebDepth();
+        // 네이티브 push 와 같은 슬라이드 전환(`shared/bridge/pageTransition.ts`). 새 탭·보조키·내부 경로가
+        // 아닌 링크·지원하지 않는 웹뷰는 `<Link>` 기본 동작에 맡긴다.
+        if (
+          e.defaultPrevented ||
+          e.button !== 0 ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey ||
+          !href.startsWith('/') ||
+          !canAnimatePageTransition()
+        ) {
+          return;
+        }
+        e.preventDefault();
+        runPageTransition('forward', () => router.push(href));
+      }}
       aria-label={ariaLabel}
     >
       {children}
