@@ -74,12 +74,25 @@ export function Sheet({
     let startY = 0;
     let dragging = false;
     let samples: { y: number; t: number }[] = [];
+    // 손가락이 시작된 자리의 조상 중 위로 스크롤된 스크롤 영역이 있으면 그 영역이 먼저 스크롤된다 —
+    // 시트 자신(`el.scrollTop`)만 보면 안쪽 목록을 끌어내리는 제스처를 닫기로 가로챈다.
+    let innerScrolled = false;
+
+    const scrolledUp = (from: EventTarget | null): boolean => {
+      let n = from instanceof Element ? from : null;
+      while (n !== null && n !== el) {
+        if (n.scrollTop > 0 && n.scrollHeight > n.clientHeight) return true;
+        n = n.parentElement;
+      }
+      return false;
+    };
 
     const down = (e: TouchEvent) => {
       const p = e.touches[0];
       if (!p || e.touches.length !== 1 || closing.current) return;
       startY = p.clientY;
       dragging = false;
+      innerScrolled = scrolledUp(e.target);
       samples = [{ y: p.clientY, t: performance.now() }];
     };
     const move = (e: TouchEvent) => {
@@ -87,7 +100,7 @@ export function Sheet({
       if (!p || samples.length === 0 || closing.current) return;
       const dy = p.clientY - startY;
       if (!dragging) {
-        if (dy <= 6 || el.scrollTop > 0) return;
+        if (dy <= 6 || el.scrollTop > 0 || innerScrolled) return;
         dragging = true;
         el.style.transition = 'none';
       }
