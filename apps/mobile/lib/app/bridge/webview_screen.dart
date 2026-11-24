@@ -3,6 +3,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/bridge_protocol.dart';
+import 'package:warding/app/bridge/web_permissions.dart' as permissions;
 import 'package:warding/app/bridge/web_prefs.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_navigate.dart';
@@ -47,7 +48,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
   /// 로그인에서 돌아왔을 때 다시 로드하려고 들고 있는다.
   WebViewController? _controller;
-
 
   /// 첫 페인트 전까지 덮어 두는 가림막. 흰 플래시와 깜빡임을 막는다.
   bool _ready = false;
@@ -137,6 +137,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
         if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
         await pref.write(value);
       },
+      getNotificationPermission: permissions.isNotificationPermissionGranted,
+      requestNotificationPermission: permissions.requestNotificationPermission,
       share: (url, title) async {
         // 공유 패키지가 아직 없다. 웹이 실패를 받아 자체 대체 동작을 고른다.
         throw UnimplementedError('공유는 아직 네이티브에 없다');

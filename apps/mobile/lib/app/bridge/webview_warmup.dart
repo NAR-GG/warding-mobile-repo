@@ -7,6 +7,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/bridge_protocol.dart';
+import 'package:warding/app/bridge/web_permissions.dart' as permissions;
 import 'package:warding/app/bridge/web_prefs.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
@@ -238,6 +239,9 @@ class WebViewWarmup {
         if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
         await pref.write(value);
       },
+      // 알림 권한 안내 배너(마이 구독)는 하이드레이션 때 곧바로 묻는다.
+      getNotificationPermission: permissions.isNotificationPermissionGranted,
+      requestNotificationPermission: permissions.requestNotificationPermission,
     )..attach();
   }
 
@@ -263,6 +267,8 @@ class WebViewWarmup {
 
     final env = BridgeEnv.current(
       signedIn: await AuthService.instance.jwt != null,
+      // 탭 웹뷰는 하단 네비가 항상 위에 떠 있다 — 웹이 바닥 고정 UI 여백을 정확히 정한다.
+      hasBottomNav: true,
     );
     final payload = jsonEncode(
       jsonEncode({'type': 'env', 'env': env.toJson()}),

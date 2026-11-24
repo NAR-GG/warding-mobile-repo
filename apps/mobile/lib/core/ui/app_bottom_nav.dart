@@ -296,6 +296,36 @@ class BottomNavShrinkController extends ChangeNotifier {
 
   /// [NotificationListener.onNotification] 에 그대로 넘긴다.
   /// 알림을 소비하지 않으므로(항상 false) 다른 리스너에도 그대로 전파된다.
+  /// 웹 본문의 스크롤 위치(px)로 축소 여부를 정한다 — 네이티브 스크롤 알림과 같은 규칙
+  /// ([handleNotification])이다. 웹뷰는 [ScrollNotification] 을 내지 않으므로 브리지가 `y` 를 준다.
+  /// 맨 위(`y <= 1`)면 항상 원래 크기로 돌아간다.
+  void handleScrollY(double y) {
+    final previous = _lastWebY;
+    _lastWebY = y;
+    if (y <= 1) {
+      _accumulated = 0;
+      _set(false);
+      return;
+    }
+    if (previous == null) return;
+    _applyDelta(y - previous);
+  }
+
+  double? _lastWebY;
+
+  /// 같은 방향으로 연속해 움직인 양만 누적하고, 방향이 바뀌면 리셋한다. [delta] > 0 이 아래로 스크롤.
+  void _applyDelta(double delta) {
+    if (delta == 0) return;
+    final scrolledDown = delta > 0;
+    if (scrolledDown == (_accumulated > 0)) {
+      _accumulated += delta;
+    } else {
+      _accumulated = delta;
+    }
+    if (_accumulated.abs() < _toggleDelta) return;
+    _set(_accumulated > 0);
+  }
+
   bool handleNotification(ScrollNotification n) {
     // 가로 스크롤(경기일정 주간 페이저 등)은 무시한다.
     if (n.metrics.axis != Axis.vertical) return false;
@@ -312,10 +342,9 @@ class BottomNavShrinkController extends ChangeNotifier {
 
     // 맨 위(=목록 시작)에서는 항상 원래 크기로 둔다. 오버스크롤 튕김으로
     // 작아지는 걸 막는다. reverse 목록에서는 offset 최대치가 목록 시작이다.
-    final atTop =
-        reversed
-            ? n.metrics.pixels >= n.metrics.maxScrollExtent - 1
-            : n.metrics.pixels <= n.metrics.minScrollExtent + 1;
+    final atTop = reversed
+        ? n.metrics.pixels >= n.metrics.maxScrollExtent - 1
+        : n.metrics.pixels <= n.metrics.minScrollExtent + 1;
     if (atTop) {
       _accumulated = 0;
       _set(false);

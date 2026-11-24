@@ -93,6 +93,124 @@ void main() {
     });
   });
 
+  group('Stage A — 스크롤·네비 표시', () {
+    test('scroll 의 y 를 전달한다(음수는 0)', () async {
+      final ys = <double>[];
+      final b = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        share: (_, _) async {},
+        onScroll: ys.add,
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'scroll', 'y': 120.5}),
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'scroll', 'y': -30}),
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'scroll', 'y': 'x'}),
+      );
+      expect(ys, [120.5, 0]);
+    });
+
+    test('navVisible 는 bool 만 받는다', () async {
+      final seen = <bool>[];
+      final b = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        share: (_, _) async {},
+        onNavVisible: seen.add,
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'navVisible', 'visible': false}),
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'navVisible', 'visible': true}),
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'navVisible', 'visible': 'no'}),
+      );
+      expect(seen, [false, true]);
+    });
+
+    test(
+      '네비 없는 화면(핸들러 없음)은 scroll·navVisible 을 조용히 무시한다(unsupported 아님)',
+      () async {
+        await bridge.handleForTest(
+          jsonEncode({'stage': 'a', 'type': 'scroll', 'y': 10}),
+        );
+        await bridge.handleForTest(
+          jsonEncode({'stage': 'a', 'type': 'navVisible', 'visible': false}),
+        );
+        expect(controller.scripts, isEmpty);
+      },
+    );
+  });
+
+  group('Stage C — 알림 권한', () {
+    BridgeHandler make({bool granted = true}) => BridgeHandler(
+      controller: controller,
+      onHeight: (_) {},
+      onReady: (_) {},
+      onBack: () {},
+      onNavigate: (_) {},
+      openPhotoViewer: (_, _) async {},
+      share: (_, _) async {},
+      getNotificationPermission: () async => granted,
+      requestNotificationPermission: () async => !granted,
+    );
+
+    test('조회는 granted/denied 를 돌려준다', () async {
+      await make().handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'p1',
+          'method': 'getNotificationPermission',
+        }),
+      );
+      await make(granted: false).handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'p2',
+          'method': 'getNotificationPermission',
+        }),
+      );
+      expect(controller.scripts[0], contains('granted'));
+      expect(controller.scripts[1], contains('denied'));
+    });
+
+    test('요청은 결과 상태를 돌려준다', () async {
+      await make(granted: false).handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'p3',
+          'method': 'requestNotificationPermission',
+        }),
+      );
+      expect(controller.scripts.single, contains('granted'));
+    });
+
+    test('핸들러가 없으면 실패를 돌려준다', () async {
+      await bridge.handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'p4',
+          'method': 'getNotificationPermission',
+        }),
+      );
+      expect(controller.scripts.single, contains('\\"ok\\":false'));
+    });
+  });
+
   group('Stage C', () {
     test('사진 뷰어를 열고 성공을 돌려준다', () async {
       await send({
@@ -124,7 +242,10 @@ void main() {
       await send({'stage': 'c', 'id': 'c5', 'method': 'withdraw'});
       expect(log, ['signOut', 'withdraw']);
       expect(controller.scripts, hasLength(2));
-      expect(controller.scripts.every((s) => s.contains(r'\"ok\":true')), isTrue);
+      expect(
+        controller.scripts.every((s) => s.contains(r'\"ok\":true')),
+        isTrue,
+      );
     });
 
     test('withdraw 가 던지면 실패를 돌려준다 (웹이 안내를 띄운다)', () async {
@@ -235,7 +356,11 @@ void main() {
     });
 
     test('id 가 없으면 아무것도 하지 않는다', () async {
-      await send({'stage': 'c', 'method': 'openPhotoViewer', 'urls': ['a']});
+      await send({
+        'stage': 'c',
+        'method': 'openPhotoViewer',
+        'urls': ['a'],
+      });
       expect(log, isEmpty);
       expect(controller.scripts, isEmpty);
     });
