@@ -570,6 +570,7 @@
     "opponent": "상대",
     "metLast": "마지막 {ago}",
     "playingChampion": "{champion} 플레이 중",
+    "soloQueueBadge": "솔로 랭크",
     "inProgress": "진행 중",
     "lastSolo": "마지막 솔랭 · {ago}",
     "cheerLabel": "이 판 응원",

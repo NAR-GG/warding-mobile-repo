@@ -16,7 +16,7 @@ import {
   tierCrest,
 } from '../lib/format';
 import { ExpandList } from './ExpandList';
-import { ChampionIcon, Kda, ResultRow, SectionTitle } from './parts';
+import { ChampionIcon, FireIcon, Kda, ResultRow, SectionTitle, SoloFace } from './parts';
 import { WebLink } from '@/shared/ui';
 
 const GAMES_PREVIEW = 5;
@@ -40,7 +40,7 @@ export function SoloPanel({
   return (
     <>
       {solo !== null && solo.accounts.length > 0 ? (
-        <div className="pl-accounts">
+        <div className="pl-accounts" data-testid="player-accounts">
           {solo.accounts.map((a) => (
             <AccountChip key={`${a.region}${a.riotId}`} account={a} />
           ))}
@@ -113,11 +113,10 @@ export function SoloPanel({
           {games.length > 0 ? (
             <>
               <SectionTitle title={t('soloGamesTitle')} />
-              <div className="pl-card">
-                <ExpandList
+              <ExpandList
                   preview={GAMES_PREVIEW}
                   moreLabel={t('soloMore', { count: games.length - GAMES_PREVIEW })}
-                  inCard
+                  cardItems
                   items={games.map((g, i) => (
                     <ResultRow key={g.gameId || i} win={g.win} first={i === 0}>
                       <ChampionIcon
@@ -126,7 +125,7 @@ export function SoloPanel({
                         size={34}
                       />
                       <div className="pl-row__main">
-                        <p className="pl-row__title">
+                        <p className="pl-row__title pl-row__title--solo">
                           <span className={g.win ? 'pl-win' : 'pl-dim'}>{g.win ? t('win') : t('loss')}</span>
                           {` · ${t('gameLine', { champion: g.championName, minutes: Math.floor(g.durationSeconds / 60) })}`}
                         </p>
@@ -138,13 +137,15 @@ export function SoloPanel({
                       <div className="pl-row__side">
                         <small>{agoLabel(g.endedAt, now, t)}</small>
                         {g.cheerTotal > 0 ? (
-                          <span className="pl-accent pl-cheer">🔥 {formatCount(g.cheerTotal)}</span>
+                          <span className="pl-row__cheer">
+                            <FireIcon />
+                            {formatCount(g.cheerTotal)}
+                          </span>
                         ) : null}
                       </div>
                     </ResultRow>
                   ))}
                 />
-              </div>
             </>
           ) : null}
         </>
@@ -159,11 +160,19 @@ function AccountChip({ account: a }: { account: PlayerSoloAccount }) {
   const crest = tierCrest(a.tier);
   return (
     <span className="pl-account">
-      {a.live ? <span className="pl-live-dot pl-live-dot--small" aria-label={t('liveAria')} /> : null}
+      {a.live ? <span className="pl-account__dot" role="img" aria-label={t('liveAria')} /> : null}
       <span className="pl-region">{a.region}</span>
       <span className="pl-account__id">{a.riotId}</span>
       {a.tier !== null && a.tier !== '' ? (
-        <span className="pl-account__tier">{crest !== null ? crest.label : a.tier}</span>
+        crest !== null ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="pl-account__crest" src={`/images/tiers/${crest.asset}.webp`} alt="" />
+            <span className="pl-account__tier pl-account__tier--crest">{crest.label}</span>
+          </>
+        ) : (
+          <span className="pl-account__tier">{a.tier}</span>
+        )
       ) : null}
     </span>
   );
@@ -235,16 +244,11 @@ function MetCard({
   return (
     <WebLink href={`/player/${m.playerId}`} className="pl-met">
       <div className="pl-met__head">
-        {photo !== null && photo !== '' ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="pl-met__face" src={photo} alt="" loading="lazy" />
-        ) : (
-          <span className="pl-met__face" aria-hidden="true" />
-        )}
-        <div>
+        <SoloFace name={m.playerName} url={photo} />
+        <div className="pl-met__who">
           <strong className="pl-met__name">{m.playerName}</strong>
           <span className="pl-met__team">
-            {m.teamCode}
+            {m.teamCode !== null ? <span className="pl-met__code">{m.teamCode}</span> : null}
             {nextOpponent ? <em className="pl-met__next">{t('nextOpponent')}</em> : null}
           </span>
         </div>

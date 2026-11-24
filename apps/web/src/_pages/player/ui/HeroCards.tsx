@@ -22,6 +22,9 @@ import {
   stakeParts,
   winLossLabel,
 } from '../lib/format';
+import { overseasRegion } from 'warding-api';
+
+import { championSplashUrl } from '@/shared/lib';
 import type { Locale } from '@/shared/i18n';
 
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
@@ -61,11 +64,89 @@ export function HeroCard({
   // 응원 카드의 움직임(글로우·튕김·세어 올리기·+1·불꽃) — Dart `SoloCheerCard`.
   const motion = useCheerMotion({ total: cheer?.total ?? 0, onTap: cheer?.onTap ?? (() => undefined), disabled: !cheer });
 
+  if (live) {
+    // 솔랭 중 — Dart `SoloCheerCard(SoloHeroCard(embedded))`. 카드 틀·히어로 CSS 는 홈 솔랭 카드(`hm-sc__*`)와
+    // 같은 규칙이라 클래스를 같이 쓴다(전역 CSS 라 import 경계를 넘지 않는다).
+    const serverSplash = resolveImageUrl(live.championImageUrl, host);
+    const splash =
+      (live.championName !== '' ? championSplashUrl(live.championName) : null) ??
+      (serverSplash !== null && serverSplash !== '' ? serverSplash : null);
+    const region = overseasRegion(live.platform);
+    const dot = (size: number) => (
+      <span
+        className="hm-sc__dot"
+        style={{ width: `calc(${size} * var(--scale))`, height: `calc(${size} * var(--scale))` }}
+        aria-hidden="true"
+      />
+    );
+    return (
+      <section className="hm-sc__card pl-live" style={cheer ? motion.glowStyle : undefined}>
+        <div className="hm-sc__hero">
+          {splash !== null ? (
+            <FadeImg className="hm-sc__splash" src={splash} alt="" />
+          ) : null}
+          <div className="hm-sc__overlay" />
+          {photo !== null && photo !== '' ? (
+            <FadeImg className="hm-sc__photo" src={photo} alt="" />
+          ) : null}
+          {live.championName !== '' ? (
+            <span className="hm-sc__playing">
+              {dot(5)}
+              {t('playingChampion', { champion: live.championName })}
+            </span>
+          ) : null}
+          <div className="hm-sc__body">
+            <span className="hm-sc__team">
+              <TeamLogo code={detail.teamCode} url={teamLogo} size={20} />
+              {[detail.teamCode, role].filter((x) => x !== null && x !== '').join(' · ')}
+            </span>
+            <span className="hm-sc__name">{detail.playerName}</span>
+            <span className="hm-sc__clock">
+              <strong>{formatElapsed(liveSeconds(live.startedAt, 0, now))}</strong>
+              <span>{t('inProgress')}</span>
+            </span>
+            <span className="hm-sc__badge">
+              {dot(6)}
+              {[t('soloQueueBadge'), region].filter((x) => x !== null && x !== '').join(' · ')}
+            </span>
+          </div>
+        </div>
+        {cheer ? (
+          <div className="hm-sc__cheer pl-live__cheer">
+            <div className="hm-sc__cheer-nums">
+              <span className="hm-sc__cheer-label">
+                <FlameIcon className="hm-sc__flame" />
+                {t('cheerLabel')}
+              </span>
+              <strong
+                ref={motion.totalRef as React.RefObject<HTMLElement>}
+                className="hm-sc__cheer-total"
+                data-testid="cheer-total"
+                style={{ transformOrigin: 'left center' }}
+              >
+                {formatCount(motion.shown)}
+              </strong>
+              <span className="hm-sc__cheer-mine">+{formatCount(cheer.mine)}</span>
+            </div>
+            <span className="cheer-btnbox">
+              <button
+                type="button"
+                aria-label={t('cheerAria', { name: detail.playerName })}
+                {...motion.buttonProps}
+              >
+                <FlameIcon className="cheer-btn__flame" />
+                {t('cheerButton')}
+              </button>
+              {motion.fx}
+            </span>
+          </div>
+        ) : null}
+      </section>
+    );
+  }
+
   return (
-    <section
-      className={`pl-card pl-hero${live ? ' pl-hero--live' : ''}`}
-      style={live && cheer ? motion.glowStyle : undefined}
-    >
+    <section className="pl-card pl-hero">
       {photo !== null && photo !== '' ? (
         // eslint-disable-next-line @next/next/no-img-element
         <FadeImg className="pl-hero__photo" src={photo} alt="" />
@@ -76,18 +157,7 @@ export function HeroCard({
           <span>{[detail.teamCode, role].filter((x) => x !== null && x !== '').join(' · ')}</span>
         </div>
 
-        {live ? (
-          <div className="pl-hero__live">
-            <span className="pl-live-dot" aria-hidden="true" />
-            <span className="pl-hero__live-title">{t('playingChampion', { champion: live.championName })}</span>
-            <p className="pl-hero__clock">
-              <span className="pl-hero__time">
-                {formatElapsed(liveSeconds(live.startedAt, 0, now))}
-              </span>
-              <span className="pl-hero__progress">{t('inProgress')}</span>
-            </p>
-          </div>
-        ) : last ? (
+        {last ? (
           <div className="pl-hero__last">
             <p className="pl-hero__last-title">{t('lastSolo', { ago: agoLabel(last.endedAt, now, t) })}</p>
             <p className="pl-hero__line">
@@ -106,36 +176,6 @@ export function HeroCard({
           </div>
         ) : null}
       </div>
-      {live && cheer ? (
-        <div className="pl-cheer">
-          <div className="pl-cheer__nums">
-            <span className="pl-cheer__label">
-              <FlameIcon className="pl-cheer__flame" />
-              {t('cheerLabel')}
-            </span>
-            <strong
-              ref={motion.totalRef as React.RefObject<HTMLElement>}
-              className="pl-cheer__total"
-              data-testid="cheer-total"
-              style={{ transformOrigin: 'left center' }}
-            >
-              {formatCount(motion.shown)}
-            </strong>
-            <span className="pl-cheer__mine">+{formatCount(cheer.mine)}</span>
-          </div>
-          <span className="cheer-btnbox">
-            <button
-              type="button"
-              aria-label={t('cheerAria', { name: detail.playerName })}
-              {...motion.buttonProps}
-            >
-              <FlameIcon className="cheer-btn__flame" />
-              {t('cheerButton')}
-            </button>
-            {motion.fx}
-          </span>
-        </div>
-      ) : null}
     </section>
   );
 }
@@ -171,9 +211,15 @@ export function NextMatchCard({
     </div>
   );
 
+  const isWorlds = match.leagueName.toUpperCase() === 'WORLDS';
+
   return (
     <section className="pl-card pl-nm">
       <div className="pl-nm__head">
+        {isWorlds ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="pl-nm__league" src="/icons/leagues/worlds.png" alt="" />
+        ) : null}
         <span className="pl-nm__stage">
           {match.stage === '' ? t('nextMatch') : t('nextMatchStage', { stage: match.stage })}
         </span>
@@ -209,13 +255,29 @@ export function NextMatchCard({
               aria-pressed={alarm.on}
               onClick={alarm.onTap}
             >
-              <span aria-hidden="true">{alarm.on ? '🔔' : '🔕'}</span>
+              <AlarmIcon on={alarm.on} />
               {alarm.on ? t('alarmOn') : t('matchAlarm')}
             </button>
           ) : null}
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** Material `notifications_none_rounded` / `notifications_active_outlined` 16 — 경기 알림 버튼 아이콘. */
+function AlarmIcon({ on }: { on: boolean }) {
+  return (
+    <svg className="pl-nm__alarm-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d={
+          on
+            ? 'M7.58 4.08 6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2c.15-2.65 1.51-4.97 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43c2.02 1.45 3.39 3.77 3.54 6.42zM18 11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2v-5zm-2 6H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6zm-4 5c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2z'
+            : 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-1.29 1.29c-.63.63-.19 1.71.7 1.71h13.17c.89 0 1.34-1.08.71-1.71L18 16zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z'
+        }
+      />
+    </svg>
   );
 }
 

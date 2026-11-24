@@ -3,6 +3,8 @@
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { MoreChevron } from './MoreChevron';
+
 /**
  * 처음엔 앞 [preview] 개만 보이고 '더 보기' 로 전부 펴는 목록.
  *
@@ -36,7 +38,7 @@ export function ExpandList({
       onClick={() => setOpen(true)}
     >
       {moreLabel}
-      <span aria-hidden="true">⌄</span>
+      <MoreChevron />
     </button>
   ) : null;
   return cardItems ? (
