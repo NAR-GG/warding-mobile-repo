@@ -84,7 +84,8 @@
     "calendarToggle": "캘린더 접기/펴기",
     "alarmBell": "경기 알림",
     "spoilerLabel": "Spoiler",
-    "filterAria": "Filter"
+    "filterAria": "Filter",
+    "clickToSeeScore": "Tap to reveal score"
   },
   "home": {
     "todayTitle": "Today's Matches",

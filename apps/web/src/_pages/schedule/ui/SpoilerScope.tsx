@@ -34,6 +34,8 @@ export function SpoilerScope({ children }: { children: ReactNode }) {
   const reveal = useCallback((id: string) => setRevealed((s) => new Set(s).add(id)), []);
   const toggle = useCallback(() => {
     const next = !enabled;
+    // 네이티브 `_onSpoilerChanged`: 켜면 공개해 둔 카드를 다시 다 가린다.
+    if (next) setRevealed(new Set());
     setOverride(next);
     void save(String(next)).then((ok) => {
       if (!ok) setOverride(null);

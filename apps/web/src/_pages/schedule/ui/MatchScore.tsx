@@ -5,10 +5,10 @@ import { useTranslations } from 'next-intl';
 import { useSpoiler } from './SpoilerScope';
 
 /**
- * 점수 칸. 네이티브 `_SpoilerOverlay` 규칙을 따른다 — 스포방지가 켜져 있고 이 카드를
+ * 점수 칸. 네이티브 `_SpoilerOverlay` 규칙을 그대로 따른다 — 스포방지가 켜져 있고 이 카드를
  * 아직 안 열었으면 **실제 점수를 DOM 에 두지 않고** 0:0 더미를 흐리게 깔아 탭을 받는다
- * (흐림만으로는 숫자가 비친다). 진행 중·종료 카드가 대상이다 — 네이티브는 점수 칸 전체에 걸지만
- * 예정 경기는 점수 자체가 없어 가릴 것이 없으므로 웹은 건너뛴다.
+ * (흐림만으로는 숫자가 비친다). 네이티브는 예정·진행 중·종료를 가리지 않고 모든 카드의 점수 칸에
+ * 건다(예정 경기도 가림막 → 탭하면 0 : 0).
  */
 /**
  * 알려진 한계: 가린 점수도 하이드레이션 payload 에는 실려 있다(페이지 소스에서 읽힌다).
@@ -27,21 +27,25 @@ export function MatchScore({
   away: number;
   /** 진행 중 — 이기는 쪽만 빨강이고 나머지는 흰색(네이티브 `_LiveScore`). */
   live?: boolean;
-  /** 아직 시작 전 — 점수가 없어 가릴 것도 없다. `0 : 0` 을 흐리게 그린다. */
+  /** 아직 시작 전 — 공개해도 `0 : 0` 이고 이긴 쪽 강조는 없다. */
   scheduled?: boolean;
 }) {
   const t = useTranslations('schedule');
   const { enabled, revealed, reveal } = useSpoiler();
-  // 점수가 없는 카드(예정)는 가릴 게 없다.
-  const hidden = !scheduled && enabled && !revealed.has(matchId);
+  const hidden = enabled && !revealed.has(matchId);
 
   if (hidden) {
     return (
       <button type="button" className="sc-score sc-score--hidden" onClick={() => reveal(matchId)}>
         <span className="sc-score__dummy" aria-hidden>
-          0 : 0
+          <i>0</i>
+          <i>:</i>
+          <i>0</i>
         </span>
-        <span className="sc-score__hint">{t('spoilerBlock')}</span>
+        <span className="sc-score__hint">
+          <b>{t('spoilerBlock')}</b>
+          <em>{t('clickToSeeScore')}</em>
+        </span>
       </button>
     );
   }
