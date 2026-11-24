@@ -85,7 +85,7 @@ export function HeroCard({
       ) : null}
       <div className="hm-sc__body">
         <span className="hm-sc__team">
-          <TeamBadge code={player.teamCode} imageUrl={player.teamImageUrl} size={20} />
+          <TeamBadge code={player.teamCode} fallbackImageUrl={player.teamImageUrl} size={20} />
           {player.teamCode}
         </span>
         <span className="hm-sc__name">{player.name}</span>
@@ -176,7 +176,7 @@ export function MiniCard({ player, now }: { player: LiveSoloPlayer; now: Date })
           <img className="hm-sc__mini-photo" src={player.playerImageUrl} alt="" loading="lazy" />
         ) : null}
         <span className="hm-sc__mini-tags">
-          <TeamBadge code={player.teamCode} imageUrl={player.teamImageUrl} size={18} />
+          <TeamBadge code={player.teamCode} fallbackImageUrl={player.teamImageUrl} size={18} />
           <RegionChip platform={player.platform} />
         </span>
       </span>
@@ -202,15 +202,7 @@ export function MiniCard({ player, now }: { player: LiveSoloPlayer; now: Date })
       )}
       {href !== null ? (
         <WebLink className="hm-sc__mini-bell" href={href} aria-label={t('subscribeFor', { name: player.name })}>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6zM10 19a2 2 0 004 0M12 3v0M19 3v4M17 5h4"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <i className="hm-ico hm-ico--bellplus" aria-hidden="true" />
         </WebLink>
       ) : null}
     </li>

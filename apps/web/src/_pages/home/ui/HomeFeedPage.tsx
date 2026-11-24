@@ -8,6 +8,7 @@ import { HomePopups } from './HomePopups';
 import { NoticeBanner } from './NoticeBanner';
 import { SoloSection } from './SoloSection';
 import { StandingsSection } from './StandingsSection';
+import { TeamLogosProvider } from './TeamBadge';
 import { TodayMatches } from './TodayMatches';
 
 type Search = { league?: string };
@@ -35,6 +36,7 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <main className="hm">
+      <TeamLogosProvider logos={data.teamLogos}>
       <HomeHeader unreadCount={data.unreadCount} />
       {data.notice !== null ? <NoticeBanner id={data.notice.id} title={data.notice.title} /> : null}
 
@@ -47,6 +49,7 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
       <ContentSection news={data.news} shorts={data.shorts} now={now} />
 
       <HomePopups popupAd={data.ads.popup} />
+      </TeamLogosProvider>
     </main>
   );
 }

@@ -11,6 +11,7 @@ import { minutesAgo } from '../lib/rules';
 import { shortsFeedRoute } from '../lib/shortsRoute';
 
 import { SectionHeader } from './parts';
+import { TeamBadge } from './TeamBadge';
 import { useAgo } from './useAgo';
 
 type Tab = 'news' | 'shorts';
@@ -18,21 +19,23 @@ type Tab = 'news' | 'shorts';
 function NewsList({ articles, now }: { articles: NewsArticle[]; now: Date }) {
   const ago = useAgo();
   return (
-    <ul className="hm-box">
+    <ul className="hm-box hm-box--flush">
       {articles.map((a, i) => {
         const minutes = a.createdAt === null ? 0 : Math.max(0, (now.getTime() - a.createdAt.getTime()) / 60_000);
         const body = (
           <>
+            <span className="hm-news__thumbbox">
+              {a.thumbnailUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="hm-news__thumb" src={a.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
+              ) : null}
+            </span>
             <span className="hm-row__main">
               <span className="hm-news__title">{a.title}</span>
               <span className="hm-news__meta">
                 {a.office} · {ago(minutesAgo(minutes))}
               </span>
             </span>
-            {a.thumbnailUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img className="hm-news__thumb" src={a.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
-            ) : null}
           </>
         );
         return (
@@ -66,6 +69,15 @@ function ShortsCard({ v, onOpen }: { v: ShortsVideo; onOpen: () => void }) {
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" loading="lazy" onError={() => setFallback(true)} />
+        ) : null}
+        <span className="hm-shorts__scrim" />
+        <svg className="hm-shorts__play" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.5 6.4v11.2c0 .8.9 1.3 1.6.8l8.4-5.6c.6-.4.6-1.2 0-1.6L10.1 5.6c-.7-.5-1.6 0-1.6.8z" fill="currentColor" />
+        </svg>
+        {v.teamCode !== '' ? (
+          <span className="hm-shorts__team">
+            <TeamBadge code={v.teamCode} size={22} />
+          </span>
         ) : null}
         <span className="hm-shorts__views">{t('viewCount', { count: v.viewCount.toLocaleString(locale) })}</span>
       </span>
@@ -115,15 +127,16 @@ export function ContentSection({
       <div className="hm-pad">
         <SectionHeader title={t('contentTitle')} subtitle={active === 'news' ? t('sortLatest') : null} />
       </div>
+      <div className="hm-ctabs-gap" />
       {hasNews ? (
-        <div className="hm-tabs" role="tablist">
+        <div className="hm-chiprow" role="tablist">
           {(['news', 'shorts'] as const).map((k) => (
             <button
               key={k}
               type="button"
               role="tab"
               aria-selected={active === k}
-              className={`hm-tabs__tab${active === k ? ' hm-tabs__tab--on' : ''}`}
+              className={`hm-chiptab${active === k ? ' hm-chiptab--on' : ''}`}
               onClick={() => setTab(k)}
             >
               {k === 'news' ? t('tabNews') : t('tabShorts')}
@@ -136,12 +149,12 @@ export function ContentSection({
         <NewsList articles={news} now={now} />
       ) : (
         <>
-          <div className="hm-tabs hm-tabs--sub">
+          <div className="hm-ctabs">
             {([false, true] as const).map((isTeam) => (
               <button
                 key={String(isTeam)}
                 type="button"
-                className={`hm-pill${team === isTeam ? ' hm-pill--on' : ''}`}
+                className={`hm-ctabs__tab${team === isTeam ? ' hm-ctabs__tab--on' : ''}`}
                 onClick={() => setTeam(isTeam)}
               >
                 {isTeam ? t('shortsTeam') : t('shortsAll')}
@@ -152,7 +165,7 @@ export function ContentSection({
             <div className="hm-shorts__empty">
               <p>{team && shorts.teamCode === null ? t('shortsTeamUnset') : t('shortsEmpty')}</p>
               {team ? (
-                <button type="button" className="hm-pill" onClick={() => setTeam(false)}>
+                <button type="button" className="hm-shorts__show" onClick={() => setTeam(false)}>
                   {t('shortsShowAll')}
                 </button>
               ) : null}

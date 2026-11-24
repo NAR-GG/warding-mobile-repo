@@ -32,13 +32,24 @@ export async function CommunitySection({ posts, now }: { posts: PostSummary[]; n
         {posts.map((p) => (
           <li key={p.id}>
             <WebLink className="hm-row" href={`/community/post/${p.id}`}>
-              <TeamBadge code={p.author?.teamCode ?? 'LoL'} imageUrl={p.author?.teamImageUrl} size={28} />
+              {/* 사전이 먼저, 사전에 없는 팀만 응답의 작성 시점 로고(Dart `fallbackImageUrl`) */}
+              <TeamBadge code={p.author?.teamCode ?? 'LoL'} fallbackImageUrl={p.author?.teamImageUrl} size={28} />
               <span className="hm-row__main">
                 <span className="hm-row__title">{p.title}</span>
                 <span className="hm-row__meta">
                   <span>{ago(postAgo(p.createdAt, now))}</span>
-                  {p.likeCount > 0 ? <span className="hm-row__like">👍 {p.likeCount}</span> : null}
-                  {p.commentCount > 0 ? <span className="hm-row__cmt">💬 {p.commentCount}</span> : null}
+                  {p.likeCount > 0 ? (
+                    <span className="hm-row__like">
+                      <i className="hm-ico hm-ico--thumb" aria-hidden="true" />
+                      {p.likeCount}
+                    </span>
+                  ) : null}
+                  {p.commentCount > 0 ? (
+                    <span className="hm-row__cmt">
+                      <i className="hm-ico hm-ico--msg" aria-hidden="true" />
+                      {p.commentCount}
+                    </span>
+                  ) : null}
                 </span>
               </span>
               {p.thumbnailUrl ? (

@@ -59,15 +59,4 @@ export function Chevron() {
   );
 }
 
-/** 팀 코드 배지 — 로고 이미지가 있으면 로고, 없으면 코드 글자. Dart `TeamCodeBadge` 의 폴백과 같다. */
-export function TeamBadge({ code, imageUrl, size }: { code: string; imageUrl?: string | null; size: number }) {
-  const style = { width: `calc(${size} * var(--scale))`, height: `calc(${size} * var(--scale))` };
-  return imageUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className="hm-badge" style={style} src={imageUrl} alt="" loading="lazy" />
-  ) : (
-    <span className="hm-badge hm-badge--text" style={style}>
-      {code.slice(0, 3)}
-    </span>
-  );
-}
+export { TeamBadge } from './TeamBadge';

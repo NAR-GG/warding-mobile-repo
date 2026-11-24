@@ -105,6 +105,8 @@ export type HomeData = {
   shorts: HomeShorts;
   /** 백오피스 광고. 자리에 걸린 게 없거나 조회가 실패하면 null — 모집 배너를 그린다. */
   ads: { home: Ad | null; popup: Ad | null };
+  /** 팀 코드(대문자) → 로고 URL. 코드만 내려오는 자리(한줄평·솔랭·쇼츠)가 쓴다 — Dart `TeamLogoDirectory`. */
+  teamLogos: Record<string, string>;
 };
 
 type Query = { league?: string };
@@ -200,7 +202,7 @@ export async function loadHome({ league }: Query): Promise<HomeData> {
   const serverDefault = filters.ok ? filters.value.defaultLeague : '';
   const dayLeagues = expandAllLeagues(['ALL'], leagues.map((l) => l.code));
 
-  const [notices, unread, solo, today, standings, posts, reviews, news, shorts, ads] = await Promise.all([
+  const [notices, unread, solo, today, standings, posts, reviews, news, shorts, ads, teams] = await Promise.all([
     fetchPromotedNotices({ revalidate: 60 }),
     // 벨 배지는 알림함 **전체** 범위다(Dart 주석). 장식이라 실패는 0.
     token === null ? null : fetchNotifications({ size: 1 }, { token, cache: 'no-store' }),
@@ -212,6 +214,7 @@ export async function loadHome({ league }: Query): Promise<HomeData> {
     fetchHomeNews({ revalidate: 300 }),
     loadShorts(token),
     fetchAds({ revalidate: 300 }),
+    fetchOnboardingTeams({ revalidate: 3600 }),
   ]);
 
   return {
@@ -230,5 +233,10 @@ export async function loadHome({ league }: Query): Promise<HomeData> {
       home: ads.ok ? adFor(ads.value, 'home') : null,
       popup: ads.ok ? adFor(ads.value, 'popup') : null,
     },
+    teamLogos: Object.fromEntries(
+      (teams.ok ? teams.value : [])
+        .filter((t) => t.code !== '' && t.imageUrl !== '')
+        .map((t) => [t.code.toUpperCase(), t.imageUrl]),
+    ),
   };
 }
