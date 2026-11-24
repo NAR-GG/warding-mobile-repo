@@ -56,9 +56,11 @@ function Swipe({ count, children }: { count: number; children: React.ReactNode }
       </ul>
       {count > 1 ? (
         <div className="hm-sc__dots" aria-hidden="true">
-          {Array.from({ length: count }, (_, i) => (
+          {/* Dart `HomeSoloSwipeDots` — 점은 최대 5개, 넘치면 `+N`. 활성 점은 14 폭으로 늘어난다(150ms). */}
+          {Array.from({ length: Math.min(count, 5) }, (_, i) => (
             <span key={i} className={`hm-sc__dotpg${i === Math.min(index, count - 1) ? ' hm-sc__dotpg--on' : ''}`} />
           ))}
+          {count > 5 ? <span className="hm-sc__dotmore">+{count - 5}</span> : null}
         </div>
       ) : null}
     </>

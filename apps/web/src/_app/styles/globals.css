@@ -6501,9 +6501,12 @@ span.ss-logo {
 .hm-sc__item { flex: 0 0 92%; box-sizing: border-box; padding: 0 calc(5 * var(--scale)); scroll-snap-align: center; }
 .hm-sc__card { overflow: hidden; border: 1px solid var(--color-nar-line); border-radius: calc(14 * var(--scale)); background: var(--color-nar-solo-hero-bg); }
 .hm-sc__link { display: block; color: inherit; text-decoration: none; }
-.hm-sc__dots { display: flex; justify-content: center; gap: calc(6 * var(--scale)); margin-top: calc(10 * var(--scale)); }
-.hm-sc__dotpg { width: calc(6 * var(--scale)); height: calc(6 * var(--scale)); border-radius: 50%; background: var(--color-nar-line2); }
-.hm-sc__dotpg--on { background: var(--color-nar-solo-dot); }
+.hm-sc__dots { display: flex; align-items: center; justify-content: center; margin-top: calc(10 * var(--scale)); }
+/* Dart `HomeSoloSwipeDots`: 5×5(활성 14×5), 좌우 2, narLine2 / narGray400, 150ms(AnimatedContainer, 기본 linear). */
+.hm-sc__dotpg { width: calc(5 * var(--scale)); height: calc(5 * var(--scale)); margin: 0 calc(2 * var(--scale)); border-radius: calc(3 * var(--scale)); background: var(--color-nar-line2); transition: width 150ms linear, background-color 150ms linear; }
+.hm-sc__dotpg--on { width: calc(14 * var(--scale)); background: var(--color-nar-gray400); }
+.hm-sc__dotmore { margin-left: calc(6 * var(--scale)); color: var(--color-nar-dark200); font: 400 calc(10 * var(--scale)) / 1 'Open Sans', sans-serif; }
+@media (prefers-reduced-motion: reduce) { .hm-sc__dotpg { transition: none; } }
 
 /* 큰 카드(196) */
 .hm-sc__hero { position: relative; height: calc(196 * var(--scale)); overflow: hidden; background: var(--color-nar-solo-hero-bg); }
@@ -6697,6 +6700,10 @@ span.ss-logo {
 
 /* 헤더 — 월 라벨(좌) · 스포방지 토글 · 44×44 필터. 위 12 · 아래 8 여백. */
 .sc-head { display: flex; align-items: center; padding: calc(12 * var(--scale)) calc(20 * var(--scale)) calc(8 * var(--scale)); }
+.sc-head__label { display: inline-block; }
+.sc-head__label--slide { animation: sc-label-in 300ms cubic-bezier(0, 0, 0.58, 1) both; }
+@keyframes sc-label-in { from { transform: translateX(calc(var(--pg-from) * 40%)); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sc-head__label--slide { animation: none; } }
 .sc-head__month { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--color-nar-text); font: 700 calc(22 * var(--scale)) / 1.4 var(--sc-sys); text-align: left; white-space: nowrap; }
 .sc-spoiler { display: flex; align-items: center; gap: calc(12 * var(--scale)); margin-right: calc(8 * var(--scale)); padding: calc(8 * var(--scale)) 0; border: 0; background: none; }
 .sc-spoiler__label { color: var(--color-nar-text-tertiary); font: 400 calc(14 * var(--scale)) / 1.55 var(--sc-sys); white-space: nowrap; }
@@ -6723,6 +6730,22 @@ span.ss-logo {
 .sc-day--today { background: linear-gradient(to right, rgba(232, 117, 88, 0.08), rgba(200, 101, 201, 0.08), rgba(121, 27, 184, 0.08)); }
 .sc-day--today .sc-day__num { color: var(--color-nar-text-red); }
 .sc-day--on { background: var(--color-nar-dark500, #2c2e33); }
+.sc-day--badge { position: relative; overflow: visible; z-index: 1; }
+/* 오늘 배지 — Dart `CalendarTodayBadge`: 4초 보이다 300ms(linear) 사라지고 제거된다. */
+.sc-today { position: absolute; top: calc(-24 * var(--scale)); left: calc(-30 * var(--scale)); width: calc(30 * var(--scale)); height: auto; pointer-events: none; animation: sc-today-fade 300ms linear 4s forwards; }
+.sc-today--firstcol { left: 0; }
+.sc-today--firstrow { top: 0; }
+@keyframes sc-today-fade { to { opacity: 0; visibility: hidden; } }
+
+/* 캘린더 페이지 전환 — 월간 300ms easeOut, 주간 280ms easeOutCubic(네이티브 PageView.animateToPage). */
+.sc-pager { position: relative; overflow: hidden; }
+.sc-pager__in, .sc-pager__out { --pg-ms: 300ms; --pg-ease: cubic-bezier(0, 0, 0.58, 1); }
+.sc-pager--week .sc-pager__in, .sc-pager--week .sc-pager__out { --pg-ms: 280ms; --pg-ease: cubic-bezier(0.33, 1, 0.68, 1); }
+.sc-pager__in { animation: sc-pg-in var(--pg-ms) var(--pg-ease) both; }
+.sc-pager__out { position: absolute; top: 0; right: 0; left: 0; pointer-events: none; animation: sc-pg-out var(--pg-ms) var(--pg-ease) both; }
+@keyframes sc-pg-in { from { transform: translateX(calc(var(--pg-from) * 100%)); } to { transform: none; } }
+@keyframes sc-pg-out { from { transform: none; } to { transform: translateX(calc(var(--pg-from) * -100%)); } }
+@media (prefers-reduced-motion: reduce) { .sc-pager__in, .sc-pager__out, .sc-today { animation: none; } .sc-today { display: none; } }
 .sc-mini { display: flex; flex: none; align-items: center; width: calc(50 * var(--scale)); height: calc(15 * var(--scale)); padding: 0 calc(2 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(8 * var(--scale)); background: var(--color-nar-bg-tertiary); color: var(--color-nar-text); font: 400 calc(8 * var(--scale)) / 1 var(--sc-sys); white-space: nowrap; }
 .sc-mini span { flex: 1; overflow: hidden; text-align: center; }
 .sc-mini i { padding: 0 calc(1 * var(--scale)); color: #f03e3e; font-style: normal; }
@@ -6932,7 +6955,30 @@ span.ss-logo {
 .mde-reload img { width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
 .mde-reload.is-loading { color: var(--color-nar-text3); }
 .mde-reload.is-loading img { opacity: 0.7; }
-.mde-skel { height: calc(54 * var(--scale)); background: rgba(26, 27, 30, 0.5); }
+/* 라이브 이벤트 로딩 — 그라데이션이 좌우로 1200ms 왕복(네이티브 `_LoadingSkeleton`, begin/end 를 0..0.5 만큼 시프트). */
+.mde-skel { height: calc(54 * var(--scale)); background: linear-gradient(to right, rgba(26, 27, 30, 0.5), rgba(114, 119, 132, 0.5)) no-repeat 0 0 / 100% 100%, rgba(114, 119, 132, 0.5); animation: mde-skel-shift 1200ms linear infinite alternate; }
+@keyframes mde-skel-shift { to { background-position: -25vw 0, 0 0; } }
+
+/* 선수 평점 로딩 — 박스 알파 0.3 ↔ 0.6, 1100ms 왕복(네이티브 `MatchDetailPlayerRatingSkeleton`). */
+.mdsk { background: var(--color-nar-bg-content); }
+.mdsk-sum { display: flex; justify-content: space-between; padding: calc(16 * var(--scale)); }
+.mdsk-rule { height: 1px; margin: 0; border: 0; background: var(--color-nar-line); }
+.mdsk-team { padding: calc(16 * var(--scale)) 0; }
+.mdsk-pad { padding: 0 calc(20 * var(--scale)); margin-bottom: calc(16 * var(--scale)); }
+.mdsk-row { display: flex; align-items: center; margin: 0 calc(10 * var(--scale)); padding: calc(10 * var(--scale)); }
+.mdsk-row--odd { background: var(--color-nar-bg-secondary); }
+.mdsk-col { display: flex; flex-direction: column; gap: calc(4 * var(--scale)); margin-left: calc(6 * var(--scale)); }
+.mdsk-col--end { align-items: flex-end; gap: calc(2 * var(--scale)); margin: 0 0 0 auto; }
+.mdsk-box { display: block; border-radius: 4px; background: rgba(73, 80, 87, 0.3); animation: mdsk-pulse 1100ms linear infinite alternate; }
+.mdsk-box--r8 { border-radius: 8px; }
+@keyframes mdsk-pulse { to { background: rgba(73, 80, 87, 0.6); } }
+
+/* 새로고침 캡슐 — 글자 150ms 크로스페이드, 폭 200ms easeOut(WAAPI), 도는 동안 스피너. */
+.md-refresh__label { animation: md-fade-in 150ms linear; }
+.md-refresh__spin { box-sizing: border-box; width: calc(20 * var(--scale)); height: calc(20 * var(--scale)); margin: calc(2 * var(--scale)); border: calc(2 * var(--scale)) solid var(--color-nar-text); border-top-color: transparent; border-radius: 50%; animation: md-spin 1s linear infinite; }
+@keyframes md-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes md-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mde-skel, .mdsk-box, .md-refresh__label, .md-refresh__spin { animation: none; } }
 .mde-row { position: relative; display: flex; align-items: center; box-sizing: border-box; height: calc(54 * var(--scale)); padding: calc(8 * var(--scale)) calc(20 * var(--scale)) calc(8 * var(--scale)) calc(16 * var(--scale)); background: var(--color-nar-bg-secondary); }
 .mde-row time { flex: none; margin-right: calc(28 * var(--scale)); color: var(--color-nar-text3); font-size: calc(14 * var(--scale)); font-weight: 600; line-height: 1.45; white-space: nowrap; }
 .mde-row time.is-latest { color: var(--color-nar-pink700); }
