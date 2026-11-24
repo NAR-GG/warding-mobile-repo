@@ -5,6 +5,7 @@ import {
   fetchMyPlayerSubscriptions,
 } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 
 import { PAGE_SIZE } from '../lib/pageSize';
@@ -18,7 +19,7 @@ import { SubscriptionSettingsView } from './SubscriptionSettingsView';
 export async function SubscriptionSettingsPage() {
   const t = await getTranslations('subscriptionSettings');
   const token = await readAuthToken();
-  if (token === null) return <Notice>{t('loginRequired')}</Notice>;
+  if (token === null) return <Notice recover="missing">{t('loginRequired')}</Notice>;
 
   const opts = { token, cache: 'no-store' } as const;
   const [subscribed, teams, players] = await Promise.all([
@@ -31,7 +32,11 @@ export async function SubscriptionSettingsPage() {
     const unauthorized = [subscribed, teams, players].some(
       (r) => !r.ok && r.failure.kind === 'unauthorized',
     );
-    return <Notice>{unauthorized ? t('loginRequired') : t('loadFailed')}</Notice>;
+    return (
+      <Notice recover={unauthorized ? 'rejected' : undefined}>
+        {unauthorized ? t('loginRequired') : t('loadFailed')}
+      </Notice>
+    );
   }
 
   return (
@@ -46,11 +51,19 @@ export async function SubscriptionSettingsPage() {
   );
 }
 
-function Notice({ children }: { children: string }) {
+function Notice({
+  children,
+  recover,
+}: {
+  children: string;
+  /** 인증 실패면 앱 안에서 먼저 복구를 시도한다(`AuthRecover`). */
+  recover?: 'rejected' | 'missing';
+}) {
+  const text = <p className="activity-empty">{children}</p>;
   return (
     <>
       <SubscriptionSettingsHeader />
-      <p className="activity-empty">{children}</p>
+      {recover ? <AuthRecover reason={recover}>{text}</AuthRecover> : text}
     </>
   );
 }

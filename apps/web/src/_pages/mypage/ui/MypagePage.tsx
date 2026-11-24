@@ -9,6 +9,7 @@ import {
   fetchQuietHours,
 } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { resolveImageUrl } from '@/shared/lib';
 import { FadeImg, WebLink } from '@/shared/ui';
@@ -130,7 +131,12 @@ export async function MypagePage() {
         <AppInfo />
       </div>
 
-      {guest ? <GuestLock /> : null}
+      {guest ? (
+        // 앱이 로그인 상태인데 쿠키만 비어 온 경우를 복구한다(진짜 게스트면 아무 일도 없다).
+        <AuthRecover reason="missing">
+          <GuestLock />
+        </AuthRecover>
+      ) : null}
     </div>
   );
 }

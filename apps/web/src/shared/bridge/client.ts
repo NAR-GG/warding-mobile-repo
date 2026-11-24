@@ -10,6 +10,7 @@ import {
   type OutgoingMessage,
 } from './protocol';
 import { runPageTransition } from './pageTransition';
+import { claimRecoverAttempt } from './recoverGate';
 
 /**
  * 브리지 클라이언트. 웹뷰 밖(일반 브라우저)에서는 전부 무해하게 동작한다.
@@ -41,6 +42,12 @@ export const isInWebView = (): boolean => channel() !== undefined;
  * [isSupported] 가 false 를 주므로 웹 폴백으로 떨어진다.
  */
 let capabilities: string[] | null = null;
+
+/** 마지막으로 받은 환경. 아직 못 받았으면 null. */
+let lastEnv: NativeEnv | null = null;
+
+/** 마지막으로 받은 네이티브 환경(없으면 null). 구독 전에 도착한 `env` 를 놓치지 않으려고 둔다. */
+export const getNativeEnv = (): NativeEnv | null => lastEnv;
 
 /** @internal 브로드캐스트 수신기가 채운다. */
 export const setCapabilities = (next: string[] | undefined): void => {
@@ -86,10 +93,46 @@ export const notifyReady = (at: number): void => {
   send({ stage: 'a', type: 'ready', at });
 };
 
-/** 네이티브 화면으로 이동을 요청한다. */
+/**
+ * 네이티브 화면으로 이동을 요청한다.
+ *
+ * **`login` 은 먼저 인증 복구를 시도한다.** 좋아요·댓글·구독 같은 동작이 `unauthorized` 를 받으면
+ * 호출부가 로그인으로 보내는데, 네이티브가 로그인 상태(`env.signedIn`)라면 거의 항상 쿠키의 access
+ * token 만료다 — 로그인 화면으로 쫓아내는 대신 토큰을 갱신하고 쿠키를 다시 심은 뒤 사용자가 다시
+ * 누르게 한다. 복구 직후(`RECOVER_WINDOW_MS` 안)에 또 `unauthorized` 면 진짜 거부이므로 로그인으로
+ * 보낸다. 네이티브도 비로그인이거나 구앱(능력 없음)이면 기존대로 곧바로 이동한다.
+ */
 export const requestNavigate = (route: string): void => {
+  if (route === 'login' && recoverBeforeLogin()) return;
   send({ stage: 'a', type: 'navigate', route });
 };
+
+let recoveringForLogin = false;
+
+/** 복구를 시작했으면 true(이동은 복구 결과에 따라 보낸다). 시작하지 않으면 false. */
+function recoverBeforeLogin(): boolean {
+  const env = lastEnv;
+  if (!env?.signedIn || !isSupported('refreshAuth')) return false;
+  if (recoveringForLogin) return true;
+  let store: Storage | undefined;
+  try {
+    store = window.sessionStorage;
+  } catch {
+    store = undefined;
+  }
+  if (!claimRecoverAttempt(store, 'action')) return false;
+
+  recoveringForLogin = true;
+  refreshAuth(true)
+    .then((result) => {
+      if (result === 'signedOut') send({ stage: 'a', type: 'navigate', route: 'login' });
+    })
+    .catch(() => send({ stage: 'a', type: 'navigate', route: 'login' }))
+    .finally(() => {
+      recoveringForLogin = false;
+    });
+  return true;
+}
 
 /**
  * 본문 스크롤 위치를 알린다 — 네이티브가 하단 네비를 줄이거나 되돌린다. 지원하지 않는 앱(능력 `scroll`
@@ -244,6 +287,13 @@ export const getNotificationPermission = (): Promise<'granted' | 'denied'> =>
 export const requestNotificationPermission = (): Promise<'granted' | 'denied'> =>
   call({ method: 'requestNotificationPermission' }).then((v) => (v === 'granted' ? 'granted' : 'denied'));
 
+/**
+ * 인증 복구를 네이티브에 요청한다(토큰 갱신 + 쿠키 재적용). `'ok'` 면 서버 데이터를 다시 받으면 되고
+ * `'signedOut'` 이면 로그인이 필요하다. 지원하지 않으면 reject — 호출부가 기존 안내로 떨어진다.
+ */
+export const refreshAuth = (serverRejected: boolean): Promise<'ok' | 'signedOut'> =>
+  call({ method: 'refreshAuth', serverRejected }).then((v) => (v === 'ok' ? 'ok' : 'signedOut'));
+
 // ── Stage B — 네이티브 브로드캐스트 수신 ──────────────────
 
 /**
@@ -279,7 +329,10 @@ export function installBridgeReceiver(): () => void {
 
     // 능력 목록은 이벤트로 뿌리기 전에 먼저 기록한다 — 구독자가 그걸 보고
     // 바로 분기할 수 있어야 한다.
-    if (msg.type === 'env') setCapabilities(msg.env.supports);
+    if (msg.type === 'env') {
+      setCapabilities(msg.env.supports);
+      lastEnv = msg.env;
+    }
 
     window.dispatchEvent(new CustomEvent(`${EVENT_PREFIX}${msg.type}`, { detail: msg }));
   };

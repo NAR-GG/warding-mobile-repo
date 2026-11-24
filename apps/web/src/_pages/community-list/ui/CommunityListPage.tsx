@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchCommunityUnreadCount, fetchPosts } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { RetryButton, RouterPullRefresh, WebLink } from '@/shared/ui';
 import { PostCard } from '@/widgets/post-card';
@@ -84,7 +85,14 @@ export async function CommunityListPage() {
   // 글쓰기 — 네이티브 FAB(`_WriteFab`)과 같은 자리다. 비로그인이면 같은 자리에 로그인 안내 바를
   // 둔다(Dart `WriteLockBar`). 작성 간격이 남았으면 남은 초를 띄우고 잠근다.
   const write =
-    token === null ? <WriteLockBar /> : <WriteFab nextWritableAt={boardViewer?.nextWritableAt ?? null} />;
+    token === null ? (
+      // 앱이 로그인 상태인데 쿠키만 비어 온 경우를 복구한다(진짜 게스트면 아무 일도 없다).
+      <AuthRecover reason="missing">
+        <WriteLockBar />
+      </AuthRecover>
+    ) : (
+      <WriteFab nextWritableAt={boardViewer?.nextWritableAt ?? null} />
+    );
 
   if (posts.length === 0) {
     return (

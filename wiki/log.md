@@ -2,6 +2,16 @@
 
 ## 2026-11-25
 
+* **웹뷰 화면에서 로그인돼 있는데 "로그인이 필요해요" 가 뜨던 버그를 고쳤다(프로필 수정 등).**
+  원인은 셋이었다 — 네이티브가 만료된 access token 을 만료 확인 없이 쿠키(`warding_jwt`)로
+  심었고(서버 401), `WebViewAuth._lastApplied`·`WebViewWarmup` 의 `jwt|lang` 키가 낡은 값을
+  계속 "같음" 으로 봤고, 이미 열린 화면에서 중간 만료·쿠키 유실을 복구할 길이 없었다.
+  쿠키를 심는 모든 곳이 `WebViewAuth.applyFresh`(`AuthService.freshJwt`, `jwt_expiry.dart`)로
+  만료를 확인해 갱신한 토큰을 심고, Stage C `refreshAuth`(능력 선언, 웹은 `isSupported` 로
+  물음)와 웹 `AuthRecover`·`requestNavigate('login')` 선복구로 사후 복구한다. 로그인 필요
+  페이지(프로필 수정·계정 설정·탈퇴·내 리뷰·내 활동·구독 설정·마이 구독·구독 피드·마이페이지
+  잠금·커뮤니티 쓰기 바)에 적용했다.
+
 * **보류했던 브리지를 전부 연결했다.** Stage A `scroll`(웹 스크롤 → 하단 네비 축소·복귀)·
   `navVisible`(웹 시트·다이얼로그가 열린 동안 네비 숨김), Stage C
   `getNotificationPermission`·`requestNotificationPermission`(마이 구독 알림 권한 안내 배너),

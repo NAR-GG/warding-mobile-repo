@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { getNotificationPermission, installBridgeReceiver, notifyScroll, requestNotificationPermission, setCapabilities, setNavVisible } from './client';
+import {
+  getNotificationPermission,
+  installBridgeReceiver,
+  notifyScroll,
+  requestNavigate,
+  requestNotificationPermission,
+  setCapabilities,
+  setNavVisible,
+} from './client';
 
 /**
  * 브리지 클라이언트 회귀 테스트 — Dart `bridge_handler_test.dart` 와 같은 JSON 형식을 지킨다.
@@ -81,5 +89,72 @@ describe('Stage C — 알림 권한', () => {
     const id2 = (sent[1] as { id: string }).id;
     win.__wardingReceive?.(JSON.stringify({ id: id2, ok: true, value: 'denied' }));
     assert.equal(await p2, 'denied');
+  });
+});
+
+describe("requestNavigate('login') — 로그인 상태면 먼저 인증을 복구한다", () => {
+  const memory = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+    };
+  };
+
+  const receive = (payload: unknown) =>
+    (g.window as { __wardingReceive?: (raw: string) => void }).__wardingReceive?.(JSON.stringify(payload));
+
+  const boot = (env: { signedIn: boolean; supports: string[] }) => {
+    g.window = {
+      WardingBridge: { postMessage: (m: string) => sent.push(JSON.parse(m)) },
+      sessionStorage: memory(),
+      dispatchEvent: () => true,
+    };
+    installBridgeReceiver();
+    receive({ type: 'env', env: { reduceMotion: false, safeAreaTop: 0, safeAreaBottom: 0, ...env } });
+  };
+
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  it('로그인 상태 + 능력이 있으면 navigate 대신 refreshAuth 를 보내고, signedOut 이면 그때 이동한다', async () => {
+    boot({ signedIn: true, supports: ['refreshAuth'] });
+    requestNavigate('login');
+    assert.equal(sent.length, 1);
+    const req = sent[0] as { stage: string; method: string; serverRejected: boolean; id: string };
+    assert.equal(req.stage, 'c');
+    assert.equal(req.method, 'refreshAuth');
+    assert.equal(req.serverRejected, true);
+
+    receive({ id: req.id, ok: true, value: 'signedOut' });
+    await tick();
+    assert.deepEqual(sent[1], { stage: 'a', type: 'navigate', route: 'login' });
+  });
+
+  it("복구가 'ok' 면 로그인으로 보내지 않는다", async () => {
+    boot({ signedIn: true, supports: ['refreshAuth'] });
+    requestNavigate('login');
+    receive({ id: (sent[0] as { id: string }).id, ok: true, value: 'ok' });
+    await tick();
+    assert.equal(sent.length, 1);
+  });
+
+  it('복구 직후 다시 unauthorized 면 로그인으로 보낸다(무한 복구 방지)', async () => {
+    boot({ signedIn: true, supports: ['refreshAuth'] });
+    requestNavigate('login');
+    receive({ id: (sent[0] as { id: string }).id, ok: true, value: 'ok' });
+    await tick();
+    requestNavigate('login');
+    assert.deepEqual(sent[1], { stage: 'a', type: 'navigate', route: 'login' });
+  });
+
+  it('능력이 없거나 비로그인이면 기존대로 곧바로 이동한다', () => {
+    boot({ signedIn: true, supports: [] });
+    requestNavigate('login');
+    assert.deepEqual(sent, [{ stage: 'a', type: 'navigate', route: 'login' }]);
+
+    sent = [];
+    boot({ signedIn: false, supports: ['refreshAuth'] });
+    requestNavigate('login');
+    assert.deepEqual(sent, [{ stage: 'a', type: 'navigate', route: 'login' }]);
   });
 });

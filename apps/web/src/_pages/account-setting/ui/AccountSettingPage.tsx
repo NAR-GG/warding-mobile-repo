@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchMyProfile } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { WebLink } from '@/shared/ui';
 
@@ -21,7 +22,9 @@ export async function AccountSettingPage() {
     return (
       <>
         <AccountSettingHeader />
-        <p className="activity-empty">{t('loginRequired')}</p>
+        <AuthRecover reason="missing">
+          <p className="activity-empty">{t('loginRequired')}</p>
+        </AuthRecover>
       </>
     );
   }
@@ -31,9 +34,13 @@ export async function AccountSettingPage() {
     return (
       <>
         <AccountSettingHeader />
-        <p className="activity-empty">
-          {result.failure.kind === 'unauthorized' ? t('loginRequired') : t('loadFailed')}
-        </p>
+        {result.failure.kind === 'unauthorized' ? (
+          <AuthRecover reason="rejected">
+            <p className="activity-empty">{t('loginRequired')}</p>
+          </AuthRecover>
+        ) : (
+          <p className="activity-empty">{t('loadFailed')}</p>
+        )}
       </>
     );
   }

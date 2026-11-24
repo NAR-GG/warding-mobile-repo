@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { fetchMyComments, fetchMyPosts, fetchScraps } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { RetryButton, RouterPullRefresh } from '@/shared/ui';
 
@@ -43,7 +44,9 @@ export async function MyActivityPage({
       <main>
         <MyActivityHeader />
         <TabSlide key={tab}>
-          <p className="activity-empty">{t('loginRequired')}</p>
+          <AuthRecover reason="missing">
+            <p className="activity-empty">{t('loginRequired')}</p>
+          </AuthRecover>
         </TabSlide>
       </main>
     );
@@ -73,7 +76,9 @@ export async function MyActivityPage({
         <MyActivityHeader />
         <TabSlide key={tab}>
           {kind === 'unauthorized' ? (
-            <p className="activity-empty">{message}</p>
+            <AuthRecover reason="rejected">
+              <p className="activity-empty">{message}</p>
+            </AuthRecover>
           ) : (
             <div className="post-error">
               <p>{message}</p>

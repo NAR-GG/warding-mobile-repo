@@ -111,7 +111,13 @@ export type CallRequest =
   /** 알림 권한 상태. `'granted'` | `'denied'`. 능력 `getNotificationPermission`. */
   | { method: 'getNotificationPermission' }
   /** 알림 권한을 요청한다(영구 거부면 네이티브가 앱 설정을 연다). 결과 상태를 돌려준다. */
-  | { method: 'requestNotificationPermission' };
+  | { method: 'requestNotificationPermission' }
+  /**
+   * 인증 복구. 웹이 401(`serverRejected: true`)이나 쿠키 유실(`false`)을 만났을 때 부른다.
+   * 네이티브가 토큰을 갱신하고 쿠키를 다시 심은 뒤 `'ok'`(재시도하면 된다) 또는
+   * `'signedOut'`(로그인이 필요하다)을 돌려준다. 능력 `refreshAuth`.
+   */
+  | { method: 'refreshAuth'; serverRejected: boolean };
 
 /** 성공하면 `ok`, 실패하면 `error`. Dart 쪽도 같은 형태로 돌려준다. */
 export type CallResponse =
