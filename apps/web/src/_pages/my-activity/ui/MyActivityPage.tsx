@@ -9,6 +9,7 @@ import { isMyActivityTab, type MyActivityTab } from '../model/tabs';
 import { LoadMoreActivity } from './LoadMoreActivity';
 import { MyActivityHeader } from './MyActivityHeader';
 import { normalizeActivity } from './normalizeActivity';
+import { TabSlide } from './TabSlide';
 
 /**
  * 마이페이지 "내 활동" — 내가 쓴 글 · 내가 쓴 댓글 · 스크랩.
@@ -41,7 +42,9 @@ export async function MyActivityPage({
     return (
       <main>
         <MyActivityHeader />
-        <p className="activity-empty">{t('loginRequired')}</p>
+        <TabSlide key={tab}>
+          <p className="activity-empty">{t('loginRequired')}</p>
+        </TabSlide>
       </main>
     );
   }
@@ -68,14 +71,16 @@ export async function MyActivityPage({
     return (
       <main>
         <MyActivityHeader />
-        {kind === 'unauthorized' ? (
-          <p className="activity-empty">{message}</p>
-        ) : (
-          <div className="post-error">
-            <p>{message}</p>
-            <RetryButton label={t('retry')} />
-          </div>
-        )}
+        <TabSlide key={tab}>
+          {kind === 'unauthorized' ? (
+            <p className="activity-empty">{message}</p>
+          ) : (
+            <div className="post-error">
+              <p>{message}</p>
+              <RetryButton label={t('retry')} />
+            </div>
+          )}
+        </TabSlide>
       </main>
     );
   }
@@ -87,16 +92,18 @@ export async function MyActivityPage({
     <main>
       <MyActivityHeader />
 
-      {items.length === 0 ? (
-        <p className="activity-empty">{t(`empty.${tab}`)}</p>
-      ) : (
-        <ul className="post-list">
-          {items}
-          {nextCursor === null ? null : (
-            <LoadMoreActivity tab={tab} cursor={nextCursor} />
-          )}
-        </ul>
-      )}
+      <TabSlide key={tab}>
+        {items.length === 0 ? (
+          <p className="activity-empty">{t(`empty.${tab}`)}</p>
+        ) : (
+          <ul className="post-list">
+            {items}
+            {nextCursor === null ? null : (
+              <LoadMoreActivity tab={tab} cursor={nextCursor} />
+            )}
+          </ul>
+        )}
+      </TabSlide>
     </main>
     </RouterPullRefresh>
   );

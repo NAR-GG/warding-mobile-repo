@@ -849,8 +849,9 @@ body {
 
 .skeleton {
   border-radius: calc(4 * var(--scale));
-  background: var(--color-nar-dark400);
-  animation: skeleton-pulse 1.1s ease-in-out infinite alternate;
+  /* Dart 스켈레톤은 `narLine2` 의 알파를 AnimationController(선형, 1100ms, repeat(reverse))로 돌린다. */
+  background: var(--color-nar-line2);
+  animation: skeleton-pulse 1.1s linear infinite alternate;
 }
 
 @keyframes skeleton-pulse {
@@ -865,6 +866,77 @@ body {
     opacity: 0.45;
   }
 }
+
+/* 커뮤니티·내 평점의 이미지는 Dart `CachedNetworkImage(fadeInDuration: 150ms)` 처럼 150ms 동안
+   페이드인한다(기본 `fadeInCurve` = easeIn). 이미지가 늦게 도착하면 도착한 순간 바로 보인다. */
+.post-item img,
+.post img,
+.post__image,
+.post__link-thumb,
+.comment img,
+.comment__avatar,
+.review-card img {
+  animation: img-fade-in 150ms ease-in both;
+}
+
+@keyframes img-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-item img,
+  .post img,
+  .post__image,
+  .post__link-thumb,
+  .comment img,
+  .comment__avatar,
+  .review-card img {
+    animation: none;
+  }
+}
+
+/* `CircularProgress` — Material 무한 진행 표시(strokeWidth 2/크기 20~24 → viewBox 48 에서 4). */
+.wd-cpi { display: inline-block; vertical-align: middle; }
+.wd-cpi__svg { display: block; width: 100%; height: 100%; animation: wd-cpi-rotate 1333ms linear infinite; }
+.wd-cpi__arc {
+  stroke: var(--color-nar-text2);
+  stroke-dasharray: 3 138;
+  stroke-dashoffset: 0;
+  animation: wd-cpi-dash 1333ms ease-in-out infinite;
+}
+@keyframes wd-cpi-rotate { to { transform: rotate(360deg); } }
+@keyframes wd-cpi-dash {
+  0% { stroke-dasharray: 3 138; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 94 47; stroke-dashoffset: -25; }
+  100% { stroke-dasharray: 3 138; stroke-dashoffset: -136; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-cpi__svg { animation-duration: 3s; }
+  .wd-cpi__arc { animation: none; stroke-dasharray: 60 78; }
+}
+.wd-cpi-row { display: flex; justify-content: center; padding: calc(16 * var(--scale)) 0; }
+.wd-cpi-center { display: flex; align-items: center; justify-content: center; padding: calc(48 * var(--scale)) 0; }
+
+/* 내 활동 탭 본문 슬라이드(`TabSlide`) — 밀려 들어오는 동안 가로 스크롤이 생기지 않게 자른다. */
+.act-clip { overflow-x: clip; }
+
+/* 글 목록·상세 스켈레톤 — Dart `post_list_item_skeleton.dart`·`post_detail_skeleton.dart` 치수. */
+.sk-post {
+  padding: calc(18 * var(--scale)) calc(20 * var(--scale));
+  border-bottom: 1px solid var(--color-nar-line);
+  list-style: none;
+}
+.sk-post__b { border-radius: calc(4 * var(--scale)); }
+.sk-post__meta { display: flex; gap: calc(9 * var(--scale)); margin-top: calc(14 * var(--scale)); }
+.sk-detail__head { padding: calc(14 * var(--scale)) calc(20 * var(--scale)) calc(16 * var(--scale)); border-bottom: 1px solid var(--color-nar-line); }
+.sk-detail__who { display: flex; align-items: center; gap: calc(9 * var(--scale)); }
+.sk-detail__avatar { flex: none; width: calc(34 * var(--scale)); height: calc(34 * var(--scale)); border-radius: 50%; }
+.sk-detail__names { flex: 1; }
+.sk-detail__count { padding: calc(14 * var(--scale)) calc(20 * var(--scale)) calc(2 * var(--scale)); }
+.sk-comment { display: flex; align-items: flex-start; gap: calc(9 * var(--scale)); padding: calc(10 * var(--scale)) calc(20 * var(--scale)); }
+.sk-comment__avatar { flex: none; width: calc(28 * var(--scale)); height: calc(28 * var(--scale)); border-radius: 50%; }
+.sk-comment__body { flex: 1; }
 
 .skeleton--title {
   width: 70%;
@@ -2755,9 +2827,8 @@ body {
 
 .noti-row__slide {
   position: relative;
-  /* 드래그 중에는 전환을 끄고 손가락을 그대로 따라간다. 놓으면 제자리로
-     돌아가는 움직임만 보이게 짧게 준다. */
-  transition: transform 160ms ease-out;
+  /* 전환은 컴포넌트가 단계(드래그·되돌리기·나가기)별로 인라인으로 준다 — Flutter `Dismissible` 값. */
+  will-change: transform;
   /* 가로 제스처를 우리가 처리한다고 브라우저에 알린다 — 세로 스크롤은
      그대로 넘긴다. */
   touch-action: pan-y;

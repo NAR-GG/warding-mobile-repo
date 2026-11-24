@@ -9,6 +9,15 @@ import { DetailHeader } from 'warding-ui';
 import { goBack } from '@/shared/bridge';
 
 import { MY_ACTIVITY_TABS } from '../model/tabs';
+import { TAB_DIR_KEY } from './TabSlide';
+
+function markDir(dir: 1 | -1) {
+  try {
+    sessionStorage.setItem(TAB_DIR_KEY, String(dir));
+  } catch {
+    /* 저장소를 못 쓰면 슬라이드만 없다 */
+  }
+}
 
 /**
  * "내 활동" 헤더 + 탭.
@@ -47,7 +56,10 @@ export function MyActivityHeader() {
       const dy = p.clientY - s.y;
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       const next = MY_ACTIVITY_TABS[index + (dx < 0 ? 1 : -1)];
-      if (next !== undefined) router.replace(`/my-activity/${next}`);
+      if (next !== undefined) {
+        markDir(dx < 0 ? 1 : -1);
+        router.replace(`/my-activity/${next}`);
+      }
     };
     document.addEventListener('touchstart', down, { passive: true });
     document.addEventListener('touchend', end, { passive: true });
@@ -70,6 +82,12 @@ export function MyActivityHeader() {
               href={`/my-activity/${tab}`}
               className={on ? 'nartab nartab--on' : 'nartab'}
               aria-current={on ? 'page' : undefined}
+              // 이웃 탭이면 본문이 밀려 들어오게 방향을 남긴다(Dart `_goToTab`: 인접하지 않으면 점프).
+              onClick={() => {
+                const from = MY_ACTIVITY_TABS.findIndex((x) => pathname === `/my-activity/${x}`);
+                const to = MY_ACTIVITY_TABS.indexOf(tab);
+                if (from >= 0 && Math.abs(to - from) === 1) markDir(to > from ? 1 : -1);
+              }}
               // 같은 탭을 다시 눌러 되받아오지 않게 막는다.
               {...(on ? { 'aria-disabled': true, tabIndex: -1 } : {})}
             >
