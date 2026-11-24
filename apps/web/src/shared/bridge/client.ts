@@ -332,6 +332,7 @@ export function installBridgeReceiver(): () => void {
     if (msg.type === 'env') {
       setCapabilities(msg.env.supports);
       lastEnv = msg.env;
+      lastEnvMsg = msg;
     }
 
     window.dispatchEvent(new CustomEvent(`${EVENT_PREFIX}${msg.type}`, { detail: msg }));
@@ -342,7 +343,14 @@ export function installBridgeReceiver(): () => void {
   };
 }
 
-/** Stage B 구독. 해제 함수를 돌려준다. */
+/**
+ * 마지막으로 받은 `env`. 브로드캐스트는 한 번 오고 끝이라, 그 뒤에 마운트(하이드레이션·화면 전환)하는
+ * 구독자는 영영 못 받는다 — 앱 버전·네비 유무가 비어 보이는 문제를 e2e(WebKit)가 잡았다. 그래서
+ * `env` 는 구독하는 즉시 마지막 값을 한 번 다시 준다.
+ */
+let lastEnvMsg: Extract<BroadcastMessage, { type: 'env' }> | null = null;
+
+/** Stage B 구독. 해제 함수를 돌려준다. `env` 는 이미 받은 값이 있으면 구독 즉시 한 번 전달한다. */
 export function onBroadcast<T extends BroadcastMessage['type']>(
   type: T,
   handler: (message: Extract<BroadcastMessage, { type: T }>) => void,
@@ -352,6 +360,9 @@ export function onBroadcast<T extends BroadcastMessage['type']>(
     handler((e as CustomEvent).detail);
   };
   window.addEventListener(`${EVENT_PREFIX}${type}`, listener);
+  if (type === 'env' && lastEnvMsg !== null) {
+    handler(lastEnvMsg as Extract<BroadcastMessage, { type: T }>);
+  }
   return () => window.removeEventListener(`${EVENT_PREFIX}${type}`, listener);
 }
 

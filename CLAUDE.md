@@ -232,6 +232,15 @@ prod 111KB** 로 **17배** 차이였고 로드도 423ms 대 75ms 였다. "웹뷰
 밖이라(Dart 를 모른다) 캐시 이득이 없다. `apps/mobile/` 안에서 작업 중이면
 `./tool/run.sh local` 을 직접 불러도 같다.
 
+**웹앱 e2e 는 Playwright 다 — `pnpm e2e:web`.** 웹뷰로 전환한 화면 전부를 Chromium(Android 웹뷰 근사)·
+WebKit(`WKWebView`) 두 프로젝트로 띄워 검증한다. 서버가 API 를 부르므로 브라우저 쪽 가로채기가 안 통해,
+`WARDING_API_HOST` 환경변수로 **목 API 서버**(`apps/web/e2e/mock-api/`)를 가리키고(기본값은 운영이라 빼먹어도
+안전하다), 네이티브는 **가짜 `window.WardingBridge`** 하네스가 대신해 브리지 호출을 기록·단언한다. 쓰기 요청 본문은
+Dart repository 가 보내는 것과 대조한다. 새 웹뷰 화면을 만들면 `smoke.spec.ts` 의 `ROUTES` 에 넣는다 — 새
+엔드포인트를 부르는데 목에 없으면 마지막 테스트가 실패한다. 구조·근거·한계는
+[apps/web/e2e/README.md](./apps/web/e2e/README.md), CI 는 `ci-web-e2e.yml`(PR, Linux). 네이티브 e2e
+(`e2e-release-check.yml`, 시뮬레이터)와는 별개다.
+
 **flavor 를 쓰지 않는다.** 조사한 실제 앱 8개 중 dev/prod 분리에 flavor 를 쓴
 곳은 0개였고, flavor 를 쓰는 3개(aves·Musify·ente)는 전부 **번들ID가 갈리는
 배포 채널**(Play/F-Droid) 문제였다 — aves 는 dimension 이름이 아예 `"store"` 다.

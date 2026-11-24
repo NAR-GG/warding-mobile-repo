@@ -83,3 +83,7 @@ apps/mobile/lib/webview_probe.dart
 apps/web/.next-check/
 apps/mobile/lib/gallery_main.dart
 apps/web/.next-*/
+
+# 웹앱 e2e 산출물
+apps/web/e2e/.results/
+apps/web/e2e/.report/
