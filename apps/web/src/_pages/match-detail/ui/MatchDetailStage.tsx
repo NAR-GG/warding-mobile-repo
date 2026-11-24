@@ -6,6 +6,7 @@ import type { Ad, MatchGame, ScheduleMatch } from 'warding-api';
 import { isLiveMatchStatus } from 'warding-api';
 
 import { cloudinaryScaled } from '@/shared/lib';
+import { Sheet } from '@/shared/ui';
 import { AdBanner } from '@/widgets/cheer-ad-banner';
 
 import { loadSetAction, pollSetAction, refreshMatchAction, type SetData } from '../api/actions';
@@ -41,6 +42,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
   const [cache, setCache] = useState<Record<number, SetData>>({ [initial.set]: initial.data });
   const [loading, setLoading] = useState(false);
   const [refreshDone, setRefreshDone] = useState(false);
+  const [setSheet, setSetSheet] = useState(false);
   const seq = useRef(0);
   const refreshSeq = useRef(0);
   const pollSeq = useRef(0);
@@ -215,19 +217,12 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
       <MatchDetailHeader
         bell={
           games.length > 0 ? (
-            <label className="md-set">
-              <span className="md-sr">{t('selectSet')}</span>
-              {/* 보이는 라벨은 '세트 N' 한 가지다(LIVE 표식은 목록 안에서만) — 선택 UI 는 투명한 select 가 맡는다. */}
+            // 네이티브 `_showSetSheet` 처럼 바텀시트로 고른다(브라우저 기본 select 휠이 아니라).
+            // 보이는 라벨은 '세트 N' 한 가지고, LIVE 표식은 시트 안에서만 붙는다.
+            <button type="button" className="md-set" aria-label={t('selectSet')} onClick={() => setSetSheet(true)}>
               <span className="md-set__label" aria-hidden="true">{setName(set)}</span>
               <img className="md-set__chev" src="/icons/chevron-down.svg" alt="" aria-hidden="true" />
-              <select value={set} onChange={(e) => void select(Number(e.target.value))}>
-                {games.map((g) => (
-                  <option key={g.gameId} value={g.gameOrder}>
-                    {setName(g.gameOrder)}{g.status === 'LIVE' ? ' · LIVE' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
+            </button>
           ) : undefined
         }
       />
@@ -299,6 +294,24 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
 
       <MatchToc active={tab === 0 && leaving === null && !locked && data.pick !== null} />
       <ScrollTop />
+      <Sheet open={setSheet} onClose={() => setSetSheet(false)} label={t('selectSet')} aboveNav>
+        <div className="md-setsheet">
+          {games.map((g) => (
+            <button
+              key={g.gameId}
+              type="button"
+              className={`md-setsheet__row${g.gameOrder === set ? ' md-setsheet__row--on' : ''}`}
+              onClick={() => {
+                setSetSheet(false);
+                if (g.gameOrder !== set) void select(g.gameOrder);
+              }}
+            >
+              <span>{setName(g.gameOrder)}</span>
+              {g.status === 'LIVE' ? <em>LIVE</em> : null}
+            </button>
+          ))}
+        </div>
+      </Sheet>
 
       <button type="button" className="md-refresh" onClick={() => void refresh()}>
         <span>{refreshDone ? t('refreshDone') : t('refresh')}</span>

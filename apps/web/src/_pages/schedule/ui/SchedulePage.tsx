@@ -27,8 +27,9 @@ type Search = FilterSearch & { month?: string; date?: string };
  * `season`·`sort`·`team`)다. 필터는 기기에 저장돼 SSR 이 모르므로, URL 에 없으면 클라이언트가
  * 저장값을 읽어 URL 로 되살린다([ScheduleStage]).
  *
- * 네이티브와 다른 점: 캘린더와 목록이 **같은 필터**를 쓴다(네이티브는 캘린더 필터가 따로 있고
- * 위젯 딥링크로만 열린다). 두 필터를 따로 두면 캘린더 점과 아래 목록이 어긋나 보인다.
+ * 캘린더와 목록은 **필터가 따로다**(네이티브와 같다). 헤더 필터 버튼은 목록 필터(시즌·리그·
+ * 팀·정렬)만 열고, 캘린더 필터는 위젯 딥링크로만 바뀌어 늘 전체 리그다 — 그래서 캘린더는
+ * 목록 필터와 무관하게 전체로 조회한다. (웹에는 위젯 딥링크가 없다.)
  */
 export async function SchedulePage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -58,10 +59,9 @@ export async function SchedulePage({ searchParams }: { searchParams: Promise<Sea
         ? base
         : await fetchScheduleFilters(filter.league, { revalidate: 3600 });
   const teams = teamsRes !== null && teamsRes.ok ? teamsRes.value.teams : [];
-  const teamIds = teams.filter((t) => filter.teams.includes(t.teamName)).map((t) => t.teamId);
 
   const calendar = await fetchScheduleCalendar(
-    { month, leagues: [filter.league], teamIds },
+    { month, leagues: [ALL_LEAGUES], teamIds: [] },
     { revalidate: 60 },
   );
   const chips: Record<string, DayChip[]> = {};

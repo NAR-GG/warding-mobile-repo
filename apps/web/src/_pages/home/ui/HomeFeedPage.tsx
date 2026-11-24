@@ -7,6 +7,7 @@ import { ContentSection } from './ContentSection';
 import { HomeHeader } from './HomeHeader';
 import { HomePopups } from './HomePopups';
 import { NoticeBanner } from './NoticeBanner';
+import { ResumeRefresh } from './ResumeRefresh';
 import { SoloSection } from './SoloSection';
 import { StandingsSection } from './StandingsSection';
 import { TeamLogosProvider } from './TeamBadge';
@@ -26,9 +27,11 @@ type Search = { league?: string };
  * 솔랭 카드(`SoloSection`)는 5초 폴링·응원·월즈 블록을 가진 클라이언트 경계다. 진입 팝업
  * (`HomePopups`: 사용 가이드 → 응원 광고)도 클라이언트다 — 노출 이력이 네이티브 저장소에 있다.
  *
- * **옮기지 않은 것**: 앱 복귀 시 전체 자동 새로고침(솔랭만 폴링한다 — 나머지는 다시 열 때
- * 서버가 새로 그린다)·평점 한줄평 강조 이동·하단 네비 축소(스크롤 연동). 홈 목업(`HOME_MOCKS`)은
- * 의도적으로 옮기지 않았다 — 실데이터만 그린다.
+ * 앱 복귀(visibilitychange)는 30초 이상 지났을 때만 전체를 다시 그린다(`ResumeRefresh`).
+ * 한줄평 타일은 `?highlight=<ratingId>` 로 평점 상세에 가서 그 한줄평으로 스크롤한다.
+ *
+ * **옮기지 않은 것**: 하단 네비 축소(스크롤 연동 — 네이티브 오버레이라 새 브리지 메시지가
+ * 필요하다). 홈 목업(`HOME_MOCKS`)은 의도적으로 옮기지 않았다 — 실데이터만 그린다.
  */
 export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -50,6 +53,7 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
       <ContentSection news={data.news} shorts={data.shorts} now={now} />
 
       <HomePopups popupAd={data.ads.popup} />
+      <ResumeRefresh />
       </TeamLogosProvider>
     </main>
   );

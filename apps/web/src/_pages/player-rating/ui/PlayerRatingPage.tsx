@@ -4,6 +4,7 @@ import { fetchPlayerRatingDetail } from 'warding-api/server';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { positionLabel } from '@/shared/lib';
 
+import { HighlightScroll } from './HighlightScroll';
 import { PlayedChampCard } from './PlayedChampCard';
 import { PlayerRatingHeader } from './PlayerRatingHeader';
 import { RatingDistribution } from './RatingDistribution';
@@ -33,11 +34,16 @@ import { ReviewList } from './ReviewList';
  */
 export async function PlayerRatingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ gameId: string; participantId: string }>;
+  /** `highlight` — 홈 한줄평 타일에서 올 때 그 평점 id(네이티브 `highlightRatingId`). */
+  searchParams?: Promise<{ highlight?: string }>;
 }) {
   const t = await getTranslations('playerRating');
   const { gameId, participantId: raw } = await params;
+  const highlightRaw = (await searchParams)?.highlight;
+  const highlight = highlightRaw !== undefined && /^[0-9A-Za-z_-]{1,64}$/.test(highlightRaw) ? highlightRaw : null;
   const participantId = Number(raw);
 
   if (!Number.isFinite(participantId)) {
@@ -92,6 +98,7 @@ export async function PlayerRatingPage({
       />
 
       <ReviewList reviews={d.reviews} />
+      {highlight !== null ? <HighlightScroll ratingId={highlight} /> : null}
     </>
   );
 }

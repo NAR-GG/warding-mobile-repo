@@ -105,7 +105,7 @@ export async function ReviewSection({ reviews, now }: { reviews: RecentRating[];
           return (
             <li key={key}>
               {r.gameId !== null && r.participantId !== null && r.playerId !== null ? (
-                <WebLink className="hm-row hm-row--top" href={`/rating/${encodeURIComponent(r.gameId)}/${r.participantId}`}>
+                <WebLink className="hm-row hm-row--top" href={`/rating/${encodeURIComponent(r.gameId)}/${r.participantId}${r.ratingId !== null ? `?highlight=${encodeURIComponent(String(r.ratingId))}` : ''}`}>
                   {body}
                 </WebLink>
               ) : (

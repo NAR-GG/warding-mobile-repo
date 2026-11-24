@@ -29,7 +29,7 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
       ) : (
         <ul>
           {reviews.map((r) => (
-            <li key={r.ratingId} className="comment-tile">
+            <li key={r.ratingId} className="comment-tile" data-rating-id={r.ratingId}>
               <div className="review-card__author">
                 <Avatar url={r.profileImageUrl} size={37} />
                 <span className="review-card__nickname">{r.nickname}</span>

@@ -12,7 +12,7 @@ import type { ListChunk } from '../api/load';
 import { loadCalendarChipsAction } from '../api/actions';
 import { monthOf, shiftMonth, weekRow, monthGrid } from '../lib/calendar';
 import { collapseStep, type CalendarMode } from '../lib/collapse';
-import { filterQuery, parseSavedFilter, sameFilter, serializeFilter, type ScheduleFilter } from '../lib/filter';
+import { ALL_LEAGUES, filterQuery, parseSavedFilter, sameFilter, serializeFilter, type ScheduleFilter } from '../lib/filter';
 import { scheduleHref } from '../lib/href';
 
 import { CalendarGrid, type DayChip } from './CalendarGrid';
@@ -162,23 +162,23 @@ export function ScheduleStage({
     router.replace(scheduleHref({ month: shiftMonth(displayMonth, dx < 0 ? 1 : -1), filterQs }));
   };
 
-  const hasActiveFilter =
-    filter.league !== defaults.league || filter.teams.length > 0 || filter.season !== defaults.season;
+  // 헤더 필터 버튼의 테두리는 **캘린더** 필터 상태다(네이티브 `_viewModel.hasActiveFilter`).
+  // 버튼이 여는 것은 목록 필터지만 테두리는 거기에 반응하지 않는다 — 캘린더 필터는 위젯
+  // 딥링크로만 바뀌고, 웹에는 그 입구가 없어 늘 꺼져 있다.
+  const hasActiveFilter = false;
 
-  // 따라간 달의 칩이 없으면 받아 온다(URL·목록은 그대로 둔다).
-  const teamIds = teams.filter((tm) => filter.teams.includes(tm.teamName)).map((tm) => tm.teamId);
+  // 따라간 달의 칩이 없으면 받아 온다(URL·목록은 그대로 둔다). 캘린더는 목록 필터와 무관하게
+  // 전체 리그다(위 주석).
   useEffect(() => {
     if (chipCache[displayMonth] !== undefined) return;
     let alive = true;
-    void loadCalendarChipsAction({ month: displayMonth, league: filter.league, teamIds }).then((r) => {
+    void loadCalendarChipsAction({ month: displayMonth, league: ALL_LEAGUES, teamIds: [] }).then((r) => {
       if (alive) setChipCache((prev) => ({ ...prev, [displayMonth]: r ?? {} }));
     });
     return () => {
       alive = false;
     };
-    // teamIds 는 렌더마다 새 배열이라 의존성에서 뺀다 — 필터가 바뀌면 부모가 key 로 다시 만든다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [displayMonth, chipCache, filter.league]);
+  }, [displayMonth, chipCache]);
 
   /** 접힘은 **사용자가 민 스크롤만** 센다(네이티브 `_handleListScroll`). */
   const onUserScroll = useCallback(
@@ -297,9 +297,10 @@ export function ScheduleStage({
           open={pickerOpen}
           onClose={() => setPickerOpen(false)}
           month={displayMonth}
-          onPick={(m) => {
+          onPick={(d) => {
             setPickerOpen(false);
-            router.replace(scheduleHref({ month: m, filterQs }));
+            // 고른 날짜의 달로 본 캘린더를 옮기고 그 날짜를 고른다(네이티브 `selectDate`).
+            router.replace(scheduleHref({ month: monthOf(d), date: d, filterQs }));
           }}
         />
       </main>
