@@ -6,6 +6,7 @@ import type { Ad, MatchGame, ScheduleMatch } from 'warding-api';
 import { isLiveMatchStatus } from 'warding-api';
 
 import { cloudinaryScaled } from '@/shared/lib';
+import { usePullToRefresh } from '@/shared/ui';
 import { AdBanner } from '@/widgets/cheer-ad-banner';
 
 import { loadSetAction, pollSetAction, refreshMatchAction, type SetData } from '../api/actions';
@@ -149,6 +150,10 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
     doneTimer.current = setTimeout(() => setRefreshDone(false), 2000);
   }, [match.matchId, games, set]);
 
+  // 네이티브 `AppRefreshIndicator` — 당겨서 새로고침(하단 '새로고침' 캡슐과 같은 `refresh`).
+  const tCommon = useTranslations('common');
+  const ptr = usePullToRefresh({ onRefresh: refresh, doneLabel: tCommon('refreshDone') });
+
   // 5초 폴링 — LIVE 세트가 선택돼 있을 때만.
   useEffect(() => {
     if (!live || game === undefined) return;
@@ -207,11 +212,12 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
     ) : i === 1 ? (
       <EventsPanel data={data.events} locked={locked} loading={loading} status={game?.status} onReload={() => void refresh()} version={initial.ddragonVersion} />
     ) : (
-      <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} locked={locked || (game !== undefined && game.status !== 'ENDED')} loading={loading} set={set} blueName={side.blue.teamName} redName={side.red.teamName} />
+      <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} matchId={match.matchId} locked={locked || (game !== undefined && game.status !== 'ENDED')} loading={loading} set={set} blueName={side.blue.teamName} redName={side.red.teamName} />
     );
 
   return (
     <>
+      {ptr.node}
       <MatchDetailHeader
         bell={
           games.length > 0 ? (

@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { fetchCommunityUnreadCount, fetchPosts } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
-import { WebLink } from '@/shared/ui';
+import { PullToRefresh, WebLink } from '@/shared/ui';
 import { PostCard } from '@/widgets/post-card';
 
 import { LoadMore } from './LoadMore';
@@ -95,6 +95,7 @@ export async function CommunityListPage() {
 
   return (
     <main>
+      <PullToRefresh />
       {header}
 
       <ul className="post-list">

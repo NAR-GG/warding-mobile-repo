@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 import type { MemberNotification } from 'warding-api';
 
+import { useSnackBar } from '@/shared/ui';
+
 import { NotificationCard } from './NotificationCard';
 
 /** 삭제로 판정하는 좌스와이프 거리(px). 이보다 짧으면 되돌아간다. */
@@ -44,7 +46,8 @@ export function NotificationSwipeRow({
   const t = useTranslations('notifications');
   const [dx, setDx] = useState(0);
   const [gone, setGone] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // 네이티브는 삭제 실패를 `SnackBar(l.deleteFailed)` 로 알린다.
+  const { snack, show } = useSnackBar();
   const [, start] = useTransition();
 
   // 제스처 상태는 리렌더를 유발할 이유가 없어 ref 에 둔다.
@@ -90,7 +93,7 @@ export function NotificationSwipeRow({
           // 되살린다 — 네이티브도 실패 시 항목을 복구하고 문구를 띄운다.
           setGone(false);
           setDx(0);
-          setFailed(true);
+          show(t('deleteFailed'));
         }
       });
       return;
@@ -140,11 +143,7 @@ export function NotificationSwipeRow({
         </button>
       </div>
 
-      {failed ? (
-        <p className="noti-row__error" role="alert">
-          {t('deleteFailed')}
-        </p>
-      ) : null}
+      {snack}
     </li>
   );
 }

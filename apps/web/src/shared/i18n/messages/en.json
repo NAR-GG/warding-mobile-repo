@@ -170,7 +170,8 @@
     "back": "Back",
     "close": "Close",
     "loading": "Loading...",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "refreshDone": "Refreshed!"
   },
   "matchAlarm": {
     "title": "Match Alarm Settings",
@@ -407,7 +408,11 @@
     "timeJustNow": "Just now",
     "timeMinutes": "{count}m ago",
     "timeHours": "{count}h ago",
-    "timeDays": "{count}d ago"
+    "timeDays": "{count}d ago",
+    "setLabel": "Set {order}",
+    "noPlayerRecordInSet": "No player record in this set",
+    "setRatingLoadFailed": "Failed to load set ratings",
+    "selectSet": "Select set"
   },
   "subscriptionSettings": {
     "title": "Subscription Settings",

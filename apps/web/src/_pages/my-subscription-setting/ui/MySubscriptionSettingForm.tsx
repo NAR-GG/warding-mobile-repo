@@ -6,7 +6,7 @@ import type { PlayerSubscription, TeamSubscription } from 'warding-api';
 import { CommonButton } from 'warding-ui';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
-import { WebLink } from '@/shared/ui';
+import { WebLink, useSnackBar } from '@/shared/ui';
 
 import {
   loadMySubscriptionsAction,
@@ -61,7 +61,8 @@ export function MySubscriptionSettingForm({
   const [teams, setTeams] = useState(initialTeams);
   const [players, setPlayers] = useState(initialPlayers);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // 네이티브는 저장 실패를 `SnackBar` 로 알린다(화면에 남아 입력은 유지).
+  const { snack, show } = useSnackBar();
   const [loginNeeded, setLoginNeeded] = useState(false);
   // 비동기 로드가 끝났을 때 그 사이 편집을 잃지 않게 최신 값을 ref 로 본다.
   const live = useRef({ savedTeams, savedPlayers, teams, players });
@@ -130,7 +131,6 @@ export function MySubscriptionSettingForm({
   async function onDone() {
     if (!dirty || saving) return;
     setSaving(true);
-    setError(null);
     let teamFailed = false;
     let playerFailed = false;
     let unauthorized = false;
@@ -171,9 +171,7 @@ export function MySubscriptionSettingForm({
       goBack();
       return;
     }
-    setError(
-      teamFailed ? t('teamSaveFailed') : t('playerSaveFailed'),
-    );
+    show(teamFailed ? t('teamSaveFailed') : t('playerSaveFailed'));
     setSaving(false);
   }
 
@@ -296,11 +294,7 @@ export function MySubscriptionSettingForm({
         </div>
       </section>
 
-      {error ? (
-        <p className="account-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {snack}
       <div className="pref-done">
         <CommonButton variant="light" disabled={!dirty || saving} onClick={onDone}>
           {t('done')}

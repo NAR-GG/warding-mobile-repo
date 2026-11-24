@@ -6,7 +6,7 @@ import { ConfirmDialog } from 'warding-ui';
 import { type MemberNotification, type NotificationPage, matchId, opggUrl } from 'warding-api';
 
 import { pushWebDepth } from '@/shared/bridge';
-import { Sheet } from '@/shared/ui';
+import { Sheet, useSnackBar, usePullToRefresh } from '@/shared/ui';
 import { NotificationSwipeRow } from '@/widgets/notification-card';
 
 import {
@@ -46,6 +46,8 @@ export function SubscriptionFeedView({
   players: string[];
 }) {
   const t = useTranslations('subscriptionFeed');
+  const tCommon = useTranslations('common');
+  const { snack: deleteSnack, show: showDeleteFailed } = useSnackBar();
   const [items, setItems] = useState<MemberNotification[]>(initial.notifications);
   const [page, setPage] = useState(initial.page);
   const [hasMore, setHasMore] = useState(initial.page + 1 < initial.totalPages);
@@ -112,6 +114,9 @@ export function SubscriptionFeedView({
       leave();
     };
   }, []);
+
+  // 네이티브는 목록을 당겨서 새로고침한다(`AppRefreshIndicator(onRefresh: vm.load)`) — 별도 버튼은 없다.
+  const ptr = usePullToRefresh({ onRefresh: refresh, doneLabel: tCommon('refreshDone') });
 
   async function refresh() {
     const fresh = await reloadFeed();
@@ -292,9 +297,8 @@ export function SubscriptionFeedView({
         </div>
       ) : null}
 
-      <button type="button" className="sf-refresh" onClick={() => void refresh()}>
-        {t('refresh')}
-      </button>
+      {ptr.node}
+      {deleteSnack}
 
       <Sheet open={sheet === 'player'} onClose={() => setSheet(null)} label={t('pickPlayer')} aboveNav>
         <PlayerPicker players={players} initial={picked} onApply={applyPlayers} />
@@ -327,7 +331,7 @@ export function SubscriptionFeedView({
             if (!ok) {
               // 실패하면 복구한다(Dart 도 백업으로 되돌리고 문구를 띄운다).
               setItems(backup);
-              setError(t('deleteFailed'));
+              showDeleteFailed(t('deleteFailed'));
             } else {
               setHasMore(false);
             }

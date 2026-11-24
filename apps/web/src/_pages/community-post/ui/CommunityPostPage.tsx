@@ -5,6 +5,7 @@ import { fetchComments, fetchPostDetail } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 import { cloudinaryScaled, timeAgo } from '@/shared/lib';
+import { PullToRefresh } from '@/shared/ui';
 
 import { CommentSection } from './CommentSection';
 import { PollCard } from './PollCard';
@@ -74,6 +75,7 @@ export async function CommunityPostPage({
 
   return (
     <>
+      <PullToRefresh />
       <PostHeader boardTeamId={post.boardTeamId} boardTeamCode={post.boardTeamCode} />
 
       <article className="post">

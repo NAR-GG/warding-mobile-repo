@@ -294,11 +294,11 @@ export function EventsPanel({
   );
 }
 
-function PlayerRow({ p, i, gameId }: { p: RatingPlayer; i: number; gameId: string }) {
+function PlayerRow({ p, i, gameId, query }: { p: RatingPlayer; i: number; gameId: string; query: string }) {
   const t = useTranslations('matchDetail');
   const key = laneKey(p.role);
   return (
-    <WebLink className={`mdr-row${i % 2 === 0 ? ' is-filled' : ''}`} href={`/rating/${encodeURIComponent(gameId)}/${p.participantId}`}>
+    <WebLink className={`mdr-row${i % 2 === 0 ? ' is-filled' : ''}`} href={`/rating/${encodeURIComponent(gameId)}/${p.participantId}${query}`}>
       <span className="mdr-who">
         <span className="mdr-mini">{p.playerImageUrl ? <img src={p.playerImageUrl} alt="" loading="lazy" /> : null}</span>
         <span className="mdr-names">
@@ -314,11 +314,11 @@ function PlayerRow({ p, i, gameId }: { p: RatingPlayer; i: number; gameId: strin
   );
 }
 
-function TeamRatingBlock({ name, side, players, gameId }: { name: string; side: 'BLUE' | 'RED'; players: RatingPlayer[]; gameId: string }) {
+function TeamRatingBlock({ name, side, players, gameId, query }: { name: string; side: 'BLUE' | 'RED'; players: RatingPlayer[]; gameId: string; query: string }) {
   return (
     <section className="mdr-team">
       <h3 className={side === 'BLUE' ? 'is-blue' : 'is-red'}>{`${name}(${side})`}</h3>
-      {players.map((p, i) => <PlayerRow key={p.participantId} p={p} i={i} gameId={gameId} />)}
+      {players.map((p, i) => <PlayerRow key={p.participantId} p={p} i={i} gameId={gameId} query={query} />)}
     </section>
   );
 }
@@ -327,13 +327,16 @@ function TeamRatingBlock({ name, side, players, gameId }: { name: string; side: 
 export function RatingPanel({
   data,
   gameId,
+  matchId,
   locked,
   loading,
   set,
   blueName,
   redName,
-}: Common & { data: GameRatings | null; gameId: string; set: number; blueName: string; redName: string }) {
+}: Common & { data: GameRatings | null; gameId: string; matchId: string; set: number; blueName: string; redName: string }) {
   const t = useTranslations('matchDetail');
+  // 선수 평점 화면의 세트 드롭다운이 쓴다(네이티브가 `sets`·`games` 를 넘기는 것과 같다).
+  const query = `?match=${encodeURIComponent(matchId)}&set=${set}`;
   if (locked) return <Locked>{t('playerRatingAfterMatch')}</Locked>;
   if (data === null) return loading ? <div className="md-skel" aria-hidden="true" /> : <Locked>{t('ratingLoadFailed')}</Locked>;
   const team = (s: 'BLUE' | 'RED') => data.teams.find((x) => x.teamSide.toUpperCase() === s);
@@ -369,8 +372,8 @@ export function RatingPanel({
           <Col s="RED" name={rn} tm={red} />
         </div>
       </div>
-      <TeamRatingBlock name={bn} side="BLUE" players={players('BLUE')} gameId={gameId} />
-      <TeamRatingBlock name={rn} side="RED" players={players('RED')} gameId={gameId} />
+      <TeamRatingBlock name={bn} side="BLUE" players={players('BLUE')} gameId={gameId} query={query} />
+      <TeamRatingBlock name={rn} side="RED" players={players('RED')} gameId={gameId} query={query} />
     </div>
   );
 }

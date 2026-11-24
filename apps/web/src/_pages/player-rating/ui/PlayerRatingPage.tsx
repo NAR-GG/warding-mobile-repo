@@ -1,12 +1,12 @@
 import { getTranslations } from 'next-intl/server';
-import { fetchPlayerRatingDetail } from 'warding-api/server';
+import { fetchMatchGames, fetchPlayerRatingDetail } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 import { positionLabel } from '@/shared/lib';
 
 import { PlayedChampCard } from './PlayedChampCard';
-import { PlayerRatingHeader } from './PlayerRatingHeader';
 import { RatingDistribution } from './RatingDistribution';
+import { RatingShell, type RatingSetOption } from './RatingShell';
 import { RatingSheet } from './RatingSheet';
 import { ReviewList } from './ReviewList';
 
@@ -26,19 +26,28 @@ import { ReviewList } from './ReviewList';
  * 웹은 상세 응답이 그 값을 전부 들고 있어 호출부가 알 필요가 없다. 그래서
  * 내 평점 목록에서 **브리지 없이 `<Link>` 하나로** 이어진다.
  *
- * **세트 드롭다운은 아직 없다.** 네이티브는 헤더에서 세트를 바꿀 수 있는데,
- * 그러려면 같은 매치의 세트 목록(`games`)이 필요하고 그건 경기 상세가
- * 들고 있는 값이다. 경기 상세가 웹으로 오기 전까지는 진입 시 세트에
- * 고정한다 — 내 평점 목록에서 들어오는 경로는 애초에 그 세트 하나다.
+ * **세트 드롭다운은 경기 상세에서 들어올 때만 목록이 있다.** 네이티브는 호출부가
+ * `sets`·`games` 를 넘기는데(경기 상세만 넘긴다 — 홈·내 평점은 빈 값), 웹은 같은 값을
+ * 쿼리로 받는다: `?match=<matchId>&set=<세트 번호>`. 매치의 세트 목록은 여기서 서버가
+ * 가져온다. `?highlight=<ratingId>` 는 홈 한줄평 타일에서 들어올 때 그 평점으로
+ * 스크롤하라는 표시다(네이티브 `highlightRatingId`).
  */
 export async function PlayerRatingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ gameId: string; participantId: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const t = await getTranslations('playerRating');
   const { gameId, participantId: raw } = await params;
+  const sp = (await searchParams) ?? {};
   const participantId = Number(raw);
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const matchRaw = one(sp.match);
+  const matchId = matchRaw !== undefined && /^[0-9]+$/.test(matchRaw) ? matchRaw : null;
+  const highlightRaw = one(sp.highlight);
+  const highlightId = highlightRaw !== undefined && /^[0-9]+$/.test(highlightRaw) ? Number(highlightRaw) : null;
 
   if (!Number.isFinite(participantId)) {
     return <main className="post-error">{t('invalidUrl')}</main>;
@@ -46,21 +55,31 @@ export async function PlayerRatingPage({
 
   const token = await readAuthToken();
 
-  const result = await fetchPlayerRatingDetail(
-    { gameId, participantId },
-    token === null
-      ? { revalidate: 60 }
-      : { token, cache: 'no-store' as const },
-  );
+  const [result, games] = await Promise.all([
+    fetchPlayerRatingDetail(
+      { gameId, participantId },
+      token === null
+        ? { revalidate: 60 }
+        : { token, cache: 'no-store' as const },
+    ),
+    matchId === null ? null : fetchMatchGames(matchId, { revalidate: 30 }),
+  ]);
+
+  // 세트 목록·현재 세트. 매치를 못 가져오면 목록 없이 그린다(네이티브 `sets.isEmpty`).
+  const gameList = games !== null && games.ok ? games.value.games : [];
+  const sets: RatingSetOption[] = gameList
+    .filter((g) => g.gameId !== '')
+    .map((g) => ({ order: g.gameOrder, gameId: g.gameId }));
+  const currentOrder =
+    gameList.find((g) => g.gameId === gameId)?.gameOrder ?? (Number(one(sp.set)) || null);
 
   if (!result.ok) {
     const { kind } = result.failure;
     const message = kind === 'network' ? t('unstable') : t('loadFailed');
     return (
-      <>
-        <PlayerRatingHeader />
+      <RatingShell sets={sets} currentOrder={currentOrder} matchId={matchId} playerId={0}>
         <p className="activity-empty">{message}</p>
-      </>
+      </RatingShell>
     );
   }
 
@@ -68,9 +87,7 @@ export async function PlayerRatingPage({
   const position = positionLabel(d.player.role, t);
 
   return (
-    <>
-      <PlayerRatingHeader />
-
+    <RatingShell sets={sets} currentOrder={currentOrder} matchId={matchId} playerId={d.player.playerId}>
       {/* 챔피언 스플래시 아트 카드. 네이티브 화면의 첫인상을 만드는 요소라
           텍스트 줄로 대체하지 않는다. */}
       <PlayedChampCard player={d.player} />
@@ -91,7 +108,15 @@ export async function PlayerRatingPage({
         myRating={d.myRating}
       />
 
-      <ReviewList reviews={d.reviews} />
-    </>
+      <ReviewList
+        // 저장·삭제·세트 전환으로 서버가 목록을 다시 내려 주면 누적해 둔 페이지를 버린다(네이티브 `load()`).
+        key={`${gameId}-${participantId}-${d.reviews.map((r) => `${r.ratingId}.${r.rating}.${r.comment?.length ?? 0}`).join('|')}`}
+        gameId={gameId}
+        participantId={participantId}
+        initialReviews={d.reviews}
+        hasMore={d.page + 1 < d.totalPages}
+        highlightId={highlightId}
+      />
+    </RatingShell>
   );
 }
