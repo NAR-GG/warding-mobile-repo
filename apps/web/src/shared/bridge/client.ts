@@ -9,6 +9,7 @@ import {
   type NativeEnv,
   type OutgoingMessage,
 } from './protocol';
+import { runPageTransition } from './pageTransition';
 
 /**
  * 브리지 클라이언트. 웹뷰 밖(일반 브라우저)에서는 전부 무해하게 동작한다.
@@ -134,7 +135,8 @@ export const goBack = (): void => {
 
   if (depth() > 0) {
     setDepth(depth() - 1);
-    window.history.back();
+    // 네이티브 pop 과 같은 역방향 슬라이드(`pageTransition.ts`).
+    runPageTransition('back', () => window.history.back());
     return;
   }
 

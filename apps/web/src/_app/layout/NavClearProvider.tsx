@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect } from 'react';
 
-import { hasWebDepth } from '@/shared/bridge';
+import { ROUTE_EVENT, hasWebDepth } from '@/shared/bridge';
 
 /** 탭 웹뷰가 처음 여는 루트들(`webview_warmup.dart` `_routeFor`). 여기서는 네이티브 하단 네비가 항상 떠 있다. */
 const TAB_ROOTS = ['/', '/home', '/schedule', '/community', '/subscription-feed', '/mypage'];
@@ -25,6 +25,8 @@ export function NavClearProvider() {
   const pathname = usePathname();
   useLayoutEffect(() => {
     document.documentElement.dataset.nav = navVisible(pathname) ? '1' : '0';
+    // 화면 전환 애니메이션(`pageTransition.ts`)이 새 화면 커밋을 기다린다.
+    window.dispatchEvent(new Event(ROUTE_EVENT));
   }, [pathname]);
   return null;
 }
