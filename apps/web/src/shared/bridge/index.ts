@@ -15,6 +15,7 @@ export type {
 
 export {
   call,
+  getNotificationPermission,
   getPref,
   goBack,
   hasWebDepth,
@@ -23,10 +24,13 @@ export {
   isSupported,
   notifyHeight,
   notifyReady,
+  notifyScroll,
   onBroadcast,
   openPhotoViewer,
   pushWebDepth,
   requestNavigate,
+  requestNotificationPermission,
+  setNavVisible,
   setPref,
   share,
   signOut,
@@ -37,3 +41,4 @@ export { usePref } from './usePref';
 
 export { ROUTE_EVENT, canAnimatePageTransition, runPageTransition } from './pageTransition';
 export type { PageDirection } from './pageTransition';
+export { useNotificationPermission } from './useNotificationPermission';

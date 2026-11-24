@@ -6,9 +6,9 @@
 ///
 /// | 단계 | 방향 | 용도 |
 /// |---|---|---|
-/// | A | 웹 → 네이티브 | 단방향 통지 (높이·준비완료·화면이동·뒤로가기) |
+/// | A | 웹 → 네이티브 | 단방향 통지 (높이·준비완료·화면이동·뒤로가기·스크롤·네비 표시) |
 /// | B | 네이티브 → 웹 | 브로드캐스트 (환경·인증 변경) |
-/// | C | 웹 ↔ 네이티브 | 요청·응답 (사진 뷰어·공유) |
+/// | C | 웹 ↔ 네이티브 | 요청·응답 (사진 뷰어·공유·알림 권한) |
 library;
 
 import 'package:flutter/material.dart';
@@ -38,7 +38,15 @@ enum BridgeNotify {
   height,
   ready,
   navigate,
-  back;
+  back,
+
+  /// 웹 본문의 세로 스크롤 위치(`y`, px). 네이티브가 하단 네비 축소·복귀를 정한다
+  /// (`BottomNavShrinkController`). 탭 웹뷰에서만 의미가 있다 — 네비가 없는 화면은 무시한다.
+  scroll,
+
+  /// 네이티브 하단 네비를 숨기거나(`visible: false`) 되돌린다. 웹의 시트·다이얼로그가 열려 있는
+  /// 동안 네비가 그 위에 뜨지 않게 한다(네이티브 모달은 네비 위를 덮는다). 네비가 없는 화면은 무시한다.
+  navVisible;
 
   static BridgeNotify? parse(String? raw) {
     for (final v in values) {
@@ -55,7 +63,13 @@ enum BridgeCall {
   signOut,
   withdraw,
   getPref,
-  setPref;
+  setPref,
+
+  /// 알림 권한 상태. `'granted'` 또는 `'denied'`.
+  getNotificationPermission,
+
+  /// 알림 권한을 요청한다. 영구 거부면 앱 설정으로 보낸다. 결과 상태를 돌려준다.
+  requestNotificationPermission;
 
   static BridgeCall? parse(String? raw) {
     for (final v in values) {
@@ -88,8 +102,15 @@ const List<String> kBridgeCapabilities = [
   'ready',
   'navigate',
   'back',
+  // 웹 스크롤 → 네이티브 하단 네비 축소·복귀, 웹 시트가 열린 동안 네비 숨김.
+  // 탭 웹뷰에서만 동작하고 네비가 없는 화면은 조용히 무시한다.
+  'scroll',
+  'navVisible',
   // Stage C
   'openPhotoViewer',
+  // 알림 권한 조회·요청(마이 구독 화면의 안내 배너).
+  'getNotificationPermission',
+  'requestNotificationPermission',
   // 계정 설정(웹)의 로그아웃·회원탈퇴. 토큰·소셜 SDK·분석 식별이 전부
   // 네이티브에 있어 웹이 직접 못 한다 — 끝나면 로그인 화면으로 간다.
   'signOut',
@@ -111,6 +132,7 @@ class BridgeEnv {
     required this.reduceMotion,
     required this.safeAreaTop,
     required this.safeAreaBottom,
+    this.hasBottomNav = false,
     this.appVersion,
     this.supports = kBridgeCapabilities,
   });
@@ -119,6 +141,10 @@ class BridgeEnv {
   final bool reduceMotion;
   final double safeAreaTop;
   final double safeAreaBottom;
+
+  /// 이 웹뷰 위에 네이티브 하단 네비가 떠 있는가(탭 웹뷰 true, push 한 단독 화면 false).
+  /// 웹이 바닥 고정 UI 여백을 정확히 정한다 — 구버전 앱은 이 필드가 없어 웹이 추정으로 떨어진다.
+  final bool hasBottomNav;
 
   /// 앱 버전(`1.0.42+92`). 웹이 분기에 쓰기보다 **로그·문의 대응**에 쓴다 —
   /// 기능 판정은 [supports] 로 한다(버전 비교는 `1.0.9` vs `1.1.0` 처럼
@@ -129,13 +155,14 @@ class BridgeEnv {
   final List<String> supports;
 
   Map<String, Object?> toJson() => {
-        'signedIn': signedIn,
-        'reduceMotion': reduceMotion,
-        'safeAreaTop': safeAreaTop,
-        'safeAreaBottom': safeAreaBottom,
-        'supports': supports,
-        if (appVersion != null) 'appVersion': appVersion,
-      };
+    'signedIn': signedIn,
+    'reduceMotion': reduceMotion,
+    'safeAreaTop': safeAreaTop,
+    'safeAreaBottom': safeAreaBottom,
+    'hasBottomNav': hasBottomNav,
+    'supports': supports,
+    if (appVersion != null) 'appVersion': appVersion,
+  };
 
   /// 지금 환경을 모은다.
   ///
@@ -148,6 +175,7 @@ class BridgeEnv {
   static BridgeEnv current({
     required bool signedIn,
     BuildContext? context,
+    bool hasBottomNav = false,
   }) {
     final media = context == null ? null : MediaQuery.maybeOf(context);
     return BridgeEnv(
@@ -155,6 +183,7 @@ class BridgeEnv {
       reduceMotion: media?.disableAnimations ?? false,
       safeAreaTop: media?.padding.top ?? 0,
       safeAreaBottom: media?.padding.bottom ?? 0,
+      hasBottomNav: hasBottomNav,
       appVersion: api.appVersion,
     );
   }

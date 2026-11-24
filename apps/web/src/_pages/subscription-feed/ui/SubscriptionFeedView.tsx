@@ -26,6 +26,7 @@ import {
   nextFilters,
   orderTypeKeys,
 } from '../lib/feed';
+import { NotificationPermissionBanner } from './NotificationPermissionBanner';
 import { SubscriptionFeedHeader } from './SubscriptionFeedHeader';
 
 const WEEKDAYS = ['weekMon', 'weekTue', 'weekWed', 'weekThu', 'weekFri', 'weekSat', 'weekSun'] as const;
@@ -191,6 +192,8 @@ export function SubscriptionFeedView({
       <SubscriptionFeedHeader
         onClear={() => items.length > 0 && setConfirmClear(true)}
       />
+
+      <NotificationPermissionBanner />
 
       <div className="sf-chips">
         {orderTypeKeys(types).map((k) => (

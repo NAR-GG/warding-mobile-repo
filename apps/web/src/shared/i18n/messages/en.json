@@ -506,7 +506,8 @@
     "apply": "Apply",
     "prevMonth": "이전 달",
     "nextMonth": "다음 달",
-    "monthDay": "{month}/{day}"
+    "monthDay": "{month}/{day}",
+    "enableNotificationPermission": "Please enable notification permission to receive alerts."
   },
   "player": {
     "subscribeAria": "Subscribe to {name}",

@@ -1,5 +1,19 @@
 # Bundle Update Log
 
+## 2026-11-25
+
+* **보류했던 브리지를 전부 연결했다.** Stage A `scroll`(웹 스크롤 → 하단 네비 축소·복귀)·
+  `navVisible`(웹 시트·다이얼로그가 열린 동안 네비 숨김), Stage C
+  `getNotificationPermission`·`requestNotificationPermission`(마이 구독 알림 권한 안내 배너),
+  Stage B `env.hasBottomNav`(탭 웹뷰 여부). 전부 `kBridgeCapabilities` 로 선언하고 웹은
+  `isSupported()` 로 물어 구앱은 기존 폴백(네비 여백 유지·배너 없음)으로 동작한다. 웹은
+  `NavBridge`·`useNotificationPermission`, 네이티브는 `BottomNavShrinkController.handleScrollY`·
+  `webview_tab_screen.dart`·`web_permissions.dart`.
+* **`ready` 에 `env` 를 다시 보낸다.** 로드 직후 보낸 `env` 를 하이드레이션 전의 웹이 놓쳐
+  능력 목록이 비던 경쟁을 막는다(탭 기본 핸들러·탭 화면·`WebViewScreen` 모두).
+* **캘린더 설정의 홈 위젯 갱신은 이미 `setPref('calendarWeekStart')` 후처리로 돼 있어
+  별도 메시지를 만들지 않았다.**
+
 ## 2026-11-24 (4)
 
 * **웹뷰 화면 UI 를 네이티브와 맞추는 패리티 작업을 3차까지 돌렸다.** 시뮬레이터에서 같은 화면을

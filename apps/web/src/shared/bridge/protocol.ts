@@ -7,9 +7,9 @@
  *
  * | 단계 | 방향 | 용도 |
  * |---|---|---|
- * | A | 웹 → 네이티브 | 단방향 통지 (높이·준비완료·화면이동·뒤로가기) |
+ * | A | 웹 → 네이티브 | 단방향 통지 (높이·준비완료·화면이동·뒤로가기·스크롤·네비 표시) |
  * | B | 네이티브 → 웹 | 브로드캐스트 (환경·인증 변경) |
- * | C | 웹 ↔ 네이티브 | 요청·응답 (사진 뷰어·공유 — 결과를 기다린다) |
+ * | C | 웹 ↔ 네이티브 | 요청·응답 (사진 뷰어·공유·알림 권한 — 결과를 기다린다) |
  */
 
 /** Flutter `WebViewController` 가 등록하는 JS 채널 이름. */
@@ -28,7 +28,17 @@ export type NotifyMessage =
   /** 네이티브 화면으로 이동 요청 (예: 글쓴이 프로필). */
   | { stage: 'a'; type: 'navigate'; route: string }
   /** 뒤로가기. 웹 히스토리가 아니라 네이티브 스택을 되돌려야 한다. */
-  | { stage: 'a'; type: 'back' };
+  | { stage: 'a'; type: 'back' }
+  /**
+   * 본문의 세로 스크롤 위치(`y`, px). 네이티브가 하단 네비 축소·복귀를 정한다
+   * (Dart `BottomNavShrinkController`). 능력 `scroll` — 탭 웹뷰에서만 의미가 있다.
+   */
+  | { stage: 'a'; type: 'scroll'; y: number }
+  /**
+   * 네이티브 하단 네비를 숨기거나(`false`) 되돌린다. 웹 시트·다이얼로그가 열린 동안 네비가 그 위에
+   * 뜨지 않게 한다(네이티브 모달은 네비 위를 덮는다). 능력 `navVisible`.
+   */
+  | { stage: 'a'; type: 'navVisible'; visible: boolean };
 
 // ── Stage B — 네이티브가 뿌린다 ──────────────────────────
 
@@ -41,6 +51,11 @@ export type NativeEnv = {
   /** 세이프 에어리어(px). 네이티브가 웹뷰를 전체화면으로 띄울 때 쓴다. */
   safeAreaTop: number;
   safeAreaBottom: number;
+  /**
+   * 이 웹뷰 위에 네이티브 하단 네비가 떠 있는가(탭 웹뷰 true, push 한 단독 화면 false).
+   * 구버전 앱은 안 보낸다 — 그때 웹은 경로·깊이로 추정한다(`NavClearProvider`).
+   */
+  hasBottomNav?: boolean;
   /**
    * 이 앱이 처리할 수 있는 메시지 이름.
    *
@@ -92,7 +107,11 @@ export type CallRequest =
   /** 기기 설정 읽기. 허용 키는 Dart `web_prefs.dart` 의 화이트리스트다. */
   | { method: 'getPref'; key: string }
   /** 기기 설정 쓰기. 값은 문자열이다(검증은 네이티브가 한다). */
-  | { method: 'setPref'; key: string; value: string };
+  | { method: 'setPref'; key: string; value: string }
+  /** 알림 권한 상태. `'granted'` | `'denied'`. 능력 `getNotificationPermission`. */
+  | { method: 'getNotificationPermission' }
+  /** 알림 권한을 요청한다(영구 거부면 네이티브가 앱 설정을 연다). 결과 상태를 돌려준다. */
+  | { method: 'requestNotificationPermission' };
 
 /** 성공하면 `ok`, 실패하면 `error`. Dart 쪽도 같은 형태로 돌려준다. */
 export type CallResponse =

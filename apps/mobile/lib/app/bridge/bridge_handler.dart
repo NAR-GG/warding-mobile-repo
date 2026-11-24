@@ -26,6 +26,10 @@ class BridgeHandler {
     this.withdraw,
     this.getPref,
     this.setPref,
+    this.onScroll,
+    this.onNavVisible,
+    this.getNotificationPermission,
+    this.requestNotificationPermission,
   });
 
   final WebViewController controller;
@@ -57,6 +61,19 @@ class BridgeHandler {
 
   /// 기기 설정 읽기 (Stage C). 모르는 키면 던진다.
   final Future<String> Function(String key)? getPref;
+
+  /// 웹 스크롤 위치 통지(Stage A, `y` px). 하단 네비가 있는 탭 화면만 넘긴다 — 없으면 무시한다
+  /// (네비 없는 화면에서 오는 것은 오류가 아니다).
+  final void Function(double y)? onScroll;
+
+  /// 하단 네비 표시 여부 통지(Stage A). 네비가 있는 탭 화면만 넘긴다 — 없으면 무시한다.
+  final void Function(bool visible)? onNavVisible;
+
+  /// 알림 권한이 허용돼 있는가 (Stage C).
+  final Future<bool> Function()? getNotificationPermission;
+
+  /// 알림 권한을 요청한다 (Stage C). 허용되면 true.
+  final Future<bool> Function()? requestNotificationPermission;
 
   /// 기기 설정 쓰기 (Stage C). 모르는 키·값이면 던진다.
   final Future<void> Function(String key, String value)? setPref;
@@ -144,6 +161,13 @@ class BridgeHandler {
       case BridgeNotify.navigate:
         final route = json['route'] as String?;
         if (route != null && route.isNotEmpty) onNavigate(route);
+      case BridgeNotify.scroll:
+        final rawY = json['y'];
+        final y = rawY is num ? rawY.toDouble() : null;
+        if (y != null && y.isFinite) onScroll?.call(y < 0 ? 0 : y);
+      case BridgeNotify.navVisible:
+        final visible = json['visible'];
+        if (visible is bool) onNavVisible?.call(visible);
       case null:
         // **조용히 삼키지 않는다.** 웹은 배포 즉시 전원에게 가지만 앱은
         // 업데이트를 기다리므로, 새 메시지를 모르는 구버전이 반드시 생긴다.
@@ -198,6 +222,30 @@ class BridgeHandler {
           if (value is! String) throw ArgumentError('value 가 문자열이 아니다');
           await fn(key, value);
           await _respond(id, ok: true);
+        case BridgeCall.getNotificationPermission:
+          final fn = getNotificationPermission;
+          if (fn == null) {
+            throw UnsupportedError(
+              '이 화면은 getNotificationPermission 을 처리하지 않는다',
+            );
+          }
+          await _respond(
+            id,
+            ok: true,
+            value: await fn() ? 'granted' : 'denied',
+          );
+        case BridgeCall.requestNotificationPermission:
+          final fn = requestNotificationPermission;
+          if (fn == null) {
+            throw UnsupportedError(
+              '이 화면은 requestNotificationPermission 을 처리하지 않는다',
+            );
+          }
+          await _respond(
+            id,
+            ok: true,
+            value: await fn() ? 'granted' : 'denied',
+          );
         case null:
           throw ArgumentError('모르는 method: ${json['method']}');
       }

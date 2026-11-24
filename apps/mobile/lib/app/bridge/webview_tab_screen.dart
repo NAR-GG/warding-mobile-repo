@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_handler.dart';
+import 'package:warding/app/bridge/web_permissions.dart' as permissions;
 import 'package:warding/app/bridge/web_prefs.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/bridge/webview_warmup.dart';
@@ -57,6 +58,12 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   late final WebViewWarmup _warmup = WebViewWarmup.of(widget.tab);
   BridgeHandler? _bridge;
 
+  /// 웹 스크롤에 맞춰 하단 네비를 줄이고 되돌린다(네이티브 탭 화면의 `BottomNavShrinkController` 와 같다).
+  final BottomNavShrinkController _navShrink = BottomNavShrinkController();
+
+  /// 웹의 시트·다이얼로그가 열려 있는 동안 false — 네이티브 모달은 네비 위를 덮는다.
+  final ValueNotifier<bool> _navVisible = ValueNotifier<bool>(true);
+
   /// 웹이 하이드레이션을 마치고 `ready` 를 보냈는가. 가림막은 `onPageFinished` 만 기다리지
   /// 않고 이것으로도 걷는다 — 페이지 로드는 이미지까지 기다려서, 웹이 이미 그려 놓은
   /// 화면(웹 스켈레톤 포함)을 네이티브 가림막이 오래 가린다.
@@ -93,6 +100,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
     // 웹뷰는 계속 살아 있으니 기기 설정에 답하는 기본 핸들러를 되살린다.
     _warmup.restoreDefaultBridge();
     _warmup.removeLoadListener(_rebuildSafely);
+    _navShrink.dispose();
+    _navVisible.dispose();
     super.dispose();
   }
 
@@ -101,6 +110,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
       controller: controller,
       onHeight: (_) {},
       onReady: (_) {
+        // 웹 수신기가 설치된 뒤에 오는 신호 — 로드 직후 보낸 env 를 놓쳤을 수 있어 다시 보낸다.
+        unawaited(_warmup.broadcastEnv());
         if (!mounted) return;
         setState(() => _webReady = true);
       },
@@ -120,7 +131,10 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
         // 생겼는데도 화면은 비로그인 상태로 남는다(`WebViewScreen` 과 같다).
         if (route == 'login' && mounted) {
           final token = await AuthService.instance.jwt;
-          await WebViewAuth().apply(webHost: ApiConfig.webViewHost, token: token);
+          await WebViewAuth().apply(
+            webHost: ApiConfig.webViewHost,
+            token: token,
+          );
           await _warmup.controller?.reload();
         }
       },
@@ -140,6 +154,11 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
         if (!mounted) return;
         CommunityPhotoViewer.open(context, urls: urls, initialIndex: index);
       },
+      // 웹 스크롤 → 하단 네비 축소·복귀, 웹 시트가 열린 동안 네비 숨김.
+      onScroll: _navShrink.handleScrollY,
+      onNavVisible: (visible) => _navVisible.value = visible,
+      getNotificationPermission: permissions.isNotificationPermissionGranted,
+      requestNotificationPermission: permissions.requestNotificationPermission,
       share: (url, title) async {
         throw UnimplementedError('공유는 아직 네이티브에 없다');
       },
@@ -237,10 +256,29 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
             right: 0,
             // 네이티브 커뮤니티 화면과 같은 위치(`community_screen.dart`).
             bottom: 26,
-            child: AppBottomNav(
-              currentTab: widget.tab,
-              onTabSelected: (next) =>
-                  handleNavTabSelected(context, widget.tab, next),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([_navShrink, _navVisible]),
+              builder: (context, _) => IgnorePointer(
+                ignoring: !_navVisible.value,
+                // 웹 시트가 열리면 네비를 아래로 내리며 숨긴다(네이티브 모달이 위를 덮는 것과 같다).
+                child: AnimatedSlide(
+                  offset: _navVisible.value
+                      ? Offset.zero
+                      : const Offset(0, 1.6),
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                  child: AnimatedOpacity(
+                    opacity: _navVisible.value ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: AppBottomNav(
+                      currentTab: widget.tab,
+                      onTabSelected: (next) =>
+                          handleNavTabSelected(context, widget.tab, next),
+                      compact: _navShrink.compact,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],

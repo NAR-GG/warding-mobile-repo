@@ -92,6 +92,24 @@ export const requestNavigate = (route: string): void => {
 };
 
 /**
+ * 본문 스크롤 위치를 알린다 — 네이티브가 하단 네비를 줄이거나 되돌린다. 지원하지 않는 앱(능력 `scroll`
+ * 없음)이나 브라우저에서는 아무것도 하지 않는다.
+ */
+export const notifyScroll = (y: number): void => {
+  if (!isSupported('scroll')) return;
+  send({ stage: 'a', type: 'scroll', y: Math.max(0, Math.round(y)) });
+};
+
+/**
+ * 하단 네비 표시를 바꾼다. 지원하면 true 를 돌려준다 — 호출부는 true 일 때만 네비가 사라졌다고 믿고
+ * 바닥 여백을 줄인다(구앱은 false 라 기존 여백 폴백이다).
+ */
+export const setNavVisible = (visible: boolean): boolean => {
+  if (!isSupported('navVisible')) return false;
+  return send({ stage: 'a', type: 'navVisible', visible });
+};
+
+/**
  * 뒤로가기.
  *
  * **웹 히스토리가 먼저다.** 목록 → 상세처럼 웹 안에서 이동한 경우 네이티브
@@ -217,6 +235,14 @@ export const getPref = (key: string): Promise<string> =>
 /** 기기 설정을 쓴다. 모르는 키·값이면 reject. */
 export const setPref = (key: string, value: string): Promise<unknown> =>
   call({ method: 'setPref', key, value });
+
+/** 알림 권한이 허용됐는가. 지원하지 않거나 실패하면 reject — 호출부가 허용으로 본다(배너를 안 띄운다). */
+export const getNotificationPermission = (): Promise<'granted' | 'denied'> =>
+  call({ method: 'getNotificationPermission' }).then((v) => (v === 'granted' ? 'granted' : 'denied'));
+
+/** 알림 권한을 요청한다. 영구 거부면 네이티브가 앱 설정을 연다. */
+export const requestNotificationPermission = (): Promise<'granted' | 'denied'> =>
+  call({ method: 'requestNotificationPermission' }).then((v) => (v === 'granted' ? 'granted' : 'denied'));
 
 // ── Stage B — 네이티브 브로드캐스트 수신 ──────────────────
 

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/bridge_protocol.dart';
+import 'package:warding/app/bridge/web_permissions.dart' as permissions;
 import 'package:warding/app/bridge/web_prefs.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_navigate.dart';
@@ -48,7 +51,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
   /// 로그인에서 돌아왔을 때 다시 로드하려고 들고 있는다.
   WebViewController? _controller;
 
-
   /// 첫 페인트 전까지 덮어 두는 가림막. 흰 플래시와 깜빡임을 막는다.
   bool _ready = false;
 
@@ -90,6 +92,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
       onReady: (at) {
         debugPrint('[Bridge] ready at $at');
         if (mounted) setState(() => _ready = true);
+        // 페이지 로드가 끝난 시점에는 웹이 아직 하이드레이션 전이라 `env` 를 못 받았을 수 있다
+        // (수신 함수가 없으면 `_push` 가 넘어간다). `ready` 는 수신기가 설치된 뒤에 오므로 다시 보낸다.
+        unawaited(_pushEnv());
       },
       onBack: () {
         debugPrint('[Bridge] back');
@@ -137,6 +142,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
         if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
         await pref.write(value);
       },
+      getNotificationPermission: permissions.isNotificationPermissionGranted,
+      requestNotificationPermission: permissions.requestNotificationPermission,
       share: (url, title) async {
         // 공유 패키지가 아직 없다. 웹이 실패를 받아 자체 대체 동작을 고른다.
         throw UnimplementedError('공유는 아직 네이티브에 없다');
@@ -170,6 +177,10 @@ class _WebViewScreenState extends State<WebViewScreen> {
     //
     // **토큰을 먼저 읽고 그다음에 context 를 쓴다.** 순서를 바꾸면 await
     // 뒤에 사라진 위젯의 context 를 건드리게 된다.
+    await _pushEnv();
+  }
+
+  Future<void> _pushEnv() async {
     final signedIn = await AuthService.instance.jwt != null;
     if (!mounted) return;
 
