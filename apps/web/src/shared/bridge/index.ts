@@ -15,6 +15,7 @@ export type {
 
 export {
   call,
+  getNativeEnv,
   getNotificationPermission,
   getPref,
   goBack,
@@ -28,6 +29,7 @@ export {
   onBroadcast,
   openPhotoViewer,
   pushWebDepth,
+  refreshAuth,
   requestNavigate,
   requestNotificationPermission,
   setNavVisible,
@@ -37,6 +39,7 @@ export {
   withdraw,
 } from './client';
 
+export { RECOVER_WINDOW_MS, claimRecoverAttempt } from './recoverGate';
 export { usePref } from './usePref';
 
 export { ROUTE_EVENT, canAnimatePageTransition, runPageTransition } from './pageTransition';

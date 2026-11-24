@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { hasMore } from 'warding-api';
 import { fetchMyRatings } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { ReviewCard } from '@/widgets/review-card';
 
@@ -36,7 +37,9 @@ export async function MyReviewPage() {
     return (
       <>
         <MyReviewHeader />
-        <p className="activity-empty">{t('loginRequired')}</p>
+        <AuthRecover reason="missing">
+          <p className="activity-empty">{t('loginRequired')}</p>
+        </AuthRecover>
       </>
     );
   }
@@ -54,7 +57,13 @@ export async function MyReviewPage() {
     return (
       <>
         <MyReviewHeader />
-        <p className="activity-empty">{message}</p>
+        {kind === 'unauthorized' ? (
+          <AuthRecover reason="rejected">
+            <p className="activity-empty">{message}</p>
+          </AuthRecover>
+        ) : (
+          <p className="activity-empty">{message}</p>
+        )}
       </>
     );
   }

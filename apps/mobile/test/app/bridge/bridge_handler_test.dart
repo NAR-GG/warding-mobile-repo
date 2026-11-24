@@ -211,6 +211,53 @@ void main() {
     });
   });
 
+  group('Stage C — 인증 복구(refreshAuth)', () {
+    BridgeHandler make(Future<String> Function(bool) fn) => BridgeHandler(
+      controller: controller,
+      onHeight: (_) {},
+      onReady: (_) {},
+      onBack: () {},
+      onNavigate: (_) {},
+      openPhotoViewer: (_, _) async {},
+      share: (_, _) async {},
+      refreshAuth: fn,
+    );
+
+    test('serverRejected 를 전달하고 결과를 돌려준다', () async {
+      bool? seen;
+      await make((rejected) async {
+        seen = rejected;
+        return 'ok';
+      }).handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'r1',
+          'method': 'refreshAuth',
+          'serverRejected': true,
+        }),
+      );
+      expect(seen, isTrue);
+      expect(controller.scripts.single, contains(r'\"value\":\"ok\"'));
+    });
+
+    test('필드가 없으면 쿠키 유실(false)로 본다', () async {
+      bool? seen;
+      await make((rejected) async {
+        seen = rejected;
+        return 'signedOut';
+      }).handleForTest(
+        jsonEncode({'stage': 'c', 'id': 'r2', 'method': 'refreshAuth'}),
+      );
+      expect(seen, isFalse);
+      expect(controller.scripts.single, contains('signedOut'));
+    });
+
+    test('핸들러가 없으면 실패를 돌려준다', () async {
+      await send({'stage': 'c', 'id': 'r3', 'method': 'refreshAuth'});
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+  });
+
   group('Stage C', () {
     test('사진 뷰어를 열고 성공을 돌려준다', () async {
       await send({

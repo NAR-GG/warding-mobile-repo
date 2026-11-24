@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchMyProfile } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { Lines } from '@/shared/i18n';
 
@@ -23,7 +24,9 @@ export async function WithdrawPage() {
     return (
       <>
         <WithdrawHeader />
-        <p className="activity-empty">{t('loginRequired')}</p>
+        <AuthRecover reason="missing">
+          <p className="activity-empty">{t('loginRequired')}</p>
+        </AuthRecover>
       </>
     );
   }

@@ -175,9 +175,10 @@ class WebViewWarmup {
     );
 
     // 쿠키를 먼저 심는다 — 토큰 없이 로드되면 SSR 이 비로그인 화면을 그린다.
-    final token = await AuthService.instance.jwt;
+    // 만료(임박) 토큰은 갱신해서 심는다 — 그대로 심으면 서버가 401 을 받아 "로그인 필요" 가 뜬다.
+    // 키는 갱신 **뒤에** 잡는다(갱신하면 저장 토큰이 바뀐다).
+    await WebViewAuth().applyFresh(webHost: ApiConfig.webViewHost);
     _loadedKey = await _authKey();
-    await WebViewAuth().apply(webHost: ApiConfig.webViewHost, token: token);
 
     await controller.loadRequest(Uri.parse(route.url()));
   }
@@ -191,14 +192,25 @@ class WebViewWarmup {
     // 로그인·로그아웃·계정 전환·언어 변경 뒤에 이 웹뷰가 **낡은 쿠키로 만들어진 문서**를 들고
     // 있을 수 있다(워밍업은 로그인 전에 끝났을 수 있고, 다른 탭에서 바꾼 언어는 이 문서에
     // 닿지 않는다). 인증·언어 키가 로드 때와 다르면 쿠키를 다시 심고 처음부터 받는다.
+    //
+    // **저장 토큰이 만료(임박)면 먼저 갱신한다.** 갱신하면 저장 토큰이 바뀌어 아래 키 비교가
+    // 다르게 나오고, 낡은 토큰이 박힌 문서를 새 쿠키로 다시 받는다. 갱신하지 않으면 키가 같아
+    // 만료 토큰으로 그려진 문서가 그대로 남는다.
+    try {
+      await AuthService.instance.freshJwt();
+    } catch (e) {
+      debugPrint('[Warmup:${tab.name}] 토큰 갱신 확인 실패: $e');
+    }
     final key = await _authKey();
     if (_loadedKey != null && key != _loadedKey) {
       _loadedKey = key;
       _loaded = false;
       _failed = false;
       _notify();
-      final token = await AuthService.instance.jwt;
-      await WebViewAuth().apply(webHost: ApiConfig.webViewHost, token: token);
+      await WebViewAuth().applyFresh(
+        webHost: ApiConfig.webViewHost,
+        forceCookie: true,
+      );
       await c.loadRequest(Uri.parse(route.url()));
       return;
     }
@@ -239,6 +251,14 @@ class WebViewWarmup {
         final pref = kWebPrefs[key];
         if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
         await pref.write(value);
+      },
+      // 웹이 인증 실패를 만나면 부른다 — 화면이 붙기 전에 이미 로드된 탭도 복구돼야 한다.
+      refreshAuth: (serverRejected) async {
+        final ok = await WebViewAuth().recover(
+          webHost: ApiConfig.webViewHost,
+          serverRejected: serverRejected,
+        );
+        return ok ? 'ok' : 'signedOut';
       },
       // 알림 권한 안내 배너(마이 구독)는 하이드레이션 때 곧바로 묻는다.
       getNotificationPermission: permissions.isNotificationPermissionGranted,

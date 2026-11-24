@@ -65,8 +65,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
   }
 
   Future<void> _applyAuth() async {
-    final token = await AuthService.instance.jwt;
-    await _auth.apply(webHost: ApiConfig.webViewHost, token: token);
+    // 만료 토큰을 심으면 서버가 401 을 받아 "로그인 필요" 가 뜬다 — 갱신해서 심는다.
+    await _auth.applyFresh(webHost: ApiConfig.webViewHost);
     if (mounted) setState(() => _authApplied = true);
   }
 
@@ -75,8 +75,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
   /// **쿠키만 갱신하면 화면은 그대로다** — 이미 그려진 HTML 은 비로그인
   /// 상태로 SSR 된 것이라, 다시 로드해야 로그인 상태가 반영된다.
   Future<void> _reloadWithAuth() async {
-    final token = await AuthService.instance.jwt;
-    await _auth.apply(webHost: ApiConfig.webViewHost, token: token);
+    await _auth.applyFresh(webHost: ApiConfig.webViewHost, forceCookie: true);
     if (!mounted) return;
     await _controller?.reload();
   }
@@ -141,6 +140,13 @@ class _WebViewScreenState extends State<WebViewScreen> {
         final pref = kWebPrefs[key];
         if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
         await pref.write(value);
+      },
+      refreshAuth: (serverRejected) async {
+        final ok = await _auth.recover(
+          webHost: ApiConfig.webViewHost,
+          serverRejected: serverRejected,
+        );
+        return ok ? 'ok' : 'signedOut';
       },
       getNotificationPermission: permissions.isNotificationPermissionGranted,
       requestNotificationPermission: permissions.requestNotificationPermission,

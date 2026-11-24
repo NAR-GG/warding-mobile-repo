@@ -19,6 +19,7 @@ import 'package:warding/features/auth/domain/user_profile.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/sentry_logger.dart';
 import 'package:warding/features/auth/data/device_repository.dart';
+import 'package:warding/features/auth/data/jwt_expiry.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
 
@@ -388,6 +389,31 @@ class AuthService {
     // 신뢰할 수 있는 값이라 정상적으로 캐싱된다.
     if (value != null) _setCachedJwt(value);
     return value;
+  }
+
+  /// 웹뷰 쿠키에 심어도 되는 Access Token. 만료됐거나 곧 만료면 먼저 재발급한다.
+  ///
+  /// **[jwt] 는 만료를 보지 않는다.** 그대로 쿠키에 심으면 Next 서버가 만료
+  /// 토큰으로 API 를 불러 401 을 받고, 로그인돼 있는데도 "로그인이 필요해요"
+  /// 가 뜬다. 결과:
+  /// - 유효하면 저장된 토큰.
+  /// - 재발급 성공이면 새 토큰.
+  /// - 재발급이 일시 장애면 기존 토큰(죽었다는 증거가 아니므로 로그아웃하지 않는다).
+  /// - 리프레시 토큰이 무효로 확정되면 세션을 정리하고 로그인 화면으로 보낸 뒤 null.
+  ///
+  /// [force] 는 서버가 이 토큰을 거부한 뒤(`exp` 가 남아 있어도 폐기됐을 수 있다) 쓴다.
+  Future<String?> freshJwt({bool force = false}) async {
+    final current = await jwt;
+    if (current == null || current.isEmpty) return current;
+    if (!force && !jwtNeedsRefresh(current)) return current;
+    final refreshed = await refreshAccessToken();
+    final next = refreshed.token;
+    if (next != null) return next;
+    if (refreshed.tokenInvalid) {
+      await _forceLogout();
+      return null;
+    }
+    return current;
   }
 
   /// 저장된 Refresh Token. 잠금 등으로 읽지 못하면

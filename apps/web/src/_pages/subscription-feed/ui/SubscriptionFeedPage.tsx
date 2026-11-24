@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchMyPlayerSubscriptions, fetchNotifications } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 
 import { FEED_PAGE_SIZE } from '../lib/feed';
@@ -26,8 +27,10 @@ export async function SubscriptionFeedPage() {
     return (
       <>
         <SubscriptionFeedHeader />
-        <p className="sf-empty">{t('loginRequired')}</p>
-        <LoginButton />
+        <AuthRecover reason="missing">
+          <p className="sf-empty">{t('loginRequired')}</p>
+          <LoginButton />
+        </AuthRecover>
       </>
     );
   }
@@ -46,7 +49,13 @@ export async function SubscriptionFeedPage() {
     return (
       <>
         <SubscriptionFeedHeader />
-        <p className="sf-empty">{message}</p>
+        {feed.failure.kind === 'unauthorized' ? (
+          <AuthRecover reason="rejected">
+            <p className="sf-empty">{message}</p>
+          </AuthRecover>
+        ) : (
+          <p className="sf-empty">{message}</p>
+        )}
       </>
     );
   }

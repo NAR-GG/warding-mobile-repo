@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchMyProfile, fetchOnboardingTeams } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 
 import { ProfileEditForm } from './ProfileEditForm';
@@ -15,7 +16,7 @@ import { ProfileEditHeader } from './ProfileEditHeader';
 export async function ProfileEditPage() {
   const t = await getTranslations('profileEdit');
   const token = await readAuthToken();
-  if (token === null) return <Message>{t('loginRequired')}</Message>;
+  if (token === null) return <Message recover="missing">{t('loginRequired')}</Message>;
 
   const [me, teams] = await Promise.all([
     fetchMyProfile({ token, cache: 'no-store' }),
@@ -24,7 +25,7 @@ export async function ProfileEditPage() {
 
   if (!me.ok) {
     return (
-      <Message>
+      <Message recover={me.failure.kind === 'unauthorized' ? 'rejected' : undefined}>
         {me.failure.kind === 'unauthorized' ? t('loginRequired') : t('loadFailed')}
       </Message>
     );
@@ -39,11 +40,19 @@ export async function ProfileEditPage() {
   );
 }
 
-function Message({ children }: { children: string }) {
+function Message({
+  children,
+  recover,
+}: {
+  children: string;
+  /** 인증 실패면 앱 안에서 먼저 복구를 시도한다(`AuthRecover`). */
+  recover?: 'rejected' | 'missing';
+}) {
+  const text = <p className="activity-empty">{children}</p>;
   return (
     <>
       <ProfileEditHeader />
-      <p className="activity-empty">{children}</p>
+      {recover ? <AuthRecover reason={recover}>{text}</AuthRecover> : text}
     </>
   );
 }

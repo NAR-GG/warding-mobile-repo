@@ -69,7 +69,12 @@ enum BridgeCall {
   getNotificationPermission,
 
   /// 알림 권한을 요청한다. 영구 거부면 앱 설정으로 보낸다. 결과 상태를 돌려준다.
-  requestNotificationPermission;
+  requestNotificationPermission,
+
+  /// 인증 복구. 웹이 401(또는 쿠키 유실)을 만났을 때 부른다. 네이티브가 토큰을 갱신하고
+  /// 쿠키를 다시 심은 뒤 `'ok'`(재시도하면 된다) 또는 `'signedOut'`(로그인이 필요하다)을 돌려준다.
+  /// 요청 필드 `serverRejected`(bool)는 서버가 토큰을 거부했는지(true)·쿠키가 비어 왔는지(false).
+  refreshAuth;
 
   static BridgeCall? parse(String? raw) {
     for (final v in values) {
@@ -111,6 +116,9 @@ const List<String> kBridgeCapabilities = [
   // 알림 권한 조회·요청(마이 구독 화면의 안내 배너).
   'getNotificationPermission',
   'requestNotificationPermission',
+  // 웹이 인증 실패(만료 토큰 401·쿠키 유실)를 만났을 때 토큰 갱신 + 쿠키 재적용을 요청한다.
+  // 구앱은 이 능력이 없어 웹이 기존 "로그인 필요" 안내로 떨어진다.
+  'refreshAuth',
   // 계정 설정(웹)의 로그아웃·회원탈퇴. 토큰·소셜 SDK·분석 식별이 전부
   // 네이티브에 있어 웹이 직접 못 한다 — 끝나면 로그인 화면으로 간다.
   'signOut',
