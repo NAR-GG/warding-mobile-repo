@@ -46,6 +46,7 @@ function AlarmBell({
     onLogin: () => requestNavigate('login'),
     onToast,
     initialOn,
+    aboveNav: true,
   });
   return (
     <>

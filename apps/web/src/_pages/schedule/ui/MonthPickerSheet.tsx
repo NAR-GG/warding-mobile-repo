@@ -31,7 +31,7 @@ export function MonthPickerSheet({
   }, [open, month]);
 
   return (
-    <Sheet open={open} onClose={onClose} label={t('pickMonth')}>
+    <Sheet open={open} onClose={onClose} label={t('pickMonth')} aboveNav>
       <div className="sc-mp">
         <div className="sc-mp__year">
           <button type="button" onClick={() => setYear((y) => y - 1)} aria-label={String(year - 1)}>

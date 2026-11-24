@@ -14,11 +14,14 @@ export function Sheet({
   open,
   onClose,
   label,
+  aboveNav = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   label: string;
+  /** 네이티브 하단 네비(탭 화면의 떠 있는 알약)가 시트 위에 그려지는 화면이면 true — 버튼이 가려지지 않게 바닥을 띄운다. */
+  aboveNav?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -34,7 +37,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className="pl-sheet"
+      className={aboveNav ? 'pl-sheet pl-sheet--nav' : 'pl-sheet'}
       aria-label={label}
       onClose={onClose}
       onClick={(e) => {

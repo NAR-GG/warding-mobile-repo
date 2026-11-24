@@ -31,6 +31,7 @@ export function MatchAlarmSheet({
   awayName,
   onClose,
   onDecide,
+  aboveNav = false,
 }: {
   open: boolean;
   initial: MatchAlarmDraft;
@@ -39,13 +40,15 @@ export function MatchAlarmSheet({
   awayName: string;
   onClose: () => void;
   onDecide: (d: MatchAlarmDecision) => void;
+  /** 탭 화면(하단 네비가 떠 있는 곳)에서 열면 true. */
+  aboveNav?: boolean;
 }) {
   const t = useTranslations('matchAlarm');
   const [draft, setDraft] = useState<MatchAlarmDraft>(initial);
   const set = (patch: Partial<MatchAlarmDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
   return (
-    <Sheet open={open} onClose={onClose} label={t('title')}>
+    <Sheet open={open} onClose={onClose} label={t('title')} aboveNav={aboveNav}>
       <div className="pl-ma__head">
         <div>
           <strong className="pl-ma__title">{t('title')}</strong>

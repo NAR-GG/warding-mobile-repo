@@ -92,7 +92,7 @@ export function FilterSheet({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} label={t('filter')}>
+    <Sheet open={open} onClose={onClose} label={t('filter')} aboveNav>
       <div className="sc-fs">
         <div className="sc-fs__head">
           <button type="button" className="sc-fs__btn" onClick={reset} aria-label={t('reset')}>
