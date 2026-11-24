@@ -1098,7 +1098,7 @@ body {
 }
 
 /* Dart ListView 패딩 좌우 20. */
-.write > :not(.wd-detail-header) {
+.write > :not(.wd-detail-header):not(dialog) {
   margin-right: calc(20 * var(--scale));
   margin-left: calc(20 * var(--scale));
 }
