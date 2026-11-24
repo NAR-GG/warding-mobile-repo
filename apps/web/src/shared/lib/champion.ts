@@ -222,3 +222,18 @@ export function championSplashUrl(championName: string): string | null {
   if (key === '') return null;
   return `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${key}_0.jpg`;
 }
+
+/** Data Dragon 아이콘 버전(Dart `ChampionImage.fallbackDdragonVersion`). 웹은 최신 버전을 조회하지 않는다. */
+const DDRAGON_ICON_VERSION = '15.13.1';
+
+/**
+ * 챔피언 아이콘 URL — Dart `ChampionImage.resolve(server, championToEn(name))`.
+ * 서버 URL 이 있으면 그대로, 없으면 Data Dragon 아이콘. 이름도 없으면 null.
+ */
+export function championIconUrl(serverUrl: string | null, championName: string): string | null {
+  if (serverUrl !== null && serverUrl !== '') return serverUrl;
+  if (championName === '') return null;
+  const en = championToEn(championName);
+  const key = KEY_EXCEPTIONS[en] ?? en.replace(/[ '’.&]/g, '');
+  return key === '' ? null : `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_ICON_VERSION}/img/champion/${key}.png`;
+}
