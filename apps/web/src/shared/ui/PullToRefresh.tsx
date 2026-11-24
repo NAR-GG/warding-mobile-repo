@@ -45,7 +45,7 @@ export function PullToRefresh({
 
     const down = (e: TouchEvent) => {
       const p = e.touches[0];
-      const blocked = (e.target as Element | null)?.closest('[data-no-pull], input, textarea, select, dialog');
+      const blocked = e.target instanceof Element ? e.target.closest('[data-no-pull], input, textarea, select, dialog') : null;
       startY = !busy.current && e.touches.length === 1 && p && window.scrollY <= 0 && !blocked ? p.clientY : null;
       dist = 0;
     };

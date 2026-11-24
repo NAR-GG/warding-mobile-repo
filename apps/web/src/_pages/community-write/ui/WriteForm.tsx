@@ -37,6 +37,7 @@ import { RULES_FULL, RULES_SUMMARY } from '../lib/rules';
 import { Sheet } from '@/shared/ui';
 import { createPostAction, fetchLinkPreviewAction, signUploadAction, updatePostAction } from '../api/actions';
 import { BlockEditor } from './BlockEditor';
+import { LeaveDialog } from './LeaveDialog';
 import { LinkDialog } from './LinkDialog';
 import { PollComposer, PollIcon } from './PollComposer';
 
@@ -100,6 +101,9 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
   /** 이 기기에 저장된 임시저장 수 — 웹은 한 칸이라 0 또는 1 이다. */
   const [draftCount, setDraftCount] = useState(0);
   const [loadConfirmOpen, setLoadConfirmOpen] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  /** 마지막으로 저장한(또는 처음 연) 본문 스냅샷 — 이것과 다르면 나갈 때 묻는다(Dart `_savedSnapshot`). */
+  const savedSnap = useRef<string | null>(null);
 
   /** 커서가 있는 텍스트 블록과 그 안의 위치 — 사진을 여기에 끼운다. */
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -108,6 +112,9 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
   const [focusAfterInsert, setFocusAfterInsert] = useState<string | null>(null);
 
   const fileInput = useRef<HTMLInputElement>(null);
+
+  const snapshot = () => JSON.stringify(draftOf(title, blocks, poll));
+  if (savedSnap.current === null) savedSnap.current = snapshot();
 
   // 임시저장 복원은 첫 렌더 뒤 한 번만. localStorage 는 서버에 없다.
   useEffect(() => {
@@ -124,9 +131,13 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
   /** 저장된 드래프트를 에디터에 채운다. 본문이 깨졌으면 빈 본문으로 연다 —
    *  복원 실패로 글쓰기 자체를 막지 않는다. */
   function applyDraft(draft: NonNullable<ReturnType<typeof loadDraft>>) {
+    const restoredBlocks = parseDraftBody(draft.body);
+    const restoredPoll = parsePollDraft(draft.poll);
     setTitle(draft.title);
-    setBlocks(parseDraftBody(draft.body));
-    setPoll(parsePollDraft(draft.poll));
+    setBlocks(restoredBlocks);
+    setPoll(restoredPoll);
+    // 방금 불러온 것은 저장본과 같다 — 그대로 나갈 때 묻지 않는다.
+    savedSnap.current = JSON.stringify(draftOf(draft.title, restoredBlocks, restoredPoll));
   }
 
   // 자동 저장. 본문은 블록 JSON 으로, 이미지는 이미 URL 이다.
@@ -136,6 +147,7 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
 
     const timer = setTimeout(() => {
       saveDraft(draftOf(title, blocks, poll));
+      savedSnap.current = JSON.stringify(draftOf(title, blocks, poll));
       setDraftCount(1);
     }, AUTOSAVE_MS);
 
@@ -192,10 +204,24 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
     }
   }
 
+  /**
+   * 뒤로가기 — 쓰던 내용이 있고 마지막 저장과 다르면 먼저 묻는다(Dart `_handleBackPressed`).
+   * 비었거나 저장본과 같으면 바로 나간다.
+   */
+  function onBack() {
+    const empty = title.trim() === '' && !hasContent(blocks) && poll === null;
+    if (empty || snapshot() === savedSnap.current) {
+      goBack();
+      return;
+    }
+    setLeaveOpen(true);
+  }
+
   /** 임시저장 수동 실행. 자동 저장이 2초 뒤라 "지금 저장" 이 필요하다. */
   function onSaveDraft() {
     if (title.trim() === '' && !hasContent(blocks) && poll === null) return;
     saveDraft(draftOf(title, blocks, poll));
+    savedSnap.current = snapshot();
     setDraftCount(1);
     setNotice(t('draftSaved'));
   }
@@ -323,7 +349,7 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
           (가운데 "전체 게시판", 우측에 임시·등록). */}
       <DetailHeader
         title={t('headerTitle')}
-        onBack={goBack}
+        onBack={onBack}
         trailing={
           <>
             {edit ? null : (
@@ -441,6 +467,26 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
         open={linkOpen}
         onCancel={() => setLinkOpen(false)}
         onConfirm={(url) => void onLinkConfirm(url)}
+      />
+
+      <LeaveDialog
+        open={leaveOpen}
+        title={t('leaveTitle')}
+        message={t('leaveMessage')}
+        cancelLabel={t('cancel')}
+        discardLabel={t('leaveDiscard')}
+        saveLabel={t('leaveSave')}
+        canSave={!edit}
+        onCancel={() => setLeaveOpen(false)}
+        onDiscard={() => {
+          setLeaveOpen(false);
+          goBack();
+        }}
+        onSave={() => {
+          saveDraft(draftOf(title, blocks, poll));
+          setLeaveOpen(false);
+          goBack();
+        }}
       />
 
       <ConfirmDialog

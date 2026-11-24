@@ -784,7 +784,11 @@
     "pollAllowMultiple": "Allow multiple choices",
     "pollAlwaysShowResults": "Always show results",
     "pollRemoveOption": "Remove option",
-    "pollClose": "Remove poll"
+    "pollClose": "Remove poll",
+    "leaveTitle": "Save as draft?",
+    "leaveMessage": "Leaving now will discard what you're writing.",
+    "leaveDiscard": "Leave",
+    "leaveSave": "Save draft"
   },
   "myActivity": {
     "title": "My Activity",

@@ -35,7 +35,7 @@ export function MyActivityHeader() {
     let start: { x: number; y: number } | null = null;
     const down = (e: TouchEvent) => {
       const p = e.touches[0];
-      const blocked = (e.target as Element | null)?.closest('input, textarea, select, dialog, [data-no-tab-swipe]');
+      const blocked = e.target instanceof Element ? e.target.closest('input, textarea, select, dialog, [data-no-tab-swipe]') : null;
       start = e.touches.length === 1 && p && !blocked ? { x: p.clientX, y: p.clientY } : null;
     };
     const end = (e: TouchEvent) => {

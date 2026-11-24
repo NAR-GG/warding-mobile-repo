@@ -7128,3 +7128,12 @@ span.ss-logo {
   font-weight: 700;
   line-height: 1.4;
 }
+
+/* 나가기 확인(취소·나가기·임시저장) — 버튼이 셋이라 균등 분할한다. */
+.write-leave__actions {
+  gap: calc(8 * var(--scale));
+}
+
+.write-leave__actions > * {
+  flex: 1 1 0;
+}

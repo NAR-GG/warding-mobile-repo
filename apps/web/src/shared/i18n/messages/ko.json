@@ -784,7 +784,11 @@
     "pollAllowMultiple": "복수 선택 허용",
     "pollAlwaysShowResults": "결과 항상 공개",
     "pollRemoveOption": "선택지 삭제",
-    "pollClose": "투표 삭제"
+    "pollClose": "투표 삭제",
+    "leaveTitle": "임시저장하시겠어요?",
+    "leaveMessage": "지금 나가면 작성 중인 내용이 사라져요.",
+    "leaveDiscard": "나가기",
+    "leaveSave": "임시저장"
   },
   "myActivity": {
     "title": "내 활동",
