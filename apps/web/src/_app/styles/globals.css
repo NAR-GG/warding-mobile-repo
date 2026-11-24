@@ -6858,9 +6858,14 @@ span.ss-logo {
 .sc-score__n { color: var(--color-nar-dark200); font-weight: 700; }
 .sc-score--live .sc-score__n { color: var(--color-nar-text); }
 .sc-score .sc-score__n--win { color: #fa5252; }
-.sc-score--hidden { position: relative; padding: 0; border: 0; border-radius: 10px; background: transparent; }
-.sc-score__dummy { display: block; color: var(--color-nar-text); filter: blur(calc(3 * var(--scale))); }
-.sc-score__hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: inherit; background: var(--color-nar-dark-opacity62); color: var(--color-nar-text); font: 600 calc(12 * var(--scale)) / 1 var(--sc-sys); }
+/* 스포방지 가림막 — Dart `_SpoilerOverlay`(116×77): 0:0 더미를 σ2.5 로 흐리고(narDark600 바탕·radius 14),
+   그 위에 narDark800 40% 를 얹어 두 줄 문구를 쓴다. 더미 흐림은 칸 밖으로 번지지 않게 잘라 낸다. */
+.sc-score--hidden { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: calc(14 * var(--scale)); background: transparent; cursor: pointer; }
+.sc-score__dummy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--scale)); border-radius: calc(14 * var(--scale)); background: var(--color-nar-dark600); color: var(--color-nar-text2); font: 700 calc(36 * var(--scale)) / calc(43 / 36) var(--sc-sys); filter: blur(2.5px); }
+.sc-score__dummy i { font-style: normal; }
+.sc-score__hint { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: calc(11 * var(--scale)); border-radius: calc(14 * var(--scale)); background: rgba(20, 21, 23, 0.4); font-family: 'Open Sans', var(--sc-sys); font-weight: 400; line-height: 1; white-space: nowrap; }
+.sc-score__hint b { display: block; color: var(--color-nar-text-tertiary); font-size: calc(14 * var(--scale)); font-weight: 400; }
+.sc-score__hint em { display: block; margin-top: calc(4 * var(--scale)); color: var(--color-nar-text2); font-size: calc(10 * var(--scale)); font-style: normal; }
 
 :root {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
