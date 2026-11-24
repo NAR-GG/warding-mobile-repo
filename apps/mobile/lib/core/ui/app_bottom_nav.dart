@@ -282,6 +282,9 @@ class BottomNavShrinkController extends ChangeNotifier {
   /// 손떨림 수준의 움직임으로 크기가 깜빡이지 않게 한다.
   static const double _toggleDelta = 12;
 
+  /// 웹 스크롤 통지에서 이보다 큰 한 번의 이동은 점프로 보고 무시한다(px).
+  static const double _jumpPx = 1200;
+
   bool _compact = false;
   double _accumulated = 0;
 
@@ -308,7 +311,14 @@ class BottomNavShrinkController extends ChangeNotifier {
       return;
     }
     if (previous == null) return;
-    _applyDelta(y - previous);
+    final delta = y - previous;
+    // 한 프레임에 이렇게 크게 움직이는 것은 손가락이 아니라 코드의 점프(목록 앵커 복원 등)다 —
+    // 누적에 넣으면 로드하자마자 네비가 줄어든다.
+    if (delta.abs() > _jumpPx) {
+      _accumulated = 0;
+      return;
+    }
+    _applyDelta(delta);
   }
 
   double? _lastWebY;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -90,6 +92,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
       onReady: (at) {
         debugPrint('[Bridge] ready at $at');
         if (mounted) setState(() => _ready = true);
+        // 페이지 로드가 끝난 시점에는 웹이 아직 하이드레이션 전이라 `env` 를 못 받았을 수 있다
+        // (수신 함수가 없으면 `_push` 가 넘어간다). `ready` 는 수신기가 설치된 뒤에 오므로 다시 보낸다.
+        unawaited(_pushEnv());
       },
       onBack: () {
         debugPrint('[Bridge] back');
@@ -172,6 +177,10 @@ class _WebViewScreenState extends State<WebViewScreen> {
     //
     // **토큰을 먼저 읽고 그다음에 context 를 쓴다.** 순서를 바꾸면 await
     // 뒤에 사라진 위젯의 context 를 건드리게 된다.
+    await _pushEnv();
+  }
+
+  Future<void> _pushEnv() async {
     final signedIn = await AuthService.instance.jwt != null;
     if (!mounted) return;
 

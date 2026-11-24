@@ -110,6 +110,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
       controller: controller,
       onHeight: (_) {},
       onReady: (_) {
+        // 웹 수신기가 설치된 뒤에 오는 신호 — 로드 직후 보낸 env 를 놓쳤을 수 있어 다시 보낸다.
+        unawaited(_warmup.broadcastEnv());
         if (!mounted) return;
         setState(() => _webReady = true);
       },

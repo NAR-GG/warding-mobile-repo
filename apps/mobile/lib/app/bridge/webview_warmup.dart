@@ -152,7 +152,7 @@ class WebViewWarmup {
           _failed = false;
           _notify();
           // 능력 목록을 알린다 — 이게 없으면 웹이 `isSupported()` 에서 전부 false 를 받는다.
-          unawaited(_broadcastEnv());
+          unawaited(broadcastEnv());
         },
         onWebResourceError: (error) {
           // 메인 문서가 실패했을 때만 막는다(이미지 하나가 404 라고 화면을 덮지 않는다).
@@ -222,7 +222,8 @@ class WebViewWarmup {
     _defaultBridge = BridgeHandler(
       controller: controller,
       onHeight: (_) {},
-      onReady: (_) {},
+      // `ready` 는 웹 수신기가 설치된 뒤에 온다 — 페이지 로드 직후 보낸 env 를 놓쳤을 수 있어 다시 보낸다.
+      onReady: (_) => unawaited(broadcastEnv()),
       onBack: () {},
       onNavigate: (_) async {},
       openPhotoViewer: (_, _) async {},
@@ -261,7 +262,7 @@ class WebViewWarmup {
   ///
   /// **컨트롤러로 직접 보낸다.** 로드가 끝나는 시점에 탭 화면이 아직 안 붙어 있을 수
   /// 있어서(워밍업은 백그라운드다) 브리지 핸들러를 기다리면 능력 목록을 못 받는다.
-  Future<void> _broadcastEnv() async {
+  Future<void> broadcastEnv() async {
     final c = _controller;
     if (c == null) return;
 
