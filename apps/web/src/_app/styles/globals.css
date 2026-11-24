@@ -4513,7 +4513,7 @@ span.pe-team__logo {
 
 /* 탭 화면: 네이티브 하단 네비(bottom 26 + 높이 72*scale)가 웹뷰 위에 떠 있다. 버튼이 가려지지 않게 그만큼 띄운다. */
 .pl-sheet--nav .pl-sheet__body {
-  padding-bottom: calc(28 * var(--scale) + 26px + 72 * var(--scale));
+  padding-bottom: calc(28 * var(--scale) + var(--nav-clear));
 }
 
 /* 스크림은 Flutter 기본(`Colors.black54`). */
@@ -4647,21 +4647,6 @@ span.pe-team__logo {
   color: var(--color-nar-text2);
   font-size: calc(13 * var(--scale));
   text-decoration: underline;
-}
-
-.pl-toast {
-  position: fixed;
-  right: calc(20 * var(--scale));
-  bottom: calc(32 * var(--scale) + var(--nav-clear));
-  left: calc(20 * var(--scale));
-  z-index: 10;
-  margin: 0;
-  padding: calc(12 * var(--scale)) calc(16 * var(--scale));
-  border-radius: calc(10 * var(--scale));
-  background: var(--color-nar-dark500);
-  color: var(--color-nar-text);
-  font-size: calc(13 * var(--scale));
-  text-align: center;
 }
 
 /* 응원 줄이 선수 사진을 가리지 않게 사진을 줄 위로 올린다. */
@@ -6728,7 +6713,9 @@ span.ss-logo {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* 탭 웹뷰 위에 떠 있는 네이티브 하단 네비 캡슐(`webview_tab_screen.dart`: 바닥에서 26 + 높이 72)이
    * 차지하는 높이. 같은 탭 안에서 열리는 화면(`WebLink`)의 바닥 고정 UI 는 이만큼 올려 가려지지 않게 한다. */
-  --nav-clear: calc(98 * var(--scale));
+  /* 네이티브 하단 네비: `Positioned(bottom: 26)`(고정 px) + 높이 `72 * scale`. 26 은 scale 을 곱하지 않는다. */
+  --nav-gap: 26px;
+  --nav-clear: calc(var(--nav-gap) + 72 * var(--scale));
 }
 
 /* 브라우저 기본 버튼 배경(회색)이 새지 않게 한다. 클래스가 덮어쓴다. */

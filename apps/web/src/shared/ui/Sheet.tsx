@@ -23,13 +23,13 @@ export function Sheet({
   open,
   onClose,
   label,
-  aboveNav = false,
+  aboveNav = true,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   label: string;
-  /** 네이티브 하단 네비(탭 화면의 떠 있는 알약)가 시트 위에 그려지는 화면이면 true — 버튼이 가려지지 않게 바닥을 띄운다. */
+  /** 기본 true — 웹은 탭 웹뷰 안(네이티브 하단 네비 알약이 위에 뜨는 곳)에서 열려서, 버튼이 가려지지 않게 바닥을 띄운다. 네비 없는 화면만 false. */
   aboveNav?: boolean;
   children: ReactNode;
 }) {
@@ -74,17 +74,27 @@ export function Sheet({
     let startY = 0;
     let dragging = false;
     let samples: { y: number; t: number }[] = [];
+    let blocked = false;
+
+    /** 터치한 곳 안쪽에 이미 아래로 스크롤된 스크롤 영역이 있으면 시트를 끌지 않는다(안쪽 스크롤이 먼저). */
+    const innerScrolled = (target: EventTarget | null) => {
+      for (let n = target instanceof Element ? target : null; n !== null && n !== el; n = n.parentElement) {
+        if (n.scrollTop > 0 && n.scrollHeight > n.clientHeight) return true;
+      }
+      return false;
+    };
 
     const down = (e: TouchEvent) => {
       const p = e.touches[0];
       if (!p || e.touches.length !== 1 || closing.current) return;
       startY = p.clientY;
       dragging = false;
+      blocked = innerScrolled(e.target);
       samples = [{ y: p.clientY, t: performance.now() }];
     };
     const move = (e: TouchEvent) => {
       const p = e.touches[0];
-      if (!p || samples.length === 0 || closing.current) return;
+      if (!p || samples.length === 0 || closing.current || blocked) return;
       const dy = p.clientY - startY;
       if (!dragging) {
         if (dy <= 6 || el.scrollTop > 0) return;

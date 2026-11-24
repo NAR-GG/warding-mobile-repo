@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { PlayerDetail } from 'warding-api';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
+import { useSnackBar } from '@/shared/ui';
 import { useMatchAlarm } from '@/widgets/match-alarm';
 import {
   CHEER_DEBOUNCE_MS,
@@ -25,7 +26,6 @@ import { PlayerHeader } from './PlayerHeader';
 import { SubscribeSheet } from './SubscribeSheet';
 
 /** 안내 문구가 떠 있는 시간. */
-const TOAST_MS = 2500;
 
 /**
  * 선수 페이지의 **상태를 쥐는 곳** — 헤더·카드·응원·알림·실시간 갱신.
@@ -69,7 +69,7 @@ export function PlayerStage({
     mine: initial.live?.cheerMine ?? 0,
   });
   const [subOpen, setSubOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const { snack, show: showSnack } = useSnackBar();
 
   const cheerRef = useRef(cheer);
   const pending = useRef(0);
@@ -87,10 +87,8 @@ export function PlayerStage({
 
   const login = useCallback(() => requestNavigate('login'), []);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), TOAST_MS);
-  }, []);
+  // 하단 스낵바(앱 공용 — Flutter 기본 SnackBar 모양·4초).
+  const showToast = useCallback((msg: string) => showSnack(msg), [showSnack]);
 
   /** 상태와 ref 를 함께 갱신한다 — 낙관적 변경이 최신 값을 읽을 수 있게. */
   const apply = useCallback((fn: (d: PlayerDetail) => PlayerDetail) => {
@@ -352,11 +350,7 @@ export function PlayerStage({
         onAlarms={onAlarms}
       />
       {matchAlarm.sheet}
-      {toast !== null ? (
-        <p className="pl-toast" role="status">
-          {toast}
-        </p>
-      ) : null}
+      {snack}
     </>
   );
 }

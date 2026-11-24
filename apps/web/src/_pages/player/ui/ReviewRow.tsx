@@ -30,7 +30,7 @@ export function ReviewRow({ review: r }: { review: PlayerReview }) {
 
   return r.gameId !== null && r.gameId !== '' && r.participantId !== null ? (
     <WebLink
-      href={`/rating/${encodeURIComponent(r.gameId)}/${r.participantId}`}
+      href={`/rating/${encodeURIComponent(r.gameId)}/${r.participantId}${r.ratingId !== null ? `?highlight=${encodeURIComponent(String(r.ratingId))}` : ''}`}
       className="pl-review"
     >
       {body}

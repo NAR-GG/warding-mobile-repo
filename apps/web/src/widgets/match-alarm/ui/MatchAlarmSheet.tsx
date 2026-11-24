@@ -31,7 +31,7 @@ export function MatchAlarmSheet({
   awayName,
   onClose,
   onDecide,
-  aboveNav = false,
+  aboveNav = true,
 }: {
   open: boolean;
   initial: MatchAlarmDraft;
