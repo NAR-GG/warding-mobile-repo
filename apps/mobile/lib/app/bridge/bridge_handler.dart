@@ -30,6 +30,7 @@ class BridgeHandler {
     this.onNavVisible,
     this.getNotificationPermission,
     this.requestNotificationPermission,
+    this.refreshAuth,
   });
 
   final WebViewController controller;
@@ -74,6 +75,10 @@ class BridgeHandler {
 
   /// 알림 권한을 요청한다 (Stage C). 허용되면 true.
   final Future<bool> Function()? requestNotificationPermission;
+
+  /// 인증 복구 (Stage C). 토큰을 갱신하고 쿠키를 다시 심은 뒤 `'ok'` 또는 `'signedOut'` 을
+  /// 돌려준다. 인자는 서버가 토큰을 거부했는지(true)·쿠키가 비어 왔는지(false).
+  final Future<String> Function(bool serverRejected)? refreshAuth;
 
   /// 기기 설정 쓰기 (Stage C). 모르는 키·값이면 던진다.
   final Future<void> Function(String key, String value)? setPref;
@@ -245,6 +250,16 @@ class BridgeHandler {
             id,
             ok: true,
             value: await fn() ? 'granted' : 'denied',
+          );
+        case BridgeCall.refreshAuth:
+          final fn = refreshAuth;
+          if (fn == null) {
+            throw UnsupportedError('이 화면은 refreshAuth 를 처리하지 않는다');
+          }
+          await _respond(
+            id,
+            ok: true,
+            value: await fn(json['serverRejected'] == true),
           );
         case null:
           throw ArgumentError('모르는 method: ${json['method']}');

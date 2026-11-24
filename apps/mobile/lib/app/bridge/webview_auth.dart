@@ -3,6 +3,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_protocol.dart';
 import 'package:warding/core/config/app_language.dart';
+import 'package:warding/features/auth/data/auth_service.dart';
 
 /// 웹뷰에 인증 토큰을 쿠키로 심는다.
 ///
@@ -19,7 +20,7 @@ import 'package:warding/core/config/app_language.dart';
 /// 자리는 없지만, **서드파티 스크립트를 넣게 되면 이 전제가 깨진다.**
 class WebViewAuth {
   WebViewAuth({WebViewCookieManager? cookies})
-      : _cookies = cookies ?? WebViewCookieManager();
+    : _cookies = cookies ?? WebViewCookieManager();
 
   final WebViewCookieManager _cookies;
 
@@ -44,7 +45,14 @@ class WebViewAuth {
   ///
   /// [webHost] 는 웹이 떠 있는 오리진(`https://nar.kr` 등)이고, 쿠키 도메인은
   /// 거기서 뽑는다 — API 서버가 아니라 **웹 서버**에 가야 Next 가 읽는다.
-  Future<void> apply({required String webHost, required String? token}) async {
+  ///
+  /// [force] 가 true 면 캐시(`_lastApplied`)를 무시하고 다시 심는다 — 쿠키가 외부에서
+  /// 사라졌는데 캐시가 "이미 심었다" 로 건너뛰는 경우를 복구할 때 쓴다.
+  Future<void> apply({
+    required String webHost,
+    required String? token,
+    bool force = false,
+  }) async {
     final host = Uri.tryParse(webHost)?.host;
     if (host == null || host.isEmpty) {
       debugPrint('[WebViewAuth] webHost 를 해석하지 못했다: $webHost');
@@ -60,16 +68,46 @@ class WebViewAuth {
 
     // 같은 값이면 건너뛴다 — 심는 데 314ms 가 든다(위 주석).
     final key = '$host|$value';
-    if (_lastApplied == key) return;
+    if (!force && _lastApplied == key) return;
 
     await _cookies.setCookie(
-      WebViewCookie(
-        name: kAuthCookieName,
-        value: value,
-        domain: host,
-      ),
+      WebViewCookie(name: kAuthCookieName, value: value, domain: host),
     );
     _lastApplied = key;
+  }
+
+  /// 만료를 확인해 갱신한 토큰을 심고 그 토큰을 돌려준다(없으면 null).
+  ///
+  /// **쿠키를 심는 곳은 전부 이걸 쓴다.** 저장된 토큰을 그대로 심으면 만료 토큰이 쿠키로
+  /// 가서 Next 서버가 401 을 받고, 로그인돼 있는데 "로그인이 필요해요" 가 뜬다.
+  ///
+  /// [forceRefresh] 는 `exp` 와 무관하게 재발급하고, [forceCookie] 는 캐시를 무시하고 심는다.
+  Future<String?> applyFresh({
+    required String webHost,
+    bool forceRefresh = false,
+    bool forceCookie = false,
+  }) async {
+    final token = await AuthService.instance.freshJwt(force: forceRefresh);
+    await apply(webHost: webHost, token: token, force: forceCookie);
+    return token;
+  }
+
+  /// 웹이 인증 실패를 만나 복구를 요청했을 때(`refreshAuth`).
+  ///
+  /// [serverRejected] 는 서버가 토큰을 거부한 경우(401)라 `exp` 와 무관하게 재발급하고,
+  /// false 는 쿠키가 비어 온 경우라 쿠키만 다시 심는다(불필요한 토큰 회전을 피한다).
+  /// 항상 캐시를 무시하고 심는다. 로그인 상태면 true, 로그아웃 상태(재발급 영구 실패
+  /// 포함)면 false 다 — 영구 실패는 [AuthService] 가 이미 로그인 화면으로 보냈다.
+  Future<bool> recover({
+    required String webHost,
+    required bool serverRejected,
+  }) async {
+    final token = await applyFresh(
+      webHost: webHost,
+      forceRefresh: serverRejected,
+      forceCookie: true,
+    );
+    return token != null && token.isNotEmpty;
   }
 
   /// 앱 언어를 쿠키로 심는다. 같은 값이면 건너뛴다.

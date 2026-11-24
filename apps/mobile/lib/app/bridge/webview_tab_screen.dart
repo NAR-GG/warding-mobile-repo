@@ -15,7 +15,6 @@ import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/load_error.dart';
-import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
 import 'package:warding/features/community/presentation/widgets/post_list_item_skeleton.dart';
@@ -130,13 +129,19 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
         // 로그인에서 돌아오면 쿠키를 다시 심고 이 탭의 웹을 새로 받는다 — 안 하면 토큰이
         // 생겼는데도 화면은 비로그인 상태로 남는다(`WebViewScreen` 과 같다).
         if (route == 'login' && mounted) {
-          final token = await AuthService.instance.jwt;
-          await WebViewAuth().apply(
+          await WebViewAuth().applyFresh(
             webHost: ApiConfig.webViewHost,
-            token: token,
+            forceCookie: true,
           );
           await _warmup.controller?.reload();
         }
+      },
+      refreshAuth: (serverRejected) async {
+        final ok = await WebViewAuth().recover(
+          webHost: ApiConfig.webViewHost,
+          serverRejected: serverRejected,
+        );
+        return ok ? 'ok' : 'signedOut';
       },
       // 기기 설정(Stage C) — 마이페이지 안내 배너·언어, 홈 팝업, 일정 필터가 읽고 쓴다.
       // 이게 없으면 탭 화면의 설정 읽기가 전부 실패한다.
