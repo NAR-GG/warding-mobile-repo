@@ -17,6 +17,7 @@ export {
   call,
   getPref,
   goBack,
+  hasWebDepth,
   installBridgeReceiver,
   isInWebView,
   isSupported,

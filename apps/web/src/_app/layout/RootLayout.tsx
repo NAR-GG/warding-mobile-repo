@@ -5,6 +5,10 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { UiLabelsProvider } from 'warding-ui';
 
 import { BridgeProvider } from './BridgeProvider';
+import { NavClearProvider } from './NavClearProvider';
+
+/** 첫 페인트 전에 `data-nav` 를 정한다(`NavClearProvider` 와 같은 규칙) — 바닥 고정 UI 가 한 번 튀지 않게. */
+const NAV_BOOT = `(function(){try{var r=['/','/home','/schedule','/community','/subscription-feed','/mypage'];var d=Number(sessionStorage.getItem('warding:webview:depth')||'0');document.documentElement.dataset.nav=(r.indexOf(location.pathname)>=0||d>0)?'1':'0'}catch(e){document.documentElement.dataset.nav='1'}})();`;
 
 /**
  * 루트 레이아웃 본체. `app/layout.tsx` 가 이것을 re-export 한다.
@@ -19,8 +23,12 @@ export async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const common = await getTranslations('common');
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: NAV_BOOT }} />
+      </head>
       <body>
+        <NavClearProvider />
         <NextIntlClientProvider>
           {/* `packages/ui` 는 번역 라이브러리를 모른다 — 공용 컴포넌트의 기본 문구를 여기서 내려 준다. */}
           <UiLabelsProvider labels={{ cancel: common('cancel'), confirm: common('confirm') }}>

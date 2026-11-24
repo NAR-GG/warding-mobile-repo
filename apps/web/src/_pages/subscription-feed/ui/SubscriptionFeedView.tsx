@@ -300,11 +300,11 @@ export function SubscriptionFeedView({
       {ptr.node}
       {deleteSnack}
 
-      <Sheet open={sheet === 'player'} onClose={() => setSheet(null)} label={t('pickPlayer')} aboveNav>
+      <Sheet open={sheet === 'player'} onClose={() => setSheet(null)} label={t('pickPlayer')}>
         <PlayerPicker players={players} initial={picked} onApply={applyPlayers} />
       </Sheet>
 
-      <Sheet open={sheet === 'date'} onClose={() => setSheet(null)} label={t('pickDate')} aboveNav>
+      <Sheet open={sheet === 'date'} onClose={() => setSheet(null)} label={t('pickDate')}>
         <DatePicker
           initial={items.find((n) => flat.some((f) => f.kind === 'notification' && f.notification.id === n.id))?.createdAt ?? new Date()}
           marked={(y, m) => markedDays(items, types, picked, y, m)}

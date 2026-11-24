@@ -59,7 +59,7 @@ export function MonthPickerSheet({
   const cells = monthGrid(shown, start);
 
   return (
-    <Sheet open={open} onClose={onClose} label={t('pickMonth')} aboveNav>
+    <Sheet open={open} onClose={onClose} label={t('pickMonth')}>
       <div className="sc-mp">
         <div className="sc-mp__nav">
           <button type="button" onClick={() => setShown((m) => shiftMonth(m, -1))} aria-label={shiftMonth(shown, -1)}>

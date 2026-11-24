@@ -4511,18 +4511,13 @@ span.pe-team__logo {
   .pl-sheet[open]::backdrop { animation: none; }
 }
 
-/* 탭 화면: 네이티브 하단 네비(bottom 26 + 높이 72*scale)가 웹뷰 위에 떠 있다. 버튼이 가려지지 않게 그만큼 띄운다. */
-.pl-sheet--nav .pl-sheet__body {
-  padding-bottom: calc(28 * var(--scale) + 26px + 72 * var(--scale));
-}
-
 /* 스크림은 Flutter 기본(`Colors.black54`). */
 .pl-sheet::backdrop {
   background: rgba(0, 0, 0, 0.54);
 }
 
 .pl-sheet__body {
-  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(28 * var(--scale));
+  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(28 * var(--scale) + var(--nav-clear));
 }
 
 .pl-sub__head {
@@ -6728,6 +6723,11 @@ span.ss-logo {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* 탭 웹뷰 위에 떠 있는 네이티브 하단 네비 캡슐(`webview_tab_screen.dart`: 바닥에서 26 + 높이 72)이
    * 차지하는 높이. 같은 탭 안에서 열리는 화면(`WebLink`)의 바닥 고정 UI 는 이만큼 올려 가려지지 않게 한다. */
+  --nav-clear: 0px;
+}
+
+/* 네비는 탭 웹뷰에서만 떠 있다 — `NavClearProvider`/`RootLayout` 이 `data-nav` 를 정한다. */
+:root[data-nav='1'] {
   --nav-clear: calc(98 * var(--scale));
 }
 

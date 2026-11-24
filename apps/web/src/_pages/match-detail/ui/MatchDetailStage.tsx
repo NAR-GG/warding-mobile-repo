@@ -299,7 +299,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
 
       <MatchToc active={tab === 0 && leaving === null && !locked && data.pick !== null} />
       <ScrollTop />
-      <Sheet open={setSheet} onClose={() => setSetSheet(false)} label={t('selectSet')} aboveNav>
+      <Sheet open={setSheet} onClose={() => setSetSheet(false)} label={t('selectSet')}>
         <div className="md-setsheet">
           {games.map((g) => (
             <button
