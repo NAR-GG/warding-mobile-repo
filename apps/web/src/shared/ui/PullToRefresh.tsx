@@ -13,7 +13,7 @@ import { usePullToRefresh } from './usePullToRefresh';
  * 뷰모델 `refresh` 를 부르는 것과 같은 효과다. 상태가 클라이언트에 있는 화면은
  * `usePullToRefresh` 를 직접 쓴다.
  */
-export function PullToRefresh() {
+export function PullToRefresh({ silent = false }: { silent?: boolean } = {}) {
   const router = useRouter();
   const t = useTranslations('common');
   const [pending, start] = useTransition();
@@ -28,6 +28,7 @@ export function PullToRefresh() {
 
   const { node } = usePullToRefresh({
     doneLabel: t('refreshDone'),
+    showDone: !silent,
     onRefresh: () =>
       new Promise<void>((resolve) => {
         done.current = resolve;

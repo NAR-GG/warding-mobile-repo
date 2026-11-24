@@ -19,6 +19,12 @@
     "quietEnd": "To",
     "quietSameTime": "Start and end can't be the same. Pick a different time.",
     "quietSaveFailed": "Couldn't save your quiet hours.",
+    "quietAm": "AM",
+    "quietPm": "PM",
+    "quietSave": "Save",
+    "quietCancel": "Cancel",
+    "quietStartTitle": "Quiet hours start",
+    "quietEndTitle": "Quiet hours end",
     "customerSupport": "Support",
     "notice": "Notices",
     "guide": "Warding guide",
@@ -338,7 +344,8 @@
     "title": "Advertise",
     "loadFailed": "Couldn't load the advertising guide",
     "unstable": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.",
-    "apply": "Apply for an ad"
+    "apply": "Apply for an ad",
+    "retry": "Retry"
   },
   "notice": {
     "title": "Notices",

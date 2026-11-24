@@ -19,6 +19,12 @@
     "quietEnd": "종료",
     "quietSameTime": "시작과 종료가 같으면 안 됩니다. 다른 시간을 골라주세요.",
     "quietSaveFailed": "알림 잠자기 설정을 저장하지 못했습니다.",
+    "quietAm": "오전",
+    "quietPm": "오후",
+    "quietSave": "저장",
+    "quietCancel": "취소",
+    "quietStartTitle": "잠자기 시작 시간",
+    "quietEndTitle": "잠자기 종료 시간",
     "customerSupport": "고객 지원",
     "notice": "공지사항",
     "guide": "와딩 사용가이드",
@@ -338,7 +344,8 @@
     "title": "광고 안내",
     "loadFailed": "광고 안내를 불러오지 못했어요",
     "unstable": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.",
-    "apply": "광고 신청하기"
+    "apply": "광고 신청하기",
+    "retry": "다시 시도"
   },
   "notice": {
     "title": "공지사항",

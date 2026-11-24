@@ -9,6 +9,7 @@ import { requestNavigate } from '@/shared/bridge';
 import { Switch } from '@/shared/ui';
 
 import { saveQuietHoursAction } from '../api/actions';
+import { QuietHoursTimeSheet } from './QuietHoursTimeSheet';
 
 /**
  * 일반 설정 — 방해 금지 모드. 문구·동작은 Dart `QuietHoursSection` 과 같다.
@@ -22,6 +23,7 @@ export function QuietHoursSection({ initial }: { initial: QuietHours | null }) {
   const [settings, setSettings] = useState<QuietHours | null>(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [picker, setPicker] = useState<'start' | 'end' | null>(null);
 
   if (settings === null) return null;
 
@@ -68,13 +70,13 @@ export function QuietHoursSection({ initial }: { initial: QuietHours | null }) {
                 label={t('quietStart')}
                 value={settings.start}
                 disabled={saving}
-                onPick={(t) => void save({ ...settings, start: t })}
+                onOpen={() => setPicker('start')}
               />
               <TimeRow
                 label={t('quietEnd')}
                 value={settings.end}
                 disabled={saving}
-                onPick={(t) => void save({ ...settings, end: t })}
+                onOpen={() => setPicker('end')}
               />
             </div>
           ) : null}
@@ -85,35 +87,45 @@ export function QuietHoursSection({ initial }: { initial: QuietHours | null }) {
           ) : null}
         </div>
       </div>
+      <QuietHoursTimeSheet
+        open={picker !== null}
+        title={picker === 'end' ? t('quietEndTitle') : t('quietStartTitle')}
+        initial={picker === 'end' ? settings.end : settings.start}
+        onClose={() => setPicker(null)}
+        onSave={(v) => {
+          const which = picker;
+          setPicker(null);
+          if (which === 'start') void save({ ...settings, start: v });
+          else if (which === 'end') void save({ ...settings, end: v });
+        }}
+      />
     </section>
   );
 }
 
+/** 시각 표기 — `오전 1:00`(Dart `_label`). 12시간제로 칩·시트를 맞춘다. */
 function TimeRow({
   label,
   value,
   disabled,
-  onPick,
+  onOpen,
 }: {
   label: string;
   value: string;
   disabled: boolean;
-  onPick: (t: string) => void;
+  onOpen: () => void;
 }) {
+  const t = useTranslations('mypage');
+  const [h = '0', m = '0'] = value.split(':');
+  const hour = Number(h);
+  const text = `${hour < 12 ? t('quietAm') : t('quietPm')} ${hour % 12 === 0 ? 12 : hour % 12}:${m.padStart(2, '0')}`;
   return (
-    <label className="mpg-time-row">
+    <button type="button" className="mpg-time-row" disabled={disabled} onClick={onOpen}>
       <span>{label}</span>
-      {/* 5분 단위 — 서버가 5의 배수가 아니면 400 을 준다. */}
-      <input
-        type="time"
-        step={300}
-        value={value}
-        disabled={disabled}
-        className="mpg-time"
-        onChange={(e) => {
-          if (e.target.value !== '' && e.target.value !== value) onPick(e.target.value);
-        }}
-      />
-    </label>
+      <span className="mpg-time">
+        {text}
+        <i className="mpg-time__chev" aria-hidden="true" />
+      </span>
+    </button>
   );
 }
