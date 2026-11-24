@@ -96,12 +96,12 @@ export function PostActions({
           {likeCount === 0 ? t('post.like') : t('post.likeCount', { count: likeCount })}
         </button>
 
-        {/* 댓글 칸은 지금 표시 전용이다. Dart 는 입력창으로 포커스를 옮기는데,
-            웹에는 아직 입력창이 없다(다음 단계). */}
-        <span className="post-actions__cell">
+        {/* 댓글 칸을 누르면 입력창으로 커서를 옮겨 키보드를 올린다(Dart `_focusComment`).
+            입력창이 없거나 잠겨 있으면 아무 일도 없다(`canWrite` 가 아니면 그대로 반환). */}
+        <button type="button" className="post-actions__cell" onClick={focusComment}>
           <CommentIcon />
           {t('post.commentCount', { count: commentCount })}
-        </span>
+        </button>
 
         <button
           type="button"
@@ -117,6 +117,12 @@ export function PostActions({
       {snack.node}
     </>
   );
+}
+
+/** 댓글 입력창에 포커스를 준다. 스크롤 보정은 입력창의 `onFocus` 가 맡는다(어느 경로로 포커스를 얻든 같다). */
+function focusComment(): void {
+  const field = document.querySelector<HTMLTextAreaElement>('.comment-input__field');
+  if (field !== null && !field.disabled) field.focus();
 }
 
 /* 아이콘은 인라인이다 — Dart 는 svg 에셋을 쓰지만 웹은 자산 왕복을 줄인다. */

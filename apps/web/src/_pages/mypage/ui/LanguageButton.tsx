@@ -64,7 +64,7 @@ export function LanguageButton() {
           <path d="M2 12h20" />
         </svg>
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} label={t('languageSetting')} aboveNav>
+      <Sheet open={open} onClose={() => setOpen(false)} label={t('languageSetting')}>
         <h2 className="mpg-lang__title">{t('languageSetting')}</h2>
         {LOCALES.map((l) => (
           <button

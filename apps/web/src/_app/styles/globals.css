@@ -1103,7 +1103,7 @@ body {
 }
 
 /* Dart ListView 패딩 좌우 20. */
-.write > :not(.wd-detail-header) {
+.write > :not(.wd-detail-header):not(dialog) {
   margin-right: calc(20 * var(--scale));
   margin-left: calc(20 * var(--scale));
 }
@@ -1135,12 +1135,6 @@ body {
 
 .write__header-btn--submit:disabled {
   color: var(--color-nar-dark300);
-}
-
-.write__restored {
-  padding-bottom: calc(8 * var(--scale));
-  color: var(--color-nar-violet3);
-  font-size: calc(12 * var(--scale));
 }
 
 .write__title,
@@ -1615,22 +1609,93 @@ body {
   white-space: pre-line;
 }
 
-.write-rules__full {
-  padding: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(24 * var(--scale));
-  color: var(--color-nar-text3);
-  font-size: calc(13 * var(--scale));
-  line-height: 1.6;
-}
-
-.write-rules__heading {
-  margin-top: calc(16 * var(--scale));
+/* 이용규칙 전문 — Dart `community_rules_sheet.dart`: 상단 24 만 남기고 꽉 채우는 다이얼로그, 닫기는 X. */
+.rules-dialog {
+  box-sizing: border-box;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - 24 * var(--scale));
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(20 * var(--scale)) calc(20 * var(--scale)) 0 0;
+  overflow: hidden;
+  background: var(--color-nar-bg-secondary);
   color: var(--color-nar-text);
-  font-size: calc(14 * var(--scale));
-  font-weight: 700;
+  pointer-events: auto;
 }
 
-.write-rules__line {
-  margin-top: calc(4 * var(--scale));
+.rules-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-nar-dark800) 60%, transparent);
+}
+
+.rules-dialog__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.rules-dialog__head {
+  display: flex;
+  align-items: center;
+  padding: calc(18 * var(--scale)) calc(12 * var(--scale)) calc(12 * var(--scale)) calc(20 * var(--scale));
+}
+
+.rules-dialog__title {
+  flex: 1;
+  margin: 0;
+  color: var(--color-nar-text);
+  font-size: calc(17 * var(--scale));
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rules-dialog__close {
+  display: flex;
+  padding: calc(8 * var(--scale));
+  border: 0;
+  background: none;
+  color: var(--color-nar-text3);
+}
+
+.rules-dialog__close svg {
+  width: calc(22 * var(--scale));
+  height: calc(22 * var(--scale));
+}
+
+.rules-dialog__divider {
+  height: 1px;
+  background: var(--color-nar-line);
+}
+
+.rules-dialog__body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(28 * var(--scale) + var(--safe-bottom));
+}
+
+.rules-dialog__gap {
+  height: calc(10 * var(--scale));
+}
+
+.rules-dialog__heading {
+  margin: 0;
+  padding: calc(18 * var(--scale)) 0 calc(6 * var(--scale));
+  color: var(--color-nar-text);
+  font-size: calc(16 * var(--scale));
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.rules-dialog__line {
+  margin: 0;
+  color: var(--color-nar-text3);
+  font-size: calc(13.5 * var(--scale));
+  font-weight: 400;
+  line-height: 1.65;
 }
 
 /* 파일 입력은 숨기고 버튼이 대신 연다 — 기본 입력은 모양을 맞출 수 없다. */
@@ -1643,18 +1708,6 @@ body {
   color: var(--color-nar-text2);
   font-size: calc(12.5 * var(--scale));
 }
-
-/* 네이티브에 없는 문구라 화면에서는 숨기고 스크린리더에만 남긴다. */
-.write__draft-note {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ── 커뮤니티 검색 ─────────────────────────────────────────
  * 수치는 Flutter `community_search_screen.dart` 와 맞춘다 — 바 패딩
  * 8/8/16/10, 뒤로 아이콘 20(패딩 8), 입력 14/1.4, 안내 13.5/1.5. */
@@ -4516,18 +4569,13 @@ span.pe-team__logo {
   .pl-sheet[open]::backdrop { animation: none; }
 }
 
-/* 탭 화면: 네이티브 하단 네비(bottom 26 + 높이 72*scale)가 웹뷰 위에 떠 있다. 버튼이 가려지지 않게 그만큼 띄운다. */
-.pl-sheet--nav .pl-sheet__body {
-  padding-bottom: calc(28 * var(--scale) + var(--nav-clear));
-}
-
 /* 스크림은 Flutter 기본(`Colors.black54`). */
 .pl-sheet::backdrop {
   background: rgba(0, 0, 0, 0.54);
 }
 
 .pl-sheet__body {
-  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(28 * var(--scale));
+  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(28 * var(--scale) + var(--nav-clear));
 }
 
 .pl-sub__head {
@@ -4636,8 +4684,7 @@ img.ma-team__logo { background: none; }
 .ma-off { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(48 * var(--scale)); padding: 0; border: 0; background: none; color: var(--color-nar-text-red); font-size: calc(15 * var(--scale)); font-weight: 600; }
 
 /* `AppBottomSheet` 틀의 안쪽 여백: 위 12·좌우 16. 아래는 네이티브 네비 위에 버튼이 오도록 `--nav-clear` 에 8 을 더한다. */
-.pl-sheet--frame .pl-sheet__body { padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(8 * var(--scale)); }
-.pl-sheet--frame.pl-sheet--nav .pl-sheet__body { padding-bottom: calc(8 * var(--scale) + var(--nav-clear)); }
+.pl-sheet--frame .pl-sheet__body { padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(8 * var(--scale) + var(--nav-clear)); }
 
 /* 응원 줄이 선수 사진을 가리지 않게 사진을 줄 위로 올린다. */
 .pl-hero--live .pl-hero__photo {
@@ -6731,6 +6778,11 @@ span.ss-logo {
    * 차지하는 높이. 같은 탭 안에서 열리는 화면(`WebLink`)의 바닥 고정 UI 는 이만큼 올려 가려지지 않게 한다. */
   /* 네이티브 하단 네비: `Positioned(bottom: 26)`(고정 px) + 높이 `72 * scale`. 26 은 scale 을 곱하지 않는다. */
   --nav-gap: 26px;
+  --nav-clear: 0px;
+}
+
+/* 네비는 탭 웹뷰에서만 떠 있다 — `NavClearProvider`/`RootLayout` 이 `data-nav` 를 정한다. */
+:root[data-nav='1'] {
   --nav-clear: calc(var(--nav-gap) + 72 * var(--scale));
 }
 
@@ -7231,3 +7283,97 @@ span.ss-logo {
   flex: 1 1 0;
 }
 
+
+/* 임시저장 목록 시트 — Dart `community_draft_sheet.dart`. 시트 본문 패딩(20)을 상쇄해 제목·행이 가장자리까지 간다. */
+.draft-sheet {
+  max-height: 70dvh;
+  margin: calc(-20 * var(--scale)) calc(-20 * var(--scale)) 0;
+  overflow-y: auto;
+}
+
+.draft-sheet__title {
+  margin: 0;
+  padding: calc(18 * var(--scale)) calc(20 * var(--scale)) calc(12 * var(--scale));
+  color: var(--color-nar-text);
+  font-size: calc(17 * var(--scale));
+  font-weight: 700;
+}
+
+.draft-sheet__divider {
+  height: 1px;
+  background: var(--color-nar-line);
+}
+
+.draft-sheet__empty {
+  margin: 0;
+  padding: calc(40 * var(--scale)) 0;
+  color: var(--color-nar-dark300);
+  font-size: calc(13 * var(--scale));
+  text-align: center;
+}
+
+.draft-sheet__list {
+  margin: 0;
+  padding: calc(4 * var(--scale)) 0;
+  list-style: none;
+}
+
+.draft-sheet__row {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(12 * var(--scale)) 0 calc(20 * var(--scale));
+}
+
+.draft-sheet__row + .draft-sheet__row {
+  border-top: 1px solid var(--color-nar-line);
+}
+
+.draft-sheet__pick {
+  flex: 1;
+  min-width: 0;
+  padding: calc(12 * var(--scale)) 0;
+  text-align: left;
+}
+
+.draft-sheet__top {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--scale));
+}
+
+.draft-sheet__name {
+  overflow: hidden;
+  color: var(--color-nar-text);
+  font-size: calc(14 * var(--scale));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-sheet__badge {
+  flex: none;
+  padding: calc(2 * var(--scale)) calc(6 * var(--scale));
+  border-radius: calc(4 * var(--scale));
+  background: var(--color-nar-chip-badge-bg);
+  color: var(--color-nar-violet3);
+  font-size: calc(10 * var(--scale));
+  font-weight: 600;
+}
+
+.draft-sheet__date {
+  display: block;
+  margin-top: calc(3 * var(--scale));
+  color: var(--color-nar-text3);
+  font-size: calc(11 * var(--scale));
+}
+
+.draft-sheet__delete {
+  display: flex;
+  padding: calc(8 * var(--scale));
+  color: var(--color-nar-dark300);
+}
+
+.draft-sheet__delete svg {
+  width: calc(18 * var(--scale));
+  height: calc(18 * var(--scale));
+}

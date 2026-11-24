@@ -30,7 +30,6 @@ export function useMatchAlarm({
   onLogin,
   onToast,
   initialOn,
-  aboveNav,
 }: {
   matchId: string;
   loggedIn: boolean;
@@ -46,8 +45,6 @@ export function useMatchAlarm({
    * 나가지 않게). `null` 은 아직 모른다(미구독으로 그린다). 생략하면 훅이 직접 조회한다.
    */
   initialOn?: boolean | null;
-  /** 탭 화면에서 쓰면 true(시트가 네이티브 네비에 가려지지 않게). */
-  aboveNav?: boolean;
 }): { on: boolean; onTap: () => void; sheet: ReactNode } {
   const t = useTranslations('matchAlarm');
   const [on, setOn] = useState(false);
@@ -141,7 +138,6 @@ export function useMatchAlarm({
           awayName={awayName}
           homeLogoUrl={homeLogoUrl}
           awayLogoUrl={awayLogoUrl}
-          aboveNav={aboveNav}
           onClose={() => setSheet(null)}
           onDecide={(d) => void onDecide(d)}
         />

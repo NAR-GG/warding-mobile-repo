@@ -23,35 +23,21 @@ export async function NotificationsPage() {
   const t = await getTranslations('notifications');
   const token = await readAuthToken();
 
-  if (token === null) {
-    return (
-      <>
-        <NotificationsHeader unreadCount={0} />
-        <p className="activity-empty">{t('loginRequired')}</p>
-      </>
-    );
-  }
+  // 네이티브는 로그인 전·불러오기 실패 모두 같은 빈 화면 문구만 보여 준다(`_empty`, 재시도 버튼 없음).
+  const empty = (
+    <>
+      <NotificationsHeader unreadCount={0} />
+      <p className="noti-empty">{t('empty')}</p>
+    </>
+  );
+  if (token === null) return empty;
 
   const result = await fetchNotifications(
     { group: 'COMMUNITY' },
     { token, cache: 'no-store' },
   );
 
-  if (!result.ok) {
-    const { kind } = result.failure;
-    const message =
-      kind === 'unauthorized'
-        ? t('loginRequired')
-        : kind === 'network'
-          ? t('networkError')
-          : t('loadFailed');
-    return (
-      <>
-        <NotificationsHeader unreadCount={0} />
-        <p className="activity-empty">{message}</p>
-      </>
-    );
-  }
+  if (!result.ok) return empty;
 
   const { notifications, unreadCount, page, totalPages } = result.value;
   // 상대 시각 기준을 **한 번만** 정한다 — 항목마다 now 를 만들면 같은

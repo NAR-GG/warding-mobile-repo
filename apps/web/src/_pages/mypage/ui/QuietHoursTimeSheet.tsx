@@ -57,7 +57,7 @@ export function QuietHoursTimeSheet({
   }, [open, initial]);
 
   return (
-    <Sheet open={open} onClose={onClose} label={title} aboveNav>
+    <Sheet open={open} onClose={onClose} label={title}>
       <div className="mpg-qsheet">
         <div className="mpg-qsheet__handle" />
         <h3 className="mpg-qsheet__title">{title}</h3>

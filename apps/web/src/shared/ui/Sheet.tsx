@@ -23,15 +23,12 @@ export function Sheet({
   open,
   onClose,
   label,
-  aboveNav = true,
   frame = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   label: string;
-  /** 기본 true — 웹은 탭 웹뷰 안(네이티브 하단 네비 알약이 위에 뜨는 곳)에서 열려서, 버튼이 가려지지 않게 바닥을 띄운다. 네비 없는 화면만 false. */
-  aboveNav?: boolean;
   /** Dart `AppBottomSheet` 의 틀 안쪽 여백(위 12·좌우 16)을 그대로 쓴다. 내용이 자기 여백을 따로 두지 않는 시트용. */
   frame?: boolean;
   children: ReactNode;
@@ -149,7 +146,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className={`pl-sheet${aboveNav ? ' pl-sheet--nav' : ''}${frame ? ' pl-sheet--frame' : ''}`}
+      className={`pl-sheet${frame ? ' pl-sheet--frame' : ''}`}
       aria-label={label}
       onClose={onClose}
       onCancel={(e) => {
