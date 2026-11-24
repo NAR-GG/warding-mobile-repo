@@ -387,7 +387,7 @@ body {
   bottom: 0;
   /* 아래는 홈 인디케이터 영역만큼 더 띄운다(네이티브 SafeArea). */
   padding: calc(10 * var(--scale)) calc(16 * var(--scale))
-    calc(12 * var(--scale) + env(safe-area-inset-bottom, 0px));
+    calc(12 * var(--scale) + var(--nav-clear));
   border-top: 1px solid var(--color-nar-line);
   background: var(--color-nar-dark800);
 }
@@ -1521,7 +1521,7 @@ body {
   display: flex;
   gap: calc(8 * var(--scale));
   padding: calc(10 * var(--scale)) calc(16 * var(--scale))
-    calc(10 * var(--scale) + env(safe-area-inset-bottom, 0px));
+    calc(10 * var(--scale) + var(--nav-clear));
   border-top: 1px solid var(--color-nar-line);
   background: var(--color-nar-dark800);
 }
@@ -1792,7 +1792,7 @@ body {
 .notice--landing {
   /* Dart `_buildScroll`: 위 8 · 좌우 20 · 제목 아래 20(상세는 16). */
   padding-top: calc(8 * var(--scale));
-  padding-bottom: calc(114 * var(--scale) + var(--safe-bottom));
+  padding-bottom: calc(114 * var(--scale) + var(--nav-clear));
 }
 .notice--landing .notice__body {
   margin-top: calc(20 * var(--scale));
@@ -1940,7 +1940,7 @@ body {
   /* Dart 는 SafeArea 안쪽에 얹는다 — 웹뷰는 홈 인디케이터까지 깔려 있어 그만큼(`--safe-bottom`)
    * 더해야 버튼이 같은 높이에 선다(시뮬레이터 비교 2026-11-24: 웹이 약 34pt 아래였다). */
   padding: calc(40 * var(--scale)) calc(20 * var(--scale))
-    calc(16 * var(--scale) + var(--safe-bottom));
+    calc(16 * var(--scale) + var(--nav-clear));
   /* stops 0.62 → 1 은 Dart 의 `stops: [0.62, 1]` 과 같다. 아래가 불투명. */
   background: linear-gradient(
     to top,
@@ -2585,7 +2585,7 @@ body {
 .rating-sheet__card {
   box-sizing: border-box;
   width: 100%;
-  padding: calc(20 * var(--scale));
+  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(20 * var(--scale) + var(--nav-clear));
   border-radius: calc(10 * var(--scale)) calc(10 * var(--scale)) 0 0;
   background: var(--color-nar-dark800);
 }
@@ -2997,7 +2997,7 @@ body {
 
 .withdraw-submit {
   flex: none;
-  padding: calc(24 * var(--scale)) calc(24 * var(--scale)) calc(32 * var(--scale) + var(--safe-bottom));
+  padding: calc(24 * var(--scale)) calc(24 * var(--scale)) calc(32 * var(--scale) + var(--nav-clear));
 }
 
 /* 프로필 수정 — Dart `profile_edit_screen`. */
@@ -3159,7 +3159,7 @@ body {
 
 /* `CheerTeamList` — 라운드 10 + narInputBorder 테두리, 행 60·좌우 20, 선택 행은 narBgSecondary. */
 .pe-teams {
-  margin: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(143 * var(--scale) + var(--safe-bottom));
+  margin: calc(16 * var(--scale)) calc(20 * var(--scale)) calc(143 * var(--scale) + var(--nav-clear));
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--color-nar-input-border);
@@ -3234,7 +3234,7 @@ span.pe-team__logo {
   bottom: 0;
   left: 0;
   z-index: 5;
-  padding: calc(16 * var(--scale)) calc(24 * var(--scale)) calc(32 * var(--scale) + var(--safe-bottom));
+  padding: calc(16 * var(--scale)) calc(24 * var(--scale)) calc(32 * var(--scale) + var(--nav-clear));
   background: var(--color-nar-dark800);
 }
 
@@ -3242,7 +3242,7 @@ span.pe-team__logo {
  * (`core/ui/settings_card_section.dart`). 설정 상세는 섹션 좌우 16, 카드 안쪽 8.
  * 하단 114 여백은 고정 '완료' 버튼에 본문이 가리지 않게 한다. */
 .pref-section.account-card {
-  margin: calc(17 * var(--scale)) calc(16 * var(--scale)) calc(114 * var(--scale));
+  margin: calc(17 * var(--scale)) calc(16 * var(--scale)) calc(114 * var(--scale) + var(--nav-clear));
 }
 
 .pref-card {
@@ -3377,7 +3377,7 @@ span.pe-team__logo {
 .pref-done {
   position: fixed;
   right: calc(24 * var(--scale));
-  bottom: calc(32 * var(--scale) + var(--safe-bottom));
+  bottom: calc(32 * var(--scale) + var(--nav-clear));
   left: calc(24 * var(--scale));
   z-index: 5;
 }
@@ -3385,7 +3385,7 @@ span.pe-team__logo {
 /* 응원 광고 신청 — Dart `cheer_ad_screen`. 하단 버튼에 가리지 않게 아래 여백을 둔다. */
 .cheer-ad {
   padding: calc(16 * var(--scale)) calc(20 * var(--scale))
-    calc(114 * var(--scale) + var(--safe-bottom));
+    calc(114 * var(--scale) + var(--nav-clear));
 }
 
 .cheer-ad__headline {
@@ -4652,7 +4652,7 @@ span.pe-team__logo {
 .pl-toast {
   position: fixed;
   right: calc(20 * var(--scale));
-  bottom: calc(32 * var(--scale));
+  bottom: calc(32 * var(--scale) + var(--nav-clear));
   left: calc(20 * var(--scale));
   z-index: 10;
   margin: 0;
@@ -5687,7 +5687,7 @@ span.ss-logo {
 .ss-top {
   position: fixed;
   right: calc(20 * var(--scale));
-  bottom: calc(24 * var(--scale));
+  bottom: calc(24 * var(--scale) + var(--nav-clear));
   width: calc(44 * var(--scale));
   height: calc(44 * var(--scale));
   border: 0;
@@ -5797,7 +5797,7 @@ span.ss-logo {
 .md-tab__text { flex: 1; display: grid; place-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .md-tab__bar { display: block; height: calc(2 * var(--scale)); }
 .md-tab--on .md-tab__bar { background: var(--gradient-nar-bg); }
-.md-refresh { position: fixed; left: 50%; bottom: calc(23 * var(--scale)); z-index: 5; display: flex; align-items: center; gap: calc(10 * var(--scale)); transform: translateX(-50%); padding: calc(7 * var(--scale)) calc(12 * var(--scale)); border: 0.5px solid rgba(255, 255, 255, 0.15); border-radius: calc(10 * var(--scale)); background: rgba(20, 21, 23, 0.45); box-shadow: 0 calc(4 * var(--scale)) calc(12 * var(--scale)) rgba(20, 21, 23, 0.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--color-score-text-sub); font-size: calc(14 * var(--scale)); font-weight: 500; line-height: 1.55; white-space: nowrap; }
+.md-refresh { position: fixed; left: 50%; bottom: calc(23 * var(--scale) + var(--nav-clear)); z-index: 5; display: flex; align-items: center; gap: calc(10 * var(--scale)); transform: translateX(-50%); padding: calc(7 * var(--scale)) calc(12 * var(--scale)); border: 0.5px solid rgba(255, 255, 255, 0.15); border-radius: calc(10 * var(--scale)); background: rgba(20, 21, 23, 0.45); box-shadow: 0 calc(4 * var(--scale)) calc(12 * var(--scale)) rgba(20, 21, 23, 0.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--color-score-text-sub); font-size: calc(14 * var(--scale)); font-weight: 500; line-height: 1.55; white-space: nowrap; }
 .md-refresh img { width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
 .md-empty { padding: calc(48 * var(--scale)) calc(20 * var(--scale)); color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); text-align: center; }
 .md-panel { display: flex; flex-direction: column; gap: 0; padding: 0 0 calc(96 * var(--scale)); background: var(--color-nar-bg-content); }
@@ -6406,7 +6406,7 @@ span.ss-logo {
 
 
 
-.sc-toast { position: fixed; left: 50%; bottom: calc(32 * var(--scale)); z-index: 5; transform: translateX(-50%); margin: 0; padding: calc(10 * var(--scale)) calc(16 * var(--scale)); border-radius: calc(20 * var(--scale)); background: var(--color-nar-dark600); color: var(--color-nar-text); font-size: calc(13 * var(--scale)); }
+.sc-toast { position: fixed; left: 50%; bottom: calc(32 * var(--scale) + var(--nav-clear)); z-index: 5; transform: translateX(-50%); margin: 0; padding: calc(10 * var(--scale)) calc(16 * var(--scale)); border-radius: calc(20 * var(--scale)); background: var(--color-nar-dark600); color: var(--color-nar-text); font-size: calc(13 * var(--scale)); }
 .sc-fs { display: flex; flex-direction: column; gap: calc(20 * var(--scale)); padding: calc(8 * var(--scale)) calc(24 * var(--scale)) calc(24 * var(--scale)); }
 .sc-fs__head { display: flex; align-items: center; justify-content: space-between; }
 .sc-fs__head h2 { margin: 0; color: var(--color-nar-text); font-size: calc(17 * var(--scale)); font-weight: 700; }
@@ -6726,6 +6726,9 @@ span.ss-logo {
 
 :root {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* 탭 웹뷰 위에 떠 있는 네이티브 하단 네비 캡슐(`webview_tab_screen.dart`: 바닥에서 26 + 높이 72)이
+   * 차지하는 높이. 같은 탭 안에서 열리는 화면(`WebLink`)의 바닥 고정 UI 는 이만큼 올려 가려지지 않게 한다. */
+  --nav-clear: calc(98 * var(--scale));
 }
 
 /* 브라우저 기본 버튼 배경(회색)이 새지 않게 한다. 클래스가 덮어쓴다. */
@@ -6959,7 +6962,7 @@ span.ss-logo {
 .md-toc__strip { position: absolute; top: 0; right: 0; bottom: 0; width: calc(24 * var(--scale)); touch-action: none; pointer-events: none; }
 .md-toc.is-on .md-toc__strip { pointer-events: auto; }
 
-.md-top { position: fixed; right: calc(23 * var(--scale)); bottom: calc(23 * var(--scale)); z-index: 5; display: block; width: calc(34 * var(--scale)); height: calc(34 * var(--scale)); padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; transition: opacity 150ms linear; -webkit-tap-highlight-color: transparent; }
+.md-top { position: fixed; right: calc(23 * var(--scale)); bottom: calc(23 * var(--scale) + var(--nav-clear)); z-index: 5; display: block; width: calc(34 * var(--scale)); height: calc(34 * var(--scale)); padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; transition: opacity 150ms linear; -webkit-tap-highlight-color: transparent; }
 .md-top.is-on { opacity: 1; pointer-events: auto; }
 .md-top img { display: block; width: 100%; height: 100%; }
 /* 네이티브 `SnackBar` 기본 모양(Material 3, fixed) — `shared/ui/SnackBar.tsx`. */
@@ -6967,13 +6970,13 @@ span.ss-logo {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--nav-clear);
   z-index: 60;
   box-sizing: border-box;
   min-height: calc(48 * var(--scale));
   display: flex;
   align-items: center;
-  padding: calc(14 * var(--scale)) calc(16 * var(--scale)) calc(14 * var(--scale) + var(--safe-bottom));
+  padding: calc(14 * var(--scale)) calc(16 * var(--scale));
   background: #322f35;
   color: #f5eff7;
   font-size: calc(14 * var(--scale));
