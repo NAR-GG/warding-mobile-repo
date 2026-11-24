@@ -1,6 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+
+import { CircularProgress } from '@/shared/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { loadMoreActivity } from '../api/loadMoreActivity';
@@ -86,7 +88,9 @@ export function LoadMoreActivity({
               {t('retry')}
             </button>
           ) : (
-            <span className="post-more__loading">{t('loading')}</span>
+            <div className="wd-cpi-row">
+              <CircularProgress size={20} label={t('loading')} />
+            </div>
           )}
         </li>
       )}

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { goBack } from '@/shared/bridge';
+import { CircularProgress } from '@/shared/ui';
 
 import { searchAction, type SearchPage } from '../api/searchAction';
 
@@ -161,7 +162,12 @@ function SearchResults({
     return <p className="search-message">{t('guide')}</p>;
   }
   if (state.kind === 'loading') {
-    return <p className="search-message">{t('searching')}</p>;
+    // Dart: 가운데 22px 진행 표시(글자 없음).
+    return (
+      <div className="wd-cpi-center">
+        <CircularProgress size={22} label={t('searching')} />
+      </div>
+    );
   }
   if (state.kind === 'failed') {
     return <p className="search-message">{t('failed')}</p>;
@@ -205,7 +211,11 @@ function MoreSentinel({ pending, onLoadMore }: { pending: boolean; onLoadMore: (
 
   return (
     <li className="post-more" ref={el}>
-      {pending ? <span className="post-more__loading">{t('loading')}</span> : null}
+      {pending ? (
+        <div className="wd-cpi-row">
+          <CircularProgress size={20} label={t('loading')} />
+        </div>
+      ) : null}
     </li>
   );
 }

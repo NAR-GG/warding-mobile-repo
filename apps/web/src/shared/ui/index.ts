@@ -15,3 +15,4 @@ export { usePullToRefresh } from './usePullToRefresh';
 export { PullToRefresh } from './PullToRefresh';
 export { RouterPullRefresh } from './RouterPullRefresh';
 export { RetryButton } from './RetryButton';
+export { CircularProgress } from './CircularProgress';

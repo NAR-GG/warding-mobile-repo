@@ -1,15 +1,25 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import type { MemberNotification } from 'warding-api';
 
 import { useSnackBar } from '@/shared/ui';
 
 import { NotificationCard } from './NotificationCard';
 
-/** 삭제로 판정하는 좌스와이프 거리(px). 이보다 짧으면 되돌아간다. */
-const DISMISS_PX = 96;
+/** Flutter `Dismissible` 기본값 — 폭의 40% 를 넘기거나 초속 700px 이상으로 튕기면 지운다. */
+const DISMISS_FRACTION = 0.4;
+const FLING_PX_PER_S = 700;
+/** 미끄러져 나가는/되돌아가는 시간(`movementDuration` 200ms, 선형)과 높이가 접히는 시간(`resizeDuration` 300ms, `Curves.ease`). */
+const MOVE_MS = 200;
+const RESIZE_MS = 300;
+
+type Phase = 'idle' | 'drag' | 'back' | 'out' | 'collapse';
+
+function reducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 /**
  * 알림 한 줄 — 탭하면 [onOpen], 좌스와이프하면 삭제.
@@ -45,18 +55,31 @@ export function NotificationSwipeRow({
 }) {
   const t = useTranslations('notifications');
   const [dx, setDx] = useState(0);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [height, setHeight] = useState<number | null>(null);
   const [gone, setGone] = useState(false);
   // 네이티브는 삭제 실패를 `SnackBar(l.deleteFailed)` 로 알린다.
   const { snack, show } = useSnackBar();
   const [, start] = useTransition();
+  const rowRef = useRef<HTMLLIElement>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // 제스처 상태는 리렌더를 유발할 이유가 없어 ref 에 둔다.
-  const g = useRef({ x: 0, y: 0, dragging: false, decided: false });
+  const g = useRef({ x: 0, y: 0, dragging: false, decided: false, moved: false, samples: [] as { x: number; t: number }[] });
+
+  useEffect(() => {
+    const list = timers.current;
+    return () => list.forEach(clearTimeout);
+  }, []);
+
+  function later(fn: () => void, ms: number) {
+    timers.current.push(setTimeout(fn, ms));
+  }
 
   function onPointerDown(e: React.PointerEvent) {
-    // 마우스 우클릭·보조 버튼은 무시한다.
-    if (e.button !== 0) return;
-    g.current = { x: e.clientX, y: e.clientY, dragging: true, decided: false };
+    // 마우스 우클릭·보조 버튼, 그리고 애니메이션이 도는 동안은 무시한다.
+    if (e.button !== 0 || (phase !== 'idle' && phase !== 'drag')) return;
+    g.current = { x: e.clientX, y: e.clientY, dragging: true, decided: false, moved: false, samples: [{ x: e.clientX, t: performance.now() }] };
   }
 
   function onPointerMove(e: React.PointerEvent) {
@@ -72,8 +95,14 @@ export function NotificationSwipeRow({
       }
       if (Math.abs(mx) < 8) return;
       g.current.decided = true;
+      g.current.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
+      setPhase('drag');
     }
+
+    const sm = g.current.samples;
+    sm.push({ x: e.clientX, t: performance.now() });
+    if (sm.length > 8) sm.shift();
 
     // 왼쪽으로만 민다(endToStart) — 오른쪽은 0 에서 멈춘다.
     setDx(Math.min(0, mx));
@@ -82,35 +111,77 @@ export function NotificationSwipeRow({
   function onPointerUp() {
     if (!g.current.dragging) return;
     g.current.dragging = false;
+    if (!g.current.decided) return;
 
-    if (dx <= -DISMISS_PX) {
-      setGone(true);
-      start(async () => {
-        const ok = await onDelete();
-        if (ok) {
-          onDeleted?.();
-        } else {
-          // 되살린다 — 네이티브도 실패 시 항목을 복구하고 문구를 띄운다.
-          setGone(false);
-          setDx(0);
-          show(t('deleteFailed'));
-        }
-      });
+    const width = rowRef.current?.clientWidth ?? 0;
+    // 마지막 100ms 구간 속도(px/s) — 튕기듯 놓으면 거리가 짧아도 지운다.
+    const sm = g.current.samples;
+    const last = sm[sm.length - 1];
+    const from = last ? sm.find((q) => last.t - q.t <= 100) ?? sm[0] : undefined;
+    const dt = last && from ? (last.t - from.t) / 1000 : 0;
+    const v = last && from && dt > 0 ? (last.x - from.x) / dt : 0;
+    const dismiss = width > 0 && (dx <= -DISMISS_FRACTION * width || (v <= -FLING_PX_PER_S && dx < 0));
+
+    const reduce = reducedMotion();
+    if (!dismiss) {
+      // 제자리로: 200ms 선형(`_moveController.reverse`).
+      setPhase('back');
+      setDx(0);
+      later(() => setPhase('idle'), reduce ? 0 : MOVE_MS);
       return;
     }
-    setDx(0);
+
+    // 나가기: 남은 거리만큼의 시간(선형) → 높이 접기 300ms(`Curves.ease`) → 삭제.
+    const out = reduce ? 0 : Math.max(40, MOVE_MS * (1 - Math.min(1, -dx / width)));
+    setPhase('out');
+    setDx(-width);
+    later(() => {
+      setHeight(rowRef.current?.offsetHeight ?? 0);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setPhase('collapse');
+          setHeight(0);
+        }),
+      );
+      later(() => {
+        setGone(true);
+        start(async () => {
+          const ok = await onDelete();
+          if (ok) {
+            onDeleted?.();
+          } else {
+            // 되살린다 — 네이티브도 실패 시 항목을 복구하고 문구를 띄운다.
+            setGone(false);
+            setHeight(null);
+            setDx(0);
+            setPhase('idle');
+            show(t('deleteFailed'));
+          }
+        });
+      }, reduce ? 0 : RESIZE_MS + 30);
+    }, out);
   }
 
   function open() {
     // 드래그 직후의 클릭은 무시한다.
-    if (dx !== 0) return;
+    if (g.current.moved || phase !== 'idle') return;
     onOpen();
   }
 
   if (gone) return null;
 
+  const slideStyle: React.CSSProperties = {
+    transform: `translateX(${dx}px)`,
+    transition:
+      phase === 'back' ? `transform ${MOVE_MS}ms linear` : phase === 'out' ? `transform ${Math.max(40, MOVE_MS * (1 - Math.min(1, -dx / (rowRef.current?.clientWidth || 1))))}ms linear` : 'none',
+  };
+  const rowStyle: React.CSSProperties | undefined =
+    height === null
+      ? undefined
+      : { height, transition: phase === 'collapse' ? `height ${RESIZE_MS}ms cubic-bezier(0.25, 0.1, 0.25, 1)` : 'none' };
+
   return (
-    <li className="noti-row">
+    <li className="noti-row" ref={rowRef} style={rowStyle}>
       {/* 좌스와이프에서 드러나는 빨간 삭제 배경 — 네이티브와 같은 모양. */}
       <span className="noti-row__delete" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" className="noti-row__trash">
@@ -127,7 +198,7 @@ export function NotificationSwipeRow({
 
       <div
         className="noti-row__slide"
-        style={{ transform: `translateX(${dx}px)` }}
+        style={slideStyle}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
