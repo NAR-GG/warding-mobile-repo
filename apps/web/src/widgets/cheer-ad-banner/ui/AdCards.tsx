@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl';
 import type { Ad } from 'warding-api';
 
+import { FadeImg } from '@/shared/ui';
+
 /** 광고 자리임을 알리는 둥근 'AD' 뱃지 — 스토어 심사 정책상 광고는 알아볼 수 있어야 한다. */
 function AdBadge() {
   return <span className="hm-ad__badge">AD</span>;
@@ -13,8 +15,8 @@ function AdBadge() {
 export function RegisteredAd({ ad, slot }: { ad: Ad; slot: 'banner' | 'popup' }) {
   const img = (
     <span className={`hm-ad__frame hm-ad__frame--${slot}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="hm-ad__img" src={ad.imageUrl} alt="" />
+      {/* 네이티브 `CachedNetworkImage`(placeholder `narDark500`) — 기본 500ms 페이드인, 뒤는 프레임 배경색. */}
+      <FadeImg className="hm-ad__img" ms={500} src={ad.imageUrl} />
       <AdBadge />
     </span>
   );

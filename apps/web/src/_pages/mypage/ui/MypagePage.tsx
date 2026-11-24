@@ -11,7 +11,7 @@ import {
 
 import { readAuthToken } from '@/shared/auth/index.server';
 import { resolveImageUrl } from '@/shared/lib';
-import { WebLink } from '@/shared/ui';
+import { FadeImg, WebLink } from '@/shared/ui';
 
 import { AppInfo } from './AppInfo';
 import { GuestLock } from './GuestLock';
@@ -69,8 +69,8 @@ export async function MypagePage() {
       <div className={guest ? 'mpg-body mpg-body--guest' : 'mpg-body'} aria-hidden={guest || undefined}>
         <section className="mpg-profile">
           {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="mpg-avatar" src={avatar} alt="" width={59} height={59} />
+            // 네이티브 `CachedNetworkImage(fadeInDuration: 150ms, errorWidget: person.png)`.
+            <FadeImg className="mpg-avatar" src={avatar} fallbackSrc="/images/person.png" width={59} height={59} />
           ) : (
             // 사진이 없으면 네이티브와 같은 기본 이미지(`assets/images/person.png`).
             // eslint-disable-next-line @next/next/no-img-element
@@ -82,8 +82,7 @@ export async function MypagePage() {
                 {me === null || me.nickname === '' ? t('nicknameFallback') : me.nickname}
               </span>
               {teamLogo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="mpg-team" src={teamLogo} alt="" width={23} height={23} />
+                <FadeImg className="mpg-team" src={teamLogo} width={23} height={23} />
               ) : (
                 <span className="mpg-team mpg-team--empty" aria-hidden="true" />
               )}

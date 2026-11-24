@@ -1,3 +1,5 @@
+import { FadeImg } from '@/shared/ui';
+
 import { type Inline, parseNoticeMarkdown } from '../lib/markdown';
 
 /** 인라인 조각을 그린다. 링크는 외부로 연다 — Flutter 도 외부 브라우저다. */
@@ -59,9 +61,11 @@ export function NoticeBody({ content }: { content: string }) {
             );
           case 'image':
             return (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              // 네이티브 `CachedNetworkImage` 기본 페이드(500ms, easeIn), 로드 실패는 조용히 생략.
+              <FadeImg
                 key={key}
+                ms={500}
+                hideOnError
                 src={b.url}
                 alt={b.alt}
                 className="notice__image"
@@ -81,8 +85,7 @@ export function NoticeBody({ content }: { content: string }) {
                     className="notice__strip-item"
                     style={{ width: `calc(${it.width} * var(--scale))` }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={it.url} alt={it.label} className="notice__strip-img" />
+                    <FadeImg ms={500} src={it.url} alt={it.label} className="notice__strip-img" />
                     {it.label ? (
                       <figcaption className="notice__caption">{it.label}</figcaption>
                     ) : null}

@@ -8,6 +8,7 @@
 export { WebLink } from './WebLink';
 export { Sheet } from './Sheet';
 export { Switch } from './Switch';
+export { FadeImg } from './FadeImg';
 export { useSnackBar } from './SnackBar';
 export { useSnack } from './Toast';
 export { usePullToRefresh } from './usePullToRefresh';

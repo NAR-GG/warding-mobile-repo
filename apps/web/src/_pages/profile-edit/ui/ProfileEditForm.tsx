@@ -7,6 +7,7 @@ import { CommonButton, ConfirmDialog } from 'warding-ui';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
 import { resizeImage, uploadToCloudinary } from '@/shared/lib';
+import { FadeImg } from '@/shared/ui';
 
 import { saveProfileAction, signProfileImageAction } from '../api/actions';
 
@@ -150,8 +151,8 @@ export function ProfileEditForm({
     <>
       <div className="pe-avatar">
         {avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatar} alt="" className="pe-avatar__img" />
+          // 원격 URL 은 150ms 페이드, 직접 고른 로컬 파일(blob)은 페이드 없음(네이티브 `Image.file`).
+          <FadeImg src={avatar} className="pe-avatar__img" fallbackSrc="/images/person.png" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src="/images/person.png" alt="" className="pe-avatar__img" />
@@ -211,8 +212,7 @@ export function ProfileEditForm({
         </div>
         <div className="pe-cheer__logo">
           {team?.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={team.imageUrl} alt="" />
+            <FadeImg src={team.imageUrl} />
           ) : (
             <span />
           )}
@@ -230,8 +230,7 @@ export function ProfileEditForm({
             >
               <span className="pe-team__who">
                 {tm.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={tm.imageUrl} alt="" className="pe-team__logo" />
+                  <FadeImg src={tm.imageUrl} className="pe-team__logo" />
                 ) : (
                   <span className="pe-team__logo" />
                 )}
