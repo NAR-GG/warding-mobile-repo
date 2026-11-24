@@ -9,6 +9,7 @@ import { AdBanner } from '@/widgets/cheer-ad-banner';
 import { championImage, laneKey } from '../lib/assets';
 import { dragonAsset, formatGold } from '../lib/derive';
 import { animateScrollTo, easeOut } from '../lib/scroll';
+import { RatingSkeleton } from './RatingSkeleton';
 
 import { PlayerBuilds } from './PlayerBuilds';
 import { PlayerStats } from './PlayerStats';
@@ -362,7 +363,7 @@ export function RatingPanel({
   // 선수 평점 화면의 세트 드롭다운이 쓴다(네이티브가 `sets`·`games` 를 넘기는 것과 같다).
   const query = `?match=${encodeURIComponent(matchId)}&set=${set}`;
   if (locked) return <Locked>{t('playerRatingAfterMatch')}</Locked>;
-  if (data === null) return loading ? <div className="md-skel" aria-hidden="true" /> : <Locked>{t('ratingLoadFailed')}</Locked>;
+  if (data === null) return loading ? <RatingSkeleton /> : <Locked>{t('ratingLoadFailed')}</Locked>;
   const team = (s: 'BLUE' | 'RED') => data.teams.find((x) => x.teamSide.toUpperCase() === s);
   const blue = team('BLUE');
   const red = team('RED');

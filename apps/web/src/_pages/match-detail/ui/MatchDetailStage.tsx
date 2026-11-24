@@ -7,6 +7,8 @@ import { isLiveMatchStatus } from 'warding-api';
 
 import { cloudinaryScaled } from '@/shared/lib';
 import { Sheet, usePullToRefresh } from '@/shared/ui';
+
+import { RefreshPill } from './RefreshPill';
 import { AdBanner } from '@/widgets/cheer-ad-banner';
 
 import { loadSetAction, pollSetAction, refreshMatchAction, type SetData } from '../api/actions';
@@ -42,6 +44,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
   const [cache, setCache] = useState<Record<number, SetData>>({ [initial.set]: initial.data });
   const [loading, setLoading] = useState(false);
   const [refreshDone, setRefreshDone] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [setSheet, setSetSheet] = useState(false);
   const seq = useRef(0);
   const refreshSeq = useRef(0);
@@ -150,6 +153,18 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
     if (doneTimer.current) clearTimeout(doneTimer.current);
     doneTimer.current = setTimeout(() => setRefreshDone(false), 2000);
   }, [match.matchId, games, set]);
+
+  /** 캡슐을 누른 새로고침 — 도는 동안 스피너(네이티브 `_refreshing`), 끝나면 '반영 완료' 2초. */
+  const tapRefresh = useCallback(async () => {
+    if (refreshing) return;
+    setRefreshDone(false);
+    setRefreshing(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refresh, refreshing]);
 
   // 네이티브 `AppRefreshIndicator` — 당겨서 새로고침(하단 '새로고침' 캡슐과 같은 `refresh`).
   const tCommon = useTranslations('common');
@@ -318,10 +333,11 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
         </div>
       </Sheet>
 
-      <button type="button" className="md-refresh" onClick={() => void refresh()}>
-        <span>{refreshDone ? t('refreshDone') : t('refresh')}</span>
-        <img src="/icons/reload.svg" alt="" aria-hidden="true" />
-      </button>
+      <RefreshPill
+        label={refreshDone ? t('refreshDone') : t('refresh')}
+        refreshing={refreshing}
+        onTap={() => void tapRefresh()}
+      />
     </>
   );
 }

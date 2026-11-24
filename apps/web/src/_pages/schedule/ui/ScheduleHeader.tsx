@@ -1,6 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useLayoutEffect, useState } from 'react';
+
+let lastLabel: { text: string; at: number } | null = null;
 
 import { SpoilerToggle } from './SpoilerToggle';
 
@@ -20,10 +23,30 @@ export function ScheduleHeader({
   filterActive: boolean;
 }) {
   const t = useTranslations('schedule');
+  // 월 라벨도 그리드와 같이 미끄러진다(네이티브는 PageView 진행률을 구독해 같은 프레임에 그린다).
+  // 달이 바뀌면 화면이 다시 마운트되므로(`SchedulePage` 의 key) 직전 라벨은 모듈 변수로 이어받는다.
+  const [slide] = useState<{ id: number; dir: 1 | -1 } | null>(() => {
+    const from = lastLabel !== null && Date.now() - lastLabel.at < 60_000 ? lastLabel.text : null;
+    if (from === null || from === monthLabel) return null;
+    const diff = monthIdx(monthLabel) - monthIdx(from);
+    return Math.abs(diff) === 1 ? { id: 1, dir: diff > 0 ? 1 : -1 } : null;
+  });
+  useLayoutEffect(() => {
+    lastLabel = { text: monthLabel, at: Date.now() };
+    return () => {
+      if (lastLabel !== null) lastLabel.at = Date.now();
+    };
+  }, [monthLabel]);
   return (
     <header className="sc-head">
       <button type="button" className="sc-head__month" onClick={onMonthTap}>
-        {monthLabel}
+        <span
+          key={slide?.id ?? 0}
+          className={slide !== null ? 'sc-head__label sc-head__label--slide' : 'sc-head__label'}
+          style={slide !== null ? { ['--pg-from' as string]: String(slide.dir) } : undefined}
+        >
+          {monthLabel}
+        </span>
       </button>
       <SpoilerToggle />
       <button
@@ -38,4 +61,9 @@ export function ScheduleHeader({
       </button>
     </header>
   );
+}
+
+/** `YYYY.MM` → 연·월 번호. */
+function monthIdx(label: string): number {
+  return Number(label.slice(0, 4)) * 12 + Number(label.slice(5, 7));
 }
