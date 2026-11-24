@@ -6,6 +6,8 @@
     "app:local": "apps/mobile/tool/run.sh local",
     "app:prod": "apps/mobile/tool/run.sh prod",
     "build": "turbo run build",
+    "e2e:web": "pnpm tokens:build && pnpm --filter warding-web e2e:build && pnpm --filter warding-web e2e",
+    "e2e:web:record": "E2E_MODE=record pnpm --filter warding-web e2e",
     "lint:fsd": "turbo run lint:fsd",
     "test": "turbo run test",
     "tokens:build": "turbo run build sync:dart --filter=warding-design-tokens",

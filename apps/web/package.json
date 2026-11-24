@@ -8,7 +8,9 @@
     "lint:fsd": "steiger ./src",
     "start": "next start -p 3100",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "e2e:build": "NEXT_DIST_DIR=.next-e2e next build",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "next": "^15.1.0",
@@ -20,6 +22,7 @@
   },
   "devDependencies": {
     "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@playwright/test": "1.49.1",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

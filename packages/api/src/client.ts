@@ -13,8 +13,13 @@ import {
   toFailure,
 } from './failure';
 
-/** 운영 백엔드. Flutter `ApiConfig.host` 와 같은 값이다. */
-export const API_HOST = 'https://api.nar.kr';
+/**
+ * 운영 백엔드. Flutter `ApiConfig.host` 와 같은 값이다.
+ *
+ * **기본값이 운영이라 환경변수를 빼먹어도 안전하다**(앱의 `--dart-define` 규칙과 같다).
+ * `WARDING_API_HOST` 는 e2e 가 목 API 서버(`apps/web/e2e/mock-api`)를 가리킬 때만 쓴다.
+ */
+export const API_HOST = process.env.WARDING_API_HOST ?? 'https://api.nar.kr';
 export const API_BASE_URL = `${API_HOST}/api`;
 
 /**
