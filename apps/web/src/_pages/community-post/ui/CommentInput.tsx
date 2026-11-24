@@ -22,6 +22,16 @@ import { commentAction, updateCommentAction } from '../api/actions';
  * **답글 대상이 있으면 입력창 위에 띄운다.** Dart 와 같은 이유다 — 안 그러면
  * 답글 버튼을 눌렀는지 아닌지가 화면에 남지 않는다.
  */
+/**
+ * 포커스를 얻으면 키보드가 올라온 뒤(320ms) 맨 아래로 부드럽게 붙인다(250ms) — Dart
+ * `_scrollToBottomAfterKeyboard`. 키보드가 올라오며 본문 영역이 줄어든 뒤의 기준으로 가야 중간에 멈추지 않는다.
+ */
+function scrollToBottomAfterKeyboard(): void {
+  window.setTimeout(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+  }, 320);
+}
+
 export function CommentInput({
   postId,
   replyTo = null,
@@ -135,6 +145,7 @@ export function CommentInput({
           // 웹뷰에서 자동 대문자·교정은 한국어 입력을 망친다.
           autoCapitalize="off"
           autoCorrect="off"
+          onFocus={scrollToBottomAfterKeyboard}
         />
         <button
           type="button"

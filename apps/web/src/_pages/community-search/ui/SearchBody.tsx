@@ -197,7 +197,7 @@ function MoreSentinel({ pending, onLoadMore }: { pending: boolean; onLoadMore: (
         if (entries.some((e) => e.isIntersecting)) latest.current();
       },
       // 남은 스크롤 200px 에서 미리 당긴다(Dart 와 같은 임계).
-      { rootMargin: '200px' },
+      { rootMargin: '300px' },
     );
     observer.observe(node);
     return () => observer.disconnect();
