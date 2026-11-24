@@ -42,6 +42,9 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
   const [loading, setLoading] = useState(false);
   const [refreshDone, setRefreshDone] = useState(false);
   const seq = useRef(0);
+  const refreshSeq = useRef(0);
+  const pollSeq = useRef(0);
+  const polling = useRef(false);
   const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const game = games.find((g) => g.gameOrder === set);
@@ -119,7 +122,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
       if (g === undefined || g.status === 'SCHEDULED' || cache[next] !== undefined) return;
       const mine = ++seq.current;
       setLoading(true);
-      const d = await loadSetAction(g.gameId);
+      const d = await loadSetAction(g.gameId, g.status === 'ENDED');
       if (mine !== seq.current) return;
       setCache((c) => ({ ...c, [next]: d }));
       setLoading(false);
@@ -128,12 +131,16 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
   );
 
   const refresh = useCallback(async () => {
+    const mine = ++refreshSeq.current;
+    pollSeq.current += 1; // 이미 나간 폴링 응답이 새로고침 결과를 덮지 않게 한다
     const r = await refreshMatchAction(match.matchId);
+    if (mine !== refreshSeq.current) return;
     if (r.match) setMatch(r.match);
     if (r.games) setGames(r.games);
     const g = (r.games ?? games).find((x) => x.gameOrder === set);
     if (g && g.status !== 'SCHEDULED') {
-      const d = await loadSetAction(g.gameId);
+      const d = await loadSetAction(g.gameId, g.status === 'ENDED');
+      if (mine !== refreshSeq.current) return;
       setCache((c) => ({ ...c, [set]: d }));
     }
     // 네이티브 새로고침 캡슐처럼 2초간 완료 문구를 보여 준다.
@@ -147,17 +154,26 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
     if (!live || game === undefined) return;
     const gameId = game.gameId;
     const timer = setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || polling.current) return; // 앞 요청이 안 끝났으면 건너뛴다
       const target = set;
+      const mine = ++pollSeq.current;
+      polling.current = true;
       void pollSetAction(gameId).then((d) => {
+        polling.current = false;
+        if (mine !== pollSeq.current) return;
         if (d.pick === null && d.events === null) return;
         setCache((c) => ({
           ...c,
           [target]: { ...(c[target] ?? EMPTY), pick: d.pick ?? c[target]?.pick ?? null, events: d.events ?? c[target]?.events ?? null },
         }));
+      }).catch(() => {
+        polling.current = false;
       });
     }, POLL_MS);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      polling.current = false;
+    };
   }, [live, game, set]);
 
   const setText = {
@@ -191,7 +207,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
     ) : i === 1 ? (
       <EventsPanel data={data.events} locked={locked} loading={loading} status={game?.status} onReload={() => void refresh()} version={initial.ddragonVersion} />
     ) : (
-      <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} locked={locked} loading={loading} set={set} blueName={side.blue.teamName} redName={side.red.teamName} />
+      <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} locked={locked || (game !== undefined && game.status !== 'ENDED')} loading={loading} set={set} blueName={side.blue.teamName} redName={side.red.teamName} />
     );
 
   return (

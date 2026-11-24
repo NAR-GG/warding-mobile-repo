@@ -27,18 +27,19 @@ const validId = (s: unknown): s is string => typeof s === 'string' && /^[0-9]+$/
 const NO_STORE = { cache: 'no-store' as const };
 
 /** 한 세트의 세 응답. 실패한 것은 null — 화면은 그 탭만 오류를 보인다(Dart 도 탭별로 잡는다). */
-export async function loadSetAction(gameId: string): Promise<SetData> {
+export async function loadSetAction(gameId: string, ended: boolean): Promise<SetData> {
   if (!validId(gameId)) return { pick: null, events: null, ratings: null };
   const token = await readAuthToken();
   const [pick, events, ratings] = await Promise.all([
     fetchChampionPick(gameId, NO_STORE),
     fetchLiveEvents(gameId, NO_STORE),
-    fetchGameRatings(gameId, token === null ? NO_STORE : { token, ...NO_STORE }),
+    // 평점은 끝난 세트만 받는다(네이티브 `ensureRatingsLoaded` 가 ENDED 만 허용한다).
+    ended ? fetchGameRatings(gameId, token === null ? NO_STORE : { token, ...NO_STORE }) : null,
   ]);
   return {
     pick: pick.ok ? pick.value : null,
     events: events.ok ? events.value : null,
-    ratings: ratings.ok ? ratings.value : null,
+    ratings: ratings !== null && ratings.ok ? ratings.value : null,
   };
 }
 

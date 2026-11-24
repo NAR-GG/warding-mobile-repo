@@ -71,7 +71,10 @@ export async function MatchDetailPage({ matchId, searchParams }: { matchId: stri
       ? await Promise.all([
           fetchChampionPick(game.gameId, noStore),
           fetchLiveEvents(game.gameId, noStore),
-          fetchGameRatings(game.gameId, token === null ? noStore : { token, ...noStore }),
+          // 평점은 끝난 세트만(네이티브 `ensureRatingsLoaded` 가 ENDED 만 허용).
+          game.status === 'ENDED'
+            ? fetchGameRatings(game.gameId, token === null ? noStore : { token, ...noStore })
+            : null,
         ])
       : [null, null, null];
 
