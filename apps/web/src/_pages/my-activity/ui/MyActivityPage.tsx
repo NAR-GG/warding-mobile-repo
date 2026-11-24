@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { fetchMyComments, fetchMyPosts, fetchScraps } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { PullToRefresh } from '@/shared/ui';
 
 import { isMyActivityTab, type MyActivityTab } from '../model/tabs';
 import { LoadMoreActivity } from './LoadMoreActivity';
@@ -75,6 +76,7 @@ export async function MyActivityPage({
 
   return (
     <main>
+      <PullToRefresh />
       <MyActivityHeader />
 
       {items.length === 0 ? (

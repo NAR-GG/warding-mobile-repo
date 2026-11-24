@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CommonButton } from 'warding-ui';
 
 import { withdraw } from '@/shared/bridge';
+import { useSnackBar } from '@/shared/ui';
 
 /**
  * 와딩 회원 탈퇴하기 — **누르는 즉시 탈퇴된다**(Dart 와 같다. 안내를 이미
@@ -14,27 +15,23 @@ import { withdraw } from '@/shared/bridge';
 export function WithdrawButton() {
   const t = useTranslations('withdraw');
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // 네이티브는 실패를 `SnackBar(l.withdrawFailed)` 로 알린다.
+  const { snack, show } = useSnackBar();
 
   async function onClick() {
     if (pending) return;
     setPending(true);
-    setFailed(false);
     try {
       await withdraw();
     } catch {
-      setFailed(true);
+      show(t('failed'));
       setPending(false);
     }
   }
 
   return (
     <div className="withdraw-submit">
-      {failed ? (
-        <p className="account-error" role="alert">
-          {t('failed')}
-        </p>
-      ) : null}
+      {snack}
       <CommonButton variant="light" disabled={pending} onClick={onClick}>
         {t('submit')}
       </CommonButton>

@@ -4353,25 +4353,60 @@ span.pe-team__logo {
   background: var(--color-nar-dark500);
 }
 
-/* 바닥 시트 — 선수 구독·경기 알림 공용. */
+/* 바닥 시트 — 선수 구독·경기 알림 공용. Dart `AppBottomSheet`(`app_bottom_sheet.dart`)와 맞춘다 —
+   위쪽 모서리 38, 배경 narBgSecondary, 그림자 `0 4 20 narBottomSheetShadow`. */
 .pl-sheet {
   box-sizing: border-box;
   /* `<dialog>` 기본 가운데 배치를 바닥 붙임으로 바꾼다. */
   inset: auto 0 0 0;
   width: 100%;
   max-width: none;
-  max-height: 90vh;
+  /* `isScrollControlled: true` — 시트는 화면 높이까지 커질 수 있다. */
+  max-height: 100dvh;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: calc(20 * var(--scale)) calc(20 * var(--scale)) 0 0;
-  background: var(--color-nar-dark600);
+  border-radius: calc(38 * var(--scale)) calc(38 * var(--scale)) 0 0;
+  background: var(--color-nar-bg-secondary);
+  box-shadow: 0 calc(4 * var(--scale)) calc(20 * var(--scale)) var(--color-nar-bottom-sheet-shadow);
   color: var(--color-nar-text);
-}
-
-.pl-sheet {
   /* `pointer-events` 는 상속된다 — 카드 행처럼 `none` 인 조상 안에서 열려도 시트는 터치를 받아야 한다. */
   pointer-events: auto;
+  overscroll-behavior: contain;
+}
+
+/* 네이티브 모달 바텀시트(Material 3): 올라올 때 250ms, 내려갈 때 200ms, 배경도 같이 번진다. */
+.pl-sheet[open] {
+  animation: pl-sheet-in 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pl-sheet[open]::backdrop {
+  animation: pl-sheet-fade-in 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pl-sheet--closing {
+  animation: pl-sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+.pl-sheet--closing::backdrop {
+  animation: pl-sheet-fade-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+@keyframes pl-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes pl-sheet-out {
+  from { transform: translateY(var(--pl-sheet-drag, 0)); }
+  to { transform: translateY(100%); }
+}
+@keyframes pl-sheet-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pl-sheet-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-sheet[open],
+  .pl-sheet[open]::backdrop { animation: none; }
 }
 
 /* 탭 화면: 네이티브 하단 네비(bottom 26 + 높이 72*scale)가 웹뷰 위에 떠 있다. 버튼이 가려지지 않게 그만큼 띄운다. */
@@ -4379,8 +4414,9 @@ span.pe-team__logo {
   padding-bottom: calc(28 * var(--scale) + 26px + 72 * var(--scale));
 }
 
+/* 스크림은 Flutter 기본(`Colors.black54`). */
 .pl-sheet::backdrop {
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.54);
 }
 
 .pl-sheet__body {
@@ -5509,15 +5545,34 @@ span.ss-logo {
 }
 
 .ss-sort {
+  /* 네이티브 `NarDropdown(rect)` — 폭 110, 높이 38, 가로 14·세로 8, 배경 narBgSecondary, 모서리 10 */
+  display: flex;
+  align-items: center;
   flex: none;
   width: calc(110 * var(--scale));
   height: calc(38 * var(--scale));
-  padding: 0 calc(8 * var(--scale));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: calc(8 * var(--scale));
-  background: transparent;
+  padding: calc(8 * var(--scale)) calc(14 * var(--scale));
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-nar-bg-secondary);
   color: var(--color-nar-text);
-  font-size: calc(13 * var(--scale));
+  text-align: left;
+}
+.ss-sort__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(14 * var(--scale));
+  font-weight: 400;
+  line-height: calc(22 / 14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-sort__chev {
+  flex: none;
+  width: calc(18 * var(--scale));
+  height: calc(18 * var(--scale));
+  margin-left: calc(8 * var(--scale));
 }
 
 .ss-more {
@@ -6783,3 +6838,62 @@ span.ss-logo {
 .md-top { position: fixed; right: calc(23 * var(--scale)); bottom: calc(23 * var(--scale)); z-index: 5; display: block; width: calc(34 * var(--scale)); height: calc(34 * var(--scale)); padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; transition: opacity 150ms linear; -webkit-tap-highlight-color: transparent; }
 .md-top.is-on { opacity: 1; pointer-events: auto; }
 .md-top img { display: block; width: 100%; height: 100%; }
+
+/* 네이티브 `SnackBar` 기본 모양(Material 3, fixed) — `shared/ui/SnackBar.tsx`. */
+.snackbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  box-sizing: border-box;
+  min-height: calc(48 * var(--scale));
+  display: flex;
+  align-items: center;
+  padding: calc(14 * var(--scale)) calc(16 * var(--scale)) calc(14 * var(--scale) + var(--safe-bottom));
+  background: #322f35;
+  color: #f5eff7;
+  font-size: calc(14 * var(--scale));
+  line-height: calc(20 / 14);
+  animation: snackbar-in 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes snackbar-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* 선수 평점 — 헤더 세트 드롭다운(`NarDropdown.round`)과 세트 선택 시트(`_showSetSheet`). */
+.pr-set { display: inline-flex; align-items: center; justify-content: center; gap: calc(4 * var(--scale)); height: calc(34 * var(--scale)); padding: 0 calc(8 * var(--scale)) 0 calc(16 * var(--scale)); border: 0; border-radius: 999px; background: var(--color-nar-bg-tertiary); }
+.pr-set__label { color: var(--color-nar-text-tertiary); font-size: calc(14 * var(--scale)); font-weight: 400; line-height: 1; white-space: nowrap; }
+.pr-set__chev { width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
+.pr-setlist { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.pr-setlist__item { display: block; width: 100%; padding: calc(14 * var(--scale)) calc(8 * var(--scale)); border: 0; background: none; color: var(--color-nar-text2); font-size: calc(16 * var(--scale)); font-weight: 400; text-align: left; }
+.pr-setlist__item.is-on { color: var(--color-nar-text); font-weight: 600; }
+.comment-sentinel { height: 1px; list-style: none; }
+
+/* 당겨서 새로고침 인디케이터 — Material `RefreshIndicator` 모양(원형 40, narDark600, 스피너 narText). */
+.ptr {
+  position: fixed;
+  top: calc(-48 * var(--scale));
+  left: 50%;
+  z-index: 55;
+  width: calc(40 * var(--scale));
+  height: calc(40 * var(--scale));
+  border-radius: 50%;
+  background: var(--color-nar-dark600);
+  box-shadow: 0 calc(2 * var(--scale)) calc(6 * var(--scale)) rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.ptr__spinner {
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+  border: calc(2.5 * var(--scale)) solid var(--color-nar-text);
+  border-right-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.ptr__spinner.is-busy { animation: ptr-spin 0.9s linear infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }

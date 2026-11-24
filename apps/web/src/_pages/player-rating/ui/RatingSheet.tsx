@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { Button, CommonButton, ConfirmDialog } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
+import { useSnackBar } from '@/shared/ui';
 
 import { deleteRating, saveRating } from '../api/saveRating';
 import { StarInput } from './StarInput';
@@ -44,8 +45,9 @@ export function RatingSheet({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [rating, setRating] = useState(myRating?.rating ?? 0);
   const [comment, setComment] = useState(myRating?.comment ?? '');
-  const [failed, setFailed] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // 네이티브는 저장·삭제 실패를 `SnackBar` 로 알린다(시트는 이미 닫힌 뒤).
+  const { snack, show } = useSnackBar();
 
   // 세트가 끝나기 전에는 작성할 수 없다. 버튼을 숨기지 않고 비활성으로
   // 두는 것은 Dart 와 같다 — 자리가 사라지면 레이아웃이 흔들린다.
@@ -62,21 +64,18 @@ export function RatingSheet({
       requestNavigate('login');
       return;
     }
-    setFailed(null);
     setRating(myRating?.rating ?? 0);
     setComment(myRating?.comment ?? '');
     setOpen(true);
   }
 
+  // 네이티브는 등록 버튼을 누르면 시트를 먼저 닫고 저장한다 — 실패는 스낵바다.
   function submit() {
-    if (rating <= 0) {
-      setFailed(t('selectStars'));
-      return;
-    }
+    if (rating <= 0) return;
+    setOpen(false);
     start(async () => {
       const ok = await saveRating(gameId, participantId, rating, comment);
-      if (ok) setOpen(false);
-      else setFailed(t('saveFailed'));
+      if (!ok) show(t('saveFailed'));
     });
   }
 
@@ -84,7 +83,7 @@ export function RatingSheet({
     start(async () => {
       const ok = await deleteRating(gameId, participantId);
       setConfirmDelete(false);
-      if (!ok) setFailed(t('deleteFailed'));
+      if (!ok) show(t('deleteFailed'));
     });
   }
 
@@ -106,12 +105,6 @@ export function RatingSheet({
           </button>
         ) : null}
       </div>
-
-      {failed !== null && !open ? (
-        <p className="rating-sheet__error" role="alert">
-          {failed}
-        </p>
-      ) : null}
 
       <dialog
         className="rating-sheet"
@@ -138,12 +131,6 @@ export function RatingSheet({
             <span>/{MAX_LENGTH}</span>
           </p>
 
-          {failed !== null ? (
-            <p className="rating-sheet__error" role="alert">
-              {failed}
-            </p>
-          ) : null}
-
           <div className="rating-sheet__buttons">
             <button
               type="button"
@@ -156,7 +143,7 @@ export function RatingSheet({
             <CommonButton
               variant="primary"
               onClick={submit}
-              disabled={pending}
+              disabled={pending || rating <= 0}
             >
               {t('submit')}
             </CommonButton>
@@ -173,6 +160,7 @@ export function RatingSheet({
         onCancel={() => setConfirmDelete(false)}
         onConfirm={remove}
       />
+      {snack}
     </>
   );
 }

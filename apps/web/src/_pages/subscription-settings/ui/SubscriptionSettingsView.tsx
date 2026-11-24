@@ -11,6 +11,7 @@ import {
 } from 'warding-api';
 
 import { requestNavigate } from '@/shared/bridge';
+import { Sheet } from '@/shared/ui';
 
 import {
   fetchPlayersPageAction,
@@ -32,6 +33,7 @@ export function SubscriptionSettingsView({
 }) {
   const t = useTranslations('subscriptionSettings');
   const [sort, setSort] = useState<SortMode>('position');
+  const [sortOpen, setSortOpen] = useState(false);
   const [subPlayers, setSubPlayers] = useState(() =>
     sortPlayers(initialSubscribedPlayers, 'position'),
   );
@@ -225,15 +227,11 @@ export function SubscriptionSettingsView({
           ))}
         </div>
         {tab === 'player' ? (
-          <select
-            className="ss-sort"
-            aria-label={t('sortAria')}
-            value={sort}
-            onChange={(e) => changeSort(e.target.value === 'name' ? 'name' : 'position')}
-          >
-            <option value="position">{t('sortPosition')}</option>
-            <option value="name">{t('sortName')}</option>
-          </select>
+          // 네이티브는 `NarDropdown(rect)` + 바텀시트다(`_showPlayerSortSheet`) — `<select>` 가 아니다.
+          <button type="button" className="ss-sort" aria-label={t('sortAria')} aria-haspopup="dialog" onClick={() => setSortOpen(true)}>
+            <span className="ss-sort__label">{sort === 'position' ? t('sortPosition') : t('sortName')}</span>
+            <img className="ss-sort__chev" src="/icons/chevron-down.svg" alt="" aria-hidden="true" />
+          </button>
         ) : null}
       </div>
       {tab === 'team'
@@ -286,6 +284,26 @@ export function SubscriptionSettingsView({
           ↑
         </button>
       ) : null}
+
+      {/* 정렬 선택 시트 — 네이티브 `_showPlayerSortSheet`(항목 패딩 8/14, 16px, 선택 w600) */}
+      <Sheet open={sortOpen} onClose={() => setSortOpen(false)} label={t('sortAria')}>
+        <ul className="pr-setlist">
+          {(['position', 'name'] as const).map((m) => (
+            <li key={m}>
+              <button
+                type="button"
+                className={`pr-setlist__item${sort === m ? ' is-on' : ''}`}
+                onClick={() => {
+                  setSortOpen(false);
+                  changeSort(m);
+                }}
+              >
+                {m === 'position' ? t('sortPosition') : t('sortName')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
     </>
   );
 }
