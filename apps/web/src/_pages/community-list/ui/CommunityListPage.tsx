@@ -2,13 +2,13 @@ import { getTranslations } from 'next-intl/server';
 import { fetchCommunityUnreadCount, fetchPosts } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
-import { PullToRefresh, WebLink } from '@/shared/ui';
+import { RetryButton, RouterPullRefresh, WebLink } from '@/shared/ui';
 import { PostCard } from '@/widgets/post-card';
 
 import { LoadMore } from './LoadMore';
 import { NotificationBell } from './NotificationBell';
-import { RetryButton } from './RetryButton';
 import { WriteFab } from './WriteFab';
+import { WriteLockBar } from './WriteLockBar';
 
 /**
  * 커뮤니티 글 목록.
@@ -81,21 +81,29 @@ export async function CommunityListPage() {
 
   const { posts, nextCursor, boardViewer } = result.value;
 
+  // 글쓰기 — 네이티브 FAB(`_WriteFab`)과 같은 자리다. 비로그인이면 같은 자리에 로그인 안내 바를
+  // 둔다(Dart `WriteLockBar`). 작성 간격이 남았으면 남은 초를 띄우고 잠근다.
+  const write =
+    token === null ? <WriteLockBar /> : <WriteFab nextWritableAt={boardViewer?.nextWritableAt ?? null} />;
+
   if (posts.length === 0) {
     return (
+      <RouterPullRefresh>
       <main>
         {header}
-        <div className="post-error">
+        {/* 빈 목록은 문구만 둔다 — 새로고침은 당겨서 한다(Dart `_Empty` + `AppRefreshIndicator`). */}
+        <div className="post-error post-error--empty">
           <p>{t('list.empty')}</p>
-          <RetryButton label={t('list.retry')} />
         </div>
+        {write}
       </main>
+      </RouterPullRefresh>
     );
   }
 
   return (
+    <RouterPullRefresh>
     <main>
-      <PullToRefresh />
       {header}
 
       <ul className="post-list">
@@ -106,10 +114,9 @@ export async function CommunityListPage() {
         {nextCursor === null ? null : <LoadMore cursor={nextCursor} />}
       </ul>
 
-      {/* 글쓰기 — 네이티브 FAB(`_WriteFab`)과 같은 자리다. 비로그인은 글쓰기 화면이 로그인
-          안내를 띄운다. 작성 간격이 남았으면 남은 초를 띄우고 잠근다. */}
-      <WriteFab nextWritableAt={boardViewer?.nextWritableAt ?? null} />
+      {write}
     </main>
+    </RouterPullRefresh>
   );
 }
 

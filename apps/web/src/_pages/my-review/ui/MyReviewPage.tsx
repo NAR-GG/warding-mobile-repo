@@ -1,10 +1,12 @@
 import { getTranslations } from 'next-intl/server';
+import { hasMore } from 'warding-api';
 import { fetchMyRatings } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 import { ReviewCard } from '@/widgets/review-card';
 
-import { groupByDate } from '../lib/groupByDate';
+import { dateKey, groupByDate } from '../lib/groupByDate';
+import { LoadMoreReviews } from './LoadMoreReviews';
 import { MyReviewHeader } from './MyReviewHeader';
 
 /**
@@ -22,11 +24,9 @@ import { MyReviewHeader } from './MyReviewHeader';
  * 인자를 8개 넘겨야 했는데, 웹은 URL 두 조각(`gameId`·`participantId`)이면
  * 상세가 나머지를 스스로 받는다.
  *
- * **무한 스크롤은 아직 없다.** 첫 페이지(20건)만 그린다 — 커뮤니티 목록을
- * 옮길 때와 같은 판단이다(SSR 이득을 먼저 재고 붙인다). 네이티브는
- * `loadMore` 가 있으므로 **평가가 20건을 넘는 사용자는 뒤쪽을 못 본다** —
- * 붙일 때는 `LoadMoreActivity` 와 같은 구조를 쓰면 된다(그쪽은 커서,
- * 이쪽은 `page` 라는 것만 다르다).
+ * **무한 스크롤이 있다.** 첫 페이지(20건)는 SSR 로 그리고, 바닥 근처에 닿으면 다음 쪽을
+ * 서버 액션으로 이어 받는다(`LoadMoreReviews` — `LoadMoreActivity` 와 같은 구조이되 커서가
+ * 아니라 `page` 다). 이어 받은 쪽의 첫 날짜가 앞 쪽의 마지막 날짜와 같으면 헤더를 합친다.
  */
 export async function MyReviewPage() {
   const t = await getTranslations('myReview');
@@ -83,6 +83,11 @@ export async function MyReviewPage() {
           </ul>
         </section>
       ))}
+
+      {/* 다음 쪽 — 바닥 근처에서 자동으로 이어 받는다(Dart `loadMore`). */}
+      {hasMore(result.value) ? (
+        <LoadMoreReviews lastDate={ratings.length === 0 ? null : dateKey(ratings[ratings.length - 1]!.createdAt)} />
+      ) : null}
     </>
   );
 }

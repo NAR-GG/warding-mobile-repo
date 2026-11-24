@@ -173,19 +173,40 @@ function SearchResults({
   return (
     <ul className="post-list">
       {state.pages}
-      {state.nextCursor === null ? null : (
-        <li className="post-more">
-          <button
-            type="button"
-            className="post-more__button"
-            onClick={onLoadMore}
-            disabled={pending}
-          >
-            {pending ? t('loading') : t('more')}
-          </button>
-        </li>
-      )}
+      {state.nextCursor === null ? null : <MoreSentinel pending={pending} onLoadMore={onLoadMore} />}
     </ul>
+  );
+}
+
+/**
+ * 바닥에 닿기 전에 다음 쪽을 당긴다 — Dart 는 스크롤 위치로 이어받고 버튼이 없다
+ * (`community_search_screen.dart` 의 `_loadMore`). 받는 중에는 문구만 보인다.
+ * 이어받기 실패는 Dart 처럼 조용히 넘기고, 이미 받은 결과는 그대로 둔다.
+ */
+function MoreSentinel({ pending, onLoadMore }: { pending: boolean; onLoadMore: () => void }) {
+  const t = useTranslations('community.search');
+  const el = useRef<HTMLLIElement>(null);
+  const latest = useRef(onLoadMore);
+  latest.current = onLoadMore;
+
+  useEffect(() => {
+    const node = el.current;
+    if (node === null) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) latest.current();
+      },
+      // 남은 스크롤 200px 에서 미리 당긴다(Dart 와 같은 임계).
+      { rootMargin: '200px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [pending]);
+
+  return (
+    <li className="post-more" ref={el}>
+      {pending ? <span className="post-more__loading">{t('loading')}</span> : null}
+    </li>
   );
 }
 

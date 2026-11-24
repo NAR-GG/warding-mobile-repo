@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { Poll } from 'warding-api';
 
+import { requestNavigate } from '@/shared/bridge';
 import type { Translate } from '@/shared/lib';
+import { useSnack } from '@/shared/ui';
 
 import { voteAction } from '../api/actions';
 
@@ -27,7 +29,7 @@ export function PollCard({ postId, poll: initial }: { postId: number; poll: Poll
   const t = useTranslations('community');
   const [poll, setPoll] = useState(initial);
   const [pending, setPending] = useState<number | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const snack = useSnack();
 
   // 하나라도 골랐으면 투표한 것이다. Dart `voted` 와 같은 파생이다.
   const voted = poll.myOptionIds.length > 0;
@@ -45,17 +47,18 @@ export function PollCard({ postId, poll: initial }: { postId: number; poll: Poll
     if (!canVote(optionId) || pending !== null) return;
 
     setPending(optionId);
-    setNotice(null);
 
     const r = await voteAction(postId, optionId);
     setPending(null);
 
     if (r.kind === 'unauthorized') {
-      setNotice(t('loginRequired'));
+      // 네이티브는 로그인 화면으로 보낸다.
+      requestNavigate('login');
       return;
     }
     if (r.kind === 'failed') {
-      setNotice(t('poll.voteFailed'));
+      // 실패는 Dart 처럼 하단 스낵바로 알린다.
+      snack.show(t('poll.voteFailed'));
       return;
     }
     // 서버가 돌려준 상태로 통째로 교체한다.
@@ -114,7 +117,7 @@ export function PollCard({ postId, poll: initial }: { postId: number; poll: Poll
       </ul>
 
       <p className="poll__footer">{footer(poll, t)}</p>
-      {notice === null ? null : <p className="poll__notice">{notice}</p>}
+      {snack.node}
     </section>
   );
 }

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { fetchMyComments, fetchMyPosts, fetchScraps } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
-import { PullToRefresh } from '@/shared/ui';
+import { RetryButton, RouterPullRefresh } from '@/shared/ui';
 
 import { isMyActivityTab, type MyActivityTab } from '../model/tabs';
 import { LoadMoreActivity } from './LoadMoreActivity';
@@ -64,10 +64,18 @@ export async function MyActivityPage({
         : kind === 'network'
           ? t('networkError')
           : t('loadFailed');
+    // 못 받았을 때는 문구 + 다시 시도(Dart `_Retry`). 만료 토큰이면 재시도가 소용없어 문구만 둔다.
     return (
       <main>
         <MyActivityHeader />
-        <p className="activity-empty">{message}</p>
+        {kind === 'unauthorized' ? (
+          <p className="activity-empty">{message}</p>
+        ) : (
+          <div className="post-error">
+            <p>{message}</p>
+            <RetryButton label={t('retry')} />
+          </div>
+        )}
       </main>
     );
   }
@@ -75,8 +83,8 @@ export async function MyActivityPage({
   const { items, nextCursor } = normalizeActivity(result.value);
 
   return (
+    <RouterPullRefresh>
     <main>
-      <PullToRefresh />
       <MyActivityHeader />
 
       {items.length === 0 ? (
@@ -90,5 +98,6 @@ export async function MyActivityPage({
         </ul>
       )}
     </main>
+    </RouterPullRefresh>
   );
 }

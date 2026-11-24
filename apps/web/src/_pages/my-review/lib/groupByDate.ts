@@ -23,7 +23,7 @@ export function groupByDate(
   return map;
 }
 
-function dateKey(createdAt: Date | null): string {
+export function dateKey(createdAt: Date | null): string {
   if (createdAt === null) return '-';
   const m = String(createdAt.getMonth() + 1).padStart(2, '0');
   const d = String(createdAt.getDate()).padStart(2, '0');

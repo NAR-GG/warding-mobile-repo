@@ -373,7 +373,9 @@
     "timeJustNow": "Just now",
     "timeMinutes": "{count}m ago",
     "timeHours": "{count}h ago",
-    "timeDays": "{count}d ago"
+    "timeDays": "{count}d ago",
+    "retry": "Retry",
+    "loading": "Loading..."
   },
   "playerRating": {
     "title": "Player Rating",
@@ -661,7 +663,9 @@
       "bell": "알림",
       "bellUnread": "알림 {count}건 안 읽음",
       "retry": "Retry",
-      "writeCooldown": "Wait {seconds}s"
+      "writeCooldown": "Wait {seconds}s",
+      "guestWrite": "Sign in and pick a team to start posting.",
+      "loginRequired": "Login required"
     },
     "post": {
       "headerTitle": "게시글",
@@ -706,7 +710,10 @@
       "like": "Like {count}",
       "deleted": "This comment was deleted.",
       "blocked": "Comment from a blocked user.",
-      "hidden": "This comment is hidden."
+      "hidden": "This comment is hidden.",
+      "editing": "Editing comment",
+      "replyCount": "{count} replies",
+      "moreComments": "Show more comments"
     },
     "search": {
       "placeholder": "Search titles and posts",
@@ -717,7 +724,29 @@
       "empty": "No results",
       "more": "더보기"
     },
-    "tryLater": "잠시 후 다시 시도해 주세요"
+    "tryLater": "잠시 후 다시 시도해 주세요",
+    "more": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "report": "Report",
+      "block": "Block this user"
+    },
+    "report": {
+      "title": "Reason",
+      "submit": "Report",
+      "etcHint": "Tell us what the problem is",
+      "abuse": "Abuse",
+      "obscene": "Sexual content",
+      "ad": "Advertising or selling",
+      "fraud": "Leaks, impersonation, scams",
+      "spam": "Spam",
+      "etc": "Other",
+      "done": "Report submitted."
+    },
+    "blockDone": "You will no longer see this user's posts.",
+    "notificationOn": "Notifications on for this post",
+    "notificationOff": "Notifications off for this post",
+    "actionFailed": "Couldn't complete the request."
   },
   "communityWrite": {
     "headerTitle": "All board",
@@ -759,7 +788,11 @@
     "pollAllowMultiple": "Allow multiple choices",
     "pollAlwaysShowResults": "Always show results",
     "pollRemoveOption": "Remove option",
-    "pollClose": "Remove poll"
+    "pollClose": "Remove poll",
+    "leaveTitle": "Save as draft?",
+    "leaveMessage": "Leaving now will discard what you're writing.",
+    "leaveDiscard": "Leave",
+    "leaveSave": "Save draft"
   },
   "myActivity": {
     "title": "My Activity",

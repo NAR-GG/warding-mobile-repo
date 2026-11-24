@@ -54,22 +54,28 @@ export type { RequestOptions } from './client';
 
 export {
   SEARCH_MIN_LENGTH,
+  blockMember,
   createComment,
   createPost,
+  deleteComment,
+  deletePost,
   fetchCommunityUnreadCount,
   fetchComments,
   fetchLinkPreview,
   fetchPostDetail,
   fetchPosts,
   fetchUploadSignature,
+  reportTarget,
   searchPosts,
   toggleCommentLike,
   togglePostLike,
   togglePostNotification,
   togglePostScrap,
+  updateComment,
+  updatePost,
   votePoll,
 } from './community/index.server';
-export type { LikeResult } from './community/index.server';
+export type { LikeResult, ReportReason, ReportTargetType } from './community/index.server';
 export {
   fetchNoticeBySlug,
   fetchNotices,
