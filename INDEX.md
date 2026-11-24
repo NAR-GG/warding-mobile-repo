@@ -26,6 +26,7 @@ status: living
 |------|------|
 | [apps/mobile/](./apps/mobile/) | Flutter 앱. **Flutter 명령은 이 폴더에서 돌립니다** |
 | [apps/web/](./apps/web/) | 웹뷰용 Next.js 앱 |
+| [apps/web/e2e/](./apps/web/e2e/README.md) | 웹앱 e2e(Playwright·목 API·가짜 브리지). `pnpm e2e:web` |
 | [packages/design-tokens/](./packages/design-tokens/) | 디자인 토큰 단일 출처 → Dart·CSS 생성 |
 | [packages/ui/](./packages/ui/) | 웹 공용 React 컴포넌트. 빌드 없이 소스를 내보냅니다 |
 | [packages/api/](./packages/api/) | 웹용 API 클라이언트(`Result<T>` 반환). 서버 전용은 `warding-api/server` 로 갈라져 있습니다 |
