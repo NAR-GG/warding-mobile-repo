@@ -82,40 +82,42 @@ class BridgeHandler {
   /// 핸들러와 화면 핸들러가 겹쳐 부르면 뗌이 끝나기 전에 다시 붙여 `already exists` 로 던진다.
   static final Expando<Future<void>> _attachChain = Expando<Future<void>>();
 
-  /// 웹뷰에 채널을 등록한다.
+  /// 컨트롤러별로 지금 메시지를 받을 핸들러.
+  static final Expando<BridgeHandler> _active = Expando<BridgeHandler>();
+
+  /// 채널을 이미 등록한 컨트롤러.
+  static final Expando<bool> _channelInstalled = Expando<bool>();
+
+  /// 이 핸들러를 컨트롤러의 활성 핸들러로 만든다.
   ///
-  /// 같은 이름의 채널이 남아 있으면(화면이 겹쳐 살아 있던 전환) 먼저 뗀다. 등록은 비동기로
-  /// 끝나지만 호출 순서는 지킨다.
+  /// **채널은 컨트롤러당 한 번만 등록하고 떼지 않는다.** 이미 로드된 페이지는 로드 때의
+  /// 채널 객체를 쥐고 있어서, 채널을 떼고 다시 붙이면(예전 방식) 미리 데워 둔 탭의 웹이
+  /// 이후 보내는 메시지가 전부 사라졌다(실기기 e2e 로 확인 — 탭 전환 뒤 `navigate`·
+  /// `signOut`·권한 조회가 응답 없음). 바뀌는 것은 메시지를 받을 핸들러뿐이다.
   void attach() {
     final c = controller;
+    _active[c] = this;
+    if (_channelInstalled[c] == true) return;
+    _channelInstalled[c] = true;
     final prev = _attachChain[c] ?? Future<void>.value();
     _attachChain[c] = prev.then((_) async {
-      try {
-        await c.removeJavaScriptChannel(kBridgeChannel);
-      } catch (_) {}
       try {
         await c.addJavaScriptChannel(
           kBridgeChannel,
-          onMessageReceived: (message) => _handle(message.message),
+          onMessageReceived: (message) => _active[c]?._handle(message.message),
         );
-      } catch (_) {}
+      } catch (_) {
+        _channelInstalled[c] = false;
+      }
     });
   }
 
-  /// 채널을 뗀다.
+  /// 이 핸들러가 활성이면 내려놓는다. 다음 화면(또는 기본 핸들러)이 `attach` 로 이어받는다.
   ///
-  /// **컨트롤러를 재사용할 때 필요하다**(→ `WebViewWarmup`). 화면이 사라져도
-  /// 컨트롤러가 살아 있으면 채널이 남고, 다음 화면이 `attach` 할 때 같은
-  /// 이름으로 두 번 등록된다. 콜백이 죽은 화면을 붙들고 있어 메시지가
-  /// 엉뚱한 곳으로 간다.
+  /// 새 화면이 먼저 `attach` 한 뒤 옛 화면이 `detach` 해도 새 핸들러를 건드리지 않는다.
   void detach() {
     final c = controller;
-    final prev = _attachChain[c] ?? Future<void>.value();
-    _attachChain[c] = prev.then((_) async {
-      try {
-        await c.removeJavaScriptChannel(kBridgeChannel);
-      } catch (_) {}
-    });
+    if (_active[c] == this) _active[c] = null;
   }
 
   /// 테스트에서 채널을 거치지 않고 직접 넣는 통로.
