@@ -95,9 +95,13 @@ jobs:
       # 더 돈다. 위에서 이미 했으므로 순수 낭비다(실측 3분 58초짜리 작업이 두 번
       # 돌았다). 위 pub get 을 지우지 않고 이쪽을 끄는 건, 그 시간 동안 시뮬레이터가
       # 백그라운드로 부팅되도록 겹쳐 뒀기 때문이다.
+      # 탭 화면이 웹뷰라 e2e 가 실제 웹 서버(nar.kr)를 보면 배포 상태에 흔들린다.
+      # `app_logged_in_test.dart` 가 프로세스 안에서 가짜 웹 서버(localhost:3199)를
+      # 띄우므로 WEBVIEW_HOST 를 거기로 돌린다. 비로그인 스모크는 웹을 안 쓰므로 영향 없다.
+      # 웹 화면 자체의 검증은 Playwright e2e 몫이다.
       - name: e2e 실행
         working-directory: apps/mobile
-        run: flutter test integration_test/ --no-pub -d "$DEVICE_ID" 2>&1 | tee /tmp/e2e.log
+        run: flutter test integration_test/ --no-pub -d "$DEVICE_ID" --dart-define=WEBVIEW_HOST=http://localhost:3199 2>&1 | tee /tmp/e2e.log
 
       # 캐시 저장은 main 에서 도는 수동 실행일 때만 한다. 위 "캐시" 주석 참고.
       - name: pub 캐시 저장

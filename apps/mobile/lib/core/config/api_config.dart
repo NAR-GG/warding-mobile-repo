@@ -3,7 +3,13 @@ import 'package:flutter/foundation.dart';
 class ApiConfig {
   ApiConfig._();
 
-  static const String host = 'https://api.nar.kr';
+  /// e2e 만 `--dart-define=API_HOST=http://localhost:3199` 로 돌린다 — 가짜 토큰으로
+  /// 운영 API 를 부르면 401 → 자동 로그아웃으로 흐름이 끊긴다. 미지정이면 운영이라
+  /// 플래그를 빼먹어도 안전하다(`WEBVIEW_HOST` 와 같은 방식).
+  static const String host = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: 'https://api.nar.kr',
+  );
   static const String apiBaseUrl = '$host/api';
 
   static const String kakaoNativeAppKey = '838b3def5acdd1dfbbe6b14e301ba05a';
@@ -68,7 +74,8 @@ class ApiConfig {
     List<String> leagues = const ['LCK'],
     List<int>? teamIds,
   }) {
-    final query = StringBuffer('month=$month')..write(_repeatedParam('league', leagues));
+    final query = StringBuffer('month=$month')
+      ..write(_repeatedParam('league', leagues));
     if (teamIds != null && teamIds.isNotEmpty) {
       query.write(_repeatedParam('teamId', teamIds));
     }
@@ -87,8 +94,18 @@ class ApiConfig {
   /// 맞추다 ASIAN_GAMES·DEMACIA_CUP 을 빠뜨려 "그 리그만 있는 날 경기가 통째로
   /// 사라지는" 버그가 반복됐다).
   static const List<String> fallbackLeagueCodes = [
-    'LCK', 'LPL', 'LEC', 'LCS', 'MSI', 'WORLDS',
-    'EWC', 'FIRST_STAND', 'KESPA', 'CBLOL', 'LCP', 'ASIAN_GAMES',
+    'LCK',
+    'LPL',
+    'LEC',
+    'LCS',
+    'MSI',
+    'WORLDS',
+    'EWC',
+    'FIRST_STAND',
+    'KESPA',
+    'CBLOL',
+    'LCP',
+    'ASIAN_GAMES',
     'DEMACIA_CUP',
   ];
 
@@ -127,8 +144,9 @@ class ApiConfig {
     List<String> leagues = const ['LCK'],
     List<int>? teamIds,
   }) {
-    final effectiveLeagues =
-        leagues.length == 1 && leagues.first == 'ALL' ? allRealLeagueCodes : leagues;
+    final effectiveLeagues = leagues.length == 1 && leagues.first == 'ALL'
+        ? allRealLeagueCodes
+        : leagues;
     final query = StringBuffer('date=$date')
       ..write(_repeatedParam('league', effectiveLeagues));
     if (teamIds != null && teamIds.isNotEmpty) {
@@ -444,11 +462,7 @@ class ApiConfig {
       '$apiBaseUrl/mobile/community/posts/$postId/notification';
 
   /// 댓글 목록(GET, 오래된 순). [size] 기본 50, 최대 100.
-  static String communityCommentsUrl(
-    int postId, {
-    int? cursor,
-    int size = 50,
-  }) {
+  static String communityCommentsUrl(int postId, {int? cursor, int size = 50}) {
     final query = StringBuffer('size=$size');
     if (cursor != null) query.write('&cursor=$cursor');
     return '$apiBaseUrl/mobile/community/posts/$postId/comments?$query';
@@ -471,18 +485,13 @@ class ApiConfig {
       '$apiBaseUrl/mobile/community/reports';
 
   /// 차단(POST).
-  static String get communityBlocksUrl =>
-      '$apiBaseUrl/mobile/community/blocks';
+  static String get communityBlocksUrl => '$apiBaseUrl/mobile/community/blocks';
 
   /// 차단 해제(DELETE).
   static String communityBlockUrl(int memberId) =>
       '$apiBaseUrl/mobile/community/blocks/$memberId';
 
-  static String _meCommunityUrl(
-    String path, {
-    int? cursor,
-    int size = 20,
-  }) {
+  static String _meCommunityUrl(String path, {int? cursor, int size = 20}) {
     final query = StringBuffer('size=$size');
     if (cursor != null) query.write('&cursor=$cursor');
     return '$apiBaseUrl/mobile/me/community/$path?$query';
@@ -590,7 +599,8 @@ class ApiConfig {
     int playerId, {
     required int page,
     int size = 20,
-  }) => '$apiBaseUrl/mobile/players/$playerId/worlds/reviews?page=$page&size=$size';
+  }) =>
+      '$apiBaseUrl/mobile/players/$playerId/worlds/reviews?page=$page&size=$size';
 
   /// 선수 페이지 솔랭 탭.
   static String playerSoloRankUrl(int playerId) =>
