@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { RatingPlayerDetail } from 'warding-api';
+import { FadeImg } from '@/shared/ui';
 
 import {
   championSplashUrl,
@@ -33,7 +34,7 @@ export function PlayedChampCard({ player }: { player: RatingPlayerDetail }) {
     <section className="champ-card">
       {splash !== null ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="champ-card__splash" src={splash} alt="" aria-hidden="true" />
+        <FadeImg className="champ-card__splash" src={splash} alt="" aria-hidden="true" />
       ) : null}
       <span className="champ-card__overlay" aria-hidden="true" />
 
@@ -41,7 +42,7 @@ export function PlayedChampCard({ player }: { player: RatingPlayerDetail }) {
         <div className="champ-card__left">
           {player.playerImageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <FadeImg
               className="champ-card__photo"
               src={cloudinaryScaled(player.playerImageUrl, 124)}
               alt=""

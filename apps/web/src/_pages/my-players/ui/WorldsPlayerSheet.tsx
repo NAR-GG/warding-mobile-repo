@@ -6,7 +6,7 @@ import type { WorldsTodayRecord } from 'warding-api';
 import { overseasRegion } from 'warding-api';
 
 import { championSplashUrl, resolveImageUrl } from '@/shared/lib';
-import { Sheet, Switch } from '@/shared/ui';
+import { Sheet, Switch, FadeImg } from '@/shared/ui';
 
 import type { MyPlayerEntry } from '../lib/classify';
 import { positionLabel } from '../lib/position';
@@ -93,7 +93,7 @@ export function WorldsPlayerSheet({
         <div className="mp-banner">
           {splash !== null ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="mp-banner__img" src={splash} alt="" />
+            <FadeImg className="mp-banner__img" src={splash} alt="" />
           ) : null}
           <div className="mp-banner__shade" aria-hidden="true" />
           <div className="mp-banner__body">

@@ -24,7 +24,10 @@ import {
 } from '../lib/format';
 import type { Locale } from '@/shared/i18n';
 
+import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
+
 import { ChampionIcon, Kda, TeamLogo } from './parts';
+import { FadeImg } from '@/shared/ui';
 
 /** 응원 줄이 쓰는 값과 핸들러. 상태는 `PlayerStage` 가 쥔다. */
 export type CheerBar = {
@@ -55,12 +58,17 @@ export function HeroCard({
   const teamLogo = resolveImageUrl(detail.teamImageUrl, host);
   const live = detail.live;
   const last = detail.lastGame;
+  // 응원 카드의 움직임(글로우·튕김·세어 올리기·+1·불꽃) — Dart `SoloCheerCard`.
+  const motion = useCheerMotion({ total: cheer?.total ?? 0, onTap: cheer?.onTap ?? (() => undefined), disabled: !cheer });
 
   return (
-    <section className={`pl-card pl-hero${live ? ' pl-hero--live' : ''}`}>
+    <section
+      className={`pl-card pl-hero${live ? ' pl-hero--live' : ''}`}
+      style={live && cheer ? motion.glowStyle : undefined}
+    >
       {photo !== null && photo !== '' ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="pl-hero__photo" src={photo} alt="" />
+        <FadeImg className="pl-hero__photo" src={photo} alt="" />
       ) : null}
       <div className="pl-hero__body">
         <div className="pl-hero__team">
@@ -101,20 +109,31 @@ export function HeroCard({
       {live && cheer ? (
         <div className="pl-cheer">
           <div className="pl-cheer__nums">
-            <span className="pl-cheer__label">{t('cheerLabel')}</span>
-            <strong className="pl-cheer__total" data-testid="cheer-total">
-              {formatCount(cheer.total)}
+            <span className="pl-cheer__label">
+              <FlameIcon className="pl-cheer__flame" />
+              {t('cheerLabel')}
+            </span>
+            <strong
+              ref={motion.totalRef as React.RefObject<HTMLElement>}
+              className="pl-cheer__total"
+              data-testid="cheer-total"
+              style={{ transformOrigin: 'left center' }}
+            >
+              {formatCount(motion.shown)}
             </strong>
             <span className="pl-cheer__mine">+{formatCount(cheer.mine)}</span>
           </div>
-          <button
-            type="button"
-            className="pl-cheer__btn"
-            aria-label={t('cheerAria', { name: detail.playerName })}
-            onClick={cheer.onTap}
-          >
-            {t('cheerButton')}
-          </button>
+          <span className="cheer-btnbox">
+            <button
+              type="button"
+              aria-label={t('cheerAria', { name: detail.playerName })}
+              {...motion.buttonProps}
+            >
+              <FlameIcon className="cheer-btn__flame" />
+              {t('cheerButton')}
+            </button>
+            {motion.fx}
+          </span>
         </div>
       ) : null}
     </section>

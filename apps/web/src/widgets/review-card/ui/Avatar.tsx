@@ -1,4 +1,5 @@
 import { cloudinaryScaled } from '@/shared/lib';
+import { FadeImg } from '@/shared/ui';
 
 /**
  * 작성자 아바타 — Flutter `review_card.dart` 의 `_Avatar` 와 같은 자리.
@@ -33,7 +34,7 @@ export function Avatar({
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <FadeImg
       className={className}
       // 2배까지 선명하게 — 37px 칸에 원본을 받으면 수백 KB 다.
       src={cloudinaryScaled(url, size * 2)}
