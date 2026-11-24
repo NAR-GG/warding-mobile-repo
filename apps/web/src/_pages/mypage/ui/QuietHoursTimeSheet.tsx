@@ -1,9 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Sheet } from '@/shared/ui';
+
+import { cylinderTransform } from '../lib/cylinder';
 
 /** 분 선택 간격 — Dart `kQuietHoursMinuteStep`. 서버가 5의 배수만 받는다. */
 const MINUTE_STEP = 5;
@@ -88,19 +90,41 @@ export function QuietHoursTimeSheet({
 function Wheel({ index, labels, onChange }: { index: number; labels: string[]; onChange: (i: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const frame = useRef(0);
+
+  /** 칸마다 원통 변환을 건다 — Flutter `CupertinoPicker`(`RenderListWheelViewport`)와 같은 모양. */
+  const paint = () => {
+    const el = ref.current;
+    if (el === null) return;
+    const height = el.clientHeight;
+    for (const child of Array.from(el.children) as HTMLElement[]) {
+      const t = cylinderTransform(child.offsetTop - el.scrollTop, height, child.offsetHeight);
+      child.style.visibility = t === null ? 'hidden' : 'visible';
+      child.style.transform = t ?? '';
+    }
+  };
 
   // 열리거나 값이 밖에서 바뀌면 그 칸으로 맞춘다(스크롤이 만든 변경이면 이미 같은 자리다).
-  useEffect(() => {
-    const el = ref.current;
-    const item = el?.firstElementChild as HTMLElement | null;
-    if (el === null || item === null) return;
-    const top = index * item.offsetHeight;
-    if (Math.abs(el.scrollTop - top) > 1) el.scrollTop = top;
+  useLayoutEffect(() => {
+    const sync = () => {
+      const el = ref.current;
+      const item = el?.firstElementChild as HTMLElement | null;
+      if (el === null || item === null) return;
+      const top = index * item.offsetHeight;
+      if (Math.abs(el.scrollTop - top) > 1) el.scrollTop = top;
+      paint();
+    };
+    sync();
+    // 시트(`<dialog>`)는 이 효과 뒤에 열려서 처음엔 크기가 0 이다 — 열린 뒤 한 번 더 맞춘다.
+    const id = requestAnimationFrame(sync);
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      cancelAnimationFrame(frame.current);
     },
     [],
   );
@@ -113,6 +137,8 @@ function Wheel({ index, labels, onChange }: { index: number; labels: string[]; o
         const el = e.currentTarget;
         const item = el.firstElementChild as HTMLElement | null;
         if (item === null) return;
+        cancelAnimationFrame(frame.current);
+        frame.current = requestAnimationFrame(paint);
         if (timer.current) clearTimeout(timer.current);
         // 스냅이 멈춘 뒤 한 번만 올린다.
         timer.current = setTimeout(() => {
