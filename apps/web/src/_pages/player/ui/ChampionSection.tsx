@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 
 import type { ChampionSort } from '../lib/format';
 
+import { MoreChevron } from './MoreChevron';
+
 /** 처음에 보이는 행 수. CSS(`.pl-champs:not(.pl-champs--open)`)의 `nth-child(n+6)` 과 같다. */
 export const CHAMPION_PREVIEW = 5;
 
@@ -65,7 +67,7 @@ export function ChampionSection({
       {!open && total > CHAMPION_PREVIEW ? (
         <button type="button" className="pl-more pl-more--solo" onClick={() => setOpen(true)}>
           {labels.seeAll}
-          <span aria-hidden="true">⌄</span>
+          <MoreChevron />
         </button>
       ) : null}
     </>

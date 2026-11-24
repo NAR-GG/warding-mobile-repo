@@ -347,6 +347,7 @@ export function PlayerStage({
         open={subOpen}
         detail={detail}
         host={host}
+        now={now}
         onClose={() => setSubOpen(false)}
         onToggleSubscribe={onToggleSubscribe}
         onAlarms={onAlarms}

@@ -4,7 +4,10 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlayerReview } from 'warding-api';
 
+import { CircularProgress } from '@/shared/ui';
+
 import { loadReviewsAction } from '../api/actions';
+import { MoreChevron } from './MoreChevron';
 import { ReviewRow } from './ReviewRow';
 
 /** 바닥까지 이 거리 안쪽이면 다음 장을 당긴다(Dart `_loadMoreThreshold`). */
@@ -83,15 +86,18 @@ export function ReviewList({
       {failed ? (
         <button
           type="button"
-          className="pl-more"
+          className="pl-more pl-more--solo"
           onClick={() => {
             setFailed(false);
           }}
         >
           {t('retry')}
+          <MoreChevron />
         </button>
       ) : canLoad || loading ? (
-        <div ref={sentinel} className="pl-loader" role="status" aria-label={t('loading')} />
+        <div ref={sentinel} className="pl-loader">
+          <CircularProgress size={20} label={t('loading')} />
+        </div>
       ) : null}
     </>
   );
