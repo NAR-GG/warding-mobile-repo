@@ -701,7 +701,10 @@
       "like": "추천 {count}",
       "deleted": "삭제된 댓글입니다",
       "blocked": "차단한 사용자의 댓글입니다",
-      "hidden": "숨겨진 댓글입니다"
+      "hidden": "숨겨진 댓글입니다",
+      "editing": "댓글 수정 중",
+      "replyCount": "답글 {count}개",
+      "moreComments": "댓글 더 보기"
     },
     "search": {
       "placeholder": "제목·내용 검색",
@@ -712,7 +715,29 @@
       "empty": "검색 결과가 없어요",
       "more": "더보기"
     },
-    "tryLater": "잠시 후 다시 시도해 주세요"
+    "tryLater": "잠시 후 다시 시도해 주세요",
+    "more": {
+      "edit": "수정하기",
+      "delete": "삭제하기",
+      "report": "신고하기",
+      "block": "이 사용자 차단"
+    },
+    "report": {
+      "title": "신고 사유",
+      "submit": "신고하기",
+      "etcHint": "어떤 점이 문제인지 알려주세요",
+      "abuse": "욕설·비방",
+      "obscene": "음란물 유포",
+      "ad": "상업적 광고 및 판매",
+      "fraud": "유출·사칭·사기",
+      "spam": "도배",
+      "etc": "기타",
+      "done": "신고가 접수되었어요."
+    },
+    "blockDone": "이 사용자의 글이 보이지 않아요.",
+    "notificationOn": "이 글의 알림을 켰어요",
+    "notificationOff": "이 글의 알림을 껐어요",
+    "actionFailed": "요청을 처리하지 못했어요."
   },
   "communityWrite": {
     "headerTitle": "전체 게시판",

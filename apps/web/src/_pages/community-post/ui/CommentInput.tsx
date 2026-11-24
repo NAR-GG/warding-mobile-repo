@@ -2,10 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Comment } from 'warding-api';
 
-import { commentAction } from '../api/actions';
+import { requestNavigate } from '@/shared/bridge';
+
+import { commentAction, updateCommentAction } from '../api/actions';
 
 /**
  * 댓글 입력 바 — Flutter `post_detail_screen.dart` 의 `_inputBar`.
@@ -23,19 +25,32 @@ import { commentAction } from '../api/actions';
 export function CommentInput({
   postId,
   replyTo = null,
+  editing = null,
   onCancelReply,
+  onCancelEdit,
   onDone,
+  onFailed,
 }: {
   postId: number;
   replyTo?: Comment | null;
+  /** 수정 중인 내 댓글. 있으면 본문을 채우고 등록이 수정 요청이 된다. */
+  editing?: Comment | null;
   onCancelReply?: () => void;
+  onCancelEdit?: () => void;
   onDone?: () => void;
+  /** 쓰기 실패 — 하단 스낵바로 알린다(Dart `SnackBar`). */
+  onFailed?: () => void;
 }) {
   const t = useTranslations('community');
   const router = useRouter();
   const [text, setText] = useState('');
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // 수정 모드로 들어오면 기존 본문을 채운다(Dart `_startEditComment`).
+  useEffect(() => {
+    if (editing !== null) setText(editing.body ?? '');
+  }, [editing]);
 
   const ready = text.trim() !== '' && !pending;
 
@@ -45,15 +60,19 @@ export function CommentInput({
     setPending(true);
     setNotice(null);
 
-    const r = await commentAction(postId, text, replyTo?.id);
+    const r =
+      editing !== null
+        ? await updateCommentAction(postId, editing.id, text)
+        : await commentAction(postId, text, replyTo?.id);
     setPending(false);
 
     if (r.kind === 'unauthorized') {
-      setNotice(t('loginRequired'));
+      // 네이티브는 로그인 화면으로 보낸다.
+      requestNavigate('login');
       return;
     }
     if (r.kind === 'failed') {
-      setNotice(t('comment.submitFailed'));
+      onFailed?.();
       return;
     }
 
@@ -67,6 +86,24 @@ export function CommentInput({
     <div className="comment-input">
       {notice === null ? null : (
         <p className="comment-input__notice">{notice}</p>
+      )}
+
+      {/* 수정 중 표시(Dart `communityEditingComment`). */}
+      {editing === null ? null : (
+        <div className="comment-input__reply-to">
+          <span className="comment-input__reply-label">{t('comment.editing')}</span>
+          <button
+            type="button"
+            className="comment-input__reply-cancel"
+            onClick={() => {
+              setText('');
+              onCancelEdit?.();
+            }}
+            aria-label={t('comment.cancelReply')}
+          >
+            <CloseIcon />
+          </button>
+        </div>
       )}
 
       {/* 답글 대상. 없으면 최상위 댓글을 쓰는 것이다. */}

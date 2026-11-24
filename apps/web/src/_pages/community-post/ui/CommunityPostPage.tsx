@@ -74,7 +74,15 @@ export async function CommunityPostPage({
 
   return (
     <>
-      <PostHeader boardTeamId={post.boardTeamId} boardTeamCode={post.boardTeamCode} />
+      <PostHeader
+        postId={post.id}
+        boardTeamId={post.boardTeamId}
+        boardTeamCode={post.boardTeamCode}
+        mine={post.viewer.mine}
+        authorMemberId={post.author?.memberId ?? null}
+        notificationEnabled={post.viewer.notificationEnabled}
+        loggedIn={token !== null}
+      />
 
       <article className="post">
         {/* 작성자 → 제목 → 본문 순(네이티브 `_body`): 아바타 34 · 닉네임 13/w600 + 팀 로고 14 ·
@@ -128,7 +136,13 @@ export async function CommunityPostPage({
 
       {/* 댓글만 실패하면 글은 그대로 보여준다 — 본문을 못 읽을 이유가 없다. */}
       {commentResult.ok ? (
-        <CommentSection postId={post.id} comments={commentResult.value.comments} />
+        <CommentSection
+          postId={post.id}
+          comments={commentResult.value.comments}
+          nextCursor={commentResult.value.nextCursor}
+          commentCount={post.commentCount}
+          loggedIn={token !== null}
+        />
       ) : (
         <section className="comments-section">
           <p className="comments__empty">{t('post.commentsLoadFailed')}</p>

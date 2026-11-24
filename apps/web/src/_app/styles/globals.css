@@ -374,8 +374,7 @@ body {
  * 수치는 Flutter `comment_tile.dart` 와 맞춘다. */
 
 .comments-section {
-  padding: calc(4 * var(--scale)) calc(20 * var(--scale))
-    calc(24 * var(--scale));
+  padding: 0 0 calc(24 * var(--scale));
 }
 
 /* ── 댓글 입력 바 ─────────────────────────────────────────
@@ -544,30 +543,57 @@ body {
   text-align: center;
 }
 
+/* 댓글 한 줄 — Dart `comment_tile.dart`: 좌 20(답글 40)·우 20·상하 10, 아바타 28(답글 24)+간격 9. */
 .comment {
-  padding: calc(12 * var(--scale)) 0;
-  border-top: 1px solid var(--color-nar-line2);
+  display: flex;
+  align-items: flex-start;
+  gap: calc(9 * var(--scale));
+  padding: calc(10 * var(--scale)) calc(20 * var(--scale));
+  padding-left: calc(20 * var(--scale));
 }
 
-/* 답글은 들여쓴다. 1단까지만이라 중첩 들여쓰기는 생기지 않는다. */
 .comment--reply {
-  padding-left: calc(16 * var(--scale));
+  padding-left: calc(40 * var(--scale));
+}
+
+.comment__avatar {
+  flex: 0 0 auto;
+  width: calc(28 * var(--scale));
+  height: calc(28 * var(--scale));
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.comment--reply .comment__avatar {
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+}
+
+.comment__main {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .comment__head {
   display: flex;
   align-items: center;
-  gap: calc(6 * var(--scale));
 }
 
 .comment__author {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: calc(4 * var(--scale));
   min-width: 0;
   color: var(--color-nar-text3);
-  font-size: calc(12.5 * var(--scale));
+  font-size: calc(12 * var(--scale));
   font-weight: 600;
+  line-height: 1.45;
+}
+
+/* 내가 쓴 댓글은 닉네임을 멘션과 같은 보라색으로 둔다. */
+.comment__author--mine {
+  color: var(--color-nar-violet3);
 }
 
 /* 말줄임은 감싼 요소에 건다 — `.post-item__nickname` 과 같은 이유다. */
@@ -587,17 +613,30 @@ body {
   object-fit: cover;
 }
 
-.comment__time {
+.comment__more {
+  display: flex;
   flex: 0 0 auto;
-  color: var(--color-nar-text2);
-  font-size: calc(12 * var(--scale));
+  align-items: center;
+  padding: 0 calc(4 * var(--scale));
+  border: 0;
+  background: none;
+}
+
+.comment__dots {
+  display: block;
+  width: calc(15 * var(--scale));
+  height: calc(15 * var(--scale));
+  background: var(--color-nar-text2);
+  -webkit-mask: url('/icons/dots.svg') center / contain no-repeat;
+  mask: url('/icons/dots.svg') center / contain no-repeat;
 }
 
 .comment__body {
-  margin-top: calc(5 * var(--scale));
-  color: var(--color-nar-text);
-  font-size: calc(13.5 * var(--scale));
-  line-height: 1.55;
+  margin: calc(3 * var(--scale)) 0 0;
+  color: var(--color-nar-text3);
+  font-size: calc(13 * var(--scale));
+  font-weight: 400;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   /* 줄바꿈을 보존한다 — 댓글은 사용자가 친 그대로 보여야 한다. */
   white-space: pre-wrap;
@@ -611,14 +650,35 @@ body {
 .comment__foot {
   display: flex;
   align-items: center;
-  gap: calc(10 * var(--scale));
+  gap: calc(12 * var(--scale));
   margin-top: calc(6 * var(--scale));
+  color: var(--color-nar-text2);
+  font-size: calc(11 * var(--scale));
+  line-height: 1.45;
+}
+
+.comment__time {
+  color: var(--color-nar-text2);
 }
 
 .comment__like {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--scale));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text2);
+  font: inherit;
+}
+
+.comment__like svg {
+  width: calc(12 * var(--scale));
+  height: calc(12 * var(--scale));
+}
+
+.comment__like.is-active {
   color: var(--color-nar-text-red);
-  font-size: calc(12 * var(--scale));
-  font-weight: 600;
 }
 
 .comment__reply {
@@ -626,16 +686,58 @@ body {
   border: 0;
   background: none;
   color: var(--color-nar-text2);
-  font-family: inherit;
-  font-size: calc(12 * var(--scale));
-  font-weight: 600;
+  font: inherit;
 }
 
-/* 지워진 댓글. 행은 남기되 본문 자리만 비운다. */
+/* 지워진 댓글. 일반 행과 같은 골격에 색만 죽인다. */
 .comment__hidden {
+  align-self: center;
+  margin: 0;
   color: var(--color-nar-text2);
   font-size: calc(13 * var(--scale));
-  font-style: italic;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* "답글 N개" 접기·펼치기 줄(Dart `ReplyToggle`). */
+.comment__toggle {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--scale));
+  padding: calc(2 * var(--scale)) calc(20 * var(--scale)) calc(8 * var(--scale)) calc(49 * var(--scale));
+  border: 0;
+  background: none;
+  color: var(--color-nar-violet3);
+  font-size: calc(12 * var(--scale));
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.comment__toggle svg {
+  width: calc(15 * var(--scale));
+  height: calc(15 * var(--scale));
+}
+
+.comments-more {
+  display: block;
+  width: 100%;
+  padding: calc(12 * var(--scale)) 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-violet3);
+  font-size: calc(12 * var(--scale));
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.comments-head {
+  margin: 0;
+  padding: calc(14 * var(--scale)) calc(20 * var(--scale)) calc(2 * var(--scale));
+  color: var(--color-nar-text);
+  font-size: calc(13 * var(--scale));
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 /* ── 목록 헤더 ────────────────────────────────────────────
@@ -6772,3 +6874,176 @@ span.ss-logo {
 .md-top { position: fixed; right: calc(23 * var(--scale)); bottom: calc(23 * var(--scale)); z-index: 5; display: block; width: calc(34 * var(--scale)); height: calc(34 * var(--scale)); padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; transition: opacity 150ms linear; -webkit-tap-highlight-color: transparent; }
 .md-top.is-on { opacity: 1; pointer-events: auto; }
 .md-top img { display: block; width: 100%; height: 100%; }
+
+/* 하단 스낵바 — Flutter 기본 `SnackBar`(고정, 전체 폭, 4초). `shared/ui/Toast.tsx` */
+.wd-snack {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  box-sizing: border-box;
+  padding: 14px 24px calc(14px + var(--safe-bottom));
+  background: #323232;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.43;
+  animation: wd-snack-in 250ms ease-out;
+}
+@keyframes wd-snack-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 더보기 메뉴·신고 시트 — Dart `report_sheet.dart`(`_MenuRow`·`_ReasonPicker`). */
+.cm-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.cm-menu__row {
+  padding: calc(14 * var(--scale)) 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text);
+  font-size: calc(15 * var(--scale));
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.cm-menu__row--danger {
+  color: var(--color-nar-text-red);
+}
+
+.cm-report {
+  display: flex;
+  flex-direction: column;
+}
+
+.cm-report__title {
+  margin: 0 0 calc(6 * var(--scale));
+  color: var(--color-nar-text);
+  font-size: calc(16 * var(--scale));
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.cm-report__reason {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--scale));
+  padding: calc(10 * var(--scale)) 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text);
+  font-size: calc(14 * var(--scale));
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* Material `radio_button_unchecked/checked` 18. */
+.cm-report__radio {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: calc(18 * var(--scale));
+  height: calc(18 * var(--scale));
+  border: 2px solid var(--color-nar-line2);
+  border-radius: 50%;
+}
+
+.cm-report__radio.is-on {
+  border-color: var(--color-nar-chip-active);
+  background: radial-gradient(circle, var(--color-nar-chip-active) 0 38%, transparent 42%);
+}
+
+.cm-report__detail {
+  position: relative;
+  margin-top: calc(4 * var(--scale));
+}
+
+.cm-report__field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: calc(62 * var(--scale));
+  padding: calc(11 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: calc(8 * var(--scale));
+  background: var(--color-nar-dark600);
+  color: var(--color-nar-text);
+  caret-color: var(--color-nar-violet3);
+  font: 400 calc(13 * var(--scale)) / 1.5 inherit;
+  outline: none;
+  resize: none;
+}
+
+.cm-report__field:focus {
+  border-color: var(--color-nar-chip-active);
+}
+
+.cm-report__field::placeholder {
+  color: var(--color-nar-dark300);
+}
+
+.cm-report__count {
+  display: block;
+  padding: calc(4 * var(--scale)) calc(12 * var(--scale)) 0;
+  color: var(--color-nar-dark300);
+  font-size: calc(10 * var(--scale));
+  text-align: right;
+}
+
+.cm-report__submit {
+  height: calc(48 * var(--scale));
+  margin-top: calc(8 * var(--scale));
+  border: 0;
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-dark500);
+  color: var(--color-nar-button-disabled-text);
+  font-size: calc(15 * var(--scale));
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.cm-report__submit.is-on {
+  background: var(--color-nar-button1-bg);
+  color: var(--color-nar-button1-text);
+}
+
+/* 글 상세 헤더 우측 — 알림 벨 20(좌우 6)·더보기 18(좌우 8), Dart `post_detail_screen.dart`. */
+.post-head__icon {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(6 * var(--scale));
+  border: 0;
+  background: none;
+  color: var(--color-nar-text3);
+}
+
+.post-head__icon[aria-pressed='false'] {
+  color: var(--color-nar-dark300);
+}
+
+.post-head__icon svg {
+  width: calc(20 * var(--scale));
+  height: calc(20 * var(--scale));
+}
+
+.post-head__icon--more {
+  padding: 0 calc(8 * var(--scale));
+}
+
+.post-head__dots {
+  display: block;
+  width: calc(18 * var(--scale));
+  height: calc(18 * var(--scale));
+  background: var(--color-nar-text3);
+  -webkit-mask: url('/icons/dots.svg') center / contain no-repeat;
+  mask: url('/icons/dots.svg') center / contain no-repeat;
+}
