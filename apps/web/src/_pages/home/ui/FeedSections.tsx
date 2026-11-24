@@ -68,8 +68,8 @@ export async function CommunitySection({ posts, now }: { posts: PostSummary[]; n
  * 평점 한줄평 — Flutter `home_review_section.dart`. 없으면 섹션이 통째로 없다. 누르면 그
  * 선수의 평점 상세(웹 `/rating/:gameId/:participantId`)로 간다. 세 키가 모두 있어야 이동한다.
  *
- * 네이티브의 `highlightRatingId` 처럼 `?highlight=<ratingId>` 를 붙여, 평점 상세가 그 한줄평으로
- * 스크롤·강조한다.
+ * 네이티브의 `highlightRatingId` 처럼 `?highlight=<ratingId>` 를 실어 보내면 평점 상세가 그
+ * 한줄평을 불러온 뒤 그 자리로 스크롤한다(`ReviewList`).
  */
 export async function ReviewSection({ reviews, now }: { reviews: RecentRating[]; now: Date }) {
   if (reviews.length === 0) return null;

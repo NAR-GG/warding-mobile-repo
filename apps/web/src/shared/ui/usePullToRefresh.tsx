@@ -93,14 +93,20 @@ export function usePullToRefresh({
         busyRef.current = true;
         setBusy(true);
         setPull(HOLD_PX);
-        void refreshRef.current()
-          .catch(() => {})
-          .finally(() => {
-            busyRef.current = false;
-            setBusy(false);
-            setPull(0);
+        // 네이티브 `AppRefreshIndicator` 는 `onRefresh` 가 **끝난 뒤에만** "반영 완료!" 를 띄운다 —
+        // 던지면(실패) 스낵바 없이 인디케이터만 사라진다.
+        const finish = () => {
+          busyRef.current = false;
+          setBusy(false);
+          setPull(0);
+        };
+        void refreshRef.current().then(
+          () => {
+            finish();
             if (showDoneRef.current) show(labelRef.current, { ms: DONE_MS, background: 'var(--color-nar-dark600)' });
-          });
+          },
+          finish,
+        );
       } else {
         setPull(0);
       }

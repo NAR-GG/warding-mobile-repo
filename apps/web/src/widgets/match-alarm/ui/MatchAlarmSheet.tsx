@@ -4,8 +4,10 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { type MatchAlarmDraft, canConfirmMatchAlarm } from '../model/draft';
-import { Sheet } from '@/shared/ui';
-import { Switch } from '@/shared/ui';
+import { CommonButton } from 'warding-ui';
+
+import { cloudinaryScaled } from '@/shared/lib';
+import { Sheet, Switch } from '@/shared/ui';
 
 /** 라이브 이벤트 세부 5종. 순서·라벨은 Dart `LiveEventKind` 와 같다. */
 const KINDS = ['kill', 'baron', 'dragon', 'tower', 'inhibitor'] as const;
@@ -29,6 +31,8 @@ export function MatchAlarmSheet({
   subscribed,
   homeName,
   awayName,
+  homeLogoUrl,
+  awayLogoUrl,
   onClose,
   onDecide,
   aboveNav = true,
@@ -38,6 +42,9 @@ export function MatchAlarmSheet({
   subscribed: boolean;
   homeName: string;
   awayName: string;
+  /** 팀 로고(33 원형). 없으면 `narDark200` 빈 원(Dart `_TeamBadge`). */
+  homeLogoUrl?: string | null;
+  awayLogoUrl?: string | null;
   onClose: () => void;
   onDecide: (d: MatchAlarmDecision) => void;
   /** 탭 화면(하단 네비가 떠 있는 곳)에서 열면 true. */
@@ -48,57 +55,73 @@ export function MatchAlarmSheet({
   const set = (patch: Partial<MatchAlarmDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
   return (
-    <Sheet open={open} onClose={onClose} label={t('title')} aboveNav={aboveNav}>
-      <div className="pl-ma__head">
-        <div>
-          <strong className="pl-ma__title">{t('title')}</strong>
-          <span className="pl-ma__teams">
-            {homeName} vs {awayName}
-          </span>
+    <Sheet open={open} onClose={onClose} label={t('title')} aboveNav={aboveNav} frame>
+      <div className="ma-head">
+        <div className="ma-head__main">
+          <strong className="ma-head__title">{t('title')}</strong>
+          <div className="ma-teams">
+            <TeamBadge name={homeName} logoUrl={homeLogoUrl} />
+            <span className="ma-teams__vs">VS</span>
+            <TeamBadge name={awayName} logoUrl={awayLogoUrl} />
+          </div>
         </div>
-        <button type="button" className="pl-ma__close" aria-label={t('close')} onClick={onClose}>
-          ✕
+        <button type="button" className="ma-head__close" aria-label={t('close')} onClick={onClose}>
+          <img src="/icons/close.svg" alt="" />
         </button>
       </div>
 
-      <div className="pl-sub__toggles">
-        <div className="pl-sub__row">
-          <span>{t('setStart')}</span>
-          <Switch checked={draft.setStart} onChange={(v) => set({ setStart: v })} label={t('setStart')} />
-        </div>
-        <div className="pl-sub__row">
-          <span>{t('setEnd')}</span>
-          <Switch checked={draft.setEnd} onChange={(v) => set({ setEnd: v })} label={t('setEnd')} />
-        </div>
-        <div className="pl-sub__row">
-          <span>{t('liveEvent')}</span>
-          <Switch checked={draft.liveEvent} onChange={(v) => set({ liveEvent: v })} label={t('liveEvent')} />
-        </div>
-        {draft.liveEvent ? (
-          <div className="pl-ma__detail">
+      <AlarmRow label={t('setStart')} checked={draft.setStart} onChange={(v) => set({ setStart: v })} />
+      <AlarmRow label={t('setEnd')} checked={draft.setEnd} onChange={(v) => set({ setEnd: v })} />
+      <AlarmRow label={t('liveEvent')} checked={draft.liveEvent} onChange={(v) => set({ liveEvent: v })} />
+      {draft.liveEvent ? (
+        <div className="ma-detail">
+          <div className="ma-detail__card">
             {KINDS.map((k) => (
-              <div key={k} className="pl-sub__row pl-ma__kind">
-                <span>{t(k)}</span>
-                <Switch checked={draft[k]} onChange={(v) => set({ [k]: v })} label={t(k)} />
-              </div>
+              <button
+                key={k}
+                type="button"
+                role="checkbox"
+                aria-checked={draft[k]}
+                className={`ma-kind${draft[k] ? ' ma-kind--on' : ''}`}
+                onClick={() => set({ [k]: !draft[k] })}
+              >
+                <span className="ma-kind__check" aria-hidden="true" />
+                <span className="ma-kind__label">{t(k)}</span>
+              </button>
             ))}
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
-      <button
-        type="button"
-        className="pl-sub__cta pl-sub__cta--filled"
-        disabled={!canConfirmMatchAlarm(draft)}
-        onClick={() => onDecide({ kind: 'save', draft })}
-      >
-        {t('confirm')}
-      </button>
+      <div className="ma-confirm">
+        <CommonButton disabled={!canConfirmMatchAlarm(draft)} onClick={() => onDecide({ kind: 'save', draft })}>
+          {t('confirm')}
+        </CommonButton>
+      </div>
       {subscribed ? (
-        <button type="button" className="pl-ma__off" onClick={() => onDecide({ kind: 'off' })}>
+        <button type="button" className="ma-off" onClick={() => onDecide({ kind: 'off' })}>
           {t('off')}
         </button>
       ) : null}
     </Sheet>
+  );
+}
+
+function AlarmRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="ma-row">
+      <span>{label}</span>
+      <Switch checked={checked} onChange={onChange} label={label} />
+    </div>
+  );
+}
+
+/** 팀 로고(33 원형) + 팀명 한 쌍 — Dart `_TeamBadge`. */
+function TeamBadge({ name, logoUrl }: { name: string; logoUrl?: string | null }) {
+  return (
+    <span className="ma-team">
+      {logoUrl ? <img className="ma-team__logo" src={cloudinaryScaled(logoUrl, 66)} alt="" /> : <span className="ma-team__logo" />}
+      <span className="ma-team__name">{name}</span>
+    </span>
   );
 }

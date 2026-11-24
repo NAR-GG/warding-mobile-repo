@@ -4608,51 +4608,36 @@ span.pe-team__logo {
   text-align: center;
 }
 
-.pl-ma__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
+/* 경기 알림 시트 — Dart `match_alarm_sheet.dart`(`_Header`·`_AlarmRow`·`LiveEventDetailCard`).
+ * 시트 틀 안쪽 여백(위 12·좌우 16)은 `.pl-sheet--frame` 이 준다. */
+.ma-head { display: flex; align-items: center; padding-left: calc(8 * var(--scale)); }
+.ma-head__main { flex: 1; min-width: 0; }
+.ma-head__title { display: block; color: var(--color-nar-text-gnb-default); font-size: calc(16 * var(--scale)); font-weight: 700; line-height: 1.5; }
+.ma-teams { display: flex; align-items: center; gap: calc(12 * var(--scale)); margin-top: calc(4 * var(--scale)); }
+.ma-teams__vs { flex: none; color: var(--color-nar-text); font-size: calc(16 * var(--scale)); font-weight: 600; line-height: calc(19 / 16); letter-spacing: calc(0.21 * var(--scale)); }
+.ma-team { display: flex; min-width: 0; align-items: center; gap: calc(8 * var(--scale)); }
+.ma-team__logo { flex: none; box-sizing: border-box; width: calc(33 * var(--scale)); height: calc(33 * var(--scale)); border-radius: 50%; background: var(--color-nar-dark200); object-fit: cover; }
+img.ma-team__logo { background: none; }
+.ma-team__name { overflow: hidden; color: var(--color-nar-text); font-size: calc(16 * var(--scale)); font-weight: 600; line-height: calc(19 / 16); letter-spacing: calc(0.21 * var(--scale)); text-overflow: ellipsis; white-space: nowrap; }
+.ma-head__close { display: flex; flex: none; align-items: center; justify-content: center; width: calc(44 * var(--scale)); height: calc(44 * var(--scale)); padding: 0; border: 0; background: none; }
+.ma-head__close img { width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
+.ma-head + .ma-row { margin-top: calc(12 * var(--scale)); }
+.ma-row { display: flex; align-items: center; justify-content: space-between; padding: calc(2 * var(--scale)) calc(20 * var(--scale)); color: var(--color-nar-text); font-size: calc(14 * var(--scale)); font-weight: 500; }
+.ma-detail { padding: calc(10 * var(--scale)) calc(20 * var(--scale)); }
+.ma-detail__card { padding: calc(4 * var(--scale)) calc(8 * var(--scale)); border-radius: calc(10 * var(--scale)); background: var(--color-nar-dark500); }
+.ma-kind { display: flex; align-items: center; gap: calc(14 * var(--scale)); box-sizing: border-box; width: 100%; height: calc(34 * var(--scale)); padding: 0 calc(8 * var(--scale)); border: 0; border-bottom: calc(0.5 * var(--scale)) solid var(--color-nar-line2); background: none; color: var(--color-nar-dark300); text-align: left; }
+.ma-kind:last-child { border-bottom: 0; }
+.ma-kind:not(:last-child) { height: calc(34.5 * var(--scale)); }
+.ma-kind__check { flex: none; width: calc(17 * var(--scale)); height: calc(17 * var(--scale)); background: var(--color-nar-dark300); -webkit-mask: url('/icons/check.svg') center / contain no-repeat; mask: url('/icons/check.svg') center / contain no-repeat; }
+.ma-kind__label { font-size: calc(14 * var(--scale)); font-weight: 500; line-height: calc(34 / 14); }
+.ma-kind--on { color: var(--color-nar-text-tertiary); }
+.ma-kind--on .ma-kind__check { background: var(--gradient-nar-bg); }
+.ma-confirm { margin-top: calc(24 * var(--scale)); }
+.ma-off { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(48 * var(--scale)); padding: 0; border: 0; background: none; color: var(--color-nar-text-red); font-size: calc(15 * var(--scale)); font-weight: 600; }
 
-.pl-ma__title {
-  display: block;
-  font-size: calc(18 * var(--scale));
-}
-
-.pl-ma__teams {
-  color: var(--color-nar-text2);
-  font-size: calc(13 * var(--scale));
-}
-
-.pl-ma__close {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-nar-text2);
-  font-size: calc(18 * var(--scale));
-}
-
-.pl-ma__detail {
-  margin: 0 calc(10 * var(--scale)) calc(10 * var(--scale));
-  padding: calc(4 * var(--scale)) calc(8 * var(--scale));
-  border-radius: calc(10 * var(--scale));
-  background: var(--color-nar-dark500);
-}
-
-.pl-ma__kind {
-  padding: calc(10 * var(--scale)) calc(6 * var(--scale));
-}
-
-.pl-ma__off {
-  display: block;
-  margin: calc(14 * var(--scale)) auto 0;
-  padding: calc(6 * var(--scale));
-  border: 0;
-  background: none;
-  color: var(--color-nar-text2);
-  font-size: calc(13 * var(--scale));
-  text-decoration: underline;
-}
+/* `AppBottomSheet` 틀의 안쪽 여백: 위 12·좌우 16. 아래는 네이티브 네비 위에 버튼이 오도록 `--nav-clear` 에 8 을 더한다. */
+.pl-sheet--frame .pl-sheet__body { padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(8 * var(--scale)); }
+.pl-sheet--frame.pl-sheet--nav .pl-sheet__body { padding-bottom: calc(8 * var(--scale) + var(--nav-clear)); }
 
 /* 응원 줄이 선수 사진을 가리지 않게 사진을 줄 위로 올린다. */
 .pl-hero--live .pl-hero__photo {
@@ -6154,16 +6139,27 @@ span.ss-logo {
 .hm-banner {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  height: calc(44 * var(--scale));
   gap: calc(8 * var(--scale));
-  margin: 0 calc(20 * var(--scale)) calc(8 * var(--scale));
-  padding: calc(10 * var(--scale)) calc(12 * var(--scale));
-  border-radius: calc(10 * var(--scale));
-  background: var(--color-nar-bg-tertiary);
+  margin: 0;
+  padding: calc(10 * var(--scale)) calc(16 * var(--scale));
+  background: var(--gradient-nar-rating-banner-bg);
+  color: var(--color-nar-text);
   font-size: calc(14 * var(--scale));
+  font-weight: 500;
+  line-height: 1.55;
 }
 .hm-banner__link { display: flex; flex: 1; min-width: 0; align-items: center; gap: calc(8 * var(--scale)); color: inherit; text-decoration: none; }
 .hm-banner__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hm-banner__close { border: 0; background: none; color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); }
+.hm-banner__icon { font-size: calc(16 * var(--scale)); line-height: 1; }
+.hm-banner__close { display: flex; align-items: center; padding: 0 0 0 calc(8 * var(--scale)); border: 0; background: none; color: var(--color-nar-text2); }
+.hm-banner__close svg { width: calc(18 * var(--scale)); height: calc(18 * var(--scale)); fill: currentColor; }
+/* 네이티브는 상단 바·공지 배너가 스크롤 밖에 고정돼 있고(`Column > Expanded(SingleChildScrollView)`),
+ * 스크롤 영역은 위 16 에서 시작한다. */
+.hm-fixed { position: sticky; top: 0; z-index: 5; background: var(--color-nar-dark800); }
+.hm-body { padding-top: calc(16 * var(--scale)); }
+.hm-body > .hm-sec:first-child { margin-top: 0; }
 
 .hm-head { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--scale)); }
 .hm-head__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(17 * var(--scale)); font-weight: 700; }
@@ -6411,7 +6407,7 @@ span.ss-logo {
 
 
 
-.sc-toast { position: fixed; left: 50%; bottom: calc(32 * var(--scale) + var(--nav-clear)); z-index: 5; transform: translateX(-50%); margin: 0; padding: calc(10 * var(--scale)) calc(16 * var(--scale)); border-radius: calc(20 * var(--scale)); background: var(--color-nar-dark600); color: var(--color-nar-text); font-size: calc(13 * var(--scale)); }
+.sc-toast { position: fixed; right: calc(15 * var(--scale)); bottom: calc(10 * var(--scale) + var(--nav-clear)); left: calc(15 * var(--scale)); z-index: 5; box-sizing: border-box; margin: 0; padding: calc(14 * var(--scale)) calc(16 * var(--scale)); border-radius: 8px; background: var(--color-nar-dark600); color: var(--color-nar-text); font-size: 14px; font-weight: 500; line-height: 1.43; }
 .sc-fs { display: flex; flex-direction: column; gap: calc(20 * var(--scale)); padding: calc(8 * var(--scale)) calc(24 * var(--scale)) calc(24 * var(--scale)); }
 .sc-fs__head { display: flex; align-items: center; justify-content: space-between; }
 .sc-fs__head h2 { margin: 0; color: var(--color-nar-text); font-size: calc(17 * var(--scale)); font-weight: 700; }

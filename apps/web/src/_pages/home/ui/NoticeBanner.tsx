@@ -49,11 +49,13 @@ export function NoticeBanner({ id, title }: { id: number; title: string }) {
   return (
     <div className="hm-banner">
       <WebLink className="hm-banner__link" href={`/notice/${id}`}>
-        <span aria-hidden="true">📢</span>
+        <span className="hm-banner__icon" aria-hidden="true">📢</span>
         <span className="hm-banner__text">{title}</span>
       </WebLink>
       <button type="button" className="hm-banner__close" onClick={dismiss} aria-label={t('noticeClose')}>
-        ✕
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+        </svg>
       </button>
     </div>
   );

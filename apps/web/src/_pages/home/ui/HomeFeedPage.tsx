@@ -41,9 +41,12 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
   return (
     <main className="hm">
       <TeamLogosProvider logos={data.teamLogos}>
-      <HomeHeader unreadCount={data.unreadCount} />
-      {data.notice !== null ? <NoticeBanner id={data.notice.id} title={data.notice.title} /> : null}
+      <div className="hm-fixed">
+        <HomeHeader unreadCount={data.unreadCount} />
+        {data.notice !== null ? <NoticeBanner id={data.notice.id} title={data.notice.title} /> : null}
+      </div>
 
+      <div className="hm-body">
       <SoloSection initial={data.solo} initialNow={now} loggedIn={data.loggedIn} />
       <TodayMatches matches={data.todayMatches} now={now} />
       <StandingsSection standings={data.standings} year={now.getFullYear()} />
@@ -51,6 +54,7 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
       <CommunitySection posts={data.posts} now={now} />
       <ReviewSection reviews={data.reviews} now={now} />
       <ContentSection news={data.news} shorts={data.shorts} now={now} />
+      </div>
 
       <HomePopups popupAd={data.ads.popup} />
       <ResumeRefresh />
