@@ -35,7 +35,7 @@ import {
 } from '../lib/blocks';
 import { RULES_FULL, RULES_SUMMARY } from '../lib/rules';
 import { Sheet } from '@/shared/ui';
-import { createPostAction, fetchLinkPreviewAction, signUploadAction } from '../api/actions';
+import { createPostAction, fetchLinkPreviewAction, signUploadAction, updatePostAction } from '../api/actions';
 import { BlockEditor } from './BlockEditor';
 import { LinkDialog } from './LinkDialog';
 import { PollComposer, PollIcon } from './PollComposer';
@@ -63,13 +63,32 @@ const AUTOSAVE_MS = 2000;
  * 아니면 서버 link-preview 를 붙인 카드(실패해도 맨 링크 카드)로 끼운다.
  * 투표는 글당 1개이고 질문 + 선택지 2~4개가 차야 등록이 열린다.
  */
-export function WriteForm() {
+/** 수정할 글(Dart `PostWriteScreen.edit`). 있으면 수정 모드다. */
+export type WriteEdit = {
+  id: number;
+  boardTeamId: number | null;
+  title: string;
+  body: string;
+  bodyFormat: string;
+  /** 기존 첨부 사진 URL(PLAIN 글에서 이미지 블록으로 옮긴다). */
+  images: string[];
+};
+
+/** 수정할 글 → 편집 블록(Dart `_initFromEdit`). PLAIN 은 본문 전체가 텍스트 블록 하나다. */
+function blocksFromEdit(edit: WriteEdit): EditorBlock[] {
+  if (edit.bodyFormat !== 'BLOCKS') {
+    return ensureTextEdges([textBlock(edit.body), ...edit.images.map(imageBlock)]);
+  }
+  return parseDraftBody(edit.body);
+}
+
+export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
   const t = useTranslations('communityWrite');
   // 빈 곳 탭·스크롤로 키보드를 내린다(네이티브와 같은 동작).
   useDismissKeyboard();
 
-  const [title, setTitle] = useState('');
-  const [blocks, setBlocks] = useState<EditorBlock[]>(() => [textBlock()]);
+  const [title, setTitle] = useState(edit?.title ?? '');
+  const [blocks, setBlocks] = useState<EditorBlock[]>(() => (edit ? blocksFromEdit(edit) : [textBlock()]));
   const [pendingCount, setPendingCount] = useState(0);
   const [failedCount, setFailedCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -92,6 +111,8 @@ export function WriteForm() {
 
   // 임시저장 복원은 첫 렌더 뒤 한 번만. localStorage 는 서버에 없다.
   useEffect(() => {
+    // 수정 모드는 임시저장과 무관하다(남의 임시글로 덮지 않는다).
+    if (edit) return;
     const draft = loadDraft();
     if (draft === null) return;
 
@@ -110,6 +131,7 @@ export function WriteForm() {
 
   // 자동 저장. 본문은 블록 JSON 으로, 이미지는 이미 URL 이다.
   useEffect(() => {
+    if (edit) return;
     if (title === '' && !hasContent(blocks) && poll === null) return;
 
     const timer = setTimeout(() => {
@@ -255,13 +277,22 @@ export function WriteForm() {
     setSubmitting(true);
     setNotice(null);
 
-    const r = await createPostAction({
-      title,
-      body: toBodyJson(blocks),
-      bodyFormat: 'BLOCKS',
-      imageUrls: imageUrlsOf(blocks),
-      poll: poll === null ? null : toNewPoll(poll),
-    });
+    // 수정이면 같은 본문·이미지를 PUT 으로 보낸다(이미지는 전체 교체 — Dart `updatePost`).
+    const r = edit
+      ? await updatePostAction(edit.id, {
+          boardTeamId: edit.boardTeamId,
+          title,
+          body: toBodyJson(blocks),
+          bodyFormat: 'BLOCKS',
+          imageUrls: imageUrlsOf(blocks),
+        })
+      : await createPostAction({
+          title,
+          body: toBodyJson(blocks),
+          bodyFormat: 'BLOCKS',
+          imageUrls: imageUrlsOf(blocks),
+          poll: poll === null ? null : toNewPoll(poll),
+        });
 
     setSubmitting(false);
 
@@ -274,8 +305,10 @@ export function WriteForm() {
       return;
     }
 
-    clearDraft();
-    setDraftCount(0);
+    if (!edit) {
+      clearDraft();
+      setDraftCount(0);
+    }
     // 등록이 끝나면 네이티브가 목록으로 되돌린다. 웹 히스토리를 쓰면
     // 네이티브 스택과 어긋난다.
     goBack();
@@ -293,10 +326,12 @@ export function WriteForm() {
         onBack={goBack}
         trailing={
           <>
-            <button type="button" className="write__header-btn" onClick={onSaveDraft}>
-              {t('draft')}
-            </button>
-            {draftCount > 0 ? (
+            {edit ? null : (
+              <button type="button" className="write__header-btn" onClick={onSaveDraft}>
+                {t('draft')}
+              </button>
+            )}
+            {!edit && draftCount > 0 ? (
               <button type="button" className="write__header-btn" onClick={onOpenDraft}>
                 {t('draftCount', { count: draftCount })}
               </button>
@@ -372,14 +407,17 @@ export function WriteForm() {
           {t('addLink')}
         </button>
 
-        <button
-          type="button"
-          className={poll !== null ? 'write__tool write__tool--on' : 'write__tool'}
-          onClick={onTogglePoll}
-        >
-          <PollIcon className="write__tool-svg" />
-          {t('pollLabel')}
-        </button>
+        {/* 투표는 새 글에만 — 수정 모드에서는 Dart 도 도구를 숨긴다. */}
+        {edit ? null : (
+          <button
+            type="button"
+            className={poll !== null ? 'write__tool write__tool--on' : 'write__tool'}
+            onClick={onTogglePoll}
+          >
+            <PollIcon className="write__tool-svg" />
+            {t('pollLabel')}
+          </button>
+        )}
 
         {/* `accept` 에 HEIC 을 넣지 않는다 — iOS 가 자동으로 JPEG 로 바꿔
             넘겨 준다. 넣으면 되레 원본 HEIC 이 와서 디코딩에 걸린다. */}

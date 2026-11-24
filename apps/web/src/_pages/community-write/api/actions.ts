@@ -1,7 +1,9 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import type { LinkPreview, NewPoll, UploadSignature } from 'warding-api';
-import { createPost, fetchLinkPreview, fetchUploadSignature } from 'warding-api/server';
+import { createPost, fetchLinkPreview, fetchUploadSignature, updatePost } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 
@@ -94,4 +96,41 @@ export async function fetchLinkPreviewAction(url: string): Promise<LinkPreview> 
 
   const r = await fetchLinkPreview(url, { token });
   return r.ok ? r.value : bare;
+}
+
+/**
+ * 글 수정(작성자만). `imageUrls` 는 전체 교체다(Dart `updatePost`). 성공하면 상세를 다시 그린다.
+ * 투표는 수정할 수 없다(서버 계약 — 작성 시에만).
+ */
+export async function updatePostAction(
+  postId: number,
+  {
+    boardTeamId,
+    title,
+    body,
+    bodyFormat = 'PLAIN',
+    imageUrls,
+  }: {
+    boardTeamId: number | null;
+    title: string;
+    body: string;
+    bodyFormat?: string;
+    imageUrls: string[];
+  },
+): Promise<WriteResult<true>> {
+  const t = title.trim();
+  const b = body.trim();
+  if (t === '' || (bodyFormat === 'BLOCKS' ? b === '[]' : b === '')) return { kind: 'failed' };
+
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+
+  const r = await updatePost(postId, { boardTeamId, title: t, body: b, bodyFormat, imageUrls }, { token });
+  if (!r.ok) {
+    return r.failure.kind === 'unauthorized'
+      ? { kind: 'unauthorized' }
+      : { kind: 'failed' };
+  }
+  revalidatePath(`/community/post/${postId}`);
+  return { kind: 'ok', value: true };
 }
