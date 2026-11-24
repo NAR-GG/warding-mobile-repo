@@ -1,6 +1,7 @@
+import { AdBanner } from '@/widgets/cheer-ad-banner';
+
 import { loadHome } from '../api/load';
 
-import { AdBanner } from './AdBanner';
 import { CommunitySection, ReviewSection } from './FeedSections';
 import { ContentSection } from './ContentSection';
 import { HomeHeader } from './HomeHeader';
