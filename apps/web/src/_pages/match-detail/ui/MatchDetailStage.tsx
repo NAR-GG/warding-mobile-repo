@@ -2,10 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { MatchGame, ScheduleMatch } from 'warding-api';
+import type { Ad, MatchGame, ScheduleMatch } from 'warding-api';
 import { isLiveMatchStatus } from 'warding-api';
 
 import { cloudinaryScaled } from '@/shared/lib';
+import { AdBanner } from '@/widgets/cheer-ad-banner';
 
 import { loadSetAction, pollSetAction, refreshMatchAction, type SetData } from '../api/actions';
 import { POLL_MS, isCompletedStatus, shortDate, sideTeams, stageOf, setLabel } from '../lib/derive';
@@ -14,7 +15,7 @@ import { MatchDetailHeader } from './MatchDetailHeader';
 import { EventsPanel, PickPanel, RatingPanel } from './Panels';
 import { TwoLineName } from './TwoLineName';
 
-export type Initial = { match: ScheduleMatch; games: MatchGame[]; set: number; tab: number; data: SetData };
+export type Initial = { match: ScheduleMatch; games: MatchGame[]; set: number; tab: number; data: SetData; ddragonVersion: string; ad: Ad | null };
 
 const TAB_KEYS = ['tabPick', 'tabEvents', 'tabRating'] as const;
 const EMPTY: SetData = { pick: null, events: null, ratings: null };
@@ -190,9 +191,19 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
         ))}
       </div>
 
-      {tab === 0 ? <PickPanel data={data.pick} locked={locked} loading={loading} match={match} side={side} /> : null}
-      {tab === 1 ? <EventsPanel data={data.events} locked={locked} loading={loading} /> : null}
-      {tab === 2 ? <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} locked={locked} loading={loading} /> : null}
+      {tab === 0 ? (
+        <PickPanel data={data.pick} locked={locked} loading={loading} match={match} side={side} winnerCode={game?.winnerTeamCode ?? null} version={initial.ddragonVersion} ad={initial.ad} />
+      ) : null}
+      {tab === 1 ? (
+        <EventsPanel data={data.events} locked={locked} loading={loading} status={game?.status} onReload={() => void refresh()} version={initial.ddragonVersion} />
+      ) : null}
+      {tab === 2 ? (
+        <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} locked={locked} loading={loading} set={set} blueName={side.blue.teamName} redName={side.red.teamName} />
+      ) : null}
+
+      {tab !== 0 || locked || data.pick === null ? (
+        <div className="md-tail"><AdBanner ad={initial.ad} variant="tail" /></div>
+      ) : null}
 
       <button type="button" className="md-refresh" onClick={() => void refresh()}>
         <span>{refreshDone ? t('refreshDone') : t('refresh')}</span>

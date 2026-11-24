@@ -1,8 +1,10 @@
 import { getTranslations } from 'next-intl/server';
-import { fetchChampionPick, fetchGameRatings, fetchLiveEvents, fetchMatchGames, fetchMatchInfo } from 'warding-api/server';
+import { adFor } from 'warding-api';
+import { fetchAds, fetchChampionPick, fetchGameRatings, fetchLiveEvents, fetchMatchGames, fetchMatchInfo } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 
+import { DDRAGON_FALLBACK } from '../lib/assets';
 import { initialSet } from '../lib/derive';
 
 import { MatchDetailHeader } from './MatchDetailHeader';
@@ -15,6 +17,19 @@ const asInt = (v: string | undefined, max: number): number | null => {
   const n = Number(v);
   return n >= 0 && n <= max ? n : null;
 };
+
+/** Data Dragon 최신 버전(Dart `ChampionImage.refreshDdragonVersion`). 실패하면 고정 버전을 쓴다. */
+async function ddragonVersion(): Promise<string> {
+  try {
+    const res = await fetch('https://ddragon.leagueoflegends.com/api/versions.json', { next: { revalidate: 3600 } });
+    if (!res.ok) return DDRAGON_FALLBACK;
+    const v: unknown = await res.json();
+    const first = Array.isArray(v) ? v[0] : null;
+    return typeof first === 'string' && /^\d+\.\d+\.\d+$/.test(first) ? first : DDRAGON_FALLBACK;
+  } catch {
+    return DDRAGON_FALLBACK;
+  }
+}
 
 /**
  * 경기 상세 — Flutter `match_detail_screen.dart` 의 웹 구현.
@@ -32,7 +47,12 @@ export async function MatchDetailPage({ matchId, searchParams }: { matchId: stri
   const token = await readAuthToken();
   const noStore = { cache: 'no-store' as const };
 
-  const [info, games] = await Promise.all([fetchMatchInfo(matchId, noStore), fetchMatchGames(matchId, noStore)]);
+  const [info, games, ddv, ads] = await Promise.all([
+    fetchMatchInfo(matchId, noStore),
+    fetchMatchGames(matchId, noStore),
+    ddragonVersion(),
+    fetchAds({ revalidate: 300 }),
+  ]);
   const match = info.ok ? info.value : games.ok ? games.value.match : null;
   if (match === null) {
     return (
@@ -62,6 +82,8 @@ export async function MatchDetailPage({ matchId, searchParams }: { matchId: stri
         games: list,
         set,
         tab: asInt(sp.tab, 2) ?? 0,
+        ddragonVersion: ddv,
+        ad: ads.ok ? adFor(ads.value, 'match_detail') : null,
         data: {
           pick: pick?.ok ? pick.value : null,
           events: events?.ok ? events.value : null,

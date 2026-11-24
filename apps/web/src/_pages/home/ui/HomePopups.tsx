@@ -7,7 +7,7 @@ import type { Ad } from 'warding-api';
 import { getPref, requestNavigate, setPref } from '@/shared/bridge';
 import { WebLink } from '@/shared/ui';
 
-import { RecruitCard, RegisteredAd } from './AdCards';
+import { RecruitCard, RegisteredAd } from '@/widgets/cheer-ad-banner';
 
 /** 이번 앱 실행에서 가이드 팝업을 띄웠는지 — 광고 팝업이 그 실행을 건너뛴다(웹뷰는 실행 내내 산다). */
 const GUIDE_SHOWN_KEY = 'warding.home.guidePopupShown';
