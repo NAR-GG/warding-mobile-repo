@@ -170,7 +170,8 @@
     "back": "Back",
     "close": "Close",
     "loading": "Loading...",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "refreshDone": "Refreshed!"
   },
   "matchAlarm": {
     "title": "Match Alarm Settings",
@@ -372,7 +373,9 @@
     "timeJustNow": "Just now",
     "timeMinutes": "{count}m ago",
     "timeHours": "{count}h ago",
-    "timeDays": "{count}d ago"
+    "timeDays": "{count}d ago",
+    "retry": "Retry",
+    "loading": "Loading..."
   },
   "playerRating": {
     "title": "Player Rating",
@@ -656,7 +659,9 @@
       "bell": "알림",
       "bellUnread": "알림 {count}건 안 읽음",
       "retry": "Retry",
-      "writeCooldown": "Wait {seconds}s"
+      "writeCooldown": "Wait {seconds}s",
+      "guestWrite": "Sign in and pick a team to start posting.",
+      "loginRequired": "Login required"
     },
     "post": {
       "headerTitle": "게시글",

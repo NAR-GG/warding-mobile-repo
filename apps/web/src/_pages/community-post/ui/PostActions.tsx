@@ -3,6 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { requestNavigate } from '@/shared/bridge';
+import { useSnack } from '@/shared/ui';
+
 import { likeAction, scrapAction } from '../api/actions';
 
 /**
@@ -37,22 +40,22 @@ export function PostActions({
   const [likeCount, setLikeCount] = useState(initialCount);
   const [scrapped, setScrapped] = useState(initialScrapped);
   const [pending, setPending] = useState<'like' | 'scrap' | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const snack = useSnack();
 
   async function onLike() {
     if (pending !== null) return;
     setPending('like');
-    setNotice(null);
 
     const r = await likeAction(postId);
     setPending(null);
 
     if (r.kind === 'unauthorized') {
-      setNotice(t('loginRequired'));
+      // 네이티브는 로그인 화면으로 보낸다.
+      requestNavigate('login');
       return;
     }
     if (r.kind === 'failed') {
-      setNotice(t('tryLater'));
+      snack.show(t('actionFailed'));
       return;
     }
     // 서버가 돌려준 최종 상태로 교체한다.
@@ -63,17 +66,17 @@ export function PostActions({
   async function onScrap() {
     if (pending !== null) return;
     setPending('scrap');
-    setNotice(null);
 
     const r = await scrapAction(postId);
     setPending(null);
 
     if (r.kind === 'unauthorized') {
-      setNotice(t('loginRequired'));
+      // 네이티브는 로그인 화면으로 보낸다.
+      requestNavigate('login');
       return;
     }
     if (r.kind === 'failed') {
-      setNotice(t('tryLater'));
+      snack.show(t('actionFailed'));
       return;
     }
     setScrapped(r.value);
@@ -111,7 +114,7 @@ export function PostActions({
         </button>
       </div>
 
-      {notice === null ? null : <p className="post-actions__notice">{notice}</p>}
+      {snack.node}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { parseBlocks } from 'warding-api';
 import { fetchComments, fetchPostDetail } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { RouterPullRefresh } from '@/shared/ui';
 import { cloudinaryScaled, timeAgo } from '@/shared/lib';
 
 import { CommentSection } from './CommentSection';
@@ -73,7 +74,7 @@ export async function CommunityPostPage({
   const blocks = isBlocks ? parseBlocks(post.body) : [];
 
   return (
-    <>
+    <RouterPullRefresh>
       <PostHeader
         postId={post.id}
         boardTeamId={post.boardTeamId}
@@ -148,6 +149,6 @@ export async function CommunityPostPage({
           <p className="comments__empty">{t('post.commentsLoadFailed')}</p>
         </section>
       )}
-    </>
+    </RouterPullRefresh>
   );
 }

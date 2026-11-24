@@ -14,8 +14,16 @@ const SNACK_MS = 4000;
  *
  * `node` 를 화면 어딘가에 한 번 그리고, `show(문구)` 를 부른다.
  */
-export function useSnack(): { show: (message: string) => void; node: ReactNode } {
+export type SnackOptions = {
+  /** 노출 시간(ms). 기본 4000. 당겨서 새로고침의 "반영 완료!" 는 1000(Dart `AppRefreshIndicator`). */
+  ms?: number;
+  /** `AppColors.narDark600` 배경(앱 공용 새로고침 스낵바). 기본은 Flutter 기본 스낵바 색. */
+  dark?: boolean;
+};
+
+export function useSnack(): { show: (message: string, options?: SnackOptions) => void; node: ReactNode } {
   const [message, setMessage] = useState<string | null>(null);
+  const [dark, setDark] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -25,15 +33,16 @@ export function useSnack(): { show: (message: string) => void; node: ReactNode }
     [],
   );
 
-  const show = useCallback((m: string) => {
+  const show = useCallback((m: string, options: SnackOptions = {}) => {
     setMessage(m);
+    setDark(options.dark === true);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMessage(null), SNACK_MS);
+    timer.current = setTimeout(() => setMessage(null), options.ms ?? SNACK_MS);
   }, []);
 
   const node =
     message === null ? null : (
-      <div className="wd-snack" role="status" aria-live="polite">
+      <div className={dark ? 'wd-snack wd-snack--dark' : 'wd-snack'} role="status" aria-live="polite">
         {message}
       </div>
     );

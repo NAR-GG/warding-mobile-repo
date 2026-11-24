@@ -170,7 +170,8 @@
     "back": "뒤로",
     "close": "닫기",
     "loading": "불러오는 중...",
-    "refresh": "새로고침"
+    "refresh": "새로고침",
+    "refreshDone": "반영 완료!"
   },
   "matchAlarm": {
     "title": "경기 알림 설정",
@@ -372,7 +373,9 @@
     "timeJustNow": "방금 전",
     "timeMinutes": "{count}분 전",
     "timeHours": "{count}시간 전",
-    "timeDays": "{count}일 전"
+    "timeDays": "{count}일 전",
+    "retry": "다시 시도",
+    "loading": "불러오는 중…"
   },
   "playerRating": {
     "title": "선수 평점",
@@ -656,7 +659,9 @@
       "bell": "알림",
       "bellUnread": "알림 {count}건 안 읽음",
       "retry": "다시 시도",
-      "writeCooldown": "{seconds}초 후 작성"
+      "writeCooldown": "{seconds}초 후 작성",
+      "guestWrite": "로그인하고 응원팀을 정하면 글을 쓸 수 있어요.",
+      "loginRequired": "로그인 후 사용 가능"
     },
     "post": {
       "headerTitle": "게시글",

@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { DetailHeader } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
@@ -24,6 +25,37 @@ import { MY_ACTIVITY_TABS } from '../model/tabs';
 export function MyActivityHeader() {
   const t = useTranslations('myActivity');
   const pathname = usePathname();
+  const router = useRouter();
+
+  // 세 탭 좌우 스와이프 — Dart `PageView`. 가로로 충분히 끌면 이웃 탭으로 간다(탭은 라우트라
+  // 히스토리를 쌓지 않게 replace). 입력·사진처럼 가로 제스처를 쓰는 곳은 건드리지 않는다.
+  useEffect(() => {
+    const index = MY_ACTIVITY_TABS.findIndex((tab) => pathname === `/my-activity/${tab}`);
+    if (index < 0) return;
+    let start: { x: number; y: number } | null = null;
+    const down = (e: TouchEvent) => {
+      const p = e.touches[0];
+      const blocked = (e.target as Element | null)?.closest('input, textarea, select, dialog, [data-no-tab-swipe]');
+      start = e.touches.length === 1 && p && !blocked ? { x: p.clientX, y: p.clientY } : null;
+    };
+    const end = (e: TouchEvent) => {
+      const s = start;
+      start = null;
+      const p = e.changedTouches[0];
+      if (!s || !p) return;
+      const dx = p.clientX - s.x;
+      const dy = p.clientY - s.y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const next = MY_ACTIVITY_TABS[index + (dx < 0 ? 1 : -1)];
+      if (next !== undefined) router.replace(`/my-activity/${next}`);
+    };
+    document.addEventListener('touchstart', down, { passive: true });
+    document.addEventListener('touchend', end, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', down);
+      document.removeEventListener('touchend', end);
+    };
+  }, [pathname, router]);
 
   return (
     <>

@@ -7047,3 +7047,84 @@ span.ss-logo {
   -webkit-mask: url('/icons/dots.svg') center / contain no-repeat;
   mask: url('/icons/dots.svg') center / contain no-repeat;
 }
+
+.wd-snack--dark {
+  background: var(--color-nar-dark600);
+}
+
+/* 당겨서 새로고침 인디케이터 — Dart `AppRefreshIndicator`(배경 narDark600, 스피너 narText). */
+.wd-ptr {
+  position: fixed;
+  top: calc(-44 * var(--scale));
+  left: 50%;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40 * var(--scale));
+  height: calc(40 * var(--scale));
+  border-radius: 50%;
+  background: var(--color-nar-dark600);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.wd-ptr__ring {
+  box-sizing: border-box;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+  border: 2px solid var(--color-nar-text);
+  border-top-color: transparent;
+  border-radius: 50%;
+}
+
+.wd-ptr--spin .wd-ptr__ring {
+  animation: wd-ptr-spin 800ms linear infinite;
+}
+
+@keyframes wd-ptr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 비로그인 글쓰기 잠금 바 — Dart `WriteLockBar`(좌우 16·아래 122, 패딩 14/12, 반경 12). */
+.write-lock {
+  position: fixed;
+  right: calc(16 * var(--scale));
+  bottom: calc(122 * var(--scale) + var(--safe-bottom));
+  left: calc(16 * var(--scale));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--scale));
+  padding: calc(12 * var(--scale)) calc(14 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-dark600);
+}
+
+.write-lock__icon {
+  flex: 0 0 auto;
+  width: calc(16 * var(--scale));
+  height: calc(16 * var(--scale));
+}
+
+.write-lock__title {
+  flex: 1 1 auto;
+  color: var(--color-nar-text);
+  font-size: calc(12 * var(--scale));
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.write-lock__action {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-violet3);
+  font-size: calc(12 * var(--scale));
+  font-weight: 700;
+  line-height: 1.4;
+}
