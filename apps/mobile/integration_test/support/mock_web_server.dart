@@ -24,6 +24,12 @@ class MockWebServer {
 
   final Map<String, List<Map<String, dynamic>>> _commands = {};
 
+  /// `/api/auth/refresh` 호출 수와 응답. [refreshStatus] 가 401 이면 리프레시 토큰이
+  /// 무효로 확정된 경우를 흉내 낸다.
+  int refreshCalls = 0;
+  int refreshStatus = 200;
+  String refreshedJwt = '';
+
   /// 경로별 마지막 `/__cmd` 폴링 시각 — 페이지의 JS 가 살아 있는지 본다.
   final Map<String, DateTime> lastPoll = {};
 
@@ -69,6 +75,20 @@ class MockWebServer {
         req.response.write(jsonEncode(List.of(list)));
         list.clear();
       }
+    } else if (p == '/api/auth/refresh') {
+      refreshCalls++;
+      req.response.statusCode = refreshStatus;
+      req.response.headers.contentType = ContentType.json;
+      if (refreshStatus == 200) {
+        req.response.write(
+          jsonEncode({
+            'accessToken': refreshedJwt,
+            'refreshToken': 'e2e-refresh-2',
+          }),
+        );
+      } else {
+        req.response.write('{}');
+      }
     } else if (p.startsWith('/api/')) {
       // API_HOST 도 이쪽을 보게 한다. 빈 객체 200 — 401 이면 앱이 자동 로그아웃한다.
       req.response.headers.contentType = ContentType.json;
@@ -84,6 +104,14 @@ class MockWebServer {
       req.response.write(_page);
     }
     await req.response.close();
+  }
+
+  /// 가짜 JWT — `exp`(초)만 담는다. 서명은 검증하지 않는다.
+  static String fakeJwt({required DateTime exp, String tag = 'a'}) {
+    String b64(Object o) =>
+        base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
+    return '${b64({'alg': 'none'})}.'
+        '${b64({'exp': exp.millisecondsSinceEpoch ~/ 1000, 'tag': tag})}.sig';
   }
 
   static const String _page = '''<!doctype html><html><head>
