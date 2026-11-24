@@ -4,6 +4,7 @@ import { fetchNoticeBySlug } from 'warding-api/server';
 import { NoticeBody } from '@/widgets/notice-body';
 
 import { AdGuideHeader } from './AdGuideHeader';
+import { AdGuideRetry } from './AdGuideRetry';
 
 /**
  * 광고 안내 — 여덟 번째 웹뷰 전환 화면.
@@ -31,7 +32,7 @@ export async function AdGuidePage() {
     return (
       <>
         <AdGuideHeader />
-        <main className="post-error">{message}</main>
+        <AdGuideRetry message={message} retry={t('retry')} />
       </>
     );
   }

@@ -28,9 +28,12 @@ const DONE_MS = 1000;
 export function usePullToRefresh({
   onRefresh,
   doneLabel,
+  showDone = true,
 }: {
   onRefresh: () => Promise<void>;
   doneLabel: string;
+  /** `false` 면 "반영 완료!" 스낵바를 띄우지 않는다(Dart `showCompleteSnackBar: false` — 선수 페이지). */
+  showDone?: boolean;
 }): { node: ReactNode } {
   const [pull, setPull] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -40,6 +43,8 @@ export function usePullToRefresh({
   const busyRef = useRef(false);
   const labelRef = useRef(doneLabel);
   labelRef.current = doneLabel;
+  const showDoneRef = useRef(showDone);
+  showDoneRef.current = showDone;
 
   useEffect(() => {
     let startY = 0;
@@ -94,7 +99,7 @@ export function usePullToRefresh({
             busyRef.current = false;
             setBusy(false);
             setPull(0);
-            show(labelRef.current, { ms: DONE_MS, background: 'var(--color-nar-dark600)' });
+            if (showDoneRef.current) show(labelRef.current, { ms: DONE_MS, background: 'var(--color-nar-dark600)' });
           });
       } else {
         setPull(0);

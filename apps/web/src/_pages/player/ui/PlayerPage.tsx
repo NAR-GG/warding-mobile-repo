@@ -7,6 +7,7 @@ import {
 } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { PullToRefresh } from '@/shared/ui';
 
 import { PlayerHeader } from './PlayerHeader';
 import { PlayerStage } from './PlayerStage';
@@ -55,6 +56,8 @@ export async function PlayerPage({ playerId }: { playerId: number }) {
 
   return (
     <PlayerStage initial={d} initialNow={now} host={API_HOST} loggedIn={token !== null}>
+      {/* Dart `AppRefreshIndicator(showCompleteSnackBar: false)` — 당기면 다시 받되 완료 스낵바는 없다. */}
+      <PullToRefresh silent />
       <PlayerTabs
         worlds={
           <WorldsPanel
