@@ -506,7 +506,8 @@
     "apply": "조회",
     "prevMonth": "이전 달",
     "nextMonth": "다음 달",
-    "monthDay": "{month}월 {day}일"
+    "monthDay": "{month}월 {day}일",
+    "enableNotificationPermission": "알림을 받으려면 알림 권한을 허용해주세요."
   },
   "player": {
     "subscribeAria": "{name} 구독",

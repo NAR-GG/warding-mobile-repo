@@ -6197,6 +6197,9 @@ span.ss-logo {
   font-weight: 500;
   line-height: 1.55;
 }
+.sf-perm { padding-top: calc(14 * var(--scale)); }
+.sf-perm__banner { width: 100%; border: 0; text-align: left; cursor: pointer; }
+.sf-perm__icon { width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); flex: none; }
 .hm-banner__link { display: flex; flex: 1; min-width: 0; align-items: center; gap: calc(8 * var(--scale)); color: inherit; text-decoration: none; }
 .hm-banner__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hm-banner__icon { font-size: calc(16 * var(--scale)); line-height: 1; }
@@ -6784,6 +6787,12 @@ span.ss-logo {
 /* 네비는 탭 웹뷰에서만 떠 있다 — `NavClearProvider`/`RootLayout` 이 `data-nav` 를 정한다. */
 :root[data-nav='1'] {
   --nav-clear: calc(var(--nav-gap) + 72 * var(--scale));
+}
+
+/* 웹 시트·다이얼로그가 열려 있는 동안 앱이 네비를 숨겨 준다(Stage A `navVisible`, `NavBridge`) — 바닥 여백도 0 이다.
+ * 앱이 모르는(구앱) 경우에는 이 속성이 서지 않아 기존 여백이 남는다. */
+:root[data-nav='1'][data-nav-hidden='1'] {
+  --nav-clear: 0px;
 }
 
 /* 브라우저 기본 버튼 배경(회색)이 새지 않게 한다. 클래스가 덮어쓴다. */

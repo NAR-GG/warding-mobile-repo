@@ -16,8 +16,8 @@ import { SubscriptionFeedView } from './SubscriptionFeedView';
  * 기존 `navigate('login')`(Stage A)을 쓴다.
  *
  * **캐시하지 않는다** — 읽음 상태가 바로 바뀌고 사용자마다 다르다.
- * 알림 권한 안내 배너는 OS 권한이라 웹이 알 수 없어 옮기지 않았다(네이티브
- * 화면에 남는다 — 아래 보고 참고).
+ * 알림 권한 안내 배너는 OS 권한이라 브리지(`getNotificationPermission`·
+ * `requestNotificationPermission`, Stage C)로 앱에 묻고 요청한다 — 구버전 앱이면 배너가 안 뜬다.
  */
 export async function SubscriptionFeedPage() {
   const t = await getTranslations('subscriptionFeed');

@@ -15,6 +15,7 @@ export type {
 
 export {
   call,
+  getNotificationPermission,
   getPref,
   goBack,
   hasWebDepth,
@@ -23,10 +24,13 @@ export {
   isSupported,
   notifyHeight,
   notifyReady,
+  notifyScroll,
   onBroadcast,
   openPhotoViewer,
   pushWebDepth,
   requestNavigate,
+  requestNotificationPermission,
+  setNavVisible,
   setPref,
   share,
   signOut,
@@ -34,3 +38,4 @@ export {
 } from './client';
 
 export { usePref } from './usePref';
+export { useNotificationPermission } from './useNotificationPermission';

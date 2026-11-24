@@ -264,6 +264,20 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   `1.0.9` vs `1.1.0` 처럼 자릿수를 독립 비교하다 틀리는 사고가 흔하다.
 - **모르는 Stage A 메시지는 `unsupported` 로 웹에 되돌린다.** 전에는 조용히
   삼켜서, 웹은 보냈다고 믿고 사용자는 버튼이 안 먹는 이유를 몰랐다.
+- **하단 네비 연동 메시지 4개** — `scroll`(Stage A, 웹 `scrollY` → 네이티브
+  `BottomNavShrinkController.handleScrollY` 가 같은 규칙으로 축소·복귀),
+  `navVisible`(Stage A, 웹 `<dialog>` 가 열린 동안 네비 숨김 — 앱이 받으면 웹이
+  `data-nav-hidden` 을 세워 바닥 여백 `--nav-clear` 를 0 으로), 알림 권한
+  `getNotificationPermission`·`requestNotificationPermission`(Stage C, 마이 구독
+  안내 배너 — 영구 거부면 앱 설정으로). 웹 쪽은 `_app/layout/NavBridge.tsx`·
+  `shared/bridge/useNotificationPermission.ts`. 네비가 없는 화면(`WebViewScreen`)은
+  scroll·navVisible 을 **조용히 무시**한다(`unsupported` 로 되돌리지 않는다).
+- **`env.hasBottomNav`** — 탭 웹뷰는 true, push 한 단독 화면은 false 로 앱이 알려 준다.
+  웹의 `data-nav` 는 이 신호가 이기고, 구앱(필드 없음)은 경로·깊이 추정으로 떨어진다.
+- **`ready` 를 받으면 앱이 `env` 를 다시 보낸다.** 페이지 로드 직후 보낸 `env` 는 웹이 아직
+  하이드레이션 전이라(수신 함수 없음) 놓칠 수 있다 — `ready` 는 수신기가 설치된 뒤에 온다.
+- **`calendarWeekStart` 저장 뒤 홈 위젯 갱신은 별도 메시지가 아니라 `setPref` 후처리다**
+  (`web_prefs.dart`) — 저장과 위젯 갱신이 한 쌍이라 웹이 두 번 부르게 하면 한쪽을 빠뜨린다.
 
 - **인증 토큰은 쿠키로 넘긴다.** 네이티브가 `WebViewCookieManager` 로 심고 Next
   서버가 `cookies()` 로 읽는다 — **첫 요청부터 토큰을 들고** API 를 불러 로그인
