@@ -108,15 +108,39 @@ function Bar({ label, blue, red, fmt = String }: { label: string; blue: number; 
   );
 }
 
-function Objectives({ o }: { o: TeamObjectives }) {
-  const t = useTranslations('matchDetail');
+/** 오브젝트 한 줄 — 좌우 58 고정폭 블록(아이콘·숫자)과 가운데 라벨. Dart `_ObjectiveRow`. */
+function ObjRow({ icon, label, left, right }: { icon: string; label: string; left: number; right: number }) {
   return (
-    <span className="md-obj">
-      <span>{o.dragonTypes.map((dt, i) => <img key={i} src={dragonAsset(dt)} alt="" />)}</span>
-      <span><img src="/images/objectives/baron.png" alt={t('baron')} />{o.barons}</span>
-      <span><img src="/images/objectives/turret.png" alt={t('tower')} />{o.towers}</span>
-      <span><img src="/images/objectives/inhibitor.png" alt={t('inhibitor')} />{o.inhibitors}</span>
-    </span>
+    <div className="md-objs__row">
+      <span className="md-objs__side">
+        <img src={icon} alt="" />
+        {left}
+      </span>
+      <span className="md-objs__label">{label}</span>
+      <span className="md-objs__side md-objs__side--r">
+        {right}
+        <img src={icon} alt="" />
+      </span>
+    </div>
+  );
+}
+
+/** Objectives 섹션 — Dart `MatchDetailObjectivesSection`(라벨은 Dart 처럼 한국어 고정). */
+function ObjectivesSection({ blue, red }: { blue: TeamObjectives; red: TeamObjectives }) {
+  return (
+    <div className="md-objs">
+      <div className="md-objs__box">
+        <ObjRow icon="/icons/nar-icon-dragon.svg" label="드래곤" left={blue.dragons} right={red.dragons} />
+        <div className="md-objs__types">
+          <span>{blue.dragonTypes.map((dt, i) => <img key={i} src={dragonAsset(dt)} alt="" />)}</span>
+          <span>{red.dragonTypes.map((dt, i) => <img key={i} src={dragonAsset(dt)} alt="" />)}</span>
+        </div>
+        <ObjRow icon="/icons/nar-icon-elder-dragon.svg" label="장로" left={blue.elders} right={red.elders} />
+        <ObjRow icon="/icons/nar-icon-baron.svg" label="바론" left={blue.barons} right={red.barons} />
+        <ObjRow icon="/icons/nar-icon-turret.svg" label="타워" left={blue.towers} right={red.towers} />
+        <ObjRow icon="/icons/nar-icon-inhibitor.svg" label="억제기" left={blue.inhibitors} right={red.inhibitors} />
+      </div>
+    </div>
   );
 }
 
@@ -170,7 +194,7 @@ export function PickPanel({
       <Bar label={t('wardsDestroyed')} blue={bk} red={rk} />
       <div className="md-gap8" />
       <SectionHeader label="Objectives" toc={3} />
-      <div className="md-objrow"><Objectives o={data.objectives.blueTeam} /><Objectives o={data.objectives.redTeam} /></div>
+      <ObjectivesSection blue={data.objectives.blueTeam} red={data.objectives.redTeam} />
       <div className="md-gap8" />
       <div id="md-builds"><SectionHeader label="Player Builds" toc={4} /></div>
       <PlayerBuilds

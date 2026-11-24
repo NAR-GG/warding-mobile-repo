@@ -5801,7 +5801,7 @@ span.ss-logo {
 .md-refresh img { width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
 .md-empty { padding: calc(48 * var(--scale)) calc(20 * var(--scale)); color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); text-align: center; }
 .md-panel { display: flex; flex-direction: column; gap: 0; padding: 0 0 calc(96 * var(--scale)); background: var(--color-nar-bg-content); }
-.md-panel > .md-teamblock, .md-panel > .md-bar, .md-panel > .md-objrow { padding: calc(8 * var(--scale)) calc(10 * var(--scale)); }
+.md-panel > .md-teamblock, .md-panel > .md-bar { padding: calc(8 * var(--scale)) calc(10 * var(--scale)); }
 .md-h { margin: 0; color: var(--color-nar-text); font-size: calc(15 * var(--scale)); font-weight: 700; }
 .md-bans, .md-picks, .md-events, .md-ratings { margin: 0; padding: 0; list-style: none; }
 .md-bans { display: flex; gap: calc(6 * var(--scale)); margin: calc(8 * var(--scale)) 0; }
@@ -5815,9 +5815,19 @@ span.ss-logo {
 .md-pick__kda { text-align: right; font-weight: 600; }
 .md-pick__items { grid-column: 3 / -1; display: flex; gap: 3px; }
 .md-pick__items img { width: calc(22 * var(--scale)); height: calc(22 * var(--scale)); border-radius: 4px; }
-.md-objrow { display: flex; justify-content: space-between; padding: calc(8 * var(--scale)) 0; }
-.md-obj { display: flex; gap: calc(10 * var(--scale)); color: var(--color-nar-text); font-size: calc(13 * var(--scale)); }
-.md-obj img { width: calc(18 * var(--scale)); height: calc(18 * var(--scale)); margin-right: 2px; vertical-align: middle; }
+/* Objectives — Dart `match_detail_objectives_section.dart`. */
+.md-objs { box-sizing: border-box; width: 100%; padding: calc(16 * var(--scale)) calc(10 * var(--scale)) calc(36 * var(--scale)); background: var(--color-nar-bg-content); }
+.md-objs__box { display: flex; flex-direction: column; box-sizing: border-box; width: calc(333 * var(--scale)); max-width: 100%; margin: 0 auto; padding: calc(12 * var(--scale)) 0; }
+.md-objs__row { display: flex; align-items: center; }
+.md-objs__row + .md-objs__row, .md-objs__types + .md-objs__row { margin-top: calc(25 * var(--scale)); }
+.md-objs__row + .md-objs__types { margin-top: calc(15 * var(--scale)); }
+.md-objs__side { display: flex; align-items: center; flex: none; width: calc(58 * var(--scale)); gap: calc(14 * var(--scale)); color: var(--color-nar-text); font-size: calc(16 * var(--scale)); font-weight: 600; line-height: 1.55; }
+.md-objs__side--r { justify-content: flex-end; }
+.md-objs__side img { flex: none; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
+.md-objs__label { flex: 1; color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); font-weight: 700; line-height: 1.55; text-align: center; }
+.md-objs__types { display: flex; justify-content: space-between; }
+.md-objs__types > span { display: flex; gap: calc(8 * var(--scale)); }
+.md-objs__types img { width: calc(20 * var(--scale)); height: calc(20 * var(--scale)); }
 .md-bar { display: grid; grid-template-columns: calc(56 * var(--scale)) 1fr calc(56 * var(--scale)); align-items: center; color: var(--color-nar-text); font-size: calc(13 * var(--scale)); font-weight: 600; text-align: center; }
 .md-bar__mid { display: flex; flex-direction: column; gap: 4px; }
 .md-bar__mid em { color: var(--color-nar-text2); font-size: calc(11 * var(--scale)); font-style: normal; }
@@ -6282,29 +6292,41 @@ span.ss-logo {
 .hm-st__code { font-size: calc(16 * var(--scale)); font-weight: 600; }
 .hm-st__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); }
 .hm-st__toggle { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(40 * var(--scale)); border: 0; border-top: 1px solid var(--color-nar-line); background: none; color: var(--color-nar-text2); font-family: inherit; font-size: calc(14 * var(--scale)); }
-.hm-br__head { display: flex; align-items: baseline; gap: calc(8 * var(--scale)); padding: calc(12 * var(--scale)) calc(14 * var(--scale)); }
-.hm-br__title { font-size: calc(14 * var(--scale)); font-weight: 700; }
-.hm-br__hint { color: var(--color-nar-text2); font-size: calc(11 * var(--scale)); }
-.hm-br__row { display: flex; align-items: center; gap: calc(10 * var(--scale)); padding: calc(10 * var(--scale)) calc(14 * var(--scale)); border-top: 1px solid var(--color-nar-line); }
-.hm-br__record { width: calc(44 * var(--scale)); font-size: calc(15 * var(--scale)); font-weight: 700; }
-.hm-br__teams { display: flex; flex: 1; flex-wrap: wrap; gap: calc(8 * var(--scale)); }
-.hm-br__team { display: inline-flex; align-items: center; gap: calc(4 * var(--scale)); font-size: calc(13 * var(--scale)); font-weight: 600; }
-.hm-br__state { color: var(--color-nar-text2); font-size: calc(11 * var(--scale)); }
+/* 월즈 카드(스위스 전적·토너먼트 대진) — Dart `_WorldsCardHeader`·`_WorldsBracket`·`_WorldsKnockout`. */
+.hm-br__head { display: flex; align-items: center; gap: calc(8 * var(--scale)); min-height: calc(34 * var(--scale)); box-sizing: border-box; padding: calc(8 * var(--scale)) calc(14 * var(--scale)); border-bottom: 1px solid var(--color-nar-line); }
+.hm-br__title { color: var(--color-nar-text-tertiary); font-size: calc(14 * var(--scale)); font-weight: 600; }
+.hm-br__hint { flex: 1; overflow: hidden; color: var(--color-nar-text2); font-size: calc(11 * var(--scale)); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.hm-br__row { display: flex; align-items: center; gap: calc(10 * var(--scale)); min-height: calc(46 * var(--scale)); box-sizing: border-box; padding: calc(8 * var(--scale)) calc(14 * var(--scale)); }
+.hm-br__row + .hm-br__row { border-top: 1px solid var(--color-nar-line); }
+.hm-br__record { width: calc(44 * var(--scale)); flex: none; color: var(--color-nar-dark200); font-size: calc(15 * var(--scale)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hm-br__record--ok { color: var(--color-score-win); }
+.hm-br__record--active { color: #fff; }
+.hm-br__teams { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--scale)); }
+.hm-br__team { display: inline-flex; }
+.hm-br__team--out { opacity: 0.45; }
+.hm-br__state { margin-left: calc(-2 * var(--scale)); color: var(--color-nar-dark200); font-size: calc(11 * var(--scale)); font-weight: 600; }
 .hm-br__state--ok { color: var(--color-nar-green-win); }
-.hm-br__state--out { color: var(--color-nar-dark300); }
-.hm-kn { display: flex; gap: calc(12 * var(--scale)); padding: 0 calc(14 * var(--scale)) calc(14 * var(--scale)); overflow-x: auto; scrollbar-width: none; }
-.hm-kn__round { flex: none; width: calc(132 * var(--scale)); }
-.hm-kn__name { display: block; margin-bottom: calc(8 * var(--scale)); color: var(--color-nar-text2); font-size: calc(12 * var(--scale)); font-weight: 600; }
-.hm-kn__list { display: flex; flex-direction: column; gap: calc(8 * var(--scale)); margin: 0; padding: 0; list-style: none; }
-.hm-kn__match { position: relative; padding: calc(8 * var(--scale)); border: 1px solid var(--color-nar-line2); border-radius: calc(8 * var(--scale)); }
-.hm-kn__match--final { border-color: var(--color-nar-yellow6); }
-.hm-kn__match--live { border-color: var(--color-nar-red500); }
-.hm-kn__team { display: flex; align-items: center; gap: calc(6 * var(--scale)); }
-.hm-kn__team + .hm-kn__team { margin-top: calc(4 * var(--scale)); }
-.hm-kn__team--lose { opacity: 0.55; }
-.hm-kn__code { flex: 1; font-size: calc(13 * var(--scale)); font-weight: 600; }
-.hm-kn__score { font-size: calc(14 * var(--scale)); font-weight: 700; }
-.hm-kn__time { position: absolute; right: calc(8 * var(--scale)); top: 50%; transform: translateY(-50%); color: var(--color-nar-text2); font-size: calc(11 * var(--scale)); }
+.hm-kn { padding: calc(12 * var(--scale)); overflow-x: auto; scrollbar-width: none; }
+.hm-kn::-webkit-scrollbar { display: none; }
+.hm-kn__stage { position: relative; flex: none; }
+.hm-kn__lines { position: absolute; top: 0; left: 0; }
+.hm-kn__name { position: absolute; top: 0; display: flex; align-items: center; justify-content: center; color: var(--color-nar-text2); font-size: calc(12 * var(--scale)); font-weight: 600; }
+.hm-kn__node { position: absolute; display: flex; align-items: center; }
+.hm-kn__node > * { flex: 1; min-width: 0; }
+.hm-kn__card { box-sizing: border-box; overflow: hidden; border: 1px solid var(--color-nar-line2); border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-secondary); }
+.hm-kn__card--final { border-color: transparent; }
+.hm-kn__card--today { border: 0; }
+.hm-kn__ring { box-sizing: border-box; overflow: hidden; border-radius: calc(10 * var(--scale)); }
+.hm-kn__ring--today { border: calc(1.5 * var(--scale)) solid var(--color-live-side-border); }
+.hm-kn__ring--final { padding: calc(1.5 * var(--scale)); background: var(--gradient-nar-bg); }
+.hm-kn__team { display: flex; align-items: center; gap: calc(6 * var(--scale)); min-height: calc(34 * var(--scale)); box-sizing: border-box; padding: calc(6 * var(--scale)) calc(8 * var(--scale)); }
+.hm-kn__sep { height: 1px; background: var(--color-nar-line); }
+.hm-kn__code { flex: 1; min-width: 0; overflow: hidden; color: var(--color-nar-text-tertiary); font-size: calc(13 * var(--scale)); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.hm-kn__code--lost { color: var(--color-nar-dark200); }
+.hm-kn__score { color: var(--color-nar-dark200); font-size: calc(14 * var(--scale)); font-weight: 700; }
+.hm-kn__score--win { color: var(--color-nar-green-win); }
+.hm-kn__score--live { color: var(--color-live-side-border); }
+.hm-kn__time { color: var(--color-live-side-border); font-size: calc(11 * var(--scale)); font-weight: 600; }
 
 /* 콘텐츠 */
 /* 콘텐츠 — Dart `home_content_section.dart`: 위 탭은 NarChip(34 pill), 쇼츠 하위 필터는 NarTabBar compact */

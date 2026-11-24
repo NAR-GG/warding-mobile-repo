@@ -27,7 +27,9 @@ export function TeamBadge({
   size: number;
 }) {
   const logos = useContext(TeamLogosContext);
-  const url = imageUrl || logos[code.toUpperCase()] || fallbackImageUrl || null;
+  // 응답 로고가 `http://` 로 오는 경우가 있다 — https 웹뷰에서 혼합 콘텐츠로 막히므로 올린다.
+  const raw = imageUrl || logos[code.toUpperCase()] || fallbackImageUrl || null;
+  const url = raw === null ? null : raw.replace(/^http:\/\//, 'https://');
   const px = `calc(${size} * var(--scale))`;
   return (
     // 퍼센트 padding 은 **부모 폭** 기준이라 쓸 수 없다 — 크기의 12% 를 직접 계산한다.

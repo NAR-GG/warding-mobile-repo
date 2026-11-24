@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { hasBracket, type BracketMatch, type BracketTeam, type StandingsResult } from 'warding-api';
+import { hasBracket, type BracketMatch, type BracketRound, type BracketTeam, type StandingsResult } from 'warding-api';
 
 import { collapsedRest, effectiveBracketView, groupKey } from '../lib/rules';
 
@@ -61,29 +61,105 @@ function Table({ result }: { result: StandingsResult }) {
   );
 }
 
-function Team({ team, other }: { team: BracketTeam; other: BracketTeam }) {
-  const lose = team.won === false || (team.gameWins !== null && other.gameWins !== null && team.gameWins < other.gameWins);
+/* 토너먼트 대진 치수 — Dart `_WorldsKnockout`(home_standings_section.dart) 상수. 375 기준 px 이고
+   배치는 전부 `calc(n * var(--scale))` 로 옮긴다. */
+const KN_COL = 168;
+const KN_GAP = 28;
+const KN_NODE = 72;
+const KN_HEAD = 24;
+const KN_FIRST_GAP = 12;
+
+/** 라운드 i, 매치 j 카드의 세로 중심선 — 표준 토너먼트 간격 공식(2^i 배). Dart `centerY`. */
+function centerY(round: number, match: number): number {
+  const spacing = KN_FIRST_GAP * 2 ** round;
+  const period = KN_NODE + spacing;
+  return KN_HEAD + period / 2 + match * period;
+}
+
+const px = (n: number): string => `calc(${n} * var(--scale))`;
+
+function KnTeam({ team, time, live }: { team: BracketTeam; time: string | null; live: boolean }) {
+  const lost = team.won === false;
+  const tbd = team.teamCode === null;
   return (
-    <div className={`hm-kn__team${lose ? ' hm-kn__team--lose' : ''}`}>
-      <TeamBadge code={team.teamCode ?? '?'} imageUrl={team.imageUrl} size={22} />
-      <span className="hm-kn__code">{team.teamCode ?? 'TBD'}</span>
-      <span className="hm-kn__score">{team.gameWins ?? ''}</span>
+    <div className="hm-kn__team">
+      {tbd ? null : <TeamBadge code={team.teamCode ?? ''} fallbackImageUrl={team.imageUrl} size={20} />}
+      <span className={`hm-kn__code${lost ? ' hm-kn__code--lost' : ''}`}>{team.teamCode ?? 'TBD'}</span>
+      {time !== null ? (
+        <span className="hm-kn__time">{time}</span>
+      ) : live ? (
+        <span className="hm-kn__score hm-kn__score--live">{team.gameWins ?? 0}</span>
+      ) : team.gameWins !== null ? (
+        <span className={`hm-kn__score${team.won === true ? ' hm-kn__score--win' : ''}`}>{team.gameWins}</span>
+      ) : null}
     </div>
   );
 }
 
-function Match({ m }: { m: BracketMatch }) {
+function KnNode({ m }: { m: BracketMatch }) {
+  const today = m.status === 'live';
   const t = m.scheduledTime;
   // 시각은 KST 로 보인다(웹뷰가 한국 시간대가 아닐 수 있다).
   const kst = t === null ? null : new Date(t.getTime() + 9 * 3_600_000);
   const hhmm = kst === null ? '' : `${String(kst.getUTCHours()).padStart(2, '0')}:${String(kst.getUTCMinutes()).padStart(2, '0')}`;
-  const showTime = m.status === 'live' && m.teamA.gameWins === null && m.teamB.gameWins === null;
+  const noScore = m.teamA.gameWins === null && m.teamB.gameWins === null;
+  const time = today && noScore && hhmm !== '' ? hhmm : null;
+  const live = today && time === null;
+  const card = (
+    <div className={`hm-kn__card${today ? ' hm-kn__card--today' : m.isFinal ? ' hm-kn__card--final' : ''}`}>
+      <KnTeam team={m.teamA} time={time} live={live} />
+      <div className="hm-kn__sep" />
+      <KnTeam team={m.teamB} time={null} live={live} />
+    </div>
+  );
+  if (today) return <div className="hm-kn__ring hm-kn__ring--today">{card}</div>;
+  if (m.isFinal) return <div className="hm-kn__ring hm-kn__ring--final">{card}</div>;
+  return card;
+}
+
+/** 토너먼트 대진 — Dart `_WorldsKnockout`: 라운드 열 + 중간 높이 배치 + L자 연결선, 가로 스크롤. */
+function Knockout({ rounds }: { rounds: BracketRound[] }) {
+  if (rounds.length === 0) return null;
+  const first = rounds[0]!.matches.length;
+  const totalW = rounds.length * KN_COL + (rounds.length - 1) * KN_GAP;
+  const totalH = KN_HEAD + first * KN_NODE + (first - 1) * KN_FIRST_GAP + 16;
+  const lines: string[] = [];
+  for (let ri = 0; ri < rounds.length - 1; ri++) {
+    rounds[ri]!.matches.forEach((_, mi) => {
+      const x1 = ri * (KN_COL + KN_GAP) + KN_COL;
+      const x2 = x1 + KN_GAP;
+      const y1 = centerY(ri, mi);
+      const y2 = centerY(ri + 1, Math.floor(mi / 2));
+      const mid = (x1 + x2) / 2;
+      lines.push(`M${x1} ${y1}L${mid} ${y1}L${mid} ${y2}L${x2} ${y2}`);
+    });
+  }
   return (
-    <li className={`hm-kn__match${m.isFinal ? ' hm-kn__match--final' : ''}${m.status === 'live' ? ' hm-kn__match--live' : ''}`}>
-      <Team team={m.teamA} other={m.teamB} />
-      <Team team={m.teamB} other={m.teamA} />
-      {showTime && hhmm ? <span className="hm-kn__time">{hhmm}</span> : null}
-    </li>
+    <div className="hm-kn">
+      <div className="hm-kn__stage" style={{ width: px(totalW), height: px(totalH) }}>
+        <svg className="hm-kn__lines" viewBox={`0 0 ${totalW} ${totalH}`} style={{ width: px(totalW), height: px(totalH) }} aria-hidden="true">
+          {lines.map((d, i) => (
+            <path key={i} d={d} fill="none" stroke="var(--color-nar-line2)" strokeWidth={1.2} />
+          ))}
+        </svg>
+        {rounds.map((r, ri) => (
+          <div key={r.name + ri}>
+            <span className="hm-kn__name" style={{ left: px(ri * (KN_COL + KN_GAP)), width: px(KN_COL), height: px(KN_HEAD) }}>
+              {r.name}
+            </span>
+            {r.matches.map((m, mi) => (
+              <div
+                key={m.matchId ?? mi}
+                className="hm-kn__node"
+                style={{ left: px(ri * (KN_COL + KN_GAP)), top: px(centerY(ri, mi) - KN_NODE / 2), width: px(KN_COL), height: px(KN_NODE) }}
+              >
+                <KnNode m={m} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -94,48 +170,37 @@ function Bracket({ result }: { result: StandingsResult }) {
   const both = swiss.length > 0 && rounds.length > 0;
   const [chosen, setChosen] = useState<'swiss' | 'knockout'>('swiss');
   const view = effectiveBracketView(swiss.length > 0, rounds.length > 0, chosen);
+  // 녹아웃 힌트 — 첫 라운드와 마지막 라운드 이름을 잇는다("8강 → 결승"). Dart `_knockoutHint`.
+  const names = rounds.map((r) => r.name.trim()).filter((n) => n !== '');
+  const knockoutHint = names.length === 0 ? '' : names.length === 1 ? names[0]! : `${names[0]} → ${names[names.length - 1]}`;
 
   return (
     <div className="hm-st">
       <div className="hm-br__head">
         <span className="hm-br__title">{view === 'swiss' ? t('swissTitle') : t('knockoutTitle')}</span>
-        <span className="hm-br__hint">{view === 'swiss' ? t('swissHint') : rounds.map((r) => r.name).join(' → ')}</span>
+        <span className="hm-br__hint">{view === 'swiss' ? t('swissHint') : knockoutHint}</span>
       </div>
       {view === 'swiss' ? (
         swiss.map((row) => {
           const out = row.status === 'ELIMINATED';
+          const active = !row.advanced && !out;
           const state = row.advanced ? t('advanced') : out ? t('eliminated') : t('active');
           return (
             <div className="hm-br__row" key={row.record + row.teamCodes.join()}>
-              <span className="hm-br__record">{row.record}</span>
+              <span className={`hm-br__record${row.advanced ? ' hm-br__record--ok' : active ? ' hm-br__record--active' : ''}`}>{row.record}</span>
               <span className="hm-br__teams">
                 {row.teamCodes.map((c) => (
-                  <span className="hm-br__team" key={c}>
-                    <TeamBadge code={c} imageUrl={row.teamImages[c] ?? null} size={22} />
-                    {c}
+                  <span className={`hm-br__team${row.advanced || active ? '' : ' hm-br__team--out'}`} key={c}>
+                    <TeamBadge code={c} fallbackImageUrl={row.teamImages[c] ?? null} size={26} />
                   </span>
                 ))}
               </span>
-              <span className={`hm-br__state${row.advanced ? ' hm-br__state--ok' : out ? ' hm-br__state--out' : ''}`}>
-                {state}
-              </span>
+              <span className={`hm-br__state${row.advanced ? ' hm-br__state--ok' : ''}`}>{state}</span>
             </div>
           );
         })
       ) : (
-        // 연결선 없이 라운드를 가로로 나열한다 — 네이티브는 트리를 그린다(알려진 차이).
-        <div className="hm-kn">
-          {rounds.map((r) => (
-            <div className="hm-kn__round" key={r.name}>
-              <span className="hm-kn__name">{r.name}</span>
-              <ul className="hm-kn__list">
-                {r.matches.map((m, i) => (
-                  <Match key={m.matchId ?? i} m={m} />
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <Knockout rounds={rounds} />
       )}
       {both ? (
         <button type="button" className="hm-st__toggle" onClick={() => setChosen(view === 'swiss' ? 'knockout' : 'swiss')}>
