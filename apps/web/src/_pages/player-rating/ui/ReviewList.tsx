@@ -9,6 +9,7 @@ import { cloudinaryScaled, timeAgoLocalized } from '@/shared/lib';
 import { Avatar } from '@/widgets/review-card';
 
 import { loadMoreReviewsAction } from '../api/ratingActions';
+import { FadeImg } from '@/shared/ui';
 
 /** 네이티브 `_scrollController` 가 끝에서 200px 안에 들어오면 다음 페이지를 받는다. */
 const LOAD_MORE_MARGIN = 200;
@@ -112,7 +113,7 @@ export function ReviewList({
                 <span className="review-card__nickname">{r.nickname}</span>
                 {r.teamImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <FadeImg
                     className="review-card__badge"
                     src={cloudinaryScaled(r.teamImageUrl, 42)}
                     alt=""

@@ -3,7 +3,7 @@ import type { MyReviewItem } from 'warding-api';
 import { StarRating } from 'warding-ui';
 
 import { cloudinaryScaled, timeAgoLocalized } from '@/shared/lib';
-import { WebLink } from '@/shared/ui';
+import { WebLink, FadeImg } from '@/shared/ui';
 
 import { Avatar } from './Avatar';
 import { DeleteReviewButton } from './DeleteReviewButton';
@@ -40,7 +40,7 @@ export function ReviewCard({ item }: { item: MyReviewItem }) {
         {/* 구독 뱃지 — 없으면 회색 원. Dart 도 placeholder 를 그린다. */}
         {item.teamImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <FadeImg
             className="review-card__badge"
             src={cloudinaryScaled(item.teamImageUrl, 42)}
             alt=""

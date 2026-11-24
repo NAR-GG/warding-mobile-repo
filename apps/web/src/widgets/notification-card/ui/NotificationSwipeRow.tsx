@@ -1,15 +1,21 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef, useState, useTransition } from 'react';
+import { useRef, useState } from 'react';
 import type { MemberNotification } from 'warding-api';
 
 import { useSnackBar } from '@/shared/ui';
 
 import { NotificationCard } from './NotificationCard';
 
-/** 삭제로 판정하는 좌스와이프 거리(px). 이보다 짧으면 되돌아간다. */
-const DISMISS_PX = 96;
+/** Flutter `Dismissible` 기본값 — 폭의 40% 이상 끌면 지운다. */
+const DISMISS_FRACTION = 0.4;
+/** 이 속도(px/s) 이상으로 쳐내도 지운다(`kMinFlingVelocity`). */
+const FLING_PX_PER_S = 700;
+/** 옆으로 나가는/되돌아가는 시간(`movementDuration`). */
+const MOVE_MS = 200;
+/** 나간 뒤 높이가 접히는 시간(`resizeDuration`). 앞 40% 는 가만히 있고 나머지에서 `Curves.ease`. */
+const RESIZE_MS = 300;
 
 /**
  * 알림 한 줄 — 탭하면 [onOpen], 좌스와이프하면 삭제.
@@ -45,18 +51,19 @@ export function NotificationSwipeRow({
 }) {
   const t = useTranslations('notifications');
   const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const [gone, setGone] = useState(false);
   // 네이티브는 삭제 실패를 `SnackBar(l.deleteFailed)` 로 알린다.
   const { snack, show } = useSnackBar();
-  const [, start] = useTransition();
+  const rowRef = useRef<HTMLLIElement>(null);
 
   // 제스처 상태는 리렌더를 유발할 이유가 없어 ref 에 둔다.
-  const g = useRef({ x: 0, y: 0, dragging: false, decided: false });
+  const g = useRef({ x: 0, y: 0, dragging: false, decided: false, dx: 0, last: { x: 0, t: 0 }, v: 0 });
 
   function onPointerDown(e: React.PointerEvent) {
     // 마우스 우클릭·보조 버튼은 무시한다.
     if (e.button !== 0) return;
-    g.current = { x: e.clientX, y: e.clientY, dragging: true, decided: false };
+    g.current = { x: e.clientX, y: e.clientY, dragging: true, decided: false, dx: 0, last: { x: e.clientX, t: performance.now() }, v: 0 };
   }
 
   function onPointerMove(e: React.PointerEvent) {
@@ -72,45 +79,86 @@ export function NotificationSwipeRow({
       }
       if (Math.abs(mx) < 8) return;
       g.current.decided = true;
+      setDragging(true);
       e.currentTarget.setPointerCapture(e.pointerId);
     }
 
     // 왼쪽으로만 민다(endToStart) — 오른쪽은 0 에서 멈춘다.
-    setDx(Math.min(0, mx));
+    const now = performance.now();
+    const dt = (now - g.current.last.t) / 1000;
+    if (dt > 0) g.current.v = (e.clientX - g.current.last.x) / dt;
+    g.current.last = { x: e.clientX, t: now };
+    g.current.dx = Math.min(0, mx);
+    setDx(g.current.dx);
+  }
+
+  /** 옆으로 다 나간 뒤 높이를 접고(300ms), 끝나면 서버 삭제 — Dart `Dismissible` 의 순서와 같다. */
+  function dismiss() {
+    const row = rowRef.current;
+    const h = row?.getBoundingClientRect().height ?? 0;
+    window.setTimeout(() => {
+      const finish = () => {
+        setGone(true);
+        void onDelete().then((ok) => {
+          if (ok) {
+            onDeleted?.();
+          } else {
+            // 되살린다 — 네이티브도 실패 시 항목을 복구하고 문구를 띄운다.
+            setGone(false);
+            setDragging(true);
+            setDx(0);
+            window.setTimeout(() => setDragging(false), 0);
+            show(t('deleteFailed'));
+          }
+        });
+      };
+      if (row === null || typeof row.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finish();
+        return;
+      }
+      row.style.overflow = 'hidden';
+      const anim = row.animate(
+        [
+          { height: `${h}px`, offset: 0 },
+          { height: `${h}px`, offset: 0.4, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' },
+          { height: '0px', offset: 1 },
+        ],
+        { duration: RESIZE_MS, easing: 'linear', fill: 'forwards' },
+      );
+      anim.onfinish = () => {
+        row.style.overflow = '';
+        anim.cancel();
+        finish();
+      };
+    }, MOVE_MS);
   }
 
   function onPointerUp() {
     if (!g.current.dragging) return;
     g.current.dragging = false;
+    setDragging(false);
 
-    if (dx <= -DISMISS_PX) {
-      setGone(true);
-      start(async () => {
-        const ok = await onDelete();
-        if (ok) {
-          onDeleted?.();
-        } else {
-          // 되살린다 — 네이티브도 실패 시 항목을 복구하고 문구를 띄운다.
-          setGone(false);
-          setDx(0);
-          show(t('deleteFailed'));
-        }
-      });
+    const width = rowRef.current?.getBoundingClientRect().width ?? 0;
+    const cur = g.current.dx;
+    const flung = g.current.v <= -FLING_PX_PER_S && cur < 0;
+    if (cur !== 0 && (cur <= -width * DISMISS_FRACTION || flung)) {
+      setDx(-width); // 200ms 동안 옆으로 나간다(`.noti-row__slide` transition).
+      dismiss();
       return;
     }
-    setDx(0);
+    setDx(0); // 200ms 동안 제자리로
   }
 
   function open() {
     // 드래그 직후의 클릭은 무시한다.
-    if (dx !== 0) return;
+    if (g.current.decided || dx !== 0) return;
     onOpen();
   }
 
   if (gone) return null;
 
   return (
-    <li className="noti-row">
+    <li className="noti-row" ref={rowRef}>
       {/* 좌스와이프에서 드러나는 빨간 삭제 배경 — 네이티브와 같은 모양. */}
       <span className="noti-row__delete" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" className="noti-row__trash">
@@ -127,7 +175,11 @@ export function NotificationSwipeRow({
 
       <div
         className="noti-row__slide"
-        style={{ transform: `translateX(${dx}px)` }}
+        style={{
+          transform: `translateX(${dx}px)`,
+          // 끌 때는 손가락을 그대로 따라가고, 놓으면 200ms 선형으로 나가거나 돌아온다.
+          transition: dragging ? 'none' : `transform ${MOVE_MS}ms linear`,
+        }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

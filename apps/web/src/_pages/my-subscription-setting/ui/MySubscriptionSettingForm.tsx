@@ -6,7 +6,7 @@ import type { PlayerSubscription, TeamSubscription } from 'warding-api';
 import { CommonButton } from 'warding-ui';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
-import { WebLink, useSnackBar } from '@/shared/ui';
+import { WebLink, useSnackBar, FadeImg } from '@/shared/ui';
 
 import {
   loadMySubscriptionsAction,
@@ -219,7 +219,7 @@ export function MySubscriptionSettingForm({
                   <div className="ss-block__head">
                     {tm.teamImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img className="ss-logo" src={tm.teamImageUrl} alt="" />
+                      <FadeImg className="ss-logo" src={tm.teamImageUrl} alt="" />
                     ) : (
                       <span className="ss-logo" />
                     )}
@@ -270,7 +270,7 @@ export function MySubscriptionSettingForm({
                 <div className="ss-block__head ss-block__head--player">
                   {p.playerImageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className="ss-avatar" src={p.playerImageUrl} alt="" />
+                    <FadeImg className="ss-avatar" src={p.playerImageUrl} alt="" />
                   ) : (
                     <span className="ss-avatar" />
                   )}

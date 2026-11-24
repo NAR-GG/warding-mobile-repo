@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { formatElapsed, liveElapsedSeconds } from '../lib/classify';
+import { FadeImg } from '@/shared/ui';
 
 /**
  * 진행 중인 판의 경과 시간 — **이 텍스트만** 매초 다시 그린다. 서버의
@@ -80,7 +81,7 @@ export function PlayerAvatar({
       <span className="mp-avatar__face">
         {showImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt="" loading="lazy" onError={() => setFailed(true)} />
+          <FadeImg src={imageUrl} alt="" loading="lazy" onError={() => setFailed(true)} />
         ) : (
           <span className="mp-avatar__initials">{initials}</span>
         )}
