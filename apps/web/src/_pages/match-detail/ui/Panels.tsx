@@ -8,6 +8,7 @@ import { AdBanner } from '@/widgets/cheer-ad-banner';
 
 import { championImage, laneKey } from '../lib/assets';
 import { dragonAsset, formatGold } from '../lib/derive';
+import { animateScrollTo, easeOut } from '../lib/scroll';
 
 import { PlayerBuilds } from './PlayerBuilds';
 import { PlayerStats } from './PlayerStats';
@@ -24,8 +25,9 @@ function Locked({ children }: { children: string }) {
   );
 }
 
-function SectionHeader({ label }: { label: string }) {
-  return <h2 className="md-sec">{label}</h2>;
+/** [toc] 는 목차(`MatchToc`)가 위치를 재는 섹션 번호 — 경기 데이터 탭의 5개 헤더만 갖는다. */
+function SectionHeader({ label, toc }: { label: string; toc?: number }) {
+  return <h2 className="md-sec" data-toc={toc}>{label}</h2>;
 }
 
 function BanTile({ url }: { url: string | null }) {
@@ -148,26 +150,29 @@ export function PickPanel({
   const pick = (blue: boolean, index: number) => {
     setSel({ blue, index });
     // 네이티브 `_selectBuildPlayer` 도 Player Builds 헤더로 스크롤한다.
-    document.getElementById('md-builds')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // (300ms easeOut, 헤더가 탭바 밑 선에 걸리도록 — 스냅이 마저 맞춰 주는 자리다.)
+    const header = document.getElementById('md-builds');
+    const bar = document.querySelector('.md-tabs');
+    if (header) animateScrollTo(header.getBoundingClientRect().top + window.scrollY - (bar?.getBoundingClientRect().bottom ?? 0), 300, easeOut);
   };
   return (
     <div className="md-panel">
-      <SectionHeader label="Champion Pick" />
+      <SectionHeader label="Champion Pick" toc={0} />
       <PickBoard data={data} blueName={side.blue.teamName} redName={side.red.teamName} version={version} />
       <AdBanner ad={ad} variant="match" />
-      <SectionHeader label="Player Stats" />
+      <SectionHeader label="Player Stats" toc={1} />
       <PlayerStats blueCode={blueCode} redCode={redCode} blueWon={blueWon} blue={data.blueTeam.picks} red={data.redTeam.picks} version={version} onSelect={pick} />
       <div className="md-gap8" />
-      <SectionHeader label="Team Summary" />
+      <SectionHeader label="Team Summary" toc={2} />
       <Bar label={t('kill')} blue={b.kills} red={r.kills} />
       <Bar label={t('gold')} blue={b.totalGoldEarned} red={r.totalGoldEarned} fmt={formatGold} />
       <Bar label={t('wardsPlaced')} blue={bw} red={rw} />
       <Bar label={t('wardsDestroyed')} blue={bk} red={rk} />
       <div className="md-gap8" />
-      <SectionHeader label="Objectives" />
+      <SectionHeader label="Objectives" toc={3} />
       <div className="md-objrow"><Objectives o={data.objectives.blueTeam} /><Objectives o={data.objectives.redTeam} /></div>
       <div className="md-gap8" />
-      <div id="md-builds"><SectionHeader label="Player Builds" /></div>
+      <div id="md-builds"><SectionHeader label="Player Builds" toc={4} /></div>
       <PlayerBuilds
         blue={data.blueTeam.picks}
         red={data.redTeam.picks}

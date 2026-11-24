@@ -12,7 +12,9 @@ import { loadSetAction, pollSetAction, refreshMatchAction, type SetData } from '
 import { POLL_MS, isCompletedStatus, shortDate, sideTeams, stageOf, setLabel } from '../lib/derive';
 
 import { MatchDetailHeader } from './MatchDetailHeader';
+import { MatchToc } from './MatchToc';
 import { EventsPanel, PickPanel, RatingPanel } from './Panels';
+import { ScrollTop } from './ScrollTop';
 import { TwoLineName } from './TwoLineName';
 
 export type Initial = { match: ScheduleMatch; games: MatchGame[]; set: number; tab: number; data: SetData; ddragonVersion: string; ad: Ad | null };
@@ -33,6 +35,9 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
   const [games, setGames] = useState(initial.games);
   const [set, setSet] = useState(initial.set);
   const [tab, setTab] = useState(initial.tab);
+  // 탭 전환 슬라이드 — 나가는 탭을 잠깐 더 그린다(네이티브 `AnimatedSwitcher` 250ms easeOut).
+  const [leaving, setLeaving] = useState<{ tab: number; fromRight: boolean } | null>(null);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [cache, setCache] = useState<Record<number, SetData>>({ [initial.set]: initial.data });
   const [loading, setLoading] = useState(false);
   const [refreshDone, setRefreshDone] = useState(false);
@@ -44,7 +49,68 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
   const live = game?.status === 'LIVE';
   const locked = !loading && game !== undefined && game.status === 'SCHEDULED';
 
-  useEffect(() => () => { if (doneTimer.current) clearTimeout(doneTimer.current); }, []);
+  useEffect(() => () => {
+    if (doneTimer.current) clearTimeout(doneTimer.current);
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+  }, []);
+
+  /** 탭 전환 공통 경로(탭바 탭·스와이프). 방향을 기억해 슬라이드에 쓴다. */
+  const changeTab = useCallback(
+    (next: number) => {
+      if (next === tab || next < 0 || next > 2) return;
+      setLeaving({ tab, fromRight: next > tab });
+      setTab(next);
+      if (leaveTimer.current) clearTimeout(leaveTimer.current);
+      leaveTimer.current = setTimeout(() => setLeaving(null), 250);
+    },
+    [tab],
+  );
+
+  // 좌우 스와이프로 탭 전환 — 네이티브는 `onHorizontalDragEnd`(속도 200 미만은 스침으로 무시).
+  // 안쪽에 가로로 움직이는 영역(`data-no-tab-swipe`: Player Builds)이 있으면 그쪽이 이긴다.
+  const swipe = useRef({ tab, changeTab });
+  swipe.current = { tab, changeTab };
+  useEffect(() => {
+    let start: { x: number; y: number } | null = null;
+    let samples: { x: number; t: number }[] = [];
+    const down = (e: TouchEvent) => {
+      const p = e.touches[0];
+      const blocked = (e.target as Element | null)?.closest('[data-no-tab-swipe], select, input, textarea, .mdb-guide__barrier, .md-toc__strip');
+      start = e.touches.length === 1 && p && !blocked ? { x: p.clientX, y: p.clientY } : null;
+      samples = p ? [{ x: p.clientX, t: performance.now() }] : [];
+    };
+    const move = (e: TouchEvent) => {
+      const p = e.touches[0];
+      if (!start || !p) return;
+      samples.push({ x: p.clientX, t: performance.now() });
+      if (samples.length > 12) samples.shift();
+    };
+    const end = (e: TouchEvent) => {
+      const s = start;
+      start = null;
+      const p = e.changedTouches[0];
+      if (!s || !p) return;
+      const dx = p.clientX - s.x;
+      const dy = p.clientY - s.y;
+      if (Math.abs(dx) < 18 || Math.abs(dx) < Math.abs(dy)) return;
+      const now = performance.now();
+      const last = samples[samples.length - 1];
+      const from = samples.find((q) => now - q.t <= 100) ?? samples[0];
+      if (!last || !from) return;
+      const dt = (last.t - from.t) / 1000;
+      const v = dt > 0 ? (last.x - from.x) / dt : 0;
+      if (Math.abs(v) < 200) return;
+      swipe.current.changeTab(swipe.current.tab + (v < 0 ? 1 : -1));
+    };
+    document.addEventListener('touchstart', down, { passive: true });
+    document.addEventListener('touchmove', move, { passive: true });
+    document.addEventListener('touchend', end, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', down);
+      document.removeEventListener('touchmove', move);
+      document.removeEventListener('touchend', end);
+    };
+  }, []);
 
   const select = useCallback(
     async (next: number) => {
@@ -119,6 +185,15 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
   const redCls = side.red.score > side.blue.score ? 'md-score__num--win' : '';
   const date = shortDate(match.date);
 
+  const panel = (i: number) =>
+    i === 0 ? (
+      <PickPanel data={data.pick} locked={locked} loading={loading} match={match} side={side} winnerCode={game?.winnerTeamCode ?? null} version={initial.ddragonVersion} ad={initial.ad} />
+    ) : i === 1 ? (
+      <EventsPanel data={data.events} locked={locked} loading={loading} status={game?.status} onReload={() => void refresh()} version={initial.ddragonVersion} />
+    ) : (
+      <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} locked={locked} loading={loading} set={set} blueName={side.blue.teamName} redName={side.red.teamName} />
+    );
+
   return (
     <>
       <MatchDetailHeader
@@ -182,7 +257,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
 
       <div className="md-tabs" role="tablist">
         {TAB_KEYS.map((k, i) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === i} className={`md-tab${tab === i ? ' md-tab--on' : ''}`} onClick={() => setTab(i)}>
+          <button key={k} type="button" role="tab" aria-selected={tab === i} className={`md-tab${tab === i ? ' md-tab--on' : ''}`} onClick={() => changeTab(i)}>
             <span className="md-tab__in">
               <span className="md-tab__text">{t(k)}</span>
               <span className="md-tab__bar" />
@@ -191,19 +266,23 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
         ))}
       </div>
 
-      {tab === 0 ? (
-        <PickPanel data={data.pick} locked={locked} loading={loading} match={match} side={side} winnerCode={game?.winnerTeamCode ?? null} version={initial.ddragonVersion} ad={initial.ad} />
-      ) : null}
-      {tab === 1 ? (
-        <EventsPanel data={data.events} locked={locked} loading={loading} status={game?.status} onReload={() => void refresh()} version={initial.ddragonVersion} />
-      ) : null}
-      {tab === 2 ? (
-        <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} locked={locked} loading={loading} set={set} blueName={side.blue.teamName} redName={side.red.teamName} />
-      ) : null}
+      <div className="md-slide">
+        {leaving !== null ? (
+          <div key={`out-${leaving.tab}`} className={`md-slide__pane md-slide__out-${leaving.fromRight ? 'left' : 'right'}`} aria-hidden="true">
+            {panel(leaving.tab)}
+          </div>
+        ) : null}
+        <div key={`in-${tab}`} className={`md-slide__pane${leaving !== null ? ` md-slide__in-${leaving.fromRight ? 'right' : 'left'}` : ''}`}>
+          {panel(tab)}
+        </div>
+      </div>
 
       {tab !== 0 || locked || data.pick === null ? (
         <div className="md-tail"><AdBanner ad={initial.ad} variant="tail" /></div>
       ) : null}
+
+      <MatchToc active={tab === 0 && leaving === null && !locked && data.pick !== null} />
+      <ScrollTop />
 
       <button type="button" className="md-refresh" onClick={() => void refresh()}>
         <span>{refreshDone ? t('refreshDone') : t('refresh')}</span>
