@@ -55,7 +55,8 @@ export async function installBridge(page: Page, opts: BridgeOptions = {}): Promi
     supports: opts.supports ?? ALL_CAPABILITIES,
     hasBottomNav: opts.hasBottomNav ?? false,
     signedIn: opts.signedIn ?? true,
-    prefs: opts.prefs ?? {},
+    // 네이티브 `kWebPrefs` 의 기본값 — 실제 앱은 키가 있으면 항상 값을 돌려준다.
+    prefs: { calendarWeekStart: 'monday', spoilerPrevention: 'false', appLanguage: 'ko', matchListFilter: '', mypageTeamBannerTapped: 'false', ...(opts.prefs ?? {}) },
     notificationPermission: opts.notificationPermission ?? 'granted',
     requestPermissionResult: opts.requestPermissionResult ?? 'granted',
     failMethods: opts.failMethods ?? [],

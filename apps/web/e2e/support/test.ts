@@ -41,7 +41,7 @@ export const test = base.extend<Options & { api: Api; bridge: Bridge }>({
 
   page: async ({ page, context, auth, lang, bridgeOptions }, use) => {
     await fetch(`${MOCK}/__e2e/reset`);
-    const cookies = [{ name: 'warding_lang', value: lang, url: WEB }];
+    const cookies: { name: string; value: string; url: string }[] = [{ name: 'warding_lang', value: lang, url: WEB }];
     if (auth !== 'none') {
       cookies.push({ name: 'warding_jwt', value: auth === 'good' ? GOOD_TOKEN : 'expired-token', url: WEB });
     }

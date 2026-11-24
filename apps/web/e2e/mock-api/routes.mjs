@@ -28,8 +28,8 @@ export function resetState() {
     },
     quiet: pkg('quiet-hours/fixtures/quiet-hours.json'),
     notifications: [
-      { id: 101, type: 'COMMUNITY_COMMENT', title: '새 댓글', body: '내 글에 댓글이 달렸어요', data: { postId: 174 }, read: false, createdAt: '2026-11-24T10:00:00' },
-      { id: 102, type: 'COMMUNITY_LIKE', title: '추천', body: '내 글을 추천했어요', data: { postId: 174 }, read: true, createdAt: '2026-11-23T10:00:00' },
+      { id: 101, type: 'COMMUNITY_COMMENT', title: '새 댓글', body: '내 글에 댓글이 달렸어요', data: { postId: 194 }, read: false, createdAt: '2026-11-24T10:00:00' },
+      { id: 102, type: 'COMMUNITY_LIKE', title: '추천', body: '내 글을 추천했어요', data: { postId: 194 }, read: true, createdAt: '2026-11-23T10:00:00' },
     ],
     liked: new Map(), // postId → { liked, count }
     scrapped: new Set(),
@@ -41,6 +41,11 @@ export function resetState() {
   };
 }
 resetState();
+
+/** 테스트가 프로필 상태(응원팀 변경 잠금 등)를 바꿀 때 쓴다 — `POST /__e2e/profile`. */
+export function patchProfile(patch) {
+  state.profile = { ...state.profile, ...patch };
+}
 
 const ok = (body, status = 200) => ({ status, body });
 const noContent = () => ({ status: 204, body: undefined });
@@ -60,7 +65,7 @@ export async function handle({ method, path, query, body, loggedIn }) {
   if (p === '/auth/me') {
     if (method === 'GET') return ok(state.profile);
     if (method === 'PUT') {
-      if (body?.nickname === '중복닉') return { status: 409, body: { message: 'conflict' } };
+      if (body?.name === '중복닉') return { status: 409, body: { message: 'conflict' } };
       state.profile = { ...state.profile, ...body };
       return ok(state.profile);
     }
@@ -188,6 +193,11 @@ export async function handle({ method, path, query, body, loggedIn }) {
 
   // 평점 쓰기
   if ((method === 'PUT' || method === 'DELETE') && /^\/mobile\/live\/games\/\d+\/participants\/\d+\/my-rating$/.test(p)) return loggedIn ? (method === 'PUT' ? ok({ ratingId: 1, ...(body ?? {}) }) : noContent()) : unauthorized;
+
+  // 일정 목록의 이전/다음 페이지(커서) — 더 없다고 답해 무한 스크롤이 끝나게 한다.
+  if (method === 'GET' && p === '/mobile/matches' && (query.has('before') || query.has('after'))) {
+    return ok({ league: query.get('league') ?? 'ALL', teamId: null, matches: [], nextCursor: null, hasNext: false, prevCursor: null, hasPrev: false });
+  }
 
   return null;
 }
