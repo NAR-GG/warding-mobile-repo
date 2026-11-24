@@ -25,6 +25,8 @@ export function useMatchAlarm({
   loggedIn,
   homeName,
   awayName,
+  homeLogoUrl,
+  awayLogoUrl,
   onLogin,
   onToast,
   initialOn,
@@ -34,6 +36,9 @@ export function useMatchAlarm({
   loggedIn: boolean;
   homeName: string;
   awayName: string;
+  /** 시트 헤더의 팀 로고(없으면 빈 원). */
+  homeLogoUrl?: string | null;
+  awayLogoUrl?: string | null;
   onLogin: () => void;
   onToast: (message: string) => void;
   /**
@@ -134,6 +139,8 @@ export function useMatchAlarm({
           subscribed={on}
           homeName={homeName}
           awayName={awayName}
+          homeLogoUrl={homeLogoUrl}
+          awayLogoUrl={awayLogoUrl}
           aboveNav={aboveNav}
           onClose={() => setSheet(null)}
           onDecide={(d) => void onDecide(d)}

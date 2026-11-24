@@ -312,6 +312,8 @@ export function PlayerStage({
     loggedIn,
     homeName: next !== null ? label(next.team) : '',
     awayName: next !== null ? label(next.opponent) : '',
+    homeLogoUrl: next?.team.teamImageUrl ?? null,
+    awayLogoUrl: next?.opponent.teamImageUrl ?? null,
     onLogin: login,
     onToast: showToast,
   });

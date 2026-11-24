@@ -43,6 +43,8 @@ function AlarmBell({
     loggedIn,
     homeName: label(match.teamA),
     awayName: label(match.teamB),
+    homeLogoUrl: match.teamA.teamImageUrl,
+    awayLogoUrl: match.teamB.teamImageUrl,
     onLogin: () => requestNavigate('login'),
     onToast,
     initialOn,

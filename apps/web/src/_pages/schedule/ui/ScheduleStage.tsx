@@ -25,7 +25,7 @@ import { SpoilerToggle } from './SpoilerToggle';
 
 type League = { code: string; name: string };
 
-const TOAST_MS = 2200;
+const TOAST_MS = 2000;
 
 /**
  * 일정의 클라이언트 경계 — 캘린더(접기·월 이동)·목록·필터 시트·월 선택·토스트를 묶는다.

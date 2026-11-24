@@ -23,14 +23,21 @@ export function Sheet({
   open,
   onClose,
   label,
-  aboveNav = false,
+  aboveNav = true,
+  frame = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   label: string;
-  /** 네이티브 하단 네비(탭 화면의 떠 있는 알약)가 시트 위에 그려지는 화면이면 true — 버튼이 가려지지 않게 바닥을 띄운다. */
+  /**
+   * 네이티브 하단 네비(탭 화면의 떠 있는 알약)가 시트 위에 그려지는 화면이면 true — 버튼이 가려지지 않게
+   * 바닥을 띄운다. **기본값이 true 다**: 웹은 화면이 탭 안(네비 있음)인지 푸시(네비 없음)인지 알 수 없고,
+   * `WebLink` 로 들어가는 화면은 전부 탭 안이라 가려지는 쪽이 더 나쁘다(여백이 남는 쪽이 낫다).
+   */
   aboveNav?: boolean;
+  /** Dart `AppBottomSheet` 의 틀 안쪽 여백(위 12·좌우 16)을 그대로 쓴다. 내용이 자기 여백을 따로 두지 않는 시트용. */
+  frame?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -73,6 +80,8 @@ export function Sheet({
     if (el === null) return;
     let startY = 0;
     let dragging = false;
+    // 시트 안 스크롤 영역(긴 신고 사유 목록 등)이 이미 아래로 스크롤돼 있으면 그 스크롤이 먼저다.
+    let scrolled = false;
     let samples: { y: number; t: number }[] = [];
 
     const down = (e: TouchEvent) => {
@@ -80,6 +89,13 @@ export function Sheet({
       if (!p || e.touches.length !== 1 || closing.current) return;
       startY = p.clientY;
       dragging = false;
+      scrolled = false;
+      for (let n = e.target instanceof Element ? e.target : null; n !== null && n !== el; n = n.parentElement) {
+        if (n.scrollTop > 0) {
+          scrolled = true;
+          break;
+        }
+      }
       samples = [{ y: p.clientY, t: performance.now() }];
     };
     const move = (e: TouchEvent) => {
@@ -87,7 +103,7 @@ export function Sheet({
       if (!p || samples.length === 0 || closing.current) return;
       const dy = p.clientY - startY;
       if (!dragging) {
-        if (dy <= 6 || el.scrollTop > 0) return;
+        if (dy <= 6 || scrolled || el.scrollTop > 0) return;
         dragging = true;
         el.style.transition = 'none';
       }
@@ -136,7 +152,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className={aboveNav ? 'pl-sheet pl-sheet--nav' : 'pl-sheet'}
+      className={`pl-sheet${aboveNav ? ' pl-sheet--nav' : ''}${frame ? ' pl-sheet--frame' : ''}`}
       aria-label={label}
       onClose={onClose}
       onCancel={(e) => {
