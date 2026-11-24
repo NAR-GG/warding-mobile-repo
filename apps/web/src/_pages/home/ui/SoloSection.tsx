@@ -14,7 +14,7 @@ import { QUIET_FACE_COUNT, minutesAgo, soloCardState } from '../lib/rules';
 
 import { Chevron } from './parts';
 import {
-  CheerBar,
+  CheerCard,
   Face,
   HeroCard,
   MiniCard,
@@ -168,26 +168,29 @@ export function SoloSection({
     const href = playerHref(p.playerId);
     const hero = <HeroCard player={p} now={now} />;
     const c = p.playerId === null ? null : cheers.read(p.playerId, { total: p.cheerTotal, mine: p.cheerMine });
+    const heroNode =
+      href !== null ? (
+        <WebLink className="hm-sc__link" href={href}>
+          {hero}
+        </WebLink>
+      ) : (
+        hero
+      );
     return (
       <li key={p.name} className="hm-sc__item">
-        <div className="hm-sc__card">
-          {href !== null ? (
-            <WebLink className="hm-sc__link" href={href}>
-              {hero}
-            </WebLink>
-          ) : (
-            hero
-          )}
-          {c !== null && p.playerId !== null ? (
-            <CheerBar
-              name={p.name}
-              total={c.total}
-              mine={c.mine}
-              disabled={false}
-              onTap={() => cheers.tap(p.playerId!, { total: p.cheerTotal, mine: p.cheerMine })}
-            />
-          ) : null}
-        </div>
+        {c !== null && p.playerId !== null ? (
+          <CheerCard
+            name={p.name}
+            total={c.total}
+            mine={c.mine}
+            disabled={false}
+            onTap={() => cheers.tap(p.playerId!, { total: p.cheerTotal, mine: p.cheerMine })}
+          >
+            {heroNode}
+          </CheerCard>
+        ) : (
+          <div className="hm-sc__card">{heroNode}</div>
+        )}
       </li>
     );
   };

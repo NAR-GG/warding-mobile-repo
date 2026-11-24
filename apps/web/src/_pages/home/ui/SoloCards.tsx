@@ -1,10 +1,12 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { overseasRegion, type FinishedSoloPlayer, type LiveSoloPlayer } from 'warding-api';
 
 import { championSplashUrl } from '@/shared/lib';
-import { WebLink } from '@/shared/ui';
+import { WebLink, FadeImg } from '@/shared/ui';
+import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
 
 import { formatElapsed, liveElapsedSeconds, minutesAgo } from '../lib/rules';
 
@@ -17,7 +19,7 @@ export const playerHref = (id: number | null): string | null => (id === null ? n
 export function Face({ url, name }: { url: string | null; name: string }) {
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="hm-face" src={url} alt={name} loading="lazy" />
+    <FadeImg className="hm-face" src={url} alt={name} loading="lazy" />
   ) : (
     <span className="hm-face hm-face--text" aria-hidden="true">
       {name.slice(0, 1)}
@@ -70,12 +72,12 @@ export function HeroCard({
     <div className="hm-sc__hero">
       {splash !== null ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="hm-sc__splash" src={splash} alt="" loading="lazy" />
+        <FadeImg className="hm-sc__splash" src={splash} alt="" loading="lazy" />
       ) : null}
       <div className="hm-sc__overlay" />
       {player.playerImageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="hm-sc__photo" src={player.playerImageUrl} alt="" loading="lazy" />
+        <FadeImg className="hm-sc__photo" src={player.playerImageUrl} alt="" loading="lazy" />
       ) : null}
       {player.champion !== '' ? (
         <span className="hm-sc__playing">
@@ -102,14 +104,20 @@ export function HeroCard({
   );
 }
 
-/** 응원 줄 — Flutter `SoloCheerCard` 의 막대(74). 숫자는 부르는 쪽(`useCheers`)이 쥔다. */
-export function CheerBar({
+/**
+ * 큰 카드 + 응원 줄 — Flutter `SoloCheerCard`. 숫자는 부르는 쪽(`useCheers`)이 쥐고,
+ * 움직임(글로우·튕김·세어 올리기·+1·불꽃)은 `useCheerMotion` 이 그린다.
+ */
+export function CheerCard({
+  children,
   name,
   total,
   mine,
   onTap,
   disabled,
 }: {
+  /** 큰 카드(링크로 감싼 것 포함). */
+  children: ReactNode;
   name: string;
   total: number;
   mine: number;
@@ -118,22 +126,33 @@ export function CheerBar({
 }) {
   const t = useTranslations('home');
   const locale = useLocale();
+  const { shown, totalRef, glowStyle, buttonProps, fx } = useCheerMotion({ total, onTap, disabled });
   return (
-    <div className="hm-sc__cheer">
-      <div className="hm-sc__cheer-nums">
-        <span className="hm-sc__cheer-label">{t('cheerLabel')}</span>
-        <strong className="hm-sc__cheer-total">{total.toLocaleString(locale)}</strong>
-        <span className="hm-sc__cheer-mine">+{mine.toLocaleString(locale)}</span>
+    <div className="hm-sc__card" style={glowStyle}>
+      {children}
+      <div className="hm-sc__cheer">
+        <div className="hm-sc__cheer-nums">
+          <span className="hm-sc__cheer-label">
+            <FlameIcon className="hm-sc__flame" />
+            {t('cheerLabel')}
+          </span>
+          <strong
+            ref={totalRef as React.RefObject<HTMLElement>}
+            className="hm-sc__cheer-total"
+            style={{ transformOrigin: 'left center' }}
+          >
+            {shown.toLocaleString(locale)}
+          </strong>
+          <span className="hm-sc__cheer-mine">+{mine.toLocaleString(locale)}</span>
+        </div>
+        <span className="cheer-btnbox">
+          <button type="button" aria-label={t('cheerButtonFor', { name })} {...buttonProps}>
+            <FlameIcon className="cheer-btn__flame" />
+            {t('cheerButton')}
+          </button>
+          {fx}
+        </span>
       </div>
-      <button
-        type="button"
-        className="hm-sc__cheer-btn"
-        aria-label={t('cheerButtonFor', { name })}
-        disabled={disabled}
-        onClick={onTap}
-      >
-        {t('cheerButton')}
-      </button>
     </div>
   );
 }
@@ -168,12 +187,12 @@ export function MiniCard({ player, now }: { player: LiveSoloPlayer; now: Date })
       <span className="hm-sc__mini-top">
         {splash !== null ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="hm-sc__splash" src={splash} alt="" loading="lazy" />
+          <FadeImg className="hm-sc__splash" src={splash} alt="" loading="lazy" />
         ) : null}
         <span className="hm-sc__overlay" />
         {player.playerImageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="hm-sc__mini-photo" src={player.playerImageUrl} alt="" loading="lazy" />
+          <FadeImg className="hm-sc__mini-photo" src={player.playerImageUrl} alt="" loading="lazy" />
         ) : null}
         <span className="hm-sc__mini-tags">
           <TeamBadge code={player.teamCode} fallbackImageUrl={player.teamImageUrl} size={18} />

@@ -8,3 +8,5 @@ export {
   nextCheerBatch,
 } from './lib/cheer';
 export { useCheers } from './model/useCheers';
+export { FlameIcon } from './ui/FlameIcon';
+export { useCheerMotion } from './ui/useCheerMotion';

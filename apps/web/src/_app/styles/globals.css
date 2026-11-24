@@ -2755,9 +2755,8 @@ body {
 
 .noti-row__slide {
   position: relative;
-  /* 드래그 중에는 전환을 끄고 손가락을 그대로 따라간다. 놓으면 제자리로
-     돌아가는 움직임만 보이게 짧게 준다. */
-  transition: transform 160ms ease-out;
+  /* 전환(드래그 중 없음 / 놓으면 200ms 선형)은 `NotificationSwipeRow` 가 인라인으로 준다 —
+     Dart `Dismissible` 의 `movementDuration`. */
   /* 가로 제스처를 우리가 처리한다고 브라우저에 알린다 — 세로 스크롤은
      그대로 넘긴다. */
   touch-action: pan-y;
@@ -4457,24 +4456,6 @@ span.pe-team__logo {
   color: var(--color-nar-guide-accent);
   font-size: calc(12 * var(--scale));
   font-weight: 600;
-}
-
-.pl-cheer__btn {
-  height: calc(44 * var(--scale));
-  padding: 0 calc(18 * var(--scale));
-  border: 0;
-  border-radius: calc(10 * var(--scale));
-  background: var(--gradient-nar-bg);
-  color: var(--color-nar-text);
-  font-size: calc(15 * var(--scale));
-  font-weight: 700;
-  /* 연타가 확대·선택으로 번지지 않게 한다. */
-  touch-action: manipulation;
-  user-select: none;
-}
-
-.pl-cheer__btn:active {
-  transform: scale(0.93);
 }
 
 /* 다음 경기 하단 — 판돈 문구 + 경기 알림 버튼. */
@@ -6495,7 +6476,7 @@ span.ss-logo {
 /* 옆으로 넘기는 큰 카드 줄 — 한 장이 폭의 92%, 옆 카드가 살짝 보인다. */
 /* Dart `PageView(viewportFraction: 0.92)` — 한 장이 **화면 폭**의 92%. flex 퍼센트는 content box 기준이라
    좌우 padding 을 주면 카드가 그만큼 좁아진다(폭이 잘려 보였다). 양끝 4% 는 padding 대신 빈 flex 칸으로 둔다. */
-.hm-sc__swipe { display: flex; gap: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.hm-sc__swipe { padding-block: calc(26 * var(--scale)); margin-block: calc(-26 * var(--scale)); display: flex; gap: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .hm-sc__swipe::-webkit-scrollbar { display: none; }
 .hm-sc__swipe::before, .hm-sc__swipe::after { content: ''; flex: 0 0 4%; }
 .hm-sc__item { flex: 0 0 92%; box-sizing: border-box; padding: 0 calc(5 * var(--scale)); scroll-snap-align: center; }
@@ -6529,9 +6510,6 @@ span.ss-logo {
 .hm-sc__cheer-mine { margin-left: calc(6 * var(--scale)); color: var(--color-nar-guide-accent); font-size: calc(14 * var(--scale)); font-weight: 600; }
 .hm-sc__cheer-nums { flex-flow: row wrap; align-items: baseline; column-gap: calc(8 * var(--scale)); }
 .hm-sc__cheer-label { flex-basis: 100%; }
-.hm-sc__cheer-btn { height: calc(44 * var(--scale)); padding: 0 calc(22 * var(--scale)); border: 0; border-radius: calc(22 * var(--scale)); background: var(--gradient-nar-bg); color: var(--color-nar-text); font-size: calc(15 * var(--scale)); font-weight: 700; cursor: pointer; }
-.hm-sc__cheer-btn:disabled { opacity: 0.5; }
-.hm-sc__cheer-btn:active { transform: scale(0.97); }
 
 /* 월즈 블록 */
 .hm-sc__below { padding: calc(12 * var(--scale)) calc(20 * var(--scale)) 0; }
@@ -7376,4 +7354,117 @@ span.ss-logo {
 .draft-sheet__delete svg {
   width: calc(18 * var(--scale));
   height: calc(18 * var(--scale));
+}
+
+/* 응원 카드 움직임 — Dart `SoloCheerCard`(`solo_cheer.dart`). `widgets/solo-cheer/ui/useCheerMotion.tsx` */
+.cheer-btnbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cheer-btn {
+  display: inline-flex;
+  align-items: center;
+  height: calc(44 * var(--scale));
+  padding: 0 calc(18 * var(--scale));
+  border: 0;
+  border-radius: calc(10 * var(--scale));
+  background: var(--gradient-nar-bg);
+  color: var(--color-nar-text);
+  font-size: calc(15 * var(--scale));
+  font-weight: 700;
+  /* 연타가 확대·선택으로 번지지 않게 한다. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  /* `AnimatedScale(0.93, 80ms)` */
+  transition: transform 80ms linear;
+}
+
+.cheer-btn--down {
+  transform: scale(0.93);
+}
+
+.cheer-btn:disabled {
+  opacity: 0.5;
+}
+
+.cheer-btn__flame {
+  width: calc(16 * var(--scale));
+  height: calc(16 * var(--scale));
+  margin-right: calc(6 * var(--scale));
+  color: var(--color-nar-text);
+}
+
+.hm-sc__flame,
+.pl-cheer__flame {
+  width: calc(12 * var(--scale));
+  height: calc(12 * var(--scale));
+  margin-right: calc(6 * var(--scale));
+  vertical-align: -0.1em;
+  color: var(--color-nar-guide-accent);
+}
+
+/* `+1` 떠오름(0.8초 easeOut) + 불꽃 조각 4개(0.55초 easeOut). 버튼 가운데에서 시작한다. */
+.cheer-fx {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.cheer-fx__plus {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--color-nar-guide-accent);
+  font-size: calc(15 * var(--scale));
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: cheer-plus 800ms cubic-bezier(0, 0, 0.58, 1) forwards;
+}
+
+@keyframes cheer-plus {
+  from {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--fx-dx)), calc(-50% - 14 * var(--scale))) scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fx-dx)), calc(-50% - 74 * var(--scale))) scale(1.15);
+  }
+}
+
+.cheer-fx__spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(11 * var(--scale));
+  height: calc(11 * var(--scale));
+  color: var(--color-nar-guide-accent);
+  transform: translate(-50%, -50%);
+  animation: cheer-spark 550ms cubic-bezier(0, 0, 0.58, 1) forwards;
+}
+
+@keyframes cheer-spark {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fx-x)), calc(-50% + var(--fx-y))) scale(0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cheer-fx {
+    display: none;
+  }
 }
