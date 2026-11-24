@@ -6,13 +6,15 @@ import { useEffect, useRef, useState } from 'react';
 import { embedProviderOf } from 'warding-api';
 import { ConfirmDialog, DetailHeader } from 'warding-ui';
 
+import { useSnack } from '@/shared/ui';
+
 import { goBack } from '@/shared/bridge';
 import {
-  DRAFT_MAX_AGE_DAYS,
-  clearDraft,
-  loadDraft,
+  deleteDraft,
+  loadDrafts,
   resizeImage,
   saveDraft,
+  type PostDraft,
   uploadToCloudinary,
   useDismissKeyboard,
 } from '@/shared/lib';
@@ -33,13 +35,14 @@ import {
   type EditorBlock,
   type PollDraft,
 } from '../lib/blocks';
-import { RULES_FULL, RULES_SUMMARY } from '../lib/rules';
-import { Sheet } from '@/shared/ui';
+import { RULES_SUMMARY } from '../lib/rules';
 import { createPostAction, fetchLinkPreviewAction, signUploadAction, updatePostAction } from '../api/actions';
 import { BlockEditor } from './BlockEditor';
 import { LeaveDialog } from './LeaveDialog';
 import { LinkDialog } from './LinkDialog';
 import { PollComposer, PollIcon } from './PollComposer';
+import { DraftSheet } from './DraftSheet';
+import { RulesDialog } from './RulesDialog';
 
 /** 한 글에 붙일 수 있는 사진 수. Dart 와 같은 상한이다. */
 /** 네이티브 `PostWriteViewModel.maxPhotos` 와 같다. */
@@ -94,13 +97,17 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
   const [failedCount, setFailedCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [restored, setRestored] = useState(false);
+  const snack = useSnack();
   /** 투표 작성 블록. null 이면 투표 없는 글이다(글당 1개). */
   const [poll, setPoll] = useState<PollDraft | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
-  /** 이 기기에 저장된 임시저장 수 — 웹은 한 칸이라 0 또는 1 이다. */
-  const [draftCount, setDraftCount] = useState(0);
-  const [loadConfirmOpen, setLoadConfirmOpen] = useState(false);
+  /** 이 기기에 저장된 임시저장 목록(최근 저장 순, 네이티브처럼 여러 건). */
+  const [drafts, setDrafts] = useState<PostDraft[]>([]);
+  const [draftListOpen, setDraftListOpen] = useState(false);
+  /** 목록에서 고른 드래프트 — 쓰던 내용이 있으면 덮어쓰기 확인을 거친 뒤 채운다. */
+  const [pendingDraft, setPendingDraft] = useState<PostDraft | null>(null);
+  /** 지금 열어 둔 드래프트 id — 다시 임시저장하면 그 건을 덮어쓰고, 등록하면 지운다(Dart `_loadedDraftId`). */
+  const loadedDraftId = useRef<number | null>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
   /** 마지막으로 저장한(또는 처음 연) 본문 스냅샷 — 이것과 다르면 나갈 때 묻는다(Dart `_savedSnapshot`). */
   const savedSnap = useRef<string | null>(null);
@@ -116,43 +123,38 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
   const snapshot = () => JSON.stringify(draftOf(title, blocks, poll));
   if (savedSnap.current === null) savedSnap.current = snapshot();
 
-  // 임시저장 복원은 첫 렌더 뒤 한 번만. localStorage 는 서버에 없다.
+  // 저장된 목록은 첫 렌더 뒤 한 번 읽는다("저장N" 표시용). localStorage 는 서버에 없다.
+  // 네이티브처럼 자동으로 채우지도, 자동 저장하지도 않는다 — 임시·나가기 팝업·목록에서만 다룬다.
   useEffect(() => {
-    // 수정 모드는 임시저장과 무관하다(남의 임시글로 덮지 않는다).
-    if (edit) return;
-    const draft = loadDraft();
-    if (draft === null) return;
-
-    setDraftCount(1);
-    applyDraft(draft);
-    setRestored(true);
+    setDrafts(loadDrafts());
   }, []);
 
   /** 저장된 드래프트를 에디터에 채운다. 본문이 깨졌으면 빈 본문으로 연다 —
    *  복원 실패로 글쓰기 자체를 막지 않는다. */
-  function applyDraft(draft: NonNullable<ReturnType<typeof loadDraft>>) {
+  function applyDraft(draft: PostDraft) {
     const restoredBlocks = parseDraftBody(draft.body);
     const restoredPoll = parsePollDraft(draft.poll);
     setTitle(draft.title);
     setBlocks(restoredBlocks);
     setPoll(restoredPoll);
+    loadedDraftId.current = draft.id;
     // 방금 불러온 것은 저장본과 같다 — 그대로 나갈 때 묻지 않는다.
     savedSnap.current = JSON.stringify(draftOf(draft.title, restoredBlocks, restoredPoll));
   }
 
-  // 자동 저장. 본문은 블록 JSON 으로, 이미지는 이미 URL 이다.
-  useEffect(() => {
-    if (edit) return;
-    if (title === '' && !hasContent(blocks) && poll === null) return;
-
-    const timer = setTimeout(() => {
-      saveDraft(draftOf(title, blocks, poll));
-      savedSnap.current = JSON.stringify(draftOf(title, blocks, poll));
-      setDraftCount(1);
-    }, AUTOSAVE_MS);
-
-    return () => clearTimeout(timer);
-  }, [title, blocks, poll]);
+  /** 지금 쓰던 내용을 저장한다. 열어 둔 드래프트가 있으면 그 건을 덮어쓴다. 비었으면 null(Dart `_persistDraft`). */
+  function persistDraft(): PostDraft | null {
+    if (title.trim() === '' && !hasContent(blocks) && poll === null) return null;
+    const saved = saveDraft({
+      ...draftOf(title, blocks, poll),
+      id: loadedDraftId.current ?? undefined,
+      ...(edit ? { editPostId: edit.id } : {}),
+    });
+    loadedDraftId.current = saved.id;
+    savedSnap.current = snapshot();
+    setDrafts(loadDrafts());
+    return saved;
+  }
 
   async function onPick(files: FileList | null) {
     if (files === null || files.length === 0) return;
@@ -217,33 +219,31 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
     setLeaveOpen(true);
   }
 
-  /** 임시저장 수동 실행. 자동 저장이 2초 뒤라 "지금 저장" 이 필요하다. */
+  /** "임시" — 지금 저장하고 결과를 스낵바로 알린다(Dart `_saveDraft`). */
   function onSaveDraft() {
-    if (title.trim() === '' && !hasContent(blocks) && poll === null) return;
-    saveDraft(draftOf(title, blocks, poll));
-    savedSnap.current = snapshot();
-    setDraftCount(1);
-    setNotice(t('draftSaved'));
+    snack.show(persistDraft() === null ? t('draftEmpty') : t('draftSaved'));
   }
 
-  /** "저장N" — 저장된 임시글을 불러온다. 쓰던 내용이 있으면 먼저 묻는다(Dart 와 같다). */
+  /** "저장N" — 임시저장 목록 시트를 연다. */
   function onOpenDraft() {
-    if (title.trim() !== '' || hasContent(blocks) || poll !== null) {
-      setLoadConfirmOpen(true);
-      return;
-    }
-    loadSavedDraft();
+    setDrafts(loadDrafts());
+    setDraftListOpen(true);
   }
 
-  function loadSavedDraft() {
-    setLoadConfirmOpen(false);
-    const draft = loadDraft();
-    if (draft === null) {
-      setDraftCount(0);
+  /** 목록에서 한 건을 골랐다. 쓰던 내용이 있으면 덮어쓰기 전에 묻는다(Dart `_openDraftList`). */
+  function onPickDraft(draft: PostDraft) {
+    setDraftListOpen(false);
+    if (title.trim() !== '' || hasContent(blocks) || poll !== null) {
+      setPendingDraft(draft);
       return;
     }
     applyDraft(draft);
-    setRestored(true);
+  }
+
+  function onDeleteDraft(id: number) {
+    deleteDraft(id);
+    if (loadedDraftId.current === id) loadedDraftId.current = null;
+    setDrafts((list) => list.filter((d) => d.id !== id));
   }
 
   /** 링크 추가 — http/https 만 받는다. 임베드 제공자면 임베드, 아니면 OG 카드. */
@@ -331,10 +331,8 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
       return;
     }
 
-    if (!edit) {
-      clearDraft();
-      setDraftCount(0);
-    }
+    // 열어 둔 임시저장이 있으면 등록과 함께 지운다(Dart `submit` → `deleteDraft`).
+    if (loadedDraftId.current !== null) deleteDraft(loadedDraftId.current);
     // 등록이 끝나면 네이티브가 목록으로 되돌린다. 웹 히스토리를 쓰면
     // 네이티브 스택과 어긋난다.
     goBack();
@@ -352,14 +350,12 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
         onBack={onBack}
         trailing={
           <>
-            {edit ? null : (
-              <button type="button" className="write__header-btn" onClick={onSaveDraft}>
-                {t('draft')}
-              </button>
-            )}
-            {!edit && draftCount > 0 ? (
+            <button type="button" className="write__header-btn" onClick={onSaveDraft}>
+              {t('draft')}
+            </button>
+            {drafts.length > 0 ? (
               <button type="button" className="write__header-btn" onClick={onOpenDraft}>
-                {t('draftCount', { count: draftCount })}
+                {t('draftCount', { count: drafts.length })}
               </button>
             ) : null}
             <button
@@ -373,10 +369,6 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
           </>
         }
       />
-
-      {restored ? (
-        <p className="write__restored">{t('draftRestored')}</p>
-      ) : null}
 
       <input
         className="write__title"
@@ -476,32 +468,41 @@ export function WriteForm({ edit }: { edit?: WriteEdit } = {}) {
         cancelLabel={t('cancel')}
         discardLabel={t('leaveDiscard')}
         saveLabel={t('leaveSave')}
-        canSave={!edit}
+        canSave
         onCancel={() => setLeaveOpen(false)}
         onDiscard={() => {
           setLeaveOpen(false);
           goBack();
         }}
         onSave={() => {
-          saveDraft(draftOf(title, blocks, poll));
+          persistDraft();
           setLeaveOpen(false);
           goBack();
         }}
       />
 
+      <DraftSheet
+        open={draftListOpen}
+        drafts={drafts}
+        onPick={onPickDraft}
+        onDelete={onDeleteDraft}
+        onClose={() => setDraftListOpen(false)}
+      />
+
       <ConfirmDialog
-        open={loadConfirmOpen}
+        open={pendingDraft !== null}
         title={t('draftLoadTitle')}
         message={t('draftLoadMessage')}
         cancelLabel={t('cancel')}
         confirmLabel={t('draftLoadConfirm')}
-        onCancel={() => setLoadConfirmOpen(false)}
-        onConfirm={loadSavedDraft}
+        onCancel={() => setPendingDraft(null)}
+        onConfirm={() => {
+          if (pendingDraft !== null) applyDraft(pendingDraft);
+          setPendingDraft(null);
+        }}
       />
 
-      {/* 임시저장 보존 기간(브라우저가 7일간 방문 없는 사이트의 저장 데이터를 지운다)은 네이티브
-          화면에 없는 문구라 보이지 않게 두고, 스크린리더에만 읽힌다. */}
-      <p className="write__draft-note">{t('draftKeep', { days: DRAFT_MAX_AGE_DAYS })}</p>
+      {snack.node}
     </div>
   );
 }
@@ -521,21 +522,7 @@ function WriteRules() {
       </button>
       <p className="write-rules__summary">{RULES_SUMMARY}</p>
 
-      <Sheet open={open} onClose={() => setOpen(false)} label={t('rulesSeeAll')}>
-        <div className="write-rules__full">
-          {RULES_FULL.split('\n').map((line, i) =>
-            line.startsWith('## ') ? (
-              <h3 key={i} className="write-rules__heading">
-                {line.slice(3)}
-              </h3>
-            ) : line.trim() === '' ? null : (
-              <p key={i} className="write-rules__line">
-                {line}
-              </p>
-            ),
-          )}
-        </div>
-      </Sheet>
+      <RulesDialog open={open} title={t('rulesTitle')} closeLabel={t('rulesClose')} onClose={() => setOpen(false)} />
     </div>
   );
 }

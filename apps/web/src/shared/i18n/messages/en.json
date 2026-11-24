@@ -756,8 +756,6 @@
     "titlePlaceholder": "Enter a title",
     "bodyHint": "Matches, cheers, questions — anything goes.\nAbuse and spam will be reported.",
     "draftSaved": "Saved as draft.",
-    "draftRestored": "임시저장한 글을 불러왔어요",
-    "draftKeep": "임시저장은 이 기기에 최대 {days}일간 보관돼요",
     "photoLimit": "사진은 {max}장까지 올릴 수 있어요",
     "photoUploadFailed": "사진을 올리지 못했어요",
     "photoUploading": "사진 {count}장 올리는 중…",
@@ -792,7 +790,15 @@
     "leaveTitle": "Save as draft?",
     "leaveMessage": "Leaving now will discard what you're writing.",
     "leaveDiscard": "Leave",
-    "leaveSave": "Save draft"
+    "leaveSave": "Save draft",
+    "rulesTitle": "Community Rules",
+    "rulesClose": "Close",
+    "draftEmpty": "There's nothing to save.",
+    "draftListTitle": "Drafts",
+    "draftEmptyList": "No drafts yet.",
+    "draftUntitled": "Untitled",
+    "draftEditingBadge": "Editing",
+    "draftDelete": "Delete"
   },
   "myActivity": {
     "title": "My Activity",
