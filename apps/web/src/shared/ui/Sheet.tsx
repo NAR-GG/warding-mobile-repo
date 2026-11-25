@@ -24,6 +24,7 @@ export function Sheet({
   onClose,
   label,
   frame = false,
+  className,
   children,
 }: {
   open: boolean;
@@ -31,6 +32,8 @@ export function Sheet({
   label: string;
   /** Dart `AppBottomSheet` 의 틀 안쪽 여백(위 12·좌우 16)을 그대로 쓴다. 내용이 자기 여백을 따로 두지 않는 시트용. */
   frame?: boolean;
+  /** 시트마다 다른 겉모양(배경·모서리)을 덮어쓰는 추가 클래스. */
+  className?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -146,7 +149,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className={`pl-sheet${frame ? ' pl-sheet--frame' : ''}`}
+      className={`pl-sheet${frame ? ' pl-sheet--frame' : ''}${className ? ` ${className}` : ''}`}
       aria-label={label}
       onClose={onClose}
       onCancel={(e) => {

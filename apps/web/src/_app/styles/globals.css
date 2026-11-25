@@ -2699,81 +2699,111 @@ body {
   font-size: calc(13 * var(--scale));
 }
 
-/* 바텀시트 — Dart 는 `showModalBottomSheet` 다. 아래에 붙고 상단만 둥글다. */
-.rating-sheet {
-  position: fixed;
-  top: auto;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  max-width: none;
+/* 바텀시트 — Dart `RatingCommentSheet`: 배경 narDark800, 상단 모서리 10, 안쪽 여백 20. 틀(`Sheet`)의 기본
+   모양(모서리 38·보조 배경·그림자)을 덮는다. */
+.pl-sheet.rating-sheet {
+  border-radius: calc(10 * var(--scale)) calc(10 * var(--scale)) 0 0;
+  background: var(--color-nar-dark800);
+  box-shadow: none;
+}
+.rating-sheet .pl-sheet__body {
+  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(20 * var(--scale) + var(--nav-clear));
+}
+.rating-sheet__card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.rating-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rating-sheet__title {
   margin: 0;
+  color: var(--color-nar-text);
+  font-size: calc(14 * var(--scale));
+  font-weight: 600;
+  line-height: 1.45;
+}
+.rating-sheet__close {
+  display: flex;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
   padding: 0;
   border: 0;
   background: none;
 }
-
-.rating-sheet__card {
-  box-sizing: border-box;
+.rating-sheet__close span {
   width: 100%;
-  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(20 * var(--scale) + var(--nav-clear));
-  border-radius: calc(10 * var(--scale)) calc(10 * var(--scale)) 0 0;
-  background: var(--color-nar-dark800);
+  height: 100%;
+  background: var(--color-nar-line2);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
 }
 
+/* 이름 18/600 · 라인 아이콘 14 · 포지션 16/600, 사이 8. */
 .rating-sheet__player {
   display: flex;
   align-items: center;
   gap: calc(8 * var(--scale));
-  margin: 0 0 calc(16 * var(--scale));
+  margin: calc(16 * var(--scale)) 0 0;
   color: var(--color-nar-text);
-  font-size: calc(16 * var(--scale));
   font-weight: 600;
+  line-height: 1.45;
+}
+.rating-sheet__name { font-size: calc(18 * var(--scale)); }
+.rating-sheet__pos { font-size: calc(16 * var(--scale)); }
+.rating-sheet__lane {
+  flex: none;
+  width: calc(14 * var(--scale));
+  height: calc(14 * var(--scale));
+}
+.rating-sheet__lane--none {
+  border-radius: calc(3 * var(--scale));
+  background: var(--color-nar-dark200);
 }
 
-.rating-sheet__pos {
-  color: var(--color-nar-text2);
-  font-size: calc(13 * var(--scale));
-  font-weight: 400;
-}
+.rating-sheet__stars { margin-top: calc(8 * var(--scale)); }
 
+/* 입력 박스 높이 125 · 안쪽 14 · 모서리 10 · 글 14/1.45. */
 .rating-sheet__input {
   box-sizing: border-box;
   width: 100%;
-  min-height: calc(90 * var(--scale));
-  margin-top: calc(16 * var(--scale));
-  padding: calc(12 * var(--scale));
+  height: calc(125 * var(--scale));
+  margin: calc(15 * var(--scale)) 0 0;
+  padding: calc(14 * var(--scale));
   border: 0;
   border-radius: calc(10 * var(--scale));
+  outline: none;
   background: var(--color-nar-dark600);
   color: var(--color-nar-text);
-  font-family: Pretendard, system-ui, sans-serif;
+  font-family: inherit;
   font-size: calc(14 * var(--scale));
+  font-weight: 400;
   line-height: 1.45;
   resize: none;
 }
+.rating-sheet__input::placeholder { color: var(--color-nar-text2); opacity: 1; }
 
+/* 입력 수는 narText2, '/150' 은 흰색. 16/400. */
 .rating-sheet__counter {
-  margin: calc(6 * var(--scale)) 0 0;
-  color: var(--color-nar-text);
-  font-size: calc(12 * var(--scale));
+  margin: calc(11 * var(--scale)) 0 0;
+  color: var(--color-nar-text2);
+  font-size: calc(16 * var(--scale));
+  font-weight: 400;
+  line-height: 1.45;
   text-align: right;
 }
+.rating-sheet__counter span { color: var(--color-nar-text); }
 
-.rating-sheet__counter span {
+.rating-sheet__warning {
+  margin: calc(11 * var(--scale)) 0 calc(16 * var(--scale));
   color: var(--color-nar-text2);
-}
-
-.rating-sheet__buttons {
-  display: flex;
-  align-items: center;
-  gap: calc(12 * var(--scale));
-  margin-top: calc(16 * var(--scale));
-}
-
-.rating-sheet__buttons .wd-cbtn--primary {
-  flex: 1 1 auto;
+  font-size: calc(14 * var(--scale));
+  font-weight: 400;
+  line-height: 1.45;
 }
 
 /* 별점 입력 — 보이는 별 위에 range 를 투명하게 겹친다.

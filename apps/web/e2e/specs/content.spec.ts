@@ -93,10 +93,12 @@ test.describe('내 선수·선수 상세·평점', () => {
     await page.goto('/rating/117030752644841644/1');
     await expect(page.getByText('GEN Kiin').first()).toBeVisible();
     await page.getByRole('button', { name: '평점 남기기' }).click();
-    const sheet = page.getByRole('dialog', { name: '평점 남기기' });
-    await sheet.getByPlaceholder('한줄평을 남겨 주세요').fill('e2e 한줄평');
+    const sheet = page.getByRole('dialog', { name: '평점·코멘트 남기기' });
+    await sheet.getByPlaceholder('선수의 활약에 대한 의견을 남겨보세요.').fill('e2e 한줄평');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: process.env.E2E_SHOT_DIR ? `${process.env.E2E_SHOT_DIR}/rating-sheet.png` : '/tmp/rating-sheet.png' });
     await sheet.locator('input[type=range]').fill('3.5');
-    await sheet.getByRole('button', { name: '등록' }).click();
+    await sheet.getByRole('button', { name: '등록하기' }).click();
     await expect
       .poll(async () => (await api.requests()).filter((r) => r.method === 'PUT' && r.path.includes('my-rating')).length)
       .toBe(1);

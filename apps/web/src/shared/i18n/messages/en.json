@@ -401,9 +401,8 @@
     "edit": "Edit rating",
     "leave": "Rate",
     "remove": "Delete rating",
-    "placeholder": "Leave a comment",
-    "cancel": "Cancel",
-    "submit": "Post",
+    "placeholder": "Share your thoughts on the player's performance.",
+    "submit": "Submit",
     "selectStars": "Select a star rating",
     "saveFailed": "Failed to save rating. Please try again later.",
     "deleteFailed": "Failed to delete rating. Please try again later.",
@@ -422,7 +421,10 @@
     "setLabel": "Set {order}",
     "noPlayerRecordInSet": "No player record in this set",
     "setRatingLoadFailed": "Failed to load set ratings",
-    "selectSet": "Select set"
+    "selectSet": "Select set",
+    "close": "Close",
+    "sheetTitle": "Leave Rating & Comment",
+    "warning": "Excessive criticism or inappropriate language may be removed without prior notice per our policy."
   },
   "subscriptionSettings": {
     "title": "Subscription Settings",
