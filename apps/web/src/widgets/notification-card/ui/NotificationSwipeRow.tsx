@@ -183,7 +183,9 @@ export function NotificationSwipeRow({
   return (
     <li className="noti-row" ref={rowRef} style={rowStyle}>
       {/* 좌스와이프에서 드러나는 빨간 삭제 배경 — 네이티브와 같은 모양. */}
-      <span className="noti-row__delete" aria-hidden="true">
+      {/* 가만히 있거나 세로로 스크롤하는 동안은 그리지 않는다 — 카드 배경이 투명한 구간(스크롤 중 하위 픽셀)에서
+          빨강이 비쳐 계속 떠 보였다. 네이티브 `Dismissible` 도 드래그 중에만 배경을 그린다. */}
+      <span className="noti-row__delete" aria-hidden="true" style={phase === 'idle' ? { visibility: 'hidden' } : undefined}>
         <svg viewBox="0 0 24 24" fill="none" className="noti-row__trash">
           <path
             d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"
