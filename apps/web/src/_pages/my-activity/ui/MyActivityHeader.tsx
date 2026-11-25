@@ -80,6 +80,8 @@ export function MyActivityHeader() {
             <Link
               key={tab}
               href={`/my-activity/${tab}`}
+              // 탭 이동은 히스토리를 쌓지 않는다(Dart `_goToTab` — 뒤로가기는 한 번에 마이페이지로).
+              replace
               className={on ? 'nartab nartab--on' : 'nartab'}
               aria-current={on ? 'page' : undefined}
               // 이웃 탭이면 본문이 밀려 들어오게 방향을 남긴다(Dart `_goToTab`: 인접하지 않으면 점프).

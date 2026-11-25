@@ -1,9 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import Link from 'next/link';
 import type { MyComment } from 'warding-api';
 import { BoardBadge } from 'warding-ui';
 
 import { timeAgo } from '@/shared/lib';
+import { WebLink } from '@/shared/ui';
 
 /**
  * "내가 쓴 댓글" 한 줄 — Flutter `my_comment_row.dart` 의 웹 구현.
@@ -19,7 +19,7 @@ export async function MyCommentRow({ comment }: { comment: MyComment }) {
   const t = await getTranslations();
   return (
     <li className="activity-comment">
-      <Link className="activity-comment__link" href={`/community/post/${comment.postId}`}>
+      <WebLink className="activity-comment__link" href={`/community/post/${comment.postId}`}>
         <span className="activity-comment__head">
           <BoardBadge
             boardTeamId={comment.boardTeamId}
@@ -40,7 +40,7 @@ export async function MyCommentRow({ comment }: { comment: MyComment }) {
             likeCount: comment.likeCount,
           })}
         </p>
-      </Link>
+      </WebLink>
     </li>
   );
 }

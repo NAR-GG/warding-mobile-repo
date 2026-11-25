@@ -1,8 +1,8 @@
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { Notice } from 'warding-api';
 
 import { formatDate } from '@/shared/lib';
+import { WebLink } from '@/shared/ui';
 
 /**
  * 공지 한 줄 — Flutter `notice_screen.dart` 의 `_NoticeCard` 와 같은 모양이다.
@@ -23,7 +23,7 @@ export async function NoticeCard({ notice }: { notice: Notice }) {
 
   return (
     <li className={notice.pinned ? 'notice-card notice-card--pinned' : 'notice-card'}>
-      <Link className="notice-card__inner" href={`/notice/${notice.id}`}>
+      <WebLink className="notice-card__inner" href={`/notice/${notice.id}`}>
         {notice.pinned ? (
           <span className="notice-card__pin">
             {/* 📌 이모지는 컬러 글리프라 `background-clip: text` 가 먹지 않는다 — 네이티브 `ShaderMask` 가
@@ -42,7 +42,7 @@ export async function NoticeCard({ notice }: { notice: Notice }) {
         >
           {draft ? t('draft') : formatDate(notice.publishedAt!)}
         </p>
-      </Link>
+      </WebLink>
     </li>
   );
 }
