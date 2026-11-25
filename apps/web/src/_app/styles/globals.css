@@ -1904,6 +1904,7 @@ body {
 
 .notice {
   padding: calc(20 * var(--scale));
+  margin-bottom: var(--nav-clear);
 }
 
 .notice__title {
@@ -3614,7 +3615,7 @@ span.pe-team__logo {
    치수는 Dart 와 같은 값에 `--scale` 을 곱한다(단위 없는 calc). 시뮬레이터
    대조는 아직 하지 않았다 — 값은 Dart 소스에서 옮긴 것이다. */
 .pl-body {
-  padding: calc(12 * var(--scale)) calc(20 * var(--scale)) calc(40 * var(--scale));
+  padding: calc(12 * var(--scale)) calc(20 * var(--scale)) calc(40 * var(--scale) + var(--nav-clear));
   color: var(--color-nar-text);
 }
 
@@ -5345,8 +5346,9 @@ img.ma-team__logo { background: none; }
   text-align: center;
 }
 
+/* 하단 네비 높이만큼 더 띄워 마지막 줄이 네비에 가려지지 않게 한다. */
 .mp-bottom {
-  height: calc(24 * var(--scale));
+  height: calc(24 * var(--scale) + var(--nav-clear));
 }
 
 /* 구독 시트 — 틀은 `.pl-sheet`(shared/ui/Sheet) 를 쓴다. */
@@ -7916,3 +7918,6 @@ dialog[open]:not(.pl-sheet):not(.wd-dialog):not(.rules-dialog)::backdrop {
     animation: none;
   }
 }
+
+/* 페이지 맨 끝에 둬 하단 네비(`--nav-clear`)에 마지막 콘텐츠가 가려지지 않게 하는 빈 칸. */
+.nav-spacer { height: var(--nav-clear); }

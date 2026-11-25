@@ -97,6 +97,7 @@ export async function MyReviewPage() {
       {hasMore(result.value) ? (
         <LoadMoreReviews lastDate={ratings.length === 0 ? null : dateKey(ratings[ratings.length - 1]!.createdAt)} />
       ) : null}
+      <div className="nav-spacer" aria-hidden="true" />
     </>
   );
 }

@@ -304,6 +304,7 @@ export function SubscriptionSettingsView({
           ))}
         </ul>
       </Sheet>
+      <div className="nav-spacer" aria-hidden="true" />
     </>
   );
 }
