@@ -105,7 +105,7 @@ apps/web/
 
 ## 새 화면을 추가할 때
 
-1. `specs/smoke.spec.ts` 의 `ROUTES` 에 경로를 넣는다. 새 엔드포인트를 부르면 마지막 테스트가 실패한다.
+1. `support/routes.ts` 의 `ROUTES` 에 경로를 넣는다. 새 엔드포인트를 부르면 마지막 테스트가 실패한다.
 2. 공개 GET 이면 `pnpm e2e:web:record` 로 녹화하고 `recorded/` 를 커밋한다(개인 정보가 없는지 diff 를 본다).
    로그인이 필요하거나 쓰기면 `mock-api/routes.mjs` 에 핸들러를 추가한다 — **응답 모양은 `packages/api/src/*/fixtures` 와
    `wiki/references/openapi_spec.json` 을 따른다.**

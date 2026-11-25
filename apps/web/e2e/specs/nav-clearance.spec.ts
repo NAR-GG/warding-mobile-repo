@@ -4,7 +4,7 @@ import { expect, test } from '../support/test';
  * 하단 네비가 떠 있을 때(`hasBottomNav`) 바닥까지 스크롤한 마지막 콘텐츠가 네비에 가려지지 않는지.
  * 세로 가운데 정렬 안내문(`.search-message`)은 화면 전체 높이를 차지하므로 제외한다.
  */
-import { ROUTES } from './smoke.spec';
+import { ROUTES } from '../support/routes';
 
 test.use({ bridgeOptions: { hasBottomNav: true } });
 
