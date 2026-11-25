@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PlayerReview } from 'warding-api';
 
 import { CircularProgress } from '@/shared/ui';
@@ -24,11 +24,14 @@ export function ReviewList({
   playerId,
   initial,
   totalCount,
+  children,
 }: {
   playerId: number;
   initial: PlayerReview[];
   /** 한줄평 전체 개수. 미리보기보다 많을 때만 이어 받는다. */
   totalCount: number;
+  /** 카드 맨 위에 올 평점 요약(분포). 한줄평과 한 카드 안에 있다. */
+  children?: ReactNode;
 }) {
   const t = useTranslations('player');
   const [all, setAll] = useState<PlayerReview[] | null>(null);
@@ -80,9 +83,13 @@ export function ReviewList({
 
   return (
     <>
-      {shown.map((r, i) => (
-        <ReviewRow key={r.ratingId ?? `i${i}`} review={r} />
-      ))}
+      {/* 요약 + 한줄평 줄만 카드 안이다. 이어 받는 스피너·다시 시도는 카드 **밖**(Dart `NarCard` 아래). */}
+      <div className="pl-card">
+        {children}
+        {shown.map((r, i) => (
+          <ReviewRow key={r.ratingId ?? `i${i}`} review={r} />
+        ))}
+      </div>
       {failed ? (
         <button
           type="button"

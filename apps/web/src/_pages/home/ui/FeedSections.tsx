@@ -4,7 +4,7 @@ import type { PostSummary, RecentRating } from 'warding-api';
 import { cloudinaryScaled } from '@/shared/lib';
 import { WebLink } from '@/shared/ui';
 
-import { minutesAgo, postAgo, type Ago } from '../lib/rules';
+import { postAgo, type Ago } from '../lib/rules';
 
 import { ListBox, SectionHeader, TeamBadge } from './parts';
 
@@ -74,7 +74,11 @@ export async function CommunitySection({ posts, now }: { posts: PostSummary[]; n
 export async function ReviewSection({ reviews, now }: { reviews: RecentRating[]; now: Date }) {
   if (reviews.length === 0) return null;
   const t = await getTranslations('home');
-  const ago = (a: Ago): string => t(`ago.${a.unit}`, { n: a.n });
+  // Dart `_ReviewTile` 은 60분 이상이면 일수 없이 **시간으로만** 센다(30시간 전).
+  const reviewAgo = (m: number): string => {
+    const n = Math.max(0, Math.floor(m));
+    return n < 60 ? t('ago.minutes', { n }) : t('ago.hours', { n: Math.floor(n / 60) });
+  };
   return (
     <section className="hm-sec">
       <div className="hm-pad">
@@ -89,13 +93,13 @@ export async function ReviewSection({ reviews, now }: { reviews: RecentRating[];
               <TeamBadge code={r.teamCode} size={28} />
               <span className="hm-row__main">
                 <span className="hm-review__comment">{r.comment}</span>
-                <span className="hm-row__meta">
+                <span className="hm-row__meta hm-row__meta--rv">
                   <span className="hm-review__stars">
                     {'★'.repeat(stars)}
                     <span className="hm-review__stars--off">{'☆'.repeat(5 - stars)}</span>
                   </span>
                   <span className="hm-review__by">
-                    {r.playerName} {r.champion} · {r.nickname} · {ago(minutesAgo(minutes))}
+                    {r.playerName} {r.champion} · {r.nickname} · {reviewAgo(minutes)}
                   </span>
                 </span>
               </span>

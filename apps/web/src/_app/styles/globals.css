@@ -2305,6 +2305,10 @@ body {
   line-height: calc(25 / 14);
 }
 
+.review-group { margin-top: calc(16 * var(--scale)); }
+.review-group > .review-list { padding-top: calc(2 * var(--scale)); }
+.review-end { height: calc(24 * var(--scale) + var(--nav-clear)); }
+
 .review-date {
   margin: 0;
   padding: calc(10 * var(--scale)) calc(20 * var(--scale));
@@ -2535,8 +2539,8 @@ body {
 }
 
 .champ-card__lane--empty {
-  border-radius: calc(2 * var(--scale));
-  background: var(--color-nar-dark300);
+  border-radius: calc(3 * var(--scale));
+  background: var(--color-nar-dark200);
 }
 
 .champ-card__kda {
@@ -2548,15 +2552,15 @@ body {
 
 .champ-card__kda-label {
   color: var(--color-nar-text);
-  font-size: calc(16 * var(--scale));
+  font-size: calc(14 * var(--scale));
   font-weight: 600;
   line-height: 1.45;
 }
 
 .champ-card__kda-value {
   color: var(--color-nar-text);
-  font-size: calc(18 * var(--scale));
-  font-weight: 700;
+  font-size: calc(16 * var(--scale));
+  font-weight: 600;
   line-height: 1.45;
 }
 
@@ -2589,6 +2593,22 @@ body {
   line-height: 1.4;
 }
 
+/* 평점 타일의 작성자 줄 — 아바타 32 · 닉네임 말줄임 · 팀 로고 없으면 narDark500 원 (Dart `_profileImage`·`_circleImage`). */
+.comment-tile .review-card__author { gap: calc(5 * var(--scale)); }
+.comment-tile .review-card__avatar { width: calc(32 * var(--scale)); height: calc(32 * var(--scale)); }
+.comment-tile .review-card__nickname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comment-tile .review-card__badge--empty { background: var(--color-nar-dark500); }
+.comment-tile .review-card__time { padding-left: calc(6 * var(--scale)); white-space: nowrap; }
+
+/* 홈 한줄평에서 들어온 강조 타일 — 좌우 10 · narBgTertiary · 모서리 10 · 구분선 없음 (Dart `highlighted`). */
+.comment-tile--hl {
+  padding-left: calc(10 * var(--scale));
+  padding-right: calc(10 * var(--scale));
+  border-bottom-color: transparent;
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+}
+
 /* 카드 배경 없이 **구분선으로만** 나눈다 — 내 리뷰 카드와 다른 점이다. */
 .comment-tile {
   display: flex;
@@ -2606,11 +2626,19 @@ body {
   padding: calc(20 * var(--scale));
 }
 
+.rating-dist--card {
+  /* 카드 안이라 시안(20)보다 좁게, 별점↔분포는 시안(14)보다 2 넓게 — Dart `RatingDistributionSection(padding: 16, gap: 16)`. */
+  gap: calc(16 * var(--scale));
+  padding: calc(16 * var(--scale));
+}
+
 .rating-dist__summary {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
+  /* 평균·별·참여 수 사이 1 (Dart `SizedBox(height: 1)`). */
+  gap: calc(1 * var(--scale));
   /* 시안 폭 116 을 넘지 않는다. */
   max-width: calc(116 * var(--scale));
 }
@@ -2623,17 +2651,18 @@ body {
 }
 
 .rating-dist__count {
-  margin-top: calc(4 * var(--scale));
   color: var(--color-nar-text2);
-  font-size: calc(12 * var(--scale));
-  line-height: 1.45;
+  font-size: calc(14 * var(--scale));
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 .rating-dist__rows {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: calc(4 * var(--scale));
+  /* 행 사이 간격 없음 — Dart 는 높이 16 행을 그대로 쌓는다. */
+  gap: 0;
   /* flex 자식이 내용 폭 아래로 줄지 않는 기본값을 푼다 — 안 풀면
      퍼센트 칸이 밀려 바가 트랙 밖으로 나간다. */
   min-width: 0;
@@ -2655,6 +2684,7 @@ body {
   color: var(--color-nar-text);
   font-size: calc(11 * var(--scale));
   font-weight: 600;
+  line-height: 1.45;
   text-align: center;
 }
 
@@ -2678,6 +2708,8 @@ body {
   width: calc(28 * var(--scale));
   color: var(--color-nar-text);
   font-size: calc(11 * var(--scale));
+  font-weight: 400;
+  line-height: 1.45;
   text-align: right;
 }
 
@@ -6619,6 +6651,7 @@ span.ss-logo {
 .hm-row__thumb { flex: none; width: calc(44 * var(--scale)); height: calc(44 * var(--scale)); border-radius: calc(8 * var(--scale)); object-fit: cover; background: var(--color-nar-line2); }
 .hm-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; background: var(--color-nar-dark500); }
 .hm-badge img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hm-row__meta--rv { gap: calc(4 * var(--scale)); }
 .hm-review__comment { font-size: calc(14 * var(--scale)); }
 .hm-review__stars { flex: none; color: var(--color-nar-yellow6); font-size: calc(12 * var(--scale)); }
 .hm-review__stars--off { color: var(--color-nar-line2); }

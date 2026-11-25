@@ -107,9 +107,9 @@ export function ReviewList({
       ) : (
         <ul>
           {reviews.map((r) => (
-            <li key={r.ratingId} id={`rating-${r.ratingId}`} className="comment-tile">
+            <li key={r.ratingId} id={`rating-${r.ratingId}`} className={`comment-tile${r.ratingId === highlightId ? ' comment-tile--hl' : ''}`}>
               <div className="review-card__author">
-                <Avatar url={r.profileImageUrl} size={37} />
+                <Avatar url={r.profileImageUrl} size={32} />
                 <span className="review-card__nickname">{r.nickname}</span>
                 {r.teamImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element

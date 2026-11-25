@@ -4,9 +4,7 @@ import { FadeImg } from '@/shared/ui';
 /**
  * 작성자 아바타 — Flutter `review_card.dart` 의 `_Avatar` 와 같은 자리.
  *
- * **기본 이미지가 자산이 아니라 CSS 다.** Dart 는 `assets/images/person.png`
- * 를 쓰는데, 웹에 같은 자산이 없고 placeholder 하나 때문에 이미지를 더
- * 받을 이유가 없다 — 원형 실루엣을 인라인 SVG 로 그린다.
+ * 기본 이미지는 Dart 와 같은 `person.png` 다(`public/images/person.png`).
  */
 export function Avatar({
   url,
@@ -19,16 +17,10 @@ export function Avatar({
   className?: string;
 }) {
   if (url === null || url === '') {
+    // 네이티브와 같은 기본 이미지(`assets/images/person.png`) — 실루엣을 따로 그리지 않는다.
     return (
-      <span className={`${className} ${className}--empty`} aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="9" r="4" fill="currentColor" />
-          <path
-            d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"
-            fill="currentColor"
-          />
-        </svg>
-      </span>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className={className} src="/images/person.png" alt="" aria-hidden="true" />
     );
   }
 

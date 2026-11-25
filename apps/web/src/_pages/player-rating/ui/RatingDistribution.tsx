@@ -39,10 +39,10 @@ export function RatingDistribution({
             <span className="rating-dist__track">
               <span
                 className="rating-dist__fill"
-                // 퍼센트를 0~100 으로 가둔다 — 서버가 반올림으로 100 을
+                // 반올림한 퍼센트로 채운다(Dart `_distPercents` 가 먼저 round 한다). 0~100 으로 가둔다 — 서버가 반올림으로 100 을
                 // 넘겨도 바가 트랙 밖으로 나가지 않는다.
                 style={{
-                  width: `${Math.max(0, Math.min(100, row.percentage))}%`,
+                  width: `${Math.max(0, Math.min(100, Math.round(row.percentage)))}%`,
                 }}
               />
             </span>

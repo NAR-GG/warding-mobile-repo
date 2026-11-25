@@ -169,8 +169,12 @@ export function WorldsPanel({
             title={t('worldsRating')}
             sub={t('worldsRatingSub', { games: w.games, count: formatCount(rating.count) })}
           />
-          <div className="pl-card">
-            <section className="rating-dist">
+          <ReviewList
+            playerId={detail.playerId}
+            initial={rating.reviews.slice(0, REVIEWS_PREVIEW)}
+            totalCount={rating.reviewCount}
+          >
+            <section className="rating-dist rating-dist--card">
               <div className="rating-dist__summary">
                 <strong className="rating-dist__average">{oneDecimal(rating.average)}</strong>
                 <StarRating
@@ -199,12 +203,7 @@ export function WorldsPanel({
                 })}
               </ul>
             </section>
-            <ReviewList
-              playerId={detail.playerId}
-              initial={rating.reviews.slice(0, REVIEWS_PREVIEW)}
-              totalCount={rating.reviewCount}
-            />
-          </div>
+          </ReviewList>
         </>
       ) : null}
     </>

@@ -83,7 +83,7 @@ export async function MyReviewPage() {
 
       {/* 네이티브는 평가가 없으면 아무것도 그리지 않는다(빈 안내 문구 없음). */}
       {[...groups].map(([date, items]) => (
-        <section key={date}>
+        <section key={date} className="review-group">
           <h2 className="review-date">{date}</h2>
           <ul className="review-list">
             {items.map((item) => (
@@ -97,7 +97,7 @@ export async function MyReviewPage() {
       {hasMore(result.value) ? (
         <LoadMoreReviews lastDate={ratings.length === 0 ? null : dateKey(ratings[ratings.length - 1]!.createdAt)} />
       ) : null}
-      <div className="nav-spacer" aria-hidden="true" />
+      <div className="review-end" aria-hidden="true" />
     </>
   );
 }
