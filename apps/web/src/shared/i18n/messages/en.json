@@ -423,6 +423,10 @@
     "setRatingLoadFailed": "Failed to load set ratings",
     "selectSet": "Select set",
     "close": "Close",
+    "me": "Me",
+    "myComment": "My Comment",
+    "subscribedPlayer": "Your subscribed player",
+    "leaveRatingForPlayer": " — rate now!",
     "sheetTitle": "Leave Rating & Comment",
     "warning": "Excessive criticism or inappropriate language may be removed without prior notice per our policy."
   },

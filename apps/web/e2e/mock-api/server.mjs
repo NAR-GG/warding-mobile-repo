@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { handle, patchProfile, resetState } from './routes.mjs';
+import { handle, patchProfile, patchRecorded, resetState } from './routes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const RECORDED = join(here, 'recorded');
@@ -100,7 +100,7 @@ const server = createServer(async (req, res) => {
 
   if (method === 'GET') {
     const file = join(RECORDED, keyOf(method, url.pathname, url.search));
-    if (existsSync(file)) return send(res, 200, readFileSync(file, 'utf8'));
+    if (existsSync(file)) return send(res, 200, patchRecorded(url.pathname, readFileSync(file, 'utf8'), loggedIn));
     // 녹화는 **토큰 없이** 공개 GET 만 한다 — 실서버에 e2e 토큰·개인 토큰을 보내지 않고, 응답에도
     // 개인 정보가 섞이지 않는다. 로그인이 필요한 엔드포인트는 routes.mjs 가 맡는다.
     if (MODE === 'record') {

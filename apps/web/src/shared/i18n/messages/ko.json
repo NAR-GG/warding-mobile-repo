@@ -423,6 +423,10 @@
     "setRatingLoadFailed": "세트 평점을 불러오지 못했어요",
     "selectSet": "세트 선택",
     "close": "닫기",
+    "me": "나",
+    "myComment": "내 댓글",
+    "subscribedPlayer": "회원님이 구독한 선수",
+    "leaveRatingForPlayer": "님에게 평점를 남겨보세요!",
     "sheetTitle": "평점·코멘트 남기기",
     "warning": "선수에 대한 지나친 비방 및 부적절한 표현은 운영 정책에 따라 사전 안내 없이 삭제될 수 있습니다."
   },

@@ -2699,6 +2699,97 @@ body {
   font-size: calc(13 * var(--scale));
 }
 
+/* 내 댓글 카드 — Dart `MyCommentCard`: narLine2 테두리 1 · 모서리 10, 헤더(상 10·좌우 20·하 5) + 본문(상 8·좌우 20·하 20). */
+.my-comment {
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--color-nar-line2);
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-bg-content);
+}
+.my-comment__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: calc(10 * var(--scale)) calc(20 * var(--scale)) calc(5 * var(--scale));
+}
+.my-comment__title {
+  margin: 0;
+  color: var(--color-nar-text);
+  font-size: calc(14 * var(--scale));
+  font-weight: 700;
+  line-height: 1.55;
+}
+.my-comment__icons { display: flex; gap: calc(8 * var(--scale)); }
+.my-comment__icon {
+  display: flex;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.my-comment__icon img { width: 100%; height: 100%; }
+.my-comment__body { padding: calc(8 * var(--scale)) calc(20 * var(--scale)) calc(20 * var(--scale)); }
+.my-comment__avatar {
+  flex: 0 0 auto;
+  width: calc(32 * var(--scale));
+  height: calc(32 * var(--scale));
+  border-radius: 50%;
+  object-fit: cover;
+}
+.my-comment__avatar--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--color-nar-dark200);
+  color: var(--color-nar-dark600);
+}
+.my-comment__avatar--empty svg { width: 100%; height: 100%; }
+.my-comment__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-comment__stars { margin-top: calc(8 * var(--scale)); }
+.my-comment__text {
+  margin: calc(10 * var(--scale)) 0 0;
+  color: var(--color-nar-text);
+  font-size: calc(14 * var(--scale));
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* 구독 선수 평점 유도 배너 — Dart `SubscribedRatingBanner`: 배경 bgContent · 상하 10 좌우 20 · 버튼 90 폭 · 사이 12. */
+.sub-banner {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(12 * var(--scale));
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(10 * var(--scale)) calc(20 * var(--scale));
+  background: var(--color-nar-bg-content);
+}
+.sub-banner__text { flex: 1; min-width: 0; }
+.sub-banner__eyebrow {
+  display: inline-block;
+  margin: 0;
+  background: var(--gradient-nar-bg);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: calc(11 * var(--scale));
+  font-weight: 400;
+  line-height: 1.45;
+}
+.sub-banner__line {
+  margin: 0;
+  color: var(--color-nar-text);
+  font-size: calc(14 * var(--scale));
+  font-weight: 500;
+  line-height: 1.55;
+}
+.sub-banner__line b { font-weight: 700; }
+.sub-banner__btn { flex: none; width: calc(90 * var(--scale)); }
+
 /* 바텀시트 — Dart `RatingCommentSheet`: 배경 narDark800, 상단 모서리 10, 안쪽 여백 20. 틀(`Sheet`)의 기본
    모양(모서리 38·보조 배경·그림자)을 덮는다. */
 .pl-sheet.rating-sheet {

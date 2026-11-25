@@ -16,6 +16,8 @@ const unauthorized = { status: 401, body: { message: 'unauthorized' } };
 let state;
 export function resetState() {
   state = {
+    /** 내 평점 — `PUT/DELETE my-rating` 이 쓰고, 평점 상세 응답의 `myRating` 으로 되돌려 준다. */
+    myRatings: new Map(),
     profile: {
       id: 7,
       nickname: '이이테스트#1234',
@@ -192,7 +194,19 @@ export async function handle({ method, path, query, body, loggedIn }) {
   }
 
   // 평점 쓰기
-  if ((method === 'PUT' || method === 'DELETE') && /^\/mobile\/live\/games\/\d+\/participants\/\d+\/my-rating$/.test(p)) return loggedIn ? (method === 'PUT' ? ok({ ratingId: 1, ...(body ?? {}) }) : noContent()) : unauthorized;
+  if ((method === 'PUT' || method === 'DELETE') && /^\/mobile\/live\/games\/\d+\/participants\/\d+\/my-rating$/.test(p)) {
+    if (!loggedIn) return unauthorized;
+    const key = p.replace('/my-rating', '');
+    if (method === 'PUT') {
+      state.myRatings.set(key, { rating: body?.rating ?? 0, comment: body?.comment ?? null });
+      return ok({ ratingId: 1, ...(body ?? {}) });
+    }
+    state.myRatings.delete(key);
+    return noContent();
+  }
+
+  // 커뮤니티 목록의 다음 페이지(커서) — 더 없다고 답해 무한 스크롤이 끝나게 한다.
+  if (method === 'GET' && p === '/mobile/community/posts' && query.has('cursor')) return ok({ posts: [], nextCursor: null, boardViewer: null });
 
   // 일정 목록의 이전/다음 페이지(커서) — 더 없다고 답해 무한 스크롤이 끝나게 한다.
   if (method === 'GET' && p === '/mobile/matches' && (query.has('before') || query.has('after'))) {
@@ -204,4 +218,18 @@ export async function handle({ method, path, query, body, loggedIn }) {
 
 function pkgPoll(optionId) {
   return { id: 1, question: '투표', multiple: false, resultsAlwaysVisible: true, totalVotes: 1, myVotes: [optionId], options: [{ id: optionId, text: '선택', voteCount: 1 }] };
+}
+
+/** 녹화한 평점 상세에 지금까지 저장한 내 평점을 얹는다(저장 → 화면 다시 그림 흐름이 이어지게). */
+export function patchRecorded(path, json, loggedIn) {
+  const m = path.replace(/^\/api/, '').match(/^(\/mobile\/live\/games\/\d+\/participants\/\d+)\/ratings$/);
+  if (!m || !loggedIn) return json;
+  const mine = state.myRatings.get(m[1]);
+  if (!mine) return json;
+  try {
+    const d = JSON.parse(json);
+    return JSON.stringify({ ...d, myRating: { ratingId: 1, ...mine } });
+  } catch {
+    return json;
+  }
 }

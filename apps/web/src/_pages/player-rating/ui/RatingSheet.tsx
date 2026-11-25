@@ -2,10 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { Button, CommonButton, ConfirmDialog } from 'warding-ui';
+import { Button, CommonButton, ConfirmDialog, StarRating } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
-import { Sheet, useSnackBar } from '@/shared/ui';
+import { cloudinaryScaled } from '@/shared/lib';
+import { FadeImg, Sheet, useSnackBar } from '@/shared/ui';
+import { Avatar } from '@/widgets/review-card';
 
 import { deleteRating, saveRating } from '../api/saveRating';
 import { laneIconPath } from '../lib/lane';
@@ -32,6 +34,9 @@ export function RatingSheet({
   signedIn,
   rateable,
   myRating,
+  myProfileImageUrl,
+  myTeamImageUrl,
+  subscribed,
 }: {
   gameId: string;
   participantId: number;
@@ -40,6 +45,11 @@ export function RatingSheet({
   signedIn: boolean;
   rateable: boolean;
   myRating: { rating: number; comment: string | null } | null;
+  /** 내 댓글 카드에 그릴 내 프로필 이미지·응원팀 로고(없으면 기본 실루엣·회색 원). */
+  myProfileImageUrl: string | null;
+  myTeamImageUrl: string | null;
+  /** 이 선수를 구독 중인가 — 평점이 없을 때 구독 유도 배너를 그린다. */
+  subscribed: boolean;
 }) {
   const t = useTranslations('playerRating');
   const [open, setOpen] = useState(false);
@@ -50,14 +60,6 @@ export function RatingSheet({
   // 네이티브는 저장·삭제 실패를 `SnackBar` 로 알린다(시트는 이미 닫힌 뒤).
   const { snack, show } = useSnackBar();
   const lane = laneIconPath(position);
-
-  // 세트가 끝나기 전에는 작성할 수 없다. 버튼을 숨기지 않고 비활성으로
-  // 두는 것은 Dart 와 같다 — 자리가 사라지면 레이아웃이 흔들린다.
-  if (!rateable) {
-    return (
-      <p className="rating-sheet__closed">{t('closed')}</p>
-    );
-  }
 
   function openSheet() {
     if (!signedIn) {
@@ -91,22 +93,72 @@ export function RatingSheet({
 
   return (
     <>
-      {/* 네이티브는 `NarButtonVariant.set1`(narDark300 회색, 전체 폭)이다 —
-          그라데이션 버튼이 아니다. 양옆 10 도 Dart 와 같다. */}
-      <div className="rating-sheet__actions">
-        <Button variant="set1" onClick={openSheet}>
-          {myRating ? t('edit') : t('leave')}
-        </Button>
-        {myRating ? (
-          <button
-            type="button"
-            className="wd-cbtn wd-cbtn--compact wd-cbtn--text"
-            onClick={() => setConfirmDelete(true)}
-          >
-            {t('remove')}
-          </button>
-        ) : null}
-      </div>
+      {/* 네이티브 `player_rating_screen.dart` 의 상태별 노출:
+          내 평점 있음 → 내 댓글 카드 / 없음 + 구독 선수 → 구독 유도 배너 / 없음 → '평점 남기기' 버튼.
+          세트가 끝나기 전(rateable false)에는 버튼·배너가 눌리지 않는다(`onPressed: null`). */}
+      {myRating ? (
+        <div className="rating-sheet__actions">
+          <article className="my-comment">
+            <header className="my-comment__head">
+              <p className="my-comment__title">{t('myComment')}</p>
+              <div className="my-comment__icons">
+                <button type="button" className="my-comment__icon" aria-label={t('edit')} onClick={openSheet} disabled={!rateable}>
+                  <img src="/icons/pencil.svg" alt="" />
+                </button>
+                <button
+                  type="button"
+                  className="my-comment__icon"
+                  aria-label={t('remove')}
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  <img src="/icons/close.svg" alt="" />
+                </button>
+              </div>
+            </header>
+            <div className="my-comment__body">
+              <div className="review-card__author">
+                <Avatar url={myProfileImageUrl} size={32} className="my-comment__avatar" />
+                <span className="review-card__nickname my-comment__name">{t('me')}</span>
+                {myTeamImageUrl ? (
+                  <FadeImg
+                    className="review-card__badge"
+                    src={cloudinaryScaled(myTeamImageUrl, 42)}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span className="review-card__badge review-card__badge--empty" />
+                )}
+              </div>
+              <div className="my-comment__stars">
+                <StarRating rating={myRating.rating} label={t('starLabel', { rating: myRating.rating })} />
+              </div>
+              {myRating.comment ? <p className="my-comment__text">{myRating.comment}</p> : null}
+            </div>
+          </article>
+        </div>
+      ) : subscribed ? (
+        <div className="sub-banner">
+          <div className="sub-banner__text">
+            <p className="sub-banner__eyebrow">{t('subscribedPlayer')}</p>
+            <p className="sub-banner__line">
+              <b>{playerName.trim()}</b>
+              {t('leaveRatingForPlayer')}
+            </p>
+          </div>
+          <div className="sub-banner__btn">
+            <Button variant="set1" onClick={openSheet} disabled={!rateable}>
+              {t('leave')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="rating-sheet__actions">
+          <Button variant="set1" onClick={openSheet} disabled={!rateable}>
+            {t('leave')}
+          </Button>
+        </div>
+      )}
 
       {/* 네이티브 `showModalBottomSheet` — 공용 `Sheet`(올라오기·끌어 닫기·배경 탭)에 평점 시트 모양만 덮는다. */}
       <Sheet open={open} onClose={() => setOpen(false)} label={t('sheetTitle')} className="rating-sheet">

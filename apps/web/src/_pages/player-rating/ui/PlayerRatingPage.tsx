@@ -1,5 +1,11 @@
 import { getTranslations } from 'next-intl/server';
-import { fetchMatchGames, fetchPlayerRatingDetail } from 'warding-api/server';
+import {
+  fetchMatchGames,
+  fetchMyPlayerSubscriptions,
+  fetchMyProfile,
+  fetchOnboardingTeams,
+  fetchPlayerRatingDetail,
+} from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 import { positionLabel } from '@/shared/lib';
@@ -84,6 +90,24 @@ export async function PlayerRatingPage({
   }
 
   const d = result.value;
+  // 내 댓글 카드의 프로필·응원팀 로고와 구독 유도 배너(네이티브 VM 의 `_loadProfile`·`_loadSubscription`).
+  // 둘 다 부가 정보라 실패해도 화면은 그린다(기본 실루엣·구독 아님).
+  let myProfileImageUrl: string | null = null;
+  let myTeamImageUrl: string | null = null;
+  let subscribed = false;
+  if (token !== null) {
+    const [me, teams, subs] = await Promise.all([
+      fetchMyProfile({ token, cache: 'no-store' }),
+      fetchOnboardingTeams({ revalidate: 3600 }),
+      fetchMyPlayerSubscriptions({ token, cache: 'no-store' }),
+    ]);
+    if (me.ok) {
+      myProfileImageUrl = me.value.profileImageUrl;
+      const teamId = me.value.favoriteTeamId;
+      if (teamId !== null && teams.ok) myTeamImageUrl = teams.value.find((x) => x.id === teamId)?.imageUrl ?? null;
+    }
+    if (subs.ok) subscribed = subs.value.some((p) => p.playerId === d.player.playerId && p.subscribed);
+  }
   const position = positionLabel(d.player.role, t);
 
   return (
@@ -106,6 +130,9 @@ export async function PlayerRatingPage({
         signedIn={token !== null}
         rateable={d.rateable}
         myRating={d.myRating}
+        myProfileImageUrl={myProfileImageUrl}
+        myTeamImageUrl={myTeamImageUrl}
+        subscribed={subscribed}
       />
 
       <ReviewList
