@@ -67,9 +67,10 @@ test.describe('만료 토큰(401)', () => {
     });
   }
 
-  test('마이페이지는 열린다(프로필만 비어 기본 닉네임)', async ({ page }) => {
+  test('마이페이지는 빈 프로필 대신 비회원처럼 가리고 로그인 버튼을 보인다', async ({ page }) => {
     await page.goto('/mypage');
     await expect(page.getByText('마이 페이지')).toBeVisible();
-    await expect(page.getByRole('link', { name: '프로필 수정' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '로그인 후 사용 가능' })).toBeVisible();
+    await expect(page.locator('.mpg-body--guest')).toHaveCount(1);
   });
 });

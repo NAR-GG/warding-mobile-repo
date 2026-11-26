@@ -51,6 +51,11 @@ export async function MypagePage() {
         fetchQuietHours(opts),
       ]);
 
+  // 토큰은 있는데 서버가 거절한 경우(만료 등) — 빈 프로필로 조용히 그리지 않고 비회원처럼
+  // 가린 뒤 인증 복구를 시도한다(`AuthRecover reason="rejected"`).
+  const rejected = !guest && profile?.ok === false && profile.failure.kind === 'unauthorized';
+  const locked = guest || rejected;
+
   const me = profile?.ok ? profile.value : null;
   const team =
     me?.favoriteTeamId != null && teams?.ok
@@ -67,7 +72,7 @@ export async function MypagePage() {
         <LanguageButton />
       </header>
 
-      <div className={guest ? 'mpg-body mpg-body--guest' : 'mpg-body'} aria-hidden={guest || undefined}>
+      <div className={locked ? 'mpg-body mpg-body--guest' : 'mpg-body'} aria-hidden={locked || undefined}>
         <section className="mpg-profile">
           {avatar ? (
             // 네이티브 `CachedNetworkImage(fadeInDuration: 150ms, errorWidget: person.png)`.
@@ -131,9 +136,10 @@ export async function MypagePage() {
         <AppInfo />
       </div>
 
-      {guest ? (
-        // 앱이 로그인 상태인데 쿠키만 비어 온 경우를 복구한다(진짜 게스트면 아무 일도 없다).
-        <AuthRecover reason="missing">
+      {locked ? (
+        // 앱이 로그인 상태인데 쿠키가 비었거나(missing) 서버가 토큰을 거절한(rejected) 경우를
+        // 복구한다(진짜 게스트면 아무 일도 없다).
+        <AuthRecover reason={rejected ? 'rejected' : 'missing'}>
           <GuestLock />
         </AuthRecover>
       ) : null}
