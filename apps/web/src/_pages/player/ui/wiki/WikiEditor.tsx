@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { Button, ConfirmDialog, DetailHeader } from 'warding-ui';
+import { ConfirmDialog, DetailHeader } from 'warding-ui';
 
 import {
   blankParagraph,
@@ -153,8 +153,10 @@ export function WikiEditor({
               backLabel={t('close')}
               onBack={requestClose}
               trailing={
-                <Button
-                  variant="type1"
+                // 글쓰기 헤더의 "등록" 과 같은 텍스트 버튼 — 공용 `Button` 은 본문 CTA 크기라 헤더에서 너무 컸다.
+                <button
+                  type="button"
+                  className="write__header-btn write__header-btn--submit"
                   disabled={saving}
                   onClick={async () => {
                     setSaving(true);
@@ -166,7 +168,7 @@ export function WikiEditor({
                   }}
                 >
                   {t('save')}
-                </Button>
+                </button>
               }
             />
 
