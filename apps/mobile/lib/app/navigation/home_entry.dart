@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/app/bridge/webview_tab_screen.dart';
-import 'package:warding/app/navigation/webview_routes.dart';
+import 'package:warding/app/navigation/main_tab_shell.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/features/home/presentation/screens/home_screen.dart';
 
@@ -12,12 +11,8 @@ const bool kHomeUseWeb = true;
 
 /// 홈 화면 위젯.
 ///
-/// 웹 홈([homeRoute])은 하단 탭만 네이티브가 그린다(`WebViewTabScreen`). 들어올 때마다 다시
-/// 받는다(`reloadOnEnter`) — 네이티브 홈이 진입마다 새로 만들어져 최신을 읽던 것과 같다.
+/// 웹 홈이면 **탭 셸**([MainTabShell], 초기 탭 홈)이다 — 하단 네비는 셸이 하나만 그리고 본문만
+/// 웹뷰가 갈아 끼워진다. 홈 본문은 들어올 때마다 다시 받는다(`reloadOnEnter`).
 Widget buildHomeScreen() => kHomeUseWeb
-    ? const WebViewTabScreen(
-        route: homeRoute,
-        tab: AppNavTab.home,
-        reloadOnEnter: true,
-      )
+    ? const MainTabShell(initialTab: AppNavTab.home)
     : const HomeScreen();

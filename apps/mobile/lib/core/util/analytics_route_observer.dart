@@ -55,6 +55,43 @@ class AnalyticsRouteObserver extends NavigatorObserver {
   /// 맞춘다. 세션 만료처럼 직전 화면이 사라지는 경로에서 쓴다.
   void overridePrevPage(String? page) => _currentPage = page;
 
+  /// 탭 셸 라우트. 셸 하나가 여러 탭을 보여 주므로 이 라우트의 화면 이름은 라우트 설정에 박힌
+  /// 값(진입 때의 탭)이 아니라 **지금 탭** 이다 — 셸 위의 상세가 닫혀 셸로 돌아올 때 옛 탭이
+  /// 복귀로 기록되지 않게 [bindTabShell] 로 알려 준다.
+  Route<dynamic>? _shellRoute;
+  String? Function()? _shellPage;
+
+  void bindTabShell(Route<dynamic> route, String? Function() currentPage) {
+    _shellRoute = route;
+    _shellPage = currentPage;
+  }
+
+  void unbindTabShell(Route<dynamic> route) {
+    if (_shellRoute != route) return;
+    _shellRoute = null;
+    _shellPage = null;
+  }
+
+  /// true 인 동안 [didPop] 의 복귀 `page_view` 를 보내지 않는다.
+  /// 탭 셸이 스택을 셸까지 되돌린 뒤 곧바로 탭을 바꿀 때, 중간 pop 이 셸의 옛 탭을
+  /// 복귀로 기록하지 않게 한다 — 이전의 `pushReplacement` 가 `page_view` 를 한 번만 냈던 것과 같다.
+  bool _muted = false;
+
+  /// [action] 을 도는 동안 pop 의 복귀 `page_view` 를 막는다.
+  void runMuted(VoidCallback action) {
+    final was = _muted;
+    _muted = true;
+    try {
+      action();
+    } finally {
+      _muted = was;
+    }
+  }
+
+  /// 라우트 변경 없이 화면이 바뀐 경우(탭 셸 안의 탭 전환)에 `page_view` 를 직접 보낸다.
+  /// 이름·`prev_page`·공급자 규칙은 라우트 전환과 같다.
+  void trackPage(String page) => _trackName(page);
+
   /// 화면별 `page_view` 추가 프로퍼티 공급자.
   ///
   /// `month`·`sort_order`·`login_status` 처럼 **그 화면의 현재 상태**를
@@ -97,7 +134,7 @@ class AnalyticsRouteObserver extends NavigatorObserver {
   /// 정렬·필터·세트·평점 시트를 자주 쓰므로 수가 크게 부푼다.
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (!_isPageRoute(route)) return;
+    if (_muted || !_isPageRoute(route)) return;
     if (previousRoute != null) _track(previousRoute);
   }
 
@@ -109,8 +146,12 @@ class AnalyticsRouteObserver extends NavigatorObserver {
     return name != null && name.isNotEmpty;
   }
 
-  void _track(Route<dynamic> route) {
-    final page = _normalize(route.settings.name);
+  void _track(Route<dynamic> route) => _trackName(
+    identical(route, _shellRoute) ? _shellPage?.call() : route.settings.name,
+  );
+
+  void _trackName(String? name) {
+    final page = _normalize(name);
     if (page == null || page.isEmpty) return;
 
     final extra = _pendingProps;
@@ -140,4 +181,7 @@ class AnalyticsRouteObserver extends NavigatorObserver {
 /// [page] 는 [AnalyticsPage] 의 값을 쓴다. 이름을 빠뜨리면 그 화면의
 /// `page_view` 가 조용히 누락되므로, 화면을 여는 곳은 이 함수를 쓴다.
 Route<T> analyticsRoute<T>(String page, WidgetBuilder builder) =>
-    MaterialPageRoute<T>(builder: builder, settings: RouteSettings(name: page));
+    MaterialPageRoute<T>(
+      builder: builder,
+      settings: RouteSettings(name: page),
+    );

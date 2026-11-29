@@ -14,6 +14,7 @@ import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
+import 'package:warding/core/ui/app_bottom_nav_dock.dart';
 import 'package:warding/core/ui/load_error.dart';
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
@@ -25,9 +26,23 @@ import 'package:warding/features/community/presentation/widgets/post_list_item_s
 /// 커뮤니티 탭은 커뮤니티 웹 화면만 본다 — 웹뷰를 탭끼리 돌려쓰지 않는다. 한 번 만든
 /// 웹뷰는 그 탭이 계속 쓰므로 다시 들어올 때 1.5초 로드를 또 치르지 않는다.
 ///
+/// [shell] 을 주면 **셸 안의 본문**으로 쓴다 — 하단 네비는 셸이 하나만 그리므로 이 화면은 바를 그리지
+/// 않고, 스크롤·네비 숨김 신호만 셸에 넘긴다(→ `MainTabShell`).
+///
 /// 웹은 **본문만** 그리고 탭은 네이티브가 그린다. 웹뷰가 탭까지 그리면
 /// 네이티브 탭과 두 겹이 되고, 탭 전환이 웹 라우팅이 되어 다른 탭(홈·일정)
 /// 으로 갈 수 없다.
+/// 셸 안의 탭 본문이 셸에 알리는 통로.
+class TabShellHooks {
+  const TabShellHooks({required this.onScrollY, required this.onNavVisible});
+
+  /// 웹 본문의 스크롤 위치(px) — 셸이 네비 축소 여부를 정한다.
+  final ValueChanged<double> onScrollY;
+
+  /// 웹 시트·다이얼로그가 열려 있는 동안 false.
+  final ValueChanged<bool> onNavVisible;
+}
+
 class WebViewTabScreen extends StatefulWidget {
   const WebViewTabScreen({
     super.key,
@@ -35,7 +50,12 @@ class WebViewTabScreen extends StatefulWidget {
     required this.tab,
     this.params = const {},
     this.reloadOnEnter = false,
+    this.shell,
   });
+
+  /// 셸 안에서 쓸 때의 연결. null 이면 예전처럼 화면이 자기 하단 네비를 그린다
+  /// (네이티브 폴백 화면이 직접 여는 경우).
+  final TabShellHooks? shell;
 
   final WebRoute route;
 
@@ -160,8 +180,10 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
         CommunityPhotoViewer.open(context, urls: urls, initialIndex: index);
       },
       // 웹 스크롤 → 하단 네비 축소·복귀, 웹 시트가 열린 동안 네비 숨김.
-      onScroll: _navShrink.handleScrollY,
-      onNavVisible: (visible) => _navVisible.value = visible,
+      onScroll: widget.shell?.onScrollY ?? _navShrink.handleScrollY,
+      onNavVisible:
+          widget.shell?.onNavVisible ??
+          (visible) => _navVisible.value = visible,
       getNotificationPermission: permissions.isNotificationPermissionGranted,
       requestNotificationPermission: permissions.requestNotificationPermission,
       share: (url, title) async {
@@ -230,60 +252,50 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   Widget build(BuildContext context) {
     final controller = _warmup.controller!;
 
+    final web = SafeArea(
+      bottom: false,
+      child: Stack(
+        children: [
+          WebViewWidget(controller: controller),
+          // 웹이 아직 안 떴으면 **네이티브 스켈레톤**을 덮는다.
+          //
+          // 전에는 불투명 검정이었는데, 워밍업이 끝나기 전에 탭을
+          // 누르면 빈 화면이 그대로 보였다. 웹 스켈레톤은 웹뷰가
+          // 로드돼야 그려지므로 이 구간을 덮을 수 없다 — 네이티브가
+          // 그려야 한다.
+          //
+          // 모양이 웹 스켈레톤과 두 벌이 되는 것은 감수한다. 둘 다
+          // `PostCard`·`PostListItem` 의 수치를 따르므로 어긋나면
+          // 눈에 띈다.
+          if (_warmup.failed)
+            _loadError(context)
+          else if (!_warmup.loaded && !_webReady)
+            _placeholder(context),
+        ],
+      ),
+    );
+
+    // 셸 안에서는 바를 그리지 않는다 — 바는 셸이 하나만 들고 있다.
+    if (widget.shell != null) {
+      return ColoredBox(color: AppColors.narDark800, child: web);
+    }
+
     return Scaffold(
       backgroundColor: AppColors.narDark800,
       body: Stack(
         children: [
-          SafeArea(
-            bottom: false,
-            child: Stack(
-              children: [
-                WebViewWidget(controller: controller),
-                // 웹이 아직 안 떴으면 **네이티브 스켈레톤**을 덮는다.
-                //
-                // 전에는 불투명 검정이었는데, 워밍업이 끝나기 전에 탭을
-                // 누르면 빈 화면이 그대로 보였다. 웹 스켈레톤은 웹뷰가
-                // 로드돼야 그려지므로 이 구간을 덮을 수 없다 — 네이티브가
-                // 그려야 한다.
-                //
-                // 모양이 웹 스켈레톤과 두 벌이 되는 것은 감수한다. 둘 다
-                // `PostCard`·`PostListItem` 의 수치를 따르므로 어긋나면
-                // 눈에 띈다.
-                if (_warmup.failed)
-                  _loadError(context)
-                else if (!_warmup.loaded && !_webReady)
-                  _placeholder(context),
-              ],
-            ),
-          ),
+          web,
+          // 네이티브 커뮤니티 화면과 같은 위치(`community_screen.dart`).
           Positioned(
             left: 0,
             right: 0,
-            // 네이티브 커뮤니티 화면과 같은 위치(`community_screen.dart`).
             bottom: 26,
-            child: ListenableBuilder(
-              listenable: Listenable.merge([_navShrink, _navVisible]),
-              builder: (context, _) => IgnorePointer(
-                ignoring: !_navVisible.value,
-                // 웹 시트가 열리면 네비를 아래로 내리며 숨긴다(네이티브 모달이 위를 덮는 것과 같다).
-                child: AnimatedSlide(
-                  offset: _navVisible.value
-                      ? Offset.zero
-                      : const Offset(0, 1.6),
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOut,
-                  child: AnimatedOpacity(
-                    opacity: _navVisible.value ? 1 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: AppBottomNav(
-                      currentTab: widget.tab,
-                      onTabSelected: (next) =>
-                          handleNavTabSelected(context, widget.tab, next),
-                      compact: _navShrink.compact,
-                    ),
-                  ),
-                ),
-              ),
+            child: AppBottomNavDock(
+              currentTab: widget.tab,
+              shrink: _navShrink,
+              visible: _navVisible,
+              onTabSelected: (next) =>
+                  handleNavTabSelected(context, widget.tab, next),
             ),
           ),
         ],

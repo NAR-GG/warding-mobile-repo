@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
@@ -24,7 +23,6 @@ import 'package:warding/app/di_container.dart';
 import 'package:warding/features/schedule/domain/repositories/schedule_repository.dart';
 import 'package:warding/features/subscription/domain/repositories/subscription_repository.dart';
 import 'package:warding/core/theme/app_colors.dart';
-import 'package:warding/core/util/tab_route.dart';
 import 'package:warding/app/navigation/match_detail_router.dart';
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_layout.dart';
@@ -132,10 +130,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
     WidgetsBinding.instance.removeObserver(this);
     feedRefreshTick.removeListener(_reloadFeed);
     _feedViewModel.removeListener(_maybeFillViewport);
-    // 읽음 처리는 _leaveTo 에서 화면 전환 **전에** 끝낸다. 여기서 띄우면
+    // 읽음 처리는 _leaveToHome 에서 화면 전환 **전에** 끝낸다. 여기서 띄우면
     // 이미 늦다 — dispose 는 pushReplacement 가 새 화면을 만든 뒤에 불려서,
     // 홈의 미읽음 조회(GET)와 읽음 처리(POST)가 순서 없이 경쟁한다.
-    // 안드로이드 뒤로가기 등 _leaveTo 를 거치지 않는 이탈만 여기서 받는다.
+    // 안드로이드 뒤로가기 등 _leaveToHome 을 거치지 않는 이탈만 여기서 받는다.
     unawaited(_feedViewModel.markAllReadOnExit());
     _feedViewModel.dispose();
     _scrollController.removeListener(_onScroll);
@@ -567,7 +565,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
   /// 하단 네비 탭 선택. '마이 구독'을 제외한 탭이면 해당 화면으로 전환한다.
   ///
   /// 다른 탭 화면과 달리 [handleNavTabSelected] 를 쓰지 않는다 — 전환 전에
-  /// 읽음 처리를 끝내야 하므로([_leaveTo]) 전환 자체를 여기서 들고 있다.
+  /// 읽음 처리를 끝내야 하므로([_leaveToHome]) 전환 자체를 여기서 들고 있다.
   /// 그래서 `bottom_nav_tab_click` 도 여기서 직접 찍는다.
   void _onTabSelected(AppNavTab tab) {
     Analytics.track(AnalyticsEvent.bottomNavTabClick, {
@@ -576,7 +574,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
       AnalyticsProp.tabName: tab.analyticsValue,
     });
     if (tab == AppNavTab.home) {
-      _leaveTo(buildHomeScreen(), AnalyticsPage.home);
+      _leaveToHome();
     } else if (tab == AppNavTab.schedule) {
       // 일정은 웹뷰다 — 탭 전환 창구를 쓴다(분기가 또 갈리지 않게).
       replaceWithTabScreen(context, AppNavTab.schedule);
@@ -601,13 +599,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
   /// 읽음 처리는 실패해도 예외를 던지지 않으므로 전환이 막히지 않는다. 다만
   /// 응답이 느리면 그만큼 전환이 밀리므로 2초에서 끊고 넘어간다 — 배지가
   /// 한 박자 늦게 사라지는 편이 탭이 먹통으로 느껴지는 것보다 낫다.
-  Future<void> _leaveTo(Widget next, String page) async {
+  ///
+  /// 홈은 웹 탭이면 탭 셸의 한 탭이다 — 셸이 이미 떠 있을 수 있어 화면을 새로 지어 교체하지 않고
+  /// 탭 전환 창구([showTab])를 쓴다.
+  Future<void> _leaveToHome() async {
     await _feedViewModel.markAllReadOnExit().timeout(
       const Duration(seconds: 2),
       onTimeout: () {},
     );
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(tabRoute(next, name: page));
+    showTab(Navigator.of(context), AppNavTab.home);
   }
 
   @override

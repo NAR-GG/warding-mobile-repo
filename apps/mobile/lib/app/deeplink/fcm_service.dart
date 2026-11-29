@@ -8,8 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/features/community/presentation/screens/post_detail_screen.dart';
-import 'package:warding/app/bridge/webview_tab_screen.dart';
-import 'package:warding/app/navigation/webview_routes.dart';
+import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/app/navigation/match_detail_router.dart';
 import 'package:warding/core/util/sentry_logger.dart';
@@ -359,17 +358,8 @@ class FcmService {
     if (type == FcmNotificationType.playerSoloRankStarted) {
       // 탭 화면이라 스택을 비우고 연다 — push 하면 스택 아래의 같은 탭 화면과 한 웹뷰를
       // 동시에 그리게 된다.
-      navigatorKey.currentState?.pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          settings: const RouteSettings(name: AnalyticsPage.subscription),
-          builder: (_) => const WebViewTabScreen(
-            route: subscriptionFeedRoute,
-            tab: AppNavTab.subscription,
-            reloadOnEnter: true,
-          ),
-        ),
-        (route) => false,
-      );
+      final nav = navigatorKey.currentState;
+      if (nav != null) showTabClearingStack(nav, AppNavTab.subscription);
       return;
     }
 
