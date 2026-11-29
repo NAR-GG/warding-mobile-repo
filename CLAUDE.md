@@ -244,8 +244,8 @@ Dart repository 가 보내는 것과 대조한다. 새 웹뷰 화면을 만들�
 **flavor 를 쓰지 않는다.** 조사한 실제 앱 8개 중 dev/prod 분리에 flavor 를 쓴
 곳은 0개였고, flavor 를 쓰는 3개(aves·Musify·ente)는 전부 **번들ID가 갈리는
 배포 채널**(Play/F-Droid) 문제였다 — aves 는 dimension 이름이 아예 `"store"` 다.
-flavor 를 넣으면 `shorebird release`·`patch` 네 곳에 `--flavor` 를 붙여야 하고
-**그건 태그를 밀어야 검증된다.** 대신 Flutter 공식 CD 문서가 권하는
+flavor 를 넣으면 릴리즈 빌드 명령(`flutter build ipa`·`appbundle`)과 CI 여러 곳에
+`--flavor` 를 붙여야 하고 **그건 태그를 밀어야 검증된다.** 대신 Flutter 공식 CD 문서가 권하는
 `--dart-define` 을 쓴다 — `HOME_MOCKS` 가 이미 그 축이고, **기본값이 운영이라
 플래그를 빼먹어도 안전하다.**
 
@@ -493,9 +493,43 @@ import 하지 않는다 — 모델이 기능을 알면 방향이 뒤집힌다 (r
 - **폰트**: 기본 `Pretendard`, 일부 `Open Sans` (pubspec에 폰트 등록 필요).
 - `line-height`가 폰트 크기보다 많이 작으면 `height` 대신 부모의 `alignment`로 정렬한다.
 
-## 릴리즈 / 배포 (Shorebird)
+## 릴리즈 / 배포
 
-### 자동 배포 (기본 경로)
+**웹과 앱은 배포 경로가 다르다.** 웹은 main 머지가 곧 배포이고, 앱은 스토어 심사 때문에
+태그를 밀고 사람이 제출 버튼을 누른다. 2026-11-30 에 Shorebird(코드 푸시)를 전부 걷어냈다 —
+패치 과금이 설치 수 기준(Free 5,000/월)인데 MAU 가 9,000 이라 이미 쓰지 못하고 있었고,
+Dart 코드 핫픽스가 하던 자리를 웹뷰 전환(웹 배포는 심사 없이 즉시)이 메우기 때문이다.
+**앱의 Dart 수정은 스토어 심사를 거친다.** 심사 없이 고치려면 그 화면을 웹으로 옮긴다.
+
+### 웹 배포 (main 머지 → Vercel 자동)
+
+**`main` 에 머지되면 Vercel 프로젝트 `warding-web`(루트 디렉터리 `apps/web`, 빌드 `next build`)이 자동으로
+프로덕션 배포한다.** 별도 태그·워크플로우가 없다. 배포 설정(Git 연동·프로덕션 브랜치·변경 감지)은 레포가
+아니라 Vercel 대시보드에 있으므로, 바뀌었다면 거기서 확인한다. 업로드 대상은 `.vercelignore` 가
+`apps/web` 과 `packages/*` 로 좁힌다.
+
+웹은 머지 즉시 사용자에게 가므로 **배포 사고는 PR 단계에서 막아야 한다.**
+
+| 워크플로우 | 보는 것 | 트리거(`pull_request` → `main`) |
+|---|---|---|
+| `ci-web-build.yml` | `lint:fsd` · `typecheck` · `test`(매퍼 회귀) · `pnpm build`(토큰 → `next build`) | `apps/web/**` · `packages/**` · `turbo.json` · `package.json` · `pnpm-workspace.yaml` · `pnpm-lock.yaml` |
+| `ci-web-e2e.yml` | Playwright(Chromium·WebKit)로 웹뷰 화면 전체 + 가짜 브리지 | 위와 같다 |
+| `ci-tokens.yml` | 토큰 생성물이 커밋된 것과 같은지 + turbo 캐시 회귀 | `packages/design-tokens/**` · 생성물 · turbo/워크스페이스 설정 |
+
+- **Vercel 은 토큰을 생성하지 않는다.** 빌드가 `next build` 하나라서 `packages/design-tokens/build/tokens.css` 를
+  **커밋된 그대로** 쓴다. 토큰을 고치고 생성물을 커밋하지 않으면 CI 에서는 `pnpm build` 가 재생성해 통과하지만
+  배포는 옛 CSS 로 나간다 — 이걸 `ci-tokens.yml` 이 막으므로 **토큰 PR 에서 그 체크를 무시하지 않는다.**
+- 웹이 새 브리지 메시지를 쓰기 시작하면 구버전 앱은 그걸 모른다 — `kBridgeCapabilities` 와 `isSupported()` 폴백을
+  빠뜨리지 않는다(위 "웹 ↔ 네이티브 브리지").
+- **레포 설정(사람이 한다)**: 브랜치 보호에서 `ci-web-build`·`ci-web-e2e` 를 required check 로 걸지는 레포
+  설정이라 코드로 못 바꾼다. 건다면 paths 필터로 아예 안 도는 PR(웹·packages 를 안 건드린 PR)은 체크가
+  생성되지 않아 "Expected" 로 머지가 막힌다는 점을 감안한다. 걸지 않으면 PR 의 빨간불은 사람이 보고 판단해야 한다.
+- 되돌리기는 Vercel 의 이전 배포를 프로덕션으로 올리거나 revert PR 이다.
+- 한계: PR 의 `pnpm build` 는 turbo 로 토큰을 다시 만들고 전체 레포에서 돈다. Vercel 의 실제 환경(`.vercelignore`
+  로 줄어든 업로드, `next build` 단독)과 정확히 같지는 않다. `.vercelignore` 를 고쳤다면 Vercel 프리뷰
+  배포로 따로 확인한다(과거에 `wiki` 패턴이 `_pages/player/lib/wiki` 까지 지워 빌드가 깨진 적이 있다).
+
+### 앱 배포 (태그 → 빌드 → 스토어 업로드)
 
 **`release/<pubspec의 version>` 태그를 밀면 아래가 자동으로 돈다.**
 
@@ -507,7 +541,7 @@ git push --follow-tags
 ```
 [1] verify          태그 ↔ pubspec 버전 일치 · annotated 태그 확인 · analyze · test
 [2] e2e ∥ build-ios ∥ build-android     e2e 와 빌드가 동시에 돈다 (약 22분)
-                    빌드는 shorebird release 까지 하고, **업로드 직전에 e2e 결과를 본다**
+                    빌드는 `flutter build` 까지 하고, **업로드 직전에 e2e 결과를 본다**
                     e2e 가 실패하면 업로드하지 않고 멈춘다
 [3] release-notes   커밋 로그로 패치노트 초안 생성 (Anthropic API)
 [4] notify          #와딩-릴리즈-배포 채널에 결과 + 버튼
@@ -529,8 +563,22 @@ git push --follow-tags
 Discord를 못 쓰는 상황이면 Actions 탭의
 **"심사 제출 (수동)"** 워크플로우를 직접 실행해도 된다.
 
-> e2e 가 실패해 멈췄다면 **빌드 번호를 올려서 다시 밀어야 한다.** 업로드는 막혔지만
-> `shorebird release` 는 이미 돌아서 그 버전이 Shorebird 에 등록돼 있다.
+> e2e 가 실패해 멈췄다면 **빌드 번호를 올려서 다시 밀어야 한다.** 스토어에는 아무것도 올라가지
+> 않았지만, 옛 태그를 지우지 않는 규칙(아래)이 있어 같은 태그로 재시도하지 않는다.
+
+**빌드 명령은 일반 Flutter 빌드다**(`apps/mobile/` 에서 `flutter pub get` 후 실행).
+
+| 플랫폼 | 명령 | 산출물 |
+|---|---|---|
+| iOS | `flutter build ipa --release --export-options-plist=ios/ExportOptions-ci.plist`(수동 서명) | `apps/mobile/build/ios/ipa/*.ipa` → altool 로 TestFlight 업로드 |
+| Android | `flutter build appbundle --release` | `apps/mobile/build/app/outputs/bundle/release/app-release.aab` → 서명 확인 후 Play 내부 테스트 업로드 |
+
+- **빌드는 Flutter 3.44.6 으로 고정한다**(`release-deploy.yml` 의 `BUILD_FLUTTER_VERSION`). Shorebird 시절 빌드
+  툴체인이 3.44.6 이었고 지금까지 나간 릴리즈가 전부 그 버전이라 툴체인을 바꾸지 않았다. 반면 PR CI·verify 잡은
+  `.fvmrc` 와 같은 3.44.0 이다 — **테스트 3.44.0 / 빌드 3.44.6 으로 갈라져 있고, 통일은 별도 작업이다**
+  (바꾸면 스토어 빌드가 처음 쓰는 툴체인이 되므로 TestFlight 확인을 한 번 더 거친다).
+- Shorebird 가 빠지면서 **일반 빌드를 써도 된다.** 예전에는 일반 빌드를 쓰면 Shorebird 업데이터가 안 들어가
+  코드 푸시를 영원히 못 받아서(1.0.3 iOS 사고) 금지였지만, 이제 그 이유가 없다.
 
 **패치노트는 `distribution/`에서 관리한다.** 릴리즈 전에 고쳐 두거나, 알림에 온 AI 초안을
 **[✏️ 패치노트 수정]** 버튼으로 그 자리에서 손봐 제출할 수 있다. 규칙과 양식은
@@ -544,14 +592,9 @@ Discord를 못 쓰는 상황이면 Actions 탭의
 
 ### 수동 배포 (비상 경로)
 
-자동화가 막혔을 때 쓴다. 아래 규칙은 자동 배포에도 그대로 적용되며, 워크플로우가 이미
-이 규칙대로 돌도록 짜여 있다.
+자동화가 막혔을 때 쓴다. 워크플로우가 이미 같은 순서로 돌도록 짜여 있으니 위 표의 명령을 그대로 쓴다.
 
-**스토어 제출용 빌드는 반드시 `shorebird release`로 뽑는다. `flutter build ipa`/`flutter build appbundle` 금지.**
-일반 빌드에는 Shorebird 업데이터가 안 들어가서, 그 빌드를 설치한 유저는 코드 푸시 패치를 영원히 못 받는다
-(1.0.3 iOS가 이 실수로 나가서 다음 스토어 릴리즈 전까지 패치 불가였음).
-
-**`shorebird release` 실행 전에 `e2e-release-check.yml`을 수동으로 돌려 통과를 확인한다**
+**빌드 전에 `e2e-release-check.yml` 을 수동으로 돌려 통과를 확인한다**
 (`gh workflow run e2e-release-check.yml` 또는 Actions 탭에서 직접 실행). PR마다 도는
 `ci-flutter-test.yml`은 유닛/위젯 테스트(`flutter test`)만 돌리고, `apps/mobile/integration_test/`의
 e2e는 iOS 시뮬레이터가 필요해 macOS 러너로 별도 워크플로우에 분리해 뒀다. 매 PR이 아니라
@@ -562,78 +605,30 @@ e2e가 실패하면(릴리즈 직전 1회성 실행이라 "연속 실패" 개념
 초안과 PR을 자동 생성한다. 코드 자동 수정은 하지 않고 다음 스텝 문서까지만 준비해 둔다.
 
 ```bash
-# shorebird 는 pubspec 이 있는 곳에서 돌려야 한다
+# Flutter 는 pubspec 이 있는 곳에서 돌려야 한다
 cd apps/mobile
 
-# 스토어 릴리즈 (버전은 pubspec.yaml의 version 사용)
-git tag -a release/1.0.13+20 -m "shorebird release ios+android"   # 빌드 직전에 (아래 태그 규칙)
-shorebird release ios        # → apps/mobile/build/ios/ipa/*.ipa 를 Transporter로 업로드
-shorebird release android    # → apps/mobile/build/app/outputs/bundle/release/*.aab 를 Play Console에 업로드
+git tag -a release/1.0.13+20 -m "release"   # 빌드 직전에 (아래 태그 규칙)
+flutter build ipa --release --export-options-plist=ios/ExportOptions-ci.plist   # → build/ios/ipa/*.ipa 를 Transporter 로 업로드
+flutter build appbundle --release                                              # → build/app/outputs/bundle/release/*.aab 를 Play Console 에 업로드
 git push --follow-tags
-
-# 제출 전 확인: 해당 버전이 목록에 있어야 shorebird 빌드가 맞음
-shorebird releases list
-
-# 출시 후 Dart 코드 핫픽스 (심사 불필요, 앱 재실행 2번이면 적용)
-shorebird patch ios --release-version <pubspec의 version>
-shorebird patch android --release-version <pubspec의 version>
 ```
 
 ### 릴리즈 태그 규칙
 
-**`shorebird release` 실행 직전에 annotated 태그를 찍는다.** shorebird 는 업로드 시각만
-저장하고 어느 커밋이었는지는 남기지 않는다. 태그가 없으면 "이 릴리즈가 어느 코드였나"를
-업로드 시각으로 역추적해야 하는데, 커밋 시각 ≠ 빌드 시각이고 uncommitted 상태로 빌드했으면
-아예 못 찾는다.
+**빌드 직전에 annotated 태그를 찍는다.** 스토어는 업로드 시각만 저장하고 어느 커밋이었는지는
+남기지 않는다. 태그가 없으면 "이 릴리즈가 어느 코드였나"를 업로드 시각으로 역추적해야 하는데,
+커밋 시각 ≠ 빌드 시각이고 uncommitted 상태로 빌드했으면 아예 못 찾는다.
 
 - 태그명은 `release/<pubspec의 version 그대로>`다. 예: `release/1.0.13+20`.
-  조회는 언제나 "shorebird 가 말하는 버전 → 커밋" 방향이라 이름에 버전이 들어가야 한다.
+  조회는 언제나 "스토어가 말하는 버전 → 커밋" 방향이라 이름에 버전이 들어가야 한다.
 - **`-a` 필수.** lightweight 태그는 자기 날짜가 없어 커밋 날짜로 대체되는데, 알고 싶은 건
-  빌드 시각이다. annotated 는 태그를 찍은 시각을 따로 저장해 shorebird 의 `created_at` 과
-  대조할 수 있다.
+  빌드 시각이다. annotated 는 태그를 찍은 시각을 따로 저장해 스토어 업로드 시각과 대조할 수 있다.
 - 빌드 번호를 올려 다시 뽑으면 태그도 새로 찍는다. 옛 태그는 지우지 않는다. 어느 빌드가
   실제로 스토어에 나갔는지 구분하기 위해서다 (예: `+19` 는 폐기, `+20` 이 제출분).
 - 날짜순으로 보려면:
   `git tag --sort=-creatordate --format='%(creatordate:short)  %(refname:short)  %(contents:subject)'`
-
-**2026-09-29에 shorebird 패치를 재개했으나 10-19 이후 다시 미사용이다.** 과금이 패치 설치
-수 기준(Free 5,000/월)인데 MAU 가 9,000 이라 한 번 내보내면 한도가 찬다. 마지막 패치는
-`patch/1.0.34+84/1` 이고 그 뒤로 릴리즈만 나갔다 — **Dart 수정도 스토어 심사를 거치는
-상태다.** 웹뷰 전환이 그 자리를 메우는 방향이다(→
-[웹뷰 전환 intent](./intent/hybrid-webview-monorepo/intent.md)). 패치를 쓸 때는 직전에도
-릴리즈와 같은 방식으로 태그를 찍는다 — `patch/<release version>/<번호>`, `-a` 필수. 번호는
-같은 릴리즈 버전에 패치를 낼 때마다 1부터 순서대로 올린다.
-
-**패치도 태그를 밀면 자동으로 돈다** (`patch-deploy.yml`). 릴리즈와 같은 방식이다.
-
-```
-git tag -a patch/1.0.42+92/1 -m "patch"
-git push --follow-tags
-```
-
-```
-[1] verify      태그 형식 · annotated · pubspec↔대상 버전 일치
-                **패치로 나갈 수 없는 변경(네이티브·에셋·pubspec 의존성) 차단**
-                analyze · test
-[2] e2e         통과를 **기다린다** (릴리즈는 업로드 직전에 보지만, 패치는
-                올리면 심사 없이 바로 사용자에게 가므로 먼저 막는다)
-[3] patch-ios ∥ patch-android
-[4] notify      #와딩-릴리즈-배포 채널에 결과
-```
-
-가드 로직은 `.github/workflows/patch-deploy-test.sh` 로 회귀 테스트하며 PR마다 돈다
-(태그를 밀어 봐야 도는 워크플로우라 눈으로는 검증할 수 없다).
-
-패치는 **업데이트 팝업을 띄우지 않는다** — 스토어 버전이 그대로이기 때문이다. Dart 수정을
-스토어 릴리즈로 내보내면 팝업이 또 뜨고, 그게 쌓이면 사용자가 팝업을 닫는 습관을 들여
-정작 올려야 하는 버전에서도 무시한다(`util/update_prompt.dart` 주석 참고). **Dart 만 바뀐
-수정은 되도록 패치로 낸다.**
-
-패치 규칙:
-- 패치는 **Dart 코드만** 배포한다. 네이티브 플러그인 추가·에셋 추가·pubspec 네이티브 의존성 변경은 패치로 못 나가고 스토어 재제출이 필요하다.
-- 구버전 릴리즈(예: 1.0.1+7)에 패치를 낼 때는 현재 main이 아니라 **그 릴리즈의 마지막 패치가 빌드된 시점의 커밋**을 worktree로 checkout 해서 픽스만 cherry-pick 한다. main으로 내면 그 사이 추가된 네이티브 의존성(sentry 등) 때문에 시작 크래시가 발생할 위험이 있다.
-- 태그가 없던 시절 릴리즈는 `shorebird patches list --release-version <버전> --json`의 artifact `created_at`으로 역추적해야 한다. 태그 규칙이 이걸 없애려는 것이다.
-- 과금은 **패치 설치 수** 기준이다(Free 5,000/월 — 위 "미사용" 서술 참고). 릴리즈 빌드 자체는 과금 대상이 아니므로, 패치를 안 쓰더라도 빌드는 계속 `shorebird release` 로 뽑아 비상구를 열어 둔다.
+- 과거의 `patch/<릴리즈 버전>/<번호>` 태그는 Shorebird 패치용이었다. 더 만들지 않고, 이미 있는 것도 지우지 않는다.
 
 ## 지식 번들 (wiki)
 

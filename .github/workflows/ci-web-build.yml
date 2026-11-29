@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# 같은 PR 에 연달아 푸시하면 이전 실행은 의미가 없다. 웹은 main 머지 시 바로 배포되므로(Vercel
+# `warding-web`) 마지막 커밋의 결과만 보면 된다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,6 +32,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
 
       # FSD 레이어 규칙. 자동 검증이 없으면 규칙은 반드시 썩는다.

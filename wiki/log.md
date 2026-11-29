@@ -1,5 +1,16 @@
 # Bundle Update Log
 
+## 2026-11-30 (배포 파이프라인 정비 — Shorebird 폐기)
+
+* **Shorebird 를 전부 걷어내고 배포 경로를 웹/앱으로 분리해 문서화했다.** 워크플로우가 웹앱 이전, Flutter 가 레포 루트에 있던
+  시절 기준이라 전수 점검했다. 패치 과금(설치 수 기준 Free 5,000/월, MAU 9,000)으로 이미 쓰지 못하고 있었고 웹뷰 전환이
+  코드 푸시 자리를 대신하므로 `patch-deploy.yml`·`shorebird.yaml`·`SHOREBIRD_TOKEN` 과 `patch/` 태그 규칙을 없앴다.
+  앱 빌드는 일반 `flutter build ipa`/`appbundle`(빌드 Flutter 3.44.6 고정, 테스트는 `.fvmrc` 3.44.0)이다.
+  **웹은 `main` 머지 시 Vercel `warding-web` 이 자동 배포**하고, 앱은 `release/<version>` 태그 → TestFlight·Play 내부 테스트 →
+  Discord 버튼 심사 제출로 유지했다. PR 검증은 모노레포 기준으로 맞췄다 — Flutter CI 가 TS 전용 경로(`packages/ui`·`api`)에서
+  안 돌고, 토큰 CI 가 turbo 설정 변경에도 돌며, 웹 CI 는 pnpm 캐시와 중복 실행 취소를 쓴다. 구조·근거는 루트
+  `CLAUDE.md` "릴리즈 / 배포". `intent/` 의 Shorebird 서술은 역사라 본문 대신 맨 위에 무효 표시만 달았다.
+
 ## 2026-11-30 (하단 네비 '내 선수' 탭)
 
 * **하단 네비에 '내 선수' 탭을 추가했다(5탭: 홈·경기·내 선수·커뮤니티·마이페이지).** 선수 페이지를 웹앱으로 옮겼는데

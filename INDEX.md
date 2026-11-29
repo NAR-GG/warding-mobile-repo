@@ -84,13 +84,14 @@ Spec을 승인(머지)할 때, 그 설계가 아키텍처·기능 구조를 바�
 
 ## 자동화
 
-워크플로우 15개가 있습니다. 성격별로 묶으면 다음과 같습니다.
+워크플로우가 15개 있습니다(2026-11-30 `patch-deploy` 삭제 반영). 성격별로 묶으면 다음과 같습니다.
 
 | 묶음 | 파일 | 역할 |
 |------|------|------|
-| PR 검증 | `ci-flutter-test` · `ci-tokens` · `ci-web-build` · `ci-bridge-test` · `ci-doc-lint` | analyze·test, 토큰 생성물 일치 + turbo 캐시 회귀, Next 빌드, 브릿지 테스트, intent/spec 필수 섹션 검증 |
-| 릴리즈 | `release-deploy` · `patch-deploy` · `e2e-release-check` · `submit-for-review` · `release-submit-dispatch` | 태그를 밀면 도는 빌드·패치·e2e, Discord 버튼으로 심사 제출 |
+| PR 검증 | `ci-flutter-test` · `ci-tokens` · `ci-web-build` · `ci-web-e2e` · `ci-bridge-test` · `ci-doc-lint` | analyze·test, 토큰 생성물 일치 + turbo 캐시 회귀, Next 빌드, 웹뷰 Playwright e2e, 브릿지 테스트, intent/spec 필수 섹션 검증 |
+| 릴리즈 | `release-deploy` · `e2e-release-check` · `submit-for-review` · `release-submit-dispatch` | 태그를 밀면 도는 빌드·e2e, Discord 버튼으로 심사 제출 |
 | 문서 자동화 | `intent-autodraft` · `spec-autodraft` · `intent-merge-continue` | Discord `/intent` → 초안 PR, 머지 후 다음 단계 이어가기 |
+| 웹 배포 | (워크플로우 없음) | `main` 머지 → Vercel `warding-web` 자동 배포. 사고 방지는 PR 의 `ci-web-*` 가 맡는다 |
 | 알림·집계 | `pr-discord-notify` · `mixpanel-daily-dau` | PR 알림, DAU 일일 집계 |
 
 태그를 밀어야 도는 워크플로우는 눈으로 검증할 수 없어 **셸 회귀 테스트**를 붙여 뒀고,
@@ -98,7 +99,6 @@ Spec을 승인(머지)할 때, 그 설계가 아키텍처·기능 구조를 바�
 
 | 스크립트 | 검증 대상 |
 |---|---|
-| [patch-deploy-test.sh](./.github/workflows/patch-deploy-test.sh) | 패치 태그 파싱, 네이티브·에셋 변경 차단 정규식, pubspec 의존성 감지 |
 | [turbo-cache-test.sh](./.github/workflows/turbo-cache-test.sh) | turbo 캐시가 `apps/mobile/` 쪽 생성물을 잃지 않는지 |
 | [mixpanel-dau-summary-test.sh](./.github/workflows/mixpanel-dau-summary-test.sh) | DAU 요약 집계 |
 

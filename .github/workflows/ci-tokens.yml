@@ -9,7 +9,13 @@ on:
     paths:
       - 'packages/design-tokens/**'
       - 'apps/mobile/lib/core/theme/app_colors.dart'
+      # turbo 캐시 회귀 테스트(turbo-cache-test.sh)가 turbo 그래프·워크스페이스 설정에 걸려 있다.
+      - 'turbo.json'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/ci-tokens.yml'
+      - '.github/workflows/turbo-cache-test.sh'
 
 permissions:
   contents: read
@@ -25,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm tokens:build
       - name: 생성물이 커밋된 것과 같은지
