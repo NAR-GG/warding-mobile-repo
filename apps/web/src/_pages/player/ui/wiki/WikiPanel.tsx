@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { Button } from 'warding-ui';
+import { Button, Card } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
 import { ReportSheet, useSnack } from '@/shared/ui';
@@ -141,7 +141,7 @@ export function WikiPanel({
       <div className="pl-section">
         <h2 className="pl-section__title">{t('infoTitle')}</h2>
       </div>
-      <div className="pl-card">
+      <Card>
         <div className="pw-kv__head">
           <span className="pw-kv__lock">
             <LockIcon />
@@ -171,7 +171,7 @@ export function WikiPanel({
             {t('requestOpen')}
           </Button>
         </div>
-      </div>
+      </Card>
 
       <div className="pl-section">
         <h2 className="pl-section__title pw-grow">{t('wikiTitle')}</h2>
@@ -189,13 +189,13 @@ export function WikiPanel({
       </div>
 
       {data.editBlocked ? (
-        <div className="pl-card pw-ban" role="status">
+        <Card className="pw-ban" role="status">
           <b>{t('blockedTitle')}</b>
           {t('blockedBody')}
-        </div>
+        </Card>
       ) : null}
 
-      <div className="pl-card">
+      <Card>
         {data.sections.map((s) => (
           <div key={s.id} className="pw-ws">
             <h3 className="pw-ws__h">
@@ -238,7 +238,7 @@ export function WikiPanel({
             {t('historyCount', { n: data.revisionTotal })}
           </button>
         </div>
-      </div>
+      </Card>
 
       <WikiEditor open={editing} sections={data.sections} onClose={() => setEditing(false)} onSave={save} />
       <InfoRequestSheet

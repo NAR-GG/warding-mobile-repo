@@ -8246,8 +8246,6 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 /* 공용 `pe-field` 입력 위에 얹는 것들 — 필수 표시·읽기 전용·칩 줄(`sf-chip` 재사용) */
 .pe-field__label em { margin-left: calc(2 * var(--scale)); color: var(--color-nar-violet3); font-style: normal; }
 .pw-ro { color: var(--color-nar-text2); }
-.pw-chips { display: flex; flex-wrap: wrap; gap: calc(6 * var(--scale)); }
-.pw-chips .sf-chip:disabled { opacity: 0.45; }
 .pw-fld { margin: calc(16 * var(--scale)) 0 0; }
 .pw-fld--pad { margin: calc(16 * var(--scale)) calc(20 * var(--scale)) 0; }
 .pw-req__title, .pw-hist__title { margin: 0; padding: 0 calc(4 * var(--scale)); font-size: calc(18 * var(--scale)); font-weight: 700; }

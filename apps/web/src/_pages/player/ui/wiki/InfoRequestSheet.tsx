@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { CommonButton } from 'warding-ui';
+import { Chip, ChipRow, CommonButton } from 'warding-ui';
 
 import { Sheet } from '@/shared/ui';
 
@@ -55,22 +55,21 @@ export function InfoRequestSheet({
             {t('requestField')}
             <em>*</em>
           </span>
-          <div className="pw-chips" role="radiogroup" aria-label={t('requestField')}>
+          <ChipRow wrap role="radiogroup" aria-label={t('requestField')}>
             {rows.map((r) => (
-              <button
+              <Chip
                 key={r.field}
-                type="button"
                 role="radio"
                 aria-checked={r.field === field}
+                selected={r.field === field}
                 disabled={r.pending}
-                className={`sf-chip${r.field === field ? ' sf-chip--on' : ''}`}
                 onClick={() => setField(r.field)}
               >
                 {t(`field.${r.field}`)}
                 {r.pending ? ` · ${t('pendingShort')}` : ''}
-              </button>
+              </Chip>
             ))}
-          </div>
+          </ChipRow>
         </div>
 
         <label className="pe-field pw-fld">
