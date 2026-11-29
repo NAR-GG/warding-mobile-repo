@@ -10,11 +10,6 @@ abstract class SoloRankSource {
   Future<SoloRankSnapshot> fetch();
 }
 
-/// 월즈 솔랭 소스.
-abstract class WorldsSoloSource {
-  Future<WorldsSoloSnapshot> fetch();
-}
-
 /// 솔랭 응원 전송 소스. count 는 1..30 이다.
 abstract class CheerSource {
   Future<CheerResult> send(int playerId, int count);

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:warding/core/config/home_mocks.dart';
 import 'package:warding/app/di_container.dart';
 import 'package:warding/core/error/failure_exception.dart';
 import 'package:warding/features/schedule/domain/repositories/schedule_repository.dart';
@@ -220,11 +219,6 @@ class StandingsViewModel extends ChangeNotifier {
         _worldsStandings = result.hasBracket
             ? result.bracket!.toWorldsStandings()
             : null;
-        // 백엔드에 아직 대진 API 가 없어, 목업 빌드에서만 대진 UI 를 미리 본다
-        // (`--dart-define=HOME_MOCKS=true`). 릴리즈에는 영향이 없다.
-        if (_worldsStandings == null && kHomeMocks && !result.supported) {
-          unawaited(_loadBracketMock(league));
-        }
       },
     );
     // 성공·실패 모두 첫 로드는 끝난 것으로 본다(스켈레톤을 치운다).
@@ -236,21 +230,9 @@ class StandingsViewModel extends ChangeNotifier {
 
   /// 대진 데이터(스위스 전적 + 토너먼트). 리그 테이블 형식이면 null.
   ///
-  /// 이름이 `worlds` 인 건 월즈용으로 먼저 만들었기 때문이고, 지금은 응답이
-  /// `bracket` 을 주는 어느 리그든 여기에 담긴다.
+  /// 이름이 `worlds` 인 건 처음 만든 때의 흔적이고, 응답이 `bracket` 을 주는
+  /// 어느 리그든 여기에 담긴다.
   WorldsStandings? get worldsStandings => _worldsStandings;
-
-  /// 대진 UI 미리보기용 목업. `HOME_MOCKS=true` 빌드에서만 값이 온다.
-  Future<void> _loadBracketMock(String league) async {
-    try {
-      final result = await _repo.fetchWorldsStandings();
-      if (_disposed || league != _selectedLeague) return;
-      _worldsStandings = result;
-      _notify();
-    } catch (e) {
-      debugPrint('[Standings] 대진 목업 조회 실패($league): $e');
-    }
-  }
 
   /// 리그 테이블 대신 대진 카드를 그려야 하는지 — **대진 데이터가 실제로
   /// 있을 때만** true 다. 리그 코드도, `reason` 도 보지 않는다.

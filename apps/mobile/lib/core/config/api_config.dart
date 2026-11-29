@@ -577,11 +577,6 @@ class ApiConfig {
   /// 구독 선수 솔랭 상태 (로그인 필수). `live`·`finished` 두 목록을 준다.
   static String get soloRankUrl => '$apiBaseUrl/mobile/me/solo-rank';
 
-  /// 월즈 솔랭 (로그인 필수). 월즈 부트캠프 계정이 등록된 선수 전체의
-  /// `players`(구독 여부 포함)·`live`·`finished`.
-  static String get worldsSoloRankUrl =>
-      '$apiBaseUrl/mobile/me/solo-rank/worlds';
-
   /// 솔랭 응원 전송 (POST, 로그인 필수). body `{"count": 1..30}`.
   static String soloRankCheerUrl(int playerId) =>
       '$apiBaseUrl/mobile/solo-rank/players/$playerId/cheers';
@@ -589,18 +584,6 @@ class ApiConfig {
   /// 선수 페이지 헤더·다음 경기·지표 (비로그인 가능, 로그인 시 개인화 필드).
   static String playerUrl(int playerId) =>
       '$apiBaseUrl/mobile/players/$playerId';
-
-  /// 선수 페이지 월즈 탭.
-  static String playerWorldsUrl(int playerId) =>
-      '$apiBaseUrl/mobile/players/$playerId/worlds';
-
-  /// 선수 페이지 월즈 한줄평 전체(최신순, 페이지).
-  static String playerWorldsReviewsUrl(
-    int playerId, {
-    required int page,
-    int size = 20,
-  }) =>
-      '$apiBaseUrl/mobile/players/$playerId/worlds/reviews?page=$page&size=$size';
 
   /// 선수 페이지 솔랭 탭.
   static String playerSoloRankUrl(int playerId) =>

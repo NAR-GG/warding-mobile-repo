@@ -22,13 +22,6 @@ class _FakeSoloSource implements SoloRankSource {
   Future<SoloRankSnapshot> fetch() async => snap;
 }
 
-class _FakeWorldsSource implements WorldsSoloSource {
-  _FakeWorldsSource(this.snap);
-  WorldsSoloSnapshot snap;
-  @override
-  Future<WorldsSoloSnapshot> fetch() async => snap;
-}
-
 class _FakeCheerSource implements CheerSource {
   @override
   Future<CheerResult> send(int playerId, int count) async =>
@@ -63,25 +56,16 @@ FinishedSoloPlayer _fin(String name) => FinishedSoloPlayer(
   minutesAgo: 10,
 );
 
-const _emptyWorlds = WorldsSoloSnapshot(
-  players: [],
-  solo: SoloRankSnapshot(live: [], finished: []),
-);
-
 void main() {
   late _MockSubRepo subRepo;
   late _MockAuth auth;
   late SubscribedPlayersViewModel subs;
 
-  SoloRankViewModel build({
-    SoloRankSnapshot? solo,
-    WorldsSoloSnapshot? worlds,
-  }) => SoloRankViewModel(
+  SoloRankViewModel build({SoloRankSnapshot? solo}) => SoloRankViewModel(
     subscriptions: subs,
     source: _FakeSoloSource(
       solo ?? const SoloRankSnapshot(live: [], finished: []),
     ),
-    worlds: _FakeWorldsSource(worlds ?? _emptyWorlds),
     cheer: _FakeCheerSource(),
   );
 
@@ -197,7 +181,6 @@ void main() {
     final vm = SoloRankViewModel(
       subscriptions: subs,
       source: source,
-      worlds: _FakeWorldsSource(_emptyWorlds),
       cheer: _FakeCheerSource(),
     );
     await subs.load();
@@ -208,34 +191,5 @@ void main() {
     await vm.load();
 
     expect(vm.swipeIndex, 0);
-  });
-
-  test('월즈 명단이 비면 섹션을 숨긴다', () async {
-    stubSubs([]);
-    final vm = build();
-
-    await vm.loadWorlds();
-
-    expect(vm.worldsVisible, isFalse);
-  });
-
-  test('월즈 카드에서 구독한 선수는 뺀다 — 위 큰 카드에 이미 나온다', () async {
-    stubSubs([_sub('Faker')]);
-    final vm = build(
-      worlds: WorldsSoloSnapshot(
-        players: [_sub('Faker'), _sub('Chovy')],
-        solo: SoloRankSnapshot(
-          live: [_live('Faker', 60), _live('Chovy', 30)],
-          finished: const [],
-        ),
-      ),
-    );
-
-    await subs.load();
-    await vm.loadWorlds();
-
-    expect(vm.worldsVisible, isTrue);
-    expect(vm.worldsLiveAll.length, 2);
-    expect(vm.worldsLive.map((p) => p.name).toList(), ['Chovy']);
   });
 }

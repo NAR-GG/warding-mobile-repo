@@ -698,78 +698,6 @@ abstract class AppLocalizations {
   /// **'구독한 선수가 없어요'**
   String get myPlayersEmpty;
 
-  /// No description provided for @worldsSoloTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈 솔랭'**
-  String get worldsSoloTitle;
-
-  /// No description provided for @worldsSoloTabAll.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체'**
-  String get worldsSoloTabAll;
-
-  /// No description provided for @worldsSoloTabSubscribed.
-  ///
-  /// In ko, this message translates to:
-  /// **'구독 선수'**
-  String get worldsSoloTabSubscribed;
-
-  /// No description provided for @worldsSoloEmptyRoster.
-  ///
-  /// In ko, this message translates to:
-  /// **'아직 월즈 솔랭 명단이 없어요'**
-  String get worldsSoloEmptyRoster;
-
-  /// No description provided for @worldsSoloLiveLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈 솔랭 중인 선수'**
-  String get worldsSoloLiveLabel;
-
-  /// No description provided for @worldsSoloSeeAll.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈 솔랭 전체'**
-  String get worldsSoloSeeAll;
-
-  /// No description provided for @worldsSoloAll.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체'**
-  String get worldsSoloAll;
-
-  /// No description provided for @worldsSoloEntrySub.
-  ///
-  /// In ko, this message translates to:
-  /// **'{teams}팀 선수 {count}명 솔랭 중'**
-  String worldsSoloEntrySub(int teams, int count);
-
-  /// No description provided for @worldsSoloTeamAll.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체 팀'**
-  String get worldsSoloTeamAll;
-
-  /// No description provided for @worldsSoloLast.
-  ///
-  /// In ko, this message translates to:
-  /// **'마지막 {name} · {ago}'**
-  String worldsSoloLast(String name, String ago);
-
-  /// No description provided for @worldsSoloSubscribePrompt.
-  ///
-  /// In ko, this message translates to:
-  /// **'{name} 구독하면'**
-  String worldsSoloSubscribePrompt(String name);
-
-  /// No description provided for @worldsSoloSubscribePromptSub.
-  ///
-  /// In ko, this message translates to:
-  /// **'솔랭 시작할 때 바로 알려드려요'**
-  String get worldsSoloSubscribePromptSub;
-
   /// No description provided for @worldsSoloSubscribe.
   ///
   /// In ko, this message translates to:
@@ -782,41 +710,11 @@ abstract class AppLocalizations {
   /// **'구독 해제'**
   String get worldsSoloUnsubscribe;
 
-  /// No description provided for @worldsSoloSubscribeSemantics.
-  ///
-  /// In ko, this message translates to:
-  /// **'{name} 구독'**
-  String worldsSoloSubscribeSemantics(String name);
-
-  /// No description provided for @worldsSoloUnsubscribeSemantics.
-  ///
-  /// In ko, this message translates to:
-  /// **'{name} 구독 해제'**
-  String worldsSoloUnsubscribeSemantics(String name);
-
   /// No description provided for @worldsSoloSheetLive.
   ///
   /// In ko, this message translates to:
   /// **'솔로 랭크 진행 중'**
   String get worldsSoloSheetLive;
-
-  /// No description provided for @worldsSoloTodayGames.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘 솔랭'**
-  String get worldsSoloTodayGames;
-
-  /// No description provided for @worldsSoloTodayGamesCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'{count}판'**
-  String worldsSoloTodayGamesCount(int count);
-
-  /// No description provided for @worldsSoloTodayRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘 전적'**
-  String get worldsSoloTodayRecord;
 
   /// No description provided for @worldsSoloSheetHint.
   ///
@@ -3866,96 +3764,6 @@ abstract class AppLocalizations {
   /// **'최근 7일 응원'**
   String get playerStatCheers7d;
 
-  /// No description provided for @playerStatWorldsRating.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈 팬 평점'**
-  String get playerStatWorldsRating;
-
-  /// No description provided for @playerTabWorlds.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈'**
-  String get playerTabWorlds;
-
-  /// No description provided for @playerTabSolo.
-  ///
-  /// In ko, this message translates to:
-  /// **'솔랭'**
-  String get playerTabSolo;
-
-  /// No description provided for @playerWorldsRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈 성적'**
-  String get playerWorldsRecord;
-
-  /// No description provided for @playerWorldsRecordSub.
-  ///
-  /// In ko, this message translates to:
-  /// **'{games}경기 · {wins}승 {losses}패'**
-  String playerWorldsRecordSub(int games, int wins, int losses);
-
-  /// No description provided for @playerWorldsPending.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 기록 집계 중'**
-  String get playerWorldsPending;
-
-  /// No description provided for @playerStatKda.
-  ///
-  /// In ko, this message translates to:
-  /// **'KDA'**
-  String get playerStatKda;
-
-  /// No description provided for @playerStatKp.
-  ///
-  /// In ko, this message translates to:
-  /// **'킬 관여'**
-  String get playerStatKp;
-
-  /// No description provided for @playerStatDpm.
-  ///
-  /// In ko, this message translates to:
-  /// **'분당 딜'**
-  String get playerStatDpm;
-
-  /// No description provided for @playerStatCspm.
-  ///
-  /// In ko, this message translates to:
-  /// **'분당 CS'**
-  String get playerStatCspm;
-
-  /// No description provided for @playerStatGd15.
-  ///
-  /// In ko, this message translates to:
-  /// **'15분 골드 차'**
-  String get playerStatGd15;
-
-  /// No description provided for @playerStatVspm.
-  ///
-  /// In ko, this message translates to:
-  /// **'분당 시야 점수'**
-  String get playerStatVspm;
-
-  /// No description provided for @playerStatRank.
-  ///
-  /// In ko, this message translates to:
-  /// **'{position} {rank}위'**
-  String playerStatRank(String position, int rank);
-
-  /// No description provided for @playerStatAvg.
-  ///
-  /// In ko, this message translates to:
-  /// **'대회 평균 {avg}'**
-  String playerStatAvg(String avg);
-
-  /// No description provided for @playerWorldsGames.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기별 기록'**
-  String get playerWorldsGames;
-
   /// No description provided for @playerWin.
   ///
   /// In ko, this message translates to:
@@ -3967,60 +3775,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'패배'**
   String get playerLoss;
-
-  /// No description provided for @playerGameCsDamage.
-  ///
-  /// In ko, this message translates to:
-  /// **'CS {cs} · 딜 {damage}'**
-  String playerGameCsDamage(int cs, String damage);
-
-  /// No description provided for @playerFanRating.
-  ///
-  /// In ko, this message translates to:
-  /// **'팬 평점'**
-  String get playerFanRating;
-
-  /// No description provided for @playerWorldsRating.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈 평점'**
-  String get playerWorldsRating;
-
-  /// No description provided for @playerChampions.
-  ///
-  /// In ko, this message translates to:
-  /// **'솔랭 vs 월즈 챔피언'**
-  String get playerChampions;
-
-  /// No description provided for @playerSortSolo.
-  ///
-  /// In ko, this message translates to:
-  /// **'솔랭순'**
-  String get playerSortSolo;
-
-  /// No description provided for @playerSortWorlds.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈순'**
-  String get playerSortWorlds;
-
-  /// No description provided for @playerChampionHeader.
-  ///
-  /// In ko, this message translates to:
-  /// **'챔피언'**
-  String get playerChampionHeader;
-
-  /// No description provided for @playerSeeAllCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체 {count}개 보기'**
-  String playerSeeAllCount(int count);
-
-  /// No description provided for @playerRatingSub.
-  ///
-  /// In ko, this message translates to:
-  /// **'월즈 {games}경기 · {count}명'**
-  String playerRatingSub(int games, String count);
 
   /// No description provided for @playerRatingScore.
   ///
@@ -4141,12 +3895,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{name} 구독 해제'**
   String playerUnsubscribeSemantics(String name);
-
-  /// No description provided for @worldsSoloOpenPlayer.
-  ///
-  /// In ko, this message translates to:
-  /// **'선수 페이지'**
-  String get worldsSoloOpenPlayer;
 
   /// No description provided for @playerMetTitle.
   ///

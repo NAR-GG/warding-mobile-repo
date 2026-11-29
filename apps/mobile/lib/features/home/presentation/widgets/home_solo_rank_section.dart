@@ -8,14 +8,10 @@ import 'package:warding/features/solo_rank/presentation/widgets/solo_hero_card.d
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/features/home/presentation/viewmodels/home_viewmodel.dart';
-import 'package:warding/features/player/presentation/viewmodels/player_viewmodel.dart';
-import 'package:warding/features/my_players/presentation/widgets/worlds_player_sheet.dart';
-import 'package:warding/features/login/presentation/screens/login_screen.dart';
 import 'package:warding/features/home/presentation/widgets/home_skeletons.dart';
 import 'package:warding/features/solo_rank/presentation/widgets/solo_cheer.dart';
 import 'package:warding/features/home/presentation/widgets/home_solo_parts.dart';
 import 'package:warding/features/home/presentation/widgets/home_solo_states.dart';
-import 'package:warding/features/home/presentation/widgets/home_worlds_solo.dart';
 
 /// 구독 선수 솔랭 상태 — spec "상태" 표의 세 갈래를 [HomeViewModel.soloState]
 /// 로 나눠 그린다.
@@ -43,7 +39,6 @@ class HomeSoloRankSection extends StatefulWidget {
     required this.scale,
     this.onOpenMyPlayers,
     this.onSubscribe,
-    this.onOpenWorlds,
     this.onOpenPlayer,
   });
 
@@ -56,15 +51,8 @@ class HomeSoloRankSection extends StatefulWidget {
   /// 빈 카드의 "선수 구독하기".
   final VoidCallback? onSubscribe;
 
-  /// 월즈 블록(진입 줄·작은 카드·한 줄·전체) — 월즈 솔랭 화면으로.
-  final VoidCallback? onOpenWorlds;
-
   /// 큰 카드·끝난 경기 칩 — 선수 페이지로. playerId 를 모르는 선수는 반응 없다.
   final void Function(int playerId)? onOpenPlayer;
-
-  static Key worldsHeroKey(String name) => ValueKey('homeWorldsHero-$name');
-  static Key worldsSubscribeKey(String name) =>
-      ValueKey('homeWorldsSubscribe-$name');
 
   static const Key emptyCardKey = ValueKey('homeSoloEmpty');
   static const Key quietKey = ValueKey('homeSoloQuiet');
@@ -85,10 +73,6 @@ class _HomeSoloRankSectionState extends State<HomeSoloRankSection>
     viewportFraction: 0.92,
     initialPage: widget.viewModel.soloSwipeIndex,
   );
-
-  // 구독 0명일 때 빈 카드 자리를 채우는 월즈 카드 스와이프.
-  final PageController _worldsPages = PageController(viewportFraction: 0.92);
-  int _worldsIndex = 0;
 
   // 큰 카드의 경과 시간을 매초 다시 그린다(기기 시계 카운트업 — spec에서
   // 미뤄뒀던 항목). ViewModel 은 API 응답이 올 때만 갱신되므로, 그 사이는
@@ -133,11 +117,7 @@ class _HomeSoloRankSectionState extends State<HomeSoloRankSection>
   /// 경과 시간이 올라가는 건 진행 중(`soloLive`) 카드뿐이라 그걸 본다.
   void _syncClock({bool foreground = true}) {
     final vm = widget.viewModel;
-    // 월즈 카드(큰 카드·작은 카드)도 경과 시간이 올라간다.
-    final needsClock =
-        foreground &&
-        (vm.soloLive.isNotEmpty ||
-            (vm.worldsVisible && vm.worldsLive.isNotEmpty));
+    final needsClock = foreground && vm.soloLive.isNotEmpty;
     if (needsClock == (_clockTimer != null)) return;
     if (!needsClock) {
       _clockTimer?.cancel();
@@ -155,7 +135,6 @@ class _HomeSoloRankSectionState extends State<HomeSoloRankSection>
     _clockTimer?.cancel();
     _tick.dispose();
     _pages.dispose();
-    _worldsPages.dispose();
     super.dispose();
   }
 
@@ -175,36 +154,6 @@ class _HomeSoloRankSectionState extends State<HomeSoloRankSection>
     return () => open(playerId);
   }
 
-  /// 월즈 카드 구독 벨 — 바로 구독하지 않고 선수 구독 시트(선수 페이지 벨과
-  /// 같은 시트)를 띄워 알림 종류를 고르게 한다. 비회원이면 로그인 화면으로 보낸다.
-  Future<void> _subscribeWorlds(int playerId) async {
-    final sheet = PlayerViewModel(
-      playerId: playerId,
-      cheers: widget.viewModel.cheers,
-    );
-    try {
-      if (!await sheet.isLoggedIn()) {
-        if (!mounted) return;
-        await Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const LoginScreen()));
-        return;
-      }
-      // 시트는 선수 상세(구독·알림 상태)를 읽어 그린다.
-      await sheet.load();
-      if (!mounted || sheet.detail == null) return;
-      await showWorldsPlayerSheet(
-        context,
-        viewModel: sheet,
-        playerId: playerId,
-        scale: widget.scale,
-      );
-      await widget.viewModel.refreshSubscriptionsOnReturn();
-    } finally {
-      sheet.dispose();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
@@ -222,22 +171,18 @@ class _HomeSoloRankSectionState extends State<HomeSoloRankSection>
           HomeFinishedSoloSkeleton(scale: scale),
         ],
       ),
-      SoloCardState.noSubscription =>
-        vm.worldsVisible && vm.worldsLive.isNotEmpty
-            ? _buildWorldsHeroes(context)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20 * scale),
-                    child: HomeSoloEmptyCard(
-                      scale: scale,
-                      onSubscribe: widget.onSubscribe,
-                    ),
-                  ),
-                  ..._worldsBelow(),
-                ],
-              ),
+      SoloCardState.noSubscription => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20 * scale),
+            child: HomeSoloEmptyCard(
+              scale: scale,
+              onSubscribe: widget.onSubscribe,
+            ),
+          ),
+        ],
+      ),
       SoloCardState.noneActive => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -250,159 +195,10 @@ class _HomeSoloRankSectionState extends State<HomeSoloRankSection>
               onTap: widget.onOpenMyPlayers,
             ),
           ),
-          ..._worldsBelow(),
         ],
       ),
       SoloCardState.active => _buildActive(context),
     };
-  }
-
-  /// 구독 카드 아래에 붙는 월즈 블록. 명단이 비면(대회 전·후) 아무것도 없다.
-  ///
-  /// 구독 선수가 솔랭 중이면 진입 줄 하나만 — 위쪽은 내 선수 자리다. 구독
-  /// 선수가 쉬는 동안엔 솔랭 중인 월즈 선수를 작은 카드로 채우고, 월즈 선수도
-  /// 모두 쉬면 마지막 솔랭만 한 줄로 접는다.
-  List<Widget> _worldsBelow() {
-    final vm = widget.viewModel;
-    final scale = widget.scale;
-    if (!vm.worldsVisible) return const [];
-    final pad = EdgeInsets.fromLTRB(20 * scale, 12 * scale, 20 * scale, 0);
-
-    if (vm.soloLive.isNotEmpty) {
-      final all = vm.worldsLiveAll;
-      return [
-        Padding(
-          padding: pad,
-          child: all.isNotEmpty
-              ? HomeWorldsEntryRow(
-                  live: all,
-                  teamCount: vm.worldsTeamCount,
-                  scale: scale,
-                  onTap: widget.onOpenWorlds,
-                )
-              : HomeWorldsLine(
-                  last: vm.worldsLastFinished,
-                  scale: scale,
-                  onTap: widget.onOpenWorlds,
-                ),
-        ),
-      ];
-    }
-
-    final live = vm.worldsLive;
-    if (live.isEmpty) {
-      return [
-        Padding(
-          padding: EdgeInsets.fromLTRB(20 * scale, 10 * scale, 20 * scale, 0),
-          child: HomeWorldsLine(
-            last: vm.worldsLastFinished,
-            scale: scale,
-            onTap: widget.onOpenWorlds,
-          ),
-        ),
-      ];
-    }
-    return [
-      Padding(
-        padding: EdgeInsets.fromLTRB(20 * scale, 20 * scale, 20 * scale, 0),
-        child: HomeWorldsLabel(
-          count: live.length,
-          scale: scale,
-          onSeeAll: widget.onOpenWorlds,
-        ),
-      ),
-      SizedBox(height: 10 * scale),
-      HomeWorldsMiniCards(
-        live: live,
-        secondsOf: _liveElapsedSeconds,
-        tick: _tick,
-        scale: scale,
-        onSubscribe: _subscribeWorlds,
-        onOpen: widget.onOpenWorlds,
-        onOpenPlayer: widget.onOpenPlayer,
-      ),
-    ];
-  }
-
-  /// 구독 0명 — 빈 카드 대신 솔랭 중인 월즈 선수를 큰 카드로. 응원 영역 자리에
-  /// "구독하면 알려드려요 + 구독하기" 를 둔다.
-  Widget _buildWorldsHeroes(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final vm = widget.viewModel;
-    final scale = widget.scale;
-    final live = vm.worldsLive;
-    final index = _worldsIndex < live.length ? _worldsIndex : 0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(20 * scale, 0, 20 * scale, 10 * scale),
-          child: HomeWorldsLabel(count: live.length, scale: scale),
-        ),
-        SizedBox(
-          height: (196 + SoloCheerCard.barHeight) * scale,
-          child: PageView.builder(
-            controller: _worldsPages,
-            onPageChanged: (i) => setState(() => _worldsIndex = i),
-            itemCount: live.length,
-            itemBuilder: (context, i) {
-              final player = live[i];
-              final radius = BorderRadius.circular(14 * scale);
-              return Padding(
-                padding: EdgeInsets.symmetric(horizontal: 5 * scale),
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(borderRadius: radius),
-                  foregroundDecoration: BoxDecoration(
-                    borderRadius: radius,
-                    border: Border.all(color: AppColors.narLine),
-                  ),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 196 * scale,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _openPlayer(player.playerId),
-                          child: SoloHeroCard(
-                            key: HomeSoloRankSection.worldsHeroKey(player.name),
-                            player: player,
-                            secondsOf: () => _liveElapsedSeconds(player),
-                            tick: _tick,
-                            scale: scale,
-                            embedded: true,
-                          ),
-                        ),
-                      ),
-                      HomeWorldsSubscribeBar(
-                        player: player,
-                        scale: scale,
-                        onSubscribe: player.playerId == null
-                            ? null
-                            : () => _subscribeWorlds(player.playerId!),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        if (live.length > 1) ...[
-          SizedBox(height: 10 * scale),
-          HomeSoloSwipeDots(count: live.length, index: index, scale: scale),
-        ],
-        Padding(
-          padding: EdgeInsets.fromLTRB(20 * scale, 16 * scale, 20 * scale, 0),
-          child: HomeSoloSeeAllButton(
-            label: l.worldsSoloSeeAll,
-            scale: scale,
-            onTap: widget.onOpenWorlds,
-          ),
-        ),
-      ],
-    );
   }
 
   Widget _buildActive(BuildContext context) {
@@ -486,7 +282,6 @@ class _HomeSoloRankSectionState extends State<HomeSoloRankSection>
               onTap: widget.onOpenMyPlayers,
             ),
           ),
-          ..._worldsBelow(),
         ],
         if (done.isNotEmpty) ...[
           Padding(
@@ -540,7 +335,6 @@ class _HomeSoloRankSectionState extends State<HomeSoloRankSection>
             onTap: widget.onOpenMyPlayers,
           ),
         ),
-        if (live.isNotEmpty) ..._worldsBelow(),
       ],
     );
   }

@@ -6,7 +6,6 @@ import 'package:warding/core/config/api_config.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/core/util/api_client.dart' as http;
 import 'package:warding/core/util/server_time.dart';
-import 'package:warding/features/subscription/domain/player_subscription.dart';
 import 'package:warding/features/solo_rank/domain/solo_rank_models.dart';
 
 /// 구독 선수 솔랭 상태 (`GET /api/mobile/me/solo-rank`, 로그인 필수).
@@ -88,54 +87,6 @@ FinishedSoloPlayer _finished(Map<String, dynamic> j, DateTime now) {
     cheerTotal: (j['cheerTotal'] as num?)?.toInt() ?? 0,
     playerId: (j['playerId'] as num?)?.toInt(),
   );
-}
-
-/// 월즈 솔랭 (`GET /api/mobile/me/solo-rank/worlds`).
-///
-/// 비회원도 토큰 없이 부른다 — 서버가 전원 미구독으로 준다. 비회원을 막던 옛
-/// 서버(401)면 빈 결과라, 명단이 비어 화면은 월즈 솔랭을 통째로 숨긴다.
-class ApiWorldsSoloSource implements WorldsSoloSource {
-  ApiWorldsSoloSource({AuthService? auth, DateTime Function()? now})
-    : _auth = auth ?? AuthService.instance,
-      _now = now ?? DateTime.now;
-
-  final AuthService _auth;
-  final DateTime Function() _now;
-
-  @override
-  Future<WorldsSoloSnapshot> fetch() async {
-    final token = await _auth.jwt;
-    final url = Uri.parse(ApiConfig.worldsSoloRankUrl);
-    final anonymous = token == null || token.isEmpty;
-    final response = anonymous
-        ? await http.get(url)
-        : await _auth.authorizedRequest(
-            (t) => http.get(url, headers: {'Authorization': 'Bearer $t'}),
-          );
-    if (anonymous && response.statusCode == 401) {
-      return WorldsSoloSnapshot.empty;
-    }
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('월즈 솔랭 조회 실패 (${response.statusCode})');
-    }
-    final data =
-        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-    return WorldsSoloSnapshot(
-      players: [
-        for (final e in data['players'] as List<dynamic>? ?? const [])
-          PlayerSubscription.fromJson(e as Map<String, dynamic>),
-      ],
-      solo: soloSnapshotFromJson(data, _now()),
-      today: {
-        for (final e in data['today'] as List<dynamic>? ?? const [])
-          (e as Map<String, dynamic>)['playerId'] as int: WorldsTodayRecord(
-            games: e['games'] as int? ?? 0,
-            wins: e['wins'] as int? ?? 0,
-            losses: e['losses'] as int? ?? 0,
-          ),
-      },
-    );
-  }
 }
 
 /// 솔랭 응원 전송 (`POST /api/mobile/solo-rank/players/{playerId}/cheers`, 로그인 필수).

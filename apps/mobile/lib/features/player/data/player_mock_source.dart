@@ -6,7 +6,6 @@ import 'package:warding/features/player/data/player_repository.dart';
 ///
 /// - 솔랭 중: 홈 목업의 라이브 선수(1 Faker, 2 Chovy, 101 Canyon, 102 ShowMaker).
 ///   나머지는 쉬는 중(⑧-2).
-/// - 짝수 id 는 월즈 경기 기록이 아직 없는 상태("경기 기록 집계 중").
 class MockPlayerSource implements PlayerSource {
   const MockPlayerSource();
 
@@ -40,7 +39,6 @@ class MockPlayerSource implements PlayerSource {
       'teamName': team,
       'teamImageUrl': '',
       // 홈 목업의 "구독 선수 솔랭 중"·끝난 경기 선수는 구독 중이어야 앞뒤가 맞는다.
-      // 월즈 목업(101~)은 미구독(MockWorldsSoloSource 와 같다).
       'subscribed': playerId < 100,
       'startEnabled': true,
       'endEnabled': false,
@@ -89,181 +87,7 @@ class MockPlayerSource implements PlayerSource {
       'stats': {
         'subscriberCount': 12480,
         'cheers7d': 8214,
-        'worldsRating': {'average': 4.6, 'count': 3912},
       },
-    });
-  }
-
-  @override
-  Future<PlayerWorlds> fetchWorlds(int playerId) async {
-    final pending = playerId.isEven;
-    Map<String, Object> stat(String key, num value, num avg, int rank) => {
-      'key': key,
-      'value': value,
-      'positionAvg': avg,
-      'positionRank': rank,
-      'positionCount': 16,
-    };
-    Map<String, Object?> game(
-      int id,
-      bool win,
-      String stage,
-      String opp,
-      String champ,
-      List<int> kda,
-      int cs,
-      int damage,
-      double? rating,
-    ) => {
-      'gameId': id,
-      'playedAt': '2026-10-24T20:00:00+09:00',
-      'win': win,
-      'stage': stage,
-      // 해외 팀은 코드·로고가 null 일 수 있다(prod 실측 LOS).
-      'opponentTeamCode': opp == 'LOS' ? null : opp,
-      'opponentTeamImageUrl': opp == 'LOS' ? null : '',
-      'opponentTeamName': opp == 'LOS' ? 'LOS Grandes' : opp,
-      'championName': champ,
-      'championImageUrl': '',
-      'kills': kda[0],
-      'deaths': kda[1],
-      'assists': kda[2],
-      'cs': cs,
-      'damage': damage,
-      'rating': rating == null ? null : {'average': rating, 'count': 812},
-    };
-    Map<String, Object> champ(String name, int sw, int sl, int ww, int wl) => {
-      'championName': name,
-      'championImageUrl': '',
-      'soloWins': sw,
-      'soloLosses': sl,
-      'worldsWins': ww,
-      'worldsLosses': wl,
-    };
-    Map<String, Object> review(int r, String c, String opp, String stage) => {
-      'ratingId': 9000 + r * 7 + c.length,
-      'gameId': '117030752644841640',
-      'participantId': 3,
-      'teamSide': 'Blue',
-      'rating': r,
-      'comment': c,
-      'opponentTeamCode': opp,
-      'stage': stage,
-      'createdAt': '2026-10-24T23:00:00+09:00',
-    };
-    return PlayerWorlds.fromJson({
-      'record': {'games': 3, 'wins': 2, 'losses': 1},
-      'stats': pending
-          ? <Object>[]
-          : [
-              stat('KDA', 6.0, 4.1, 3),
-              stat('KP', 71.0, 60.2, 1),
-              stat('DPM', 612, 540, 4),
-              stat('CSPM', 9.4, 8.9, 5),
-              stat('GD15', 312, 40, 2),
-              stat('VSPM', 1.6, 1.3, 2),
-            ],
-      'games': pending
-          ? <Object>[]
-          : [
-              game(
-                19901,
-                true,
-                '스위스 3라운드',
-                'IG',
-                '탈리야',
-                [4, 1, 11],
-                287,
-                24000,
-                4.6,
-              ),
-              game(
-                19900,
-                false,
-                '스위스 2라운드',
-                'G2',
-                '사일러스',
-                [2, 3, 5],
-                301,
-                18000,
-                3.4,
-              ),
-              game(
-                19899,
-                true,
-                '스위스 1라운드',
-                'LOS',
-                '아지르',
-                [6, 0, 8],
-                264,
-                21000,
-                null,
-              ),
-            ],
-      'champions': [
-        champ('오로라', 5, 2, 0, 0),
-        champ('아리', 4, 2, 0, 0),
-        champ('아지르', 4, 1, 1, 0),
-        champ('탈리야', 3, 0, 1, 0),
-        champ('사일러스', 1, 1, 0, 1),
-        champ('오리아나', 1, 1, 0, 0),
-        champ('요네', 0, 1, 0, 0),
-        champ('갈리오', 1, 0, 0, 0),
-      ],
-      'rating': pending
-          ? null
-          : {
-              'average': 4.6,
-              'count': 3912,
-              'distribution': [
-                {'rating': 5, 'count': 2386, 'percentage': 61.0},
-                {'rating': 4, 'count': 1056, 'percentage': 27.0},
-                {'rating': 3, 'count': 313, 'percentage': 8.0},
-                {'rating': 2, 'count': 117, 'percentage': 3.0},
-                {'rating': 1, 'count': 40, 'percentage': 1.0},
-              ],
-              'reviews': [
-                review(
-                  5,
-                  '탈리야 벽으로 바텀 다이브 끊은 장면이 오늘 경기 하이라이트',
-                  'IG',
-                  '스위스 3라운드',
-                ),
-                review(4, '라인전은 무난했는데 드래곤 한타 각을 먼저 본 게 컸다', 'IG', '스위스 3라운드'),
-                review(5, '바론 앞 시야 싸움에서 먼저 와드 지운 게 승부처', 'IG', '스위스 3라운드'),
-              ],
-              'reviewCount': 412,
-            },
-    });
-  }
-
-  /// 한줄평 45개를 20개씩.
-  @override
-  Future<PlayerReviewPage> fetchWorldsReviews(
-    int playerId, {
-    required int page,
-  }) async {
-    const total = 45;
-    const size = 20;
-    final from = page * size;
-    final to = (from + size).clamp(0, total);
-    return PlayerReviewPage.fromJson({
-      'reviews': [
-        for (var i = from; i < to; i++)
-          {
-            'ratingId': 9100 + i,
-            'gameId': '117030752644841640',
-            'participantId': 3,
-            'teamSide': i.isEven ? 'Blue' : 'Red',
-            'rating': 5 - i % 3,
-            'comment': '목업 한줄평 ${i + 1}번 — 한타 각이 좋았다',
-            'opponentTeamCode': i.isEven ? 'IG' : 'G2',
-            'stage': '스위스 ${3 - i % 3}라운드',
-            'createdAt': '2026-10-24T23:00:00+09:00',
-          },
-      ],
-      'totalCount': total,
-      'hasNext': to < total,
     });
   }
 

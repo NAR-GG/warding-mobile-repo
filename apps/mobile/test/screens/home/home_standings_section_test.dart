@@ -1,4 +1,3 @@
-import 'package:warding/core/config/home_mocks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warding/core/ui/dashed_border.dart';
@@ -6,7 +5,6 @@ import 'package:warding/core/ui/nar_chip.dart';
 import 'package:warding/core/ui/team_code_badge.dart';
 import 'package:warding/features/home/presentation/widgets/home_standings_section.dart';
 import 'package:warding/core/theme/app_colors.dart';
-import 'package:warding/features/home/presentation/viewmodels/home_viewmodel.dart';
 
 import 'home_test_harness.dart';
 
@@ -633,48 +631,4 @@ void main() {
       expect(find.text('레전드 그룹'), findsOneWidget);
     });
   });
-
-  // 월즈 칩이 다시 비활성(live:false)이라 selectLeague('WORLDS')가 무시돼
-  // 이 경로로 도달 불가 — 칩을 다시 켜면 같이 되살린다.
-  testWidgets(
-    '월즈 카드(스위스 전적·토너먼트 대진) 둘 다 RenderFlex 오버플로우 없이 그려진다',
-    skip: true,
-    (tester) async {
-      // HOME_MOCKS 가 꺼져 있으면 worldsStandings 가 null 이라 카드 자리가
-      // 비어 이 테스트가 의미 없다 — --dart-define=HOME_MOCKS=true 로만 돈다.
-      if (!kHomeMocks) {
-        return;
-      }
-      final errors = <FlutterErrorDetails>[];
-      final originalOnError = FlutterError.onError;
-      FlutterError.onError = errors.add;
-      addTearDown(() => FlutterError.onError = originalOnError);
-
-      setUpHomeApi();
-      final vm = await pumpHomeSection(
-        tester,
-        section: (vm) => HomeStandingsSection(viewModel: vm, scale: 1),
-      );
-      vm.selectLeague('WORLDS');
-      await tester.pumpAndSettle();
-
-      // 기본은 스위스 전적.
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(
-        errors.where((e) => e.exception.toString().contains('RenderFlex')),
-        isEmpty,
-        reason: '스위스 전적 카드에서 오버플로우 발생: $errors',
-      );
-
-      vm.toggleWorldsView();
-      expect(vm.worldsView, WorldsStandingsView.knockout);
-      await tester.pumpAndSettle();
-
-      expect(
-        errors.where((e) => e.exception.toString().contains('RenderFlex')),
-        isEmpty,
-        reason: '토너먼트 대진 카드에서 오버플로우 발생: $errors',
-      );
-    },
-  );
 }

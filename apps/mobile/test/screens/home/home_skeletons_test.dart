@@ -3,7 +3,6 @@ import 'package:warding/features/solo_rank/domain/solo_rank_snapshot.dart';
 import 'package:warding/features/player_rating/data/review_source.dart';
 import 'package:warding/features/news/domain/news_article.dart';
 import 'package:warding/features/player_rating/domain/review_item.dart';
-import 'package:warding/features/solo_rank/data/solo_rank_sources.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -79,7 +78,6 @@ void main() {
   HomeViewModel build() {
     final vm = HomeViewModel(
       soloRank: _GatedSolo(gate.future),
-      worlds: const EmptyWorldsSoloSource(),
       reviews: _GatedReviews(gate.future, const [
         ReviewItem(
           playerName: 'Faker',
@@ -204,7 +202,6 @@ void main() {
     final newsGate = Completer<void>();
     final vm = HomeViewModel(
       soloRank: _GatedSolo(Future.value()),
-      worlds: const EmptyWorldsSoloSource(),
       reviews: _GatedReviews(Future.value(), const []),
       news: _GatedNews(newsGate.future, const []),
     );

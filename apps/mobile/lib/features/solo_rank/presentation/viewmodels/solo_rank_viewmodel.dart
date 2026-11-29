@@ -21,7 +21,7 @@ import 'package:warding/features/subscription/presentation/viewmodels/subscribed
 /// - [active]: 진행 중인 선수가 있다 — 큰 카드 스와이프.
 enum SoloCardState { loading, noSubscription, noneActive, active }
 
-/// 구독 선수의 솔로 랭크 카드 + 월즈 솔랭 상태.
+/// 구독 선수의 솔로 랭크 카드 상태.
 ///
 /// **구독 목록에 의존한다** — 카드가 보여주는 것이 "구독한 선수의 솔랭"이라
 /// 구독 목록 없이는 성립하지 않는다. 그래서 숨기지 않고 생성자로 받는다
@@ -30,18 +30,16 @@ enum SoloCardState { loading, noSubscription, noneActive, active }
 /// 홈 화면이 쓰지만 홈에 종속되지 않는다 — 솔랭 카드가 필요한 화면은 어디서든
 /// 이것을 구독하면 된다.
 ///
-/// 생성자는 조회하지 않는다. 첫 로드 시점은 쓰는 쪽이 [load]·[loadWorlds] 로
+/// 생성자는 조회하지 않는다. 첫 로드 시점은 쓰는 쪽이 [load] 로
 /// 정한다.
 class SoloRankViewModel extends ChangeNotifier {
   SoloRankViewModel({
     required this.subscriptions,
     SoloRankSource? source,
-    WorldsSoloSource? worlds,
     CheerSource? cheer,
     SoloCheerController? cheerController,
     this.maxFinished = 8,
   }) : _source = source ?? defaultSoloRankSource(),
-       _worlds = worlds ?? defaultWorldsSoloSource(),
        cheers =
            cheerController ??
            SoloCheerController(source: cheer ?? defaultCheerSource()) {
@@ -54,7 +52,6 @@ class SoloRankViewModel extends ChangeNotifier {
   final SubscribedPlayersViewModel subscriptions;
 
   final SoloRankSource _source;
-  final WorldsSoloSource _worlds;
 
   /// 응원 — 낙관적 숫자와 묶음 전송. 카드는 이걸 직접 구독해 탭마다 화면
   /// 전체가 아니라 응원 영역만 다시 그린다.
@@ -97,12 +94,7 @@ class SoloRankViewModel extends ChangeNotifier {
     _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (_pollInFlight) return;
       _pollInFlight = true;
-      unawaited(
-        Future.wait([
-          load(),
-          loadWorlds(),
-        ]).whenComplete(() => _pollInFlight = false),
-      );
+      unawaited(load().whenComplete(() => _pollInFlight = false));
     });
   }
 
@@ -113,7 +105,6 @@ class SoloRankViewModel extends ChangeNotifier {
   void resumePolling() {
     startPolling();
     unawaited(load());
-    unawaited(loadWorlds());
   }
 
   // ---- 구독 솔랭 ----
@@ -253,67 +244,12 @@ class SoloRankViewModel extends ChangeNotifier {
   /// 앱이 백그라운드로 갈 때 미결 응원을 보낸다.
   Future<void> flushCheers() => cheers.flushAll();
 
-  // ---- 월즈 솔랭 (구독 무관, 월즈 부트캠프 계정이 등록된 선수) ----
-
-  WorldsSoloSnapshot? _worldsSnapshot;
-  int _worldsGen = 0;
-
-  Future<void> loadWorlds() async {
-    final gen = ++_worldsGen;
-    try {
-      final snap = await _worlds.fetch();
-      if (_disposed || gen != _worldsGen) return;
-      _worldsSnapshot = snap;
-      notifyListeners();
-    } catch (e) {
-      // 구독 솔랭과 같이 실패하면 마지막 값을 유지한다.
-      debugPrint('[SoloRank] 월즈 솔랭 조회 실패: $e');
-    }
-  }
-
-  /// 월즈 솔랭을 보여줄지 — 서버 명단이 비면(대회 전·후) 통째로 숨긴다.
-  bool get worldsVisible => _worldsSnapshot?.players.isNotEmpty ?? false;
-
-  /// 월즈 명단의 팀 수(진입 줄 "N팀 선수 …"). 팀 없는 선수는 세지 않는다.
-  int get worldsTeamCount => {
-    for (final p in _worldsSnapshot?.players ?? const <PlayerSubscription>[])
-      if (p.teamCode.isNotEmpty) p.teamCode,
-  }.length;
-
-  SoloRankClassification get _worldsSolo =>
-      SoloRankClassification.of(_worldsSnapshot?.solo);
-
-  /// 지금 솔랭 중인 월즈 선수 전체(구독 포함). 최근 시작 먼저.
-  List<LiveSoloPlayer> get worldsLiveAll =>
-      _worldsSolo.liveByName.values.toList()
-        ..sort(SoloRankClassification.compareLive);
-
-  /// 지금 솔랭 중인 월즈 선수 중 구독하지 않은 선수 — 구독 선수는 위 큰 카드에
-  /// 이미 나오므로 월즈 카드에서는 뺀다.
-  List<LiveSoloPlayer> get worldsLive {
-    final subscribed = {
-      for (final p in _subscribed)
-        SoloRankClassification.soloKey(p.playerName),
-    };
-    return [
-      for (final p in worldsLiveAll)
-        if (!subscribed.contains(SoloRankClassification.soloKey(p.name))) p,
-    ];
-  }
-
-  /// 월즈 선수가 아무도 솔랭 중이 아닐 때 한 줄에 보여줄 "마지막" 판.
-  FinishedSoloPlayer? get worldsLastFinished {
-    final finished = _worldsSolo.finishedByName.values.toList()
-      ..sort(SoloRankClassification.compareFinished);
-    return finished.isEmpty ? null : finished.first;
-  }
-
   /// 내 선수 화면(보기 전용)에서 돌아왔을 때 솔랭 상태를 다시 불러온다.
-  Future<void> refreshOnReturn() => Future.wait([load(), loadWorlds()]);
+  Future<void> refreshOnReturn() => load();
 
   /// 구독 설정 화면에서 돌아왔을 때 구독 목록과 솔랭 상태를 함께 다시
   /// 불러온다. 구독 수가 바뀌면 [cardState] 도 같이 바뀌어야 하므로
   /// [refreshOnReturn] 만으로는 부족하다.
   Future<void> refreshWithSubscriptions() =>
-      Future.wait([subscriptions.load(), load(), loadWorlds()]);
+      Future.wait([subscriptions.load(), load()]);
 }

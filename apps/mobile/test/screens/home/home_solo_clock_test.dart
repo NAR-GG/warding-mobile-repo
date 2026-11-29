@@ -2,7 +2,6 @@ import 'package:warding/features/solo_rank/domain/repositories/solo_rank_sources
 import 'package:warding/features/solo_rank/domain/solo_rank_snapshot.dart';
 import 'package:warding/features/player_rating/data/review_source.dart';
 import 'package:warding/features/solo_rank/presentation/viewmodels/solo_rank_viewmodel.dart';
-import 'package:warding/features/solo_rank/data/solo_rank_sources.dart';
 import 'package:warding/features/solo_rank/domain/solo_rank_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,7 +47,6 @@ void main() {
     final vm = HomeViewModel(
       subscriptions: repo,
       soloRank: _FixedSolo(snapshot),
-      worlds: const EmptyWorldsSoloSource(),
       reviews: const MockReviewSource(),
       news: const MockNewsSource(),
     );

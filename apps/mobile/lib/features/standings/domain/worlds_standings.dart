@@ -1,8 +1,7 @@
 /// 월즈(롤드컵) 순위표 — 스위스 스테이지 전적 버킷 + 토너먼트 대진.
 ///
-/// 리그 테이블([StandingsResult])과 형식이 달라 별도 모델로 둔다. 백엔드가
-/// 아직 월즈를 지원하지 않아(`StandingsRepository.fetchStandings` WORLDS 분기)
-/// 지금은 목업([worldsStandingsMock])만 존재한다.
+/// 리그 테이블([StandingsResult])과 형식이 달라 별도 모델로 둔다. 응답에
+/// `bracket` 이 실려 오는 리그라면 어느 대회든 이 모델로 그린다.
 class WorldsStandings {
   const WorldsStandings({required this.bracket, required this.knockout});
 

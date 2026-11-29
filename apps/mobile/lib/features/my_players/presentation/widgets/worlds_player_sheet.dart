@@ -1,4 +1,3 @@
-import 'package:warding/features/solo_rank/domain/solo_rank_snapshot.dart';
 import 'package:warding/features/solo_rank/domain/solo_rank_models.dart';
 import 'dart:async';
 
@@ -19,8 +18,8 @@ import 'package:warding/features/my_players/presentation/viewmodels/my_players_v
 import 'package:warding/features/login/presentation/screens/login_screen.dart';
 import 'package:warding/features/my_players/presentation/widgets/my_player_tile.dart';
 
-/// 선수 구독 시트 — 지금 상태와 솔랭 알림 토글, 구독/해제. 월즈 솔랭 벨과
-/// 선수 페이지 벨이 같은 시트를 쓴다([PlayerSheetSource]).
+/// 선수 구독 시트 — 지금 상태와 솔랭 알림 토글, 구독/해제. 선수 페이지 벨이
+/// 쓴다([PlayerSheetSource]).
 ///
 /// 구독 전이면 토글은 "구독하면 이렇게 받는다" 는 미리 고르기라 시트 안에서만
 /// 바뀌고 구독할 때 함께 보낸다. 구독 중이면 바로 서버에 반영한다.
@@ -59,7 +58,7 @@ class WorldsPlayerSheet extends StatefulWidget {
 }
 
 class _WorldsPlayerSheetState extends State<WorldsPlayerSheet> {
-  // 구독 전 미리 고른 토글. 월즈는 시작·종료 둘 다 ON 으로 시작한다(서버 기본값은 종료 OFF).
+  // 구독 전 미리 고른 토글. 시작·종료 둘 다 ON 으로 시작한다(서버 기본값은 종료 OFF).
   bool _start = true;
   bool _end = true;
 
@@ -99,7 +98,6 @@ class _WorldsPlayerSheetState extends State<WorldsPlayerSheet> {
         if (entry == null) return const SizedBox.shrink();
         final player = entry.player;
         final live = entry.live;
-        final record = vm.todayRecord(player.playerId);
         final subscribed = player.subscribed;
         final start = subscribed ? player.startEnabled : _start;
         final end = subscribed ? player.endEnabled : _end;
@@ -179,10 +177,6 @@ class _WorldsPlayerSheetState extends State<WorldsPlayerSheet> {
               if (live != null) ...[
                 SizedBox(height: 16 * scale),
                 _LiveBanner(live: live, scale: scale, tick: _tick),
-              ],
-              if (record != null) ...[
-                SizedBox(height: 12 * scale),
-                _TodayStats(record: record, scale: scale),
               ],
               SizedBox(height: 18 * scale),
               Container(
@@ -427,114 +421,6 @@ class _ElapsedClock extends StatelessWidget {
       style: style,
     ),
   );
-}
-
-/// "오늘 솔랭 N판 · 오늘 전적 N승 N패" 두 칸.
-class _TodayStats extends StatelessWidget {
-  const _TodayStats({required this.record, required this.scale});
-
-  final WorldsTodayRecord record;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    TextStyle value(Color color) => TextStyle(
-      fontFamily: 'Pretendard',
-      fontWeight: FontWeight.w700,
-      fontSize: 20 * scale,
-      color: color,
-    );
-    TextStyle unit = TextStyle(
-      fontFamily: 'Pretendard',
-      fontWeight: FontWeight.w600,
-      fontSize: 15 * scale,
-      color: AppColors.narText,
-    );
-
-    return Row(
-      children: [
-        Expanded(
-          child: _StatBox(
-            label: l.worldsSoloTodayGames,
-            scale: scale,
-            value: Text(
-              l.worldsSoloTodayGamesCount(record.games),
-              style: value(AppColors.narText),
-            ),
-          ),
-        ),
-        SizedBox(width: 10 * scale),
-        Expanded(
-          child: _StatBox(
-            label: l.worldsSoloTodayRecord,
-            scale: scale,
-            value: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${record.wins}',
-                    style: value(AppColors.scoreWin),
-                  ),
-                  TextSpan(text: l.homeSoloWin, style: unit),
-                  TextSpan(text: ' '),
-                  TextSpan(
-                    text: '${record.losses}',
-                    style: value(AppColors.narText),
-                  ),
-                  TextSpan(text: l.homeSoloLoss, style: unit),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatBox extends StatelessWidget {
-  const _StatBox({
-    required this.label,
-    required this.value,
-    required this.scale,
-  });
-
-  final String label;
-  final Widget value;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        14 * scale,
-        12 * scale,
-        14 * scale,
-        12 * scale,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.narBgTertiary,
-        borderRadius: BorderRadius.circular(12 * scale),
-        border: Border.all(color: AppColors.narLine),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Pretendard',
-              fontSize: 13 * scale,
-              color: AppColors.narText2,
-            ),
-          ),
-          SizedBox(height: 6 * scale),
-          value,
-        ],
-      ),
-    );
-  }
 }
 
 class _ToggleRow extends StatelessWidget {

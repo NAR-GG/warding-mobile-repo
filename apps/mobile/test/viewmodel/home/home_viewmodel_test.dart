@@ -3,7 +3,6 @@ import 'package:warding/features/solo_rank/domain/solo_rank_snapshot.dart';
 import 'package:warding/features/player_rating/data/review_source.dart';
 import 'package:warding/features/player_rating/domain/review_item.dart';
 import 'package:warding/features/solo_rank/presentation/viewmodels/solo_rank_viewmodel.dart';
-import 'package:warding/core/config/home_mocks.dart';
 import 'package:warding/features/solo_rank/data/solo_rank_sources.dart';
 import 'package:warding/features/solo_rank/domain/solo_rank_models.dart';
 import 'dart:convert';
@@ -262,28 +261,6 @@ Map<String, dynamic> _video(
 
 const _emptySolo = SoloRankSnapshot(live: [], finished: []);
 
-class _FakeWorlds implements WorldsSoloSource {
-  _FakeWorlds(this.snap);
-  final WorldsSoloSnapshot snap;
-  @override
-  Future<WorldsSoloSnapshot> fetch() async => snap;
-}
-
-PlayerSubscription _rosterPlayer(int id, String name, String team) =>
-    PlayerSubscription(
-      playerId: id,
-      playerName: name,
-      playerImageUrl: '',
-      role: 'MID',
-      teamId: 0,
-      teamCode: team,
-      teamName: team,
-      teamImageUrl: '',
-      subscribed: false,
-      startEnabled: true,
-      endEnabled: false,
-    );
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -305,7 +282,6 @@ void main() {
     int? subscribed,
     ReviewSource reviews = const MockReviewSource(),
     NewsSource news = const MockNewsSource(),
-    WorldsSoloSnapshot worlds = WorldsSoloSnapshot.empty,
   }) {
     if (subscribed != null) {
       // 솔랭 항목은 구독한 선수만 보이므로, 스냅샷에 나온 선수를 먼저 구독
@@ -324,7 +300,6 @@ void main() {
     }
     final vm = HomeViewModel(
       soloRank: _FakeSolo(snap),
-      worlds: _FakeWorlds(worlds),
       reviews: reviews,
       news: news,
     );
@@ -346,72 +321,6 @@ void main() {
   tearDown(() {
     expect(server.unknown, isEmpty, reason: '예상 밖의 API 호출');
     api.setApiClientForTesting(null);
-  });
-
-  group('월즈 솔랭', () {
-    LiveSoloPlayer live(String name, int elapsed) => LiveSoloPlayer(
-      name: name,
-      teamCode: 'GEN',
-      champion: '키아나',
-      elapsedSeconds: elapsed,
-      platform: 'NA1',
-    );
-
-    test('명단이 비면 숨긴다 — 대회가 끝나 서버가 보조 계정을 끄면 사라진다', () async {
-      final vm = build();
-      await pumpEventQueue();
-      expect(vm.worldsVisible, isFalse);
-    });
-
-    test('구독한 선수는 위 큰 카드에 나오므로 월즈 카드에서 뺀다', () async {
-      final vm = build(
-        snap: SoloRankSnapshot(live: [live('Faker', 60)], finished: const []),
-        subscribed: 1,
-        worlds: WorldsSoloSnapshot(
-          players: [
-            _rosterPlayer(1, 'Faker', 'T1'),
-            _rosterPlayer(2, 'Canyon', 'GEN'),
-          ],
-          solo: SoloRankSnapshot(
-            live: [live('Faker', 60), live('Canyon', 30)],
-            finished: const [],
-          ),
-        ),
-      );
-      await pumpEventQueue();
-      expect(vm.worldsVisible, isTrue);
-      expect(vm.worldsLiveAll.map((p) => p.name), ['Canyon', 'Faker']);
-      expect(vm.worldsLive.map((p) => p.name), ['Canyon']);
-      expect(vm.worldsLive.single.overseasRegion, 'NA');
-    });
-
-    test('아무도 솔랭 중이 아니면 가장 최근에 끝난 판을 준다', () async {
-      final vm = build(
-        worlds: WorldsSoloSnapshot(
-          players: [_rosterPlayer(1, 'Faker', 'T1')],
-          solo: const SoloRankSnapshot(
-            live: [],
-            finished: [
-              FinishedSoloPlayer(
-                name: 'Ruler',
-                teamCode: 'GEN',
-                won: true,
-                minutesAgo: 50,
-              ),
-              FinishedSoloPlayer(
-                name: 'Faker',
-                teamCode: 'T1',
-                won: false,
-                minutesAgo: 23,
-              ),
-            ],
-          ),
-        ),
-      );
-      await pumpEventQueue();
-      expect(vm.worldsLive, isEmpty);
-      expect(vm.worldsLastFinished?.name, 'Faker');
-    });
   });
 
   group('솔랭 카드', () {
@@ -623,7 +532,6 @@ void main() {
       final vm = HomeViewModel(
         subscriptions: repo,
         soloRank: _FakeSolo(fixture),
-        worlds: const EmptyWorldsSoloSource(),
         reviews: const MockReviewSource(),
         news: const MockNewsSource(),
       );
@@ -641,7 +549,6 @@ void main() {
       final home = HomeViewModel(
         subscriptions: repo,
         soloRank: _FakeSolo(fixture),
-        worlds: const EmptyWorldsSoloSource(),
         reviews: const MockReviewSource(),
         news: const MockNewsSource(),
       );
@@ -924,35 +831,6 @@ void main() {
         ['LCK'],
       );
     });
-
-    test(
-      '월즈를 고르면 스위스/토너먼트 목업을 받고 뷰를 전환할 수 있다',
-      skip:
-          '월즈 칩이 다시 비활성(live:false)이라 selectLeague(\'WORLDS\')가 무시돼 '
-          '이 경로로 도달 불가 — 칩을 다시 켜면 같이 되살린다.',
-      () async {
-        final vm = build();
-        await pumpEventQueue();
-
-        vm.selectLeague('WORLDS');
-        await pumpEventQueue();
-
-        expect(vm.selectedLeague, 'WORLDS');
-        expect(vm.worldsView, WorldsStandingsView.swiss);
-        // HOME_MOCKS 가 꺼져 있으면 월즈 데이터가 없고(null), 켜져 있으면
-        // (--dart-define=HOME_MOCKS=true 로 이 테스트를 돌릴 때) 목업이 온다.
-        if (kHomeMocks) {
-          expect(vm.worldsStandings, isNotNull);
-          expect(vm.worldsStandings!.bracket, isNotEmpty);
-          expect(vm.worldsStandings!.knockout, isNotEmpty);
-        } else {
-          expect(vm.worldsStandings, isNull);
-        }
-
-        vm.toggleWorldsView();
-        expect(vm.worldsView, WorldsStandingsView.knockout);
-      },
-    );
 
     test('그룹 펼치기/접기 토글', () {
       final vm = build();
@@ -1240,7 +1118,6 @@ void main() {
         notices: notices,
         noticePreferences: prefs,
         soloRank: _FakeSolo(_emptySolo),
-        worlds: const EmptyWorldsSoloSource(),
         reviews: const MockReviewSource(),
         news: const MockNewsSource(),
       );
@@ -1273,7 +1150,6 @@ void main() {
       final vm = HomeViewModel(
         schedule: schedule,
         soloRank: _FakeSolo(_emptySolo),
-        worlds: const EmptyWorldsSoloSource(),
         reviews: const MockReviewSource(),
         news: const MockNewsSource(),
       );
@@ -1302,7 +1178,6 @@ void main() {
       setUpServer(loggedIn: true);
       final vm = HomeViewModel(
         soloRank: solo,
-        worlds: const EmptyWorldsSoloSource(),
         reviews: const MockReviewSource(),
         news: const MockNewsSource(),
       );
@@ -1365,7 +1240,6 @@ void main() {
   test('dispose 뒤에 응답이 도착해도 예외 없이 무시한다', () async {
     final vm = HomeViewModel(
       soloRank: _FakeSolo(_emptySolo),
-      worlds: const EmptyWorldsSoloSource(),
       reviews: const MockReviewSource(),
       news: const MockNewsSource(),
     );

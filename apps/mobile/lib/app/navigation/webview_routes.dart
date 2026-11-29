@@ -185,13 +185,6 @@ const playerRoute = WebRoute(path: '/player/:id', stage: BridgeStage.a);
 /// `_openMyPlayers` 를 `MyPlayersScreen` push 로 바꾼다).
 const myPlayersRoute = WebRoute(path: '/my-players', stage: BridgeStage.a);
 
-/// 월즈 솔랭. 같은 화면 코드를 쓰지만 명단·탭·구독 벨이 있다.
-///
-/// 구독 시트의 "구독하기" 가 비회원이면 로그인 화면으로 보낸다 — 새 메시지 없이
-/// 기존 `navigate('login')`(Stage A)을 쓴다. 줄을 누르면 웹 안의 `/player/:id` 로
-/// 이동한다(`WebLink`).
-const worldsSoloRoute = WebRoute(path: '/my-players/worlds', stage: BridgeStage.a);
-
 /// 일정(월 캘린더 + 이어지는 경기 목록). 쿼리 `month`·`date`·`league`·`season`·`sort`·`team`
 /// 이 상태다. 하단 탭 '경기일정'(경기리스트 포함)과 홈의 '일정 전체'가 이 경로를 연다 —
 /// 경기 카드는 웹 안의 `/match/:id` 로 가고(`WebLink`), 알림 벨 로그인만 기존
@@ -253,7 +246,6 @@ const webviewRoutes = <WebRoute>[
   cheerAdRoute,
   playerRoute,
   myPlayersRoute,
-  worldsSoloRoute,
   playerRatingRoute,
   notificationsRoute,
   mySubscriptionSettingRoute,

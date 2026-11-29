@@ -187,20 +187,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await _viewModel.refreshSoloOnReturn();
   }
 
-  /// 월즈 솔랭 화면. 거기서 구독을 바꿀 수 있어 돌아오면 구독 목록까지 다시 부른다.
-  Future<void> _openWorlds() async {
-    // 내 선수와 **다른 이름**이다. 같은 화면 코드를 쓰지만 사용자에게는
-    // 다른 화면이고, 같은 이름이면 `page_view` 가 합쳐져 월즈 솔랭 진입을
-    // 따로 볼 수 없다.
-    await openWebRoute(
-      context,
-      route: worldsSoloRoute,
-      analyticsPage: AnalyticsPage.worldsSolo,
-    );
-    if (!mounted) return;
-    await _viewModel.refreshSubscriptionsOnReturn();
-  }
-
   /// 선수 페이지(웹). **응원 컨트롤러를 넘기지 못한다** — 네이티브는 홈의
   /// `SoloCheerController` 를 공유해 카드와 응원 수가 함께 움직였는데, 웹은
   /// 그 객체를 못 받는다. 대신 돌아올 때 솔랭 카드와 구독 목록을 다시 불러
@@ -311,7 +297,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               scale: scale,
                               onOpenMyPlayers: _openMyPlayers,
                               onSubscribe: _openSubscriptionSettings,
-                              onOpenWorlds: _openWorlds,
                               onOpenPlayer: _openPlayer,
                             ),
                             // 오늘 경기가 없으면 섹션이 통째로 사라지는데

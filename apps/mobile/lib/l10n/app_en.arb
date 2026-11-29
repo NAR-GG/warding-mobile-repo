@@ -161,27 +161,9 @@
   "myPlayersNoGameToday": "No solo queue today",
   "myPlayersNoResult": "No players found",
   "myPlayersEmpty": "No subscribed players",
-  "worldsSoloTitle": "Worlds SoloQ",
-  "worldsSoloTabAll": "All",
-  "worldsSoloTabSubscribed": "Subscribed",
-  "worldsSoloEmptyRoster": "No Worlds players yet",
-  "worldsSoloLiveLabel": "Players in Worlds SoloQ",
-  "worldsSoloSeeAll": "All Worlds SoloQ",
-  "worldsSoloAll": "All",
-  "worldsSoloEntrySub": "{count} players from {teams} teams in SoloQ",
-  "worldsSoloTeamAll": "All teams",
-  "worldsSoloLast": "Last {name} · {ago}",
-  "worldsSoloSubscribePrompt": "Subscribe to {name}",
-  "worldsSoloSubscribePromptSub": "Get notified when they queue up",
   "worldsSoloSubscribe": "Subscribe",
   "worldsSoloUnsubscribe": "Unsubscribe",
-  "worldsSoloSubscribeSemantics": "Subscribe to {name}",
-  "worldsSoloUnsubscribeSemantics": "Unsubscribe from {name}",
   "worldsSoloSheetLive": "Solo queue in progress",
-  "worldsSoloTodayGames": "Solo games today",
-  "worldsSoloTodayGamesCount": "{count, plural, =1{1 game} other{{count} games}}",
-  "@worldsSoloTodayGamesCount": {"placeholders": {"count": {"type": "int"}}},
-  "worldsSoloTodayRecord": "Today's record",
   "worldsSoloSheetHint": "You can turn this off anytime in My Page",
 
   "matchList": "Match List",
@@ -809,50 +791,8 @@
   "playerMatchAlarmOn": "Alert on",
   "playerStatSubscribers": "Subscribers",
   "playerStatCheers7d": "Cheers (7d)",
-  "playerStatWorldsRating": "Worlds fan rating",
-  "playerTabWorlds": "Worlds",
-  "playerTabSolo": "Solo queue",
-  "playerWorldsRecord": "Worlds record",
-  "playerWorldsRecordSub": "{games} games · {wins}W {losses}L",
-  "@playerWorldsRecordSub": {
-    "placeholders": { "games": { "type": "int" }, "wins": { "type": "int" }, "losses": { "type": "int" } }
-  },
-  "playerWorldsPending": "Match stats are being compiled",
-  "playerStatKda": "KDA",
-  "playerStatKp": "Kill participation",
-  "playerStatDpm": "Damage / min",
-  "playerStatCspm": "CS / min",
-  "playerStatGd15": "Gold diff @15",
-  "playerStatVspm": "Vision / min",
-  "playerStatRank": "#{rank} {position}",
-  "@playerStatRank": {
-    "placeholders": { "position": { "type": "String" }, "rank": { "type": "int" } }
-  },
-  "playerStatAvg": "Event avg {avg}",
-  "@playerStatAvg": {
-    "placeholders": { "avg": { "type": "String" } }
-  },
-  "playerWorldsGames": "Games",
   "playerWin": "Win",
   "playerLoss": "Loss",
-  "playerGameCsDamage": "CS {cs} · DMG {damage}",
-  "@playerGameCsDamage": {
-    "placeholders": { "cs": { "type": "int" }, "damage": { "type": "String" } }
-  },
-  "playerFanRating": "Fan rating",
-  "playerWorldsRating": "Worlds rating",
-  "playerChampions": "Solo queue vs Worlds champions",
-  "playerSortSolo": "By solo queue",
-  "playerSortWorlds": "By Worlds",
-  "playerChampionHeader": "Champion",
-  "playerSeeAllCount": "See all {count}",
-  "@playerSeeAllCount": {
-    "placeholders": { "count": { "type": "int" } }
-  },
-  "playerRatingSub": "{games} Worlds games · {count} votes",
-  "@playerRatingSub": {
-    "placeholders": { "games": { "type": "int" }, "count": { "type": "String" } }
-  },
   "playerRatingScore": "{score}★",
   "@playerRatingScore": {
     "placeholders": { "score": { "type": "int" } }
@@ -904,7 +844,6 @@
   "@playerUnsubscribeSemantics": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "worldsSoloOpenPlayer": "Player page",
   "playerMetTitle": "Met in solo queue",
   "playerMetNextOpponent": "Next opponent",
   "playerMetSameTeam": "Teammate",

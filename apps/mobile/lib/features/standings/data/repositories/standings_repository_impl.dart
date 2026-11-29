@@ -1,4 +1,3 @@
-import 'package:warding/core/config/home_mocks.dart';
 import 'dart:convert';
 
 import 'package:fpdart/fpdart.dart';
@@ -9,9 +8,7 @@ import 'package:warding/core/error/failure.dart';
 import 'package:warding/core/error/api_status_exception.dart';
 import 'package:warding/features/standings/domain/repositories/standings_repository.dart';
 import 'package:warding/features/standings/domain/standing.dart';
-import 'package:warding/features/standings/domain/worlds_standings.dart';
 import 'package:warding/core/util/api_client.dart' as http;
-import 'package:warding/features/standings/data/worlds_standings_mock.dart';
 
 /// [StandingsRepository] 의 원격 구현 (`/api/standings`).
 class StandingsRepositoryImpl implements StandingsRepository {
@@ -31,11 +28,5 @@ class StandingsRepositoryImpl implements StandingsRepository {
     } catch (e) {
       return Left(toFailure(e, op: 'fetchStandings($league)'));
     }
-  }
-
-  @override
-  Future<WorldsStandings?> fetchWorldsStandings() async {
-    if (!kHomeMocks) return null;
-    return worldsStandingsMock;
   }
 }
