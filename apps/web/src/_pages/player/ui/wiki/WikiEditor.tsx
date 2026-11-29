@@ -99,9 +99,11 @@ export function WikiEditor({
   }, [open]);
 
   const requestClose = useCallback(() => {
+    // 저장 요청이 나가 있는 동안은 닫지 않는다 — 결과와 화면 상태가 엇갈린다.
+    if (saving) return;
     if (isDirty(sections, draft)) setConfirmClose(true);
     else onClose();
-  }, [sections, draft, onClose]);
+  }, [saving, sections, draft, onClose]);
 
   const patchSection = (sid: string, fn: (s: DraftSection) => DraftSection) =>
     setDraft((d) => d.map((s) => (s.id === sid ? fn(s) : s)));
@@ -147,7 +149,7 @@ export function WikiEditor({
         {open ? (
           <div className="pw-edit__card">
             <div className="pw-edit__head">
-              <button type="button" className="pw-edit__x" aria-label={t('close')} onClick={requestClose}>
+              <button type="button" className="pw-edit__x" aria-label={t('close')} disabled={saving} onClick={requestClose}>
                 <XIcon />
               </button>
               <h2>{t('editTitle')}</h2>
@@ -169,137 +171,140 @@ export function WikiEditor({
             </div>
 
             <div className="pw-edit__scroll">
-              {draft.map((s) => (
-                <section key={s.id} className={`pw-esec${s.remove || s.locked ? ' pw-esec--gone' : ''}`}>
-                  <div className="pw-esec__head">
-                    {s.base || s.saved ? (
-                      <span className="pw-esec__title">{s.title}</span>
-                    ) : (
-                      <input
-                        className="pw-esec__input"
-                        value={s.title}
-                        maxLength={30}
-                        placeholder={t('sectionTitleHint')}
-                        aria-label={t('sectionTitleHint')}
-                        onChange={(e) => patchSection(s.id, (x) => ({ ...x, title: e.target.value }))}
-                      />
-                    )}
-                    {s.base ? <span className="pw-esec__base">{t('baseSection')}</span> : null}
-                    {s.locked ? <span className="pw-pend">{t('sectionPending')}</span> : null}
-                    {!s.base && !s.locked ? (
-                      <button
-                        type="button"
-                        className="pw-esec__trash"
-                        aria-label={s.remove ? t('undoDelete') : t('deleteSection')}
-                        aria-pressed={s.remove}
-                        onClick={() => patchSection(s.id, (x) => ({ ...x, remove: !x.remove }))}
-                      >
-                        <TrashIcon />
-                      </button>
-                    ) : null}
-                    {s.remove && s.saved ? <span className="pw-pend">{t('sectionPending')}</span> : null}
-                  </div>
+              {/* 저장 중에는 편집 조작 전부를 막는다(fieldset disabled 가 안쪽 입력·버튼을 한꺼번에 끈다). */}
+              <fieldset className="pw-edit__fs" disabled={saving}>
+                {draft.map((s) => (
+                  <section key={s.id} className={`pw-esec${s.remove || s.locked ? ' pw-esec--gone' : ''}`}>
+                    <div className="pw-esec__head">
+                      {s.base || s.saved ? (
+                        <span className="pw-esec__title">{s.title}</span>
+                      ) : (
+                        <input
+                          className="pw-esec__input"
+                          value={s.title}
+                          maxLength={30}
+                          placeholder={t('sectionTitleHint')}
+                          aria-label={t('sectionTitleHint')}
+                          onChange={(e) => patchSection(s.id, (x) => ({ ...x, title: e.target.value }))}
+                        />
+                      )}
+                      {s.base ? <span className="pw-esec__base">{t('baseSection')}</span> : null}
+                      {s.locked ? <span className="pw-pend">{t('sectionPending')}</span> : null}
+                      {!s.base && !s.locked ? (
+                        <button
+                          type="button"
+                          className="pw-esec__trash"
+                          aria-label={s.remove ? t('undoDelete') : t('deleteSection')}
+                          aria-pressed={s.remove}
+                          onClick={() => patchSection(s.id, (x) => ({ ...x, remove: !x.remove }))}
+                        >
+                          <TrashIcon />
+                        </button>
+                      ) : null}
+                      {s.remove && s.saved ? <span className="pw-pend">{t('sectionPending')}</span> : null}
+                    </div>
 
-                  <div data-plist>
-                    {s.paragraphs.map((p, i) => {
-                      const dead = p.remove || p.locked;
-                      return (
-                        <div key={p.id} data-pid={p.id} className={`pw-para${dead ? ' pw-para--del' : ''}`}>
-                          <button
-                            type="button"
-                            className="pw-para__grip"
-                            aria-label={t('moveParagraph')}
-                            disabled={dead || s.locked}
-                            onPointerDown={(e) => {
-                              e.preventDefault();
-                              drag.current = { section: s.id, id: p.id };
-                              e.currentTarget.setPointerCapture(e.pointerId);
-                            }}
-                            onPointerMove={dragMove}
-                            onPointerUp={() => {
-                              drag.current = null;
-                            }}
-                            onPointerCancel={() => {
-                              drag.current = null;
-                            }}
-                            onKeyDown={(e) => dragKey(e, s, i)}
-                          >
-                            <i />
-                            <i />
-                            <i />
-                          </button>
-                          <AutoTextarea
-                            className="pw-para__text"
-                            value={p.text}
-                            readOnly={dead || s.locked}
-                            placeholder={t('paragraphHint')}
-                            label={t('paragraphHint')}
-                            onChange={(v) => patchParagraph(s.id, p.id, (x) => ({ ...x, text: v }))}
-                          />
-                          {p.locked ? <span className="pw-para__tag pw-pend">{t('pendingDelete')}</span> : null}
-                          {p.remove && !p.locked ? (
-                            <span className="pw-para__tag pw-pend">{t('pendingDelete')}</span>
-                          ) : null}
-                          {!p.locked && !s.locked ? (
+                    <div data-plist>
+                      {s.paragraphs.map((p, i) => {
+                        const dead = p.remove || p.locked;
+                        return (
+                          <div key={p.id} data-pid={p.id} className={`pw-para${dead ? ' pw-para--del' : ''}`}>
                             <button
                               type="button"
-                              className="pw-para__x"
-                              aria-label={p.remove ? t('undoDelete') : t('deleteParagraph')}
-                              aria-pressed={p.remove}
-                              onClick={() =>
-                                // 새로 쓴 문단은 검수할 게 없어 바로 지운다.
-                                p.saved
-                                  ? patchParagraph(s.id, p.id, (x) => ({ ...x, remove: !x.remove }))
-                                  : patchSection(s.id, (x) => ({
-                                      ...x,
-                                      paragraphs: x.paragraphs.filter((q) => q.id !== p.id),
-                                    }))
-                              }
+                              className="pw-para__grip"
+                              aria-label={t('moveParagraph')}
+                              disabled={dead || s.locked}
+                              onPointerDown={(e) => {
+                                e.preventDefault();
+                                drag.current = { section: s.id, id: p.id };
+                                e.currentTarget.setPointerCapture(e.pointerId);
+                              }}
+                              onPointerMove={dragMove}
+                              onPointerUp={() => {
+                                drag.current = null;
+                              }}
+                              onPointerCancel={() => {
+                                drag.current = null;
+                              }}
+                              onKeyDown={(e) => dragKey(e, s, i)}
                             >
-                              ×
+                              <i />
+                              <i />
+                              <i />
                             </button>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {s.locked ? null : (
-                    <button
-                      type="button"
-                      className="pw-padd"
-                      onClick={() =>
-                        patchSection(s.id, (x) => ({ ...x, paragraphs: [...x.paragraphs, blankParagraph()] }))
-                      }
-                    >
-                      {t('addParagraph')}
-                    </button>
-                  )}
-                </section>
-              ))}
+                            <AutoTextarea
+                              className="pw-para__text"
+                              value={p.text}
+                              readOnly={dead || s.locked}
+                              placeholder={t('paragraphHint')}
+                              label={t('paragraphHint')}
+                              onChange={(v) => patchParagraph(s.id, p.id, (x) => ({ ...x, text: v }))}
+                            />
+                            {p.locked ? <span className="pw-para__tag pw-pend">{t('pendingDelete')}</span> : null}
+                            {p.remove && !p.locked ? (
+                              <span className="pw-para__tag pw-pend">{t('pendingDelete')}</span>
+                            ) : null}
+                            {!p.locked && !s.locked ? (
+                              <button
+                                type="button"
+                                className="pw-para__x"
+                                aria-label={p.remove ? t('undoDelete') : t('deleteParagraph')}
+                                aria-pressed={p.remove}
+                                onClick={() =>
+                                  // 새로 쓴 문단은 검수할 게 없어 바로 지운다.
+                                  p.saved
+                                    ? patchParagraph(s.id, p.id, (x) => ({ ...x, remove: !x.remove }))
+                                    : patchSection(s.id, (x) => ({
+                                        ...x,
+                                        paragraphs: x.paragraphs.filter((q) => q.id !== p.id),
+                                      }))
+                                }
+                              >
+                                ×
+                              </button>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {s.locked ? null : (
+                      <button
+                        type="button"
+                        className="pw-padd"
+                        onClick={() =>
+                          patchSection(s.id, (x) => ({ ...x, paragraphs: [...x.paragraphs, blankParagraph()] }))
+                        }
+                      >
+                        {t('addParagraph')}
+                      </button>
+                    )}
+                  </section>
+                ))}
 
-              <button type="button" className="pw-addsec" onClick={() => setDraft((d) => [...d, blankSection()])}>
-                <PlusIcon />
-                {t('addSection')}
-              </button>
+                <button type="button" className="pw-addsec" onClick={() => setDraft((d) => [...d, blankSection()])}>
+                  <PlusIcon />
+                  {t('addSection')}
+                </button>
 
-              <label className="pw-fld pw-fld--pad">
-                <span className="pw-fld__label">{t('summaryLabel')}</span>
-                <input
-                  className="pw-inp"
-                  value={summary}
-                  maxLength={SUMMARY_MAX}
-                  placeholder={t('summaryHint')}
-                  onChange={(e) => setSummary(e.target.value)}
-                />
-              </label>
+                <label className="pw-fld pw-fld--pad">
+                  <span className="pw-fld__label">{t('summaryLabel')}</span>
+                  <input
+                    className="pw-inp"
+                    value={summary}
+                    maxLength={SUMMARY_MAX}
+                    placeholder={t('summaryHint')}
+                    onChange={(e) => setSummary(e.target.value)}
+                  />
+                </label>
 
-              <div className="pw-notice">
-                <ul>
-                  <li>{t('noticeAdd')}</li>
-                  <li>{t('noticeDelete')}</li>
-                  <li>{t('noticeHistory')}</li>
-                </ul>
-              </div>
+                <div className="pw-notice">
+                  <ul>
+                    <li>{t('noticeAdd')}</li>
+                    <li>{t('noticeDelete')}</li>
+                    <li>{t('noticeHistory')}</li>
+                  </ul>
+                </div>
+              </fieldset>
             </div>
           </div>
         ) : null}
