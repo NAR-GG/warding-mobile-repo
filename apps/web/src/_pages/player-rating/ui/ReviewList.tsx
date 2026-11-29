@@ -3,13 +3,11 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Review } from 'warding-api';
-import { StarRating } from 'warding-ui';
 
-import { cloudinaryScaled, timeAgoLocalized } from '@/shared/lib';
-import { Avatar } from '@/widgets/review-card';
+import { timeAgoLocalized } from '@/shared/lib';
+import { ReviewSection, ReviewTile } from '@/widgets/review-list';
 
 import { loadMoreReviewsAction } from '../api/ratingActions';
-import { FadeImg } from '@/shared/ui';
 
 /** 네이티브 `_scrollController` 가 끝에서 200px 안에 들어오면 다음 페이지를 받는다. */
 const LOAD_MORE_MARGIN = 200;
@@ -96,52 +94,26 @@ export function ReviewList({
   }, [highlightId, reviews]);
 
   return (
-    <section className="comment-section">
-      <header className="comment-section__head">
-        <h2 className="comment-section__title">{t('sectionTitle')}</h2>
-        <span className="comment-section__count">{t('total', { count: reviews.length })}</span>
-      </header>
-
-      {reviews.length === 0 ? (
-        <p className="activity-empty">{t('noReviews')}</p>
-      ) : (
-        <ul>
-          {reviews.map((r) => (
-            <li key={r.ratingId} id={`rating-${r.ratingId}`} className={`comment-tile${r.ratingId === highlightId ? ' comment-tile--hl' : ''}`}>
-              <div className="review-card__author">
-                <Avatar url={r.profileImageUrl} size={32} />
-                <span className="review-card__nickname">{r.nickname}</span>
-                {r.teamImageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <FadeImg
-                    className="review-card__badge"
-                    src={cloudinaryScaled(r.teamImageUrl, 42)}
-                    alt=""
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <span className="review-card__badge review-card__badge--empty" />
-                )}
-                {r.createdAt ? (
-                  <time
-                    className="review-card__time"
-                    dateTime={r.createdAt.toISOString()}
-                  >
-                    {timeAgoLocalized(r.createdAt, t)}
-                  </time>
-                ) : null}
-              </div>
-
-              <StarRating rating={r.rating} label={t('starLabel', { rating: r.rating })} />
-
-              {r.comment ? (
-                <p className="review-card__comment">{r.comment}</p>
-              ) : null}
-            </li>
-          ))}
-          {hasMore ? <li ref={sentinel} aria-hidden="true" className="comment-sentinel" /> : null}
-        </ul>
-      )}
-    </section>
+    <ReviewSection
+      title={t('sectionTitle')}
+      countLabel={t('total', { count: reviews.length })}
+      empty={reviews.length === 0 ? t('noReviews') : null}
+    >
+      {reviews.map((r) => (
+        <ReviewTile
+          key={r.ratingId}
+          id={`rating-${r.ratingId}`}
+          nickname={r.nickname}
+          profileImageUrl={r.profileImageUrl}
+          teamImageUrl={r.teamImageUrl || null}
+          time={r.createdAt ? { iso: r.createdAt.toISOString(), label: timeAgoLocalized(r.createdAt, t) } : null}
+          rating={r.rating}
+          starLabel={t('starLabel', { rating: r.rating })}
+          text={r.comment}
+          highlighted={r.ratingId === highlightId}
+        />
+      ))}
+      {hasMore ? <li ref={sentinel} aria-hidden="true" className="comment-sentinel" /> : null}
+    </ReviewSection>
   );
 }

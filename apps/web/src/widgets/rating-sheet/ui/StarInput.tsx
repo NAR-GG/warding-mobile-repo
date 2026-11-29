@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { StarRating } from 'warding-ui';
 
 /**
@@ -12,19 +11,23 @@ import { StarRating } from 'warding-ui';
  * **`<input type=range>` 를 겹쳐 둔다.** 포인터 좌표만으로 만들면 키보드·
  * 스크린리더로 조작할 수 없다. range 는 그 둘을 공짜로 주고, 보이는 별은
  * 그 값을 따라 그린다.
+ *
+ * **라벨은 호출부가 준다.** 위젯이 특정 화면의 번역 네임스페이스를 알면 다른 화면이 못 쓴다.
  */
 export function StarInput({
   value,
   onChange,
+  label,
   starSize = 34,
   gap = 6,
 }: {
   value: number;
   onChange: (next: number) => void;
+  /** 스크린리더용 이름 — 예: "별점 3.5점". */
+  label: string;
   starSize?: number;
   gap?: number;
 }) {
-  const t = useTranslations('playerRating');
   return (
     <div className="star-input">
       <StarRating rating={value} starSize={starSize} gap={gap} />
@@ -35,7 +38,7 @@ export function StarInput({
         max={5}
         step={0.5}
         value={value === 0 ? 0.5 : value}
-        aria-label={t('starLabel', { rating: value })}
+        aria-label={label}
         onChange={(e) => onChange(Number(e.target.value))}
       />
     </div>
