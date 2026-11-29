@@ -6,9 +6,11 @@
  * 응원 수·닉네임은 예시). 쓰기(응원·한마디 등록·삭제·신고)는 서버로 보내지 않고 클라이언트
  * 상태에만 반영한다.
  *
- * 히어로의 "이번 주 응원 N"(pp-core `lib/hero/weeklyCheer.ts`)과 같은 수치다 — 지금은 각자
- * 목 소스를 가지므로 서버 연동 때 한 소스로 합친다.
+ * 이번 주 응원 수는 히어로의 "이번 주 응원 N" 과 **같은 소스**(`../hero/weeklyCheer`)에서 받는다 —
+ * 한 화면의 두 곳이 서로 다른 숫자를 보이지 않게 하고, 서버 연동 때 한 군데만 바꾸게 한다.
  */
+import { weeklyCheerSource } from '../hero/weeklyCheer';
+
 import type { CheerData } from './types';
 
 export interface CheerSource {
@@ -20,8 +22,7 @@ export const mockCheerSource: CheerSource = {
     const ago = (min: number) => new Date(now.getTime() - min * 60_000).toISOString();
     const id = (k: string) => `mock-${playerId}-${k}`;
     return {
-      // 선수마다 조금씩 다르게 — 같은 숫자가 모든 선수에 뜨면 가짜 티가 난다.
-      weeklyCount: 3201 + (playerId % 97) * 13,
+      weeklyCount: await weeklyCheerSource.weeklyCheer(playerId),
       ranking: [
         { rank: 1, nickname: '탑신병자', count: 412, mine: false },
         { rank: 2, nickname: '도란바라기', count: 377, mine: false },
