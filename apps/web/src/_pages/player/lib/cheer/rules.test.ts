@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { MESSAGE_MAX, messageLength, validateMessage, withReported } from './rules';
+import { MESSAGE_MAX, clampMessage, messageLength, validateMessage, withReported } from './rules';
 
 test('한마디: 앞뒤 공백을 걷는다', () => {
   assert.deepEqual(validateMessage('  가자  '), { ok: true, text: '가자' });
@@ -31,4 +31,10 @@ test('withReported 는 원본을 바꾸지 않는다', () => {
   const b = withReported(a, '2');
   assert.deepEqual([...a], ['1']);
   assert.deepEqual([...b], ['1', '2']);
+});
+
+test('clampMessage: 코드포인트 40자에서 자르고 이모지를 쪼개지 않는다', () => {
+  assert.equal(clampMessage('가'.repeat(50)), '가'.repeat(40));
+  assert.equal(clampMessage('🔥'.repeat(50)), '🔥'.repeat(40));
+  assert.equal(clampMessage('짧은 글'), '짧은 글');
 });

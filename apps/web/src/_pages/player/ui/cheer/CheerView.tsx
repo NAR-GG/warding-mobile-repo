@@ -7,7 +7,7 @@ import { requestNavigate } from '@/shared/bridge';
 import { timeAgo } from '@/shared/lib';
 import { ReportSheet, Sheet, useSnack } from '@/shared/ui';
 
-import { MESSAGE_MAX, validateMessage, withReported } from '../../lib/cheer/rules';
+import { MESSAGE_MAX, clampMessage, validateMessage, withReported } from '../../lib/cheer/rules';
 import type { CheerData, CheerMessage } from '../../lib/cheer/types';
 import { formatCount } from '../../lib/format';
 
@@ -138,11 +138,10 @@ export function CheerView({
       >
         <input
           value={input}
-          maxLength={MESSAGE_MAX}
           autoComplete="off"
           enterKeyHint="send"
           placeholder={t('inputPlaceholder', { name: playerName, max: MESSAGE_MAX })}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => setInput(clampMessage(e.target.value))}
         />
         <button type="submit">{t('submit')}</button>
       </form>

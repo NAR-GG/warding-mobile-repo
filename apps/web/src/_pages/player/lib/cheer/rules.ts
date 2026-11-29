@@ -6,6 +6,12 @@ export function normalizeMessage(raw: string): string {
   return raw.trim();
 }
 
+/** 입력값을 [MESSAGE_MAX] 글자(코드포인트)로 자른다 — HTML `maxLength` 는 UTF-16 단위라 이모지를 절반에서 막는다. */
+export function clampMessage(raw: string): string {
+  const chars = [...raw];
+  return chars.length <= MESSAGE_MAX ? raw : chars.slice(0, MESSAGE_MAX).join('');
+}
+
 export function messageLength(text: string): number {
   return [...text].length;
 }
