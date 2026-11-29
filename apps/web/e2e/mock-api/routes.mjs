@@ -44,6 +44,16 @@ export function resetState() {
 }
 resetState();
 
+/** 테스트가 내 선수 구독 목록을 바꿀 때 쓴다 — `POST /__e2e/player-subs`(배열). */
+export function patchPlayerSubs(list) {
+  state.playerSubs = list;
+}
+
+/** 선수 상세 녹화는 339 하나뿐이라, 구독 픽스처의 선수(3784)는 같은 응답에서 이름·id 만 바꿔 준다. */
+const PLAYER_339 = JSON.parse(
+  readFileSync(join(here, 'recorded/GET_api_mobile_players_339___649bc639.json'), 'utf8'),
+);
+
 /** 테스트가 프로필 상태(응원팀 변경 잠금 등)를 바꿀 때 쓴다 — `POST /__e2e/profile`. */
 export function patchProfile(patch) {
   state.profile = { ...state.profile, ...patch };
@@ -119,6 +129,7 @@ export async function handle({ method, path, query, body, loggedIn }) {
   }
 
   // 구독
+  if (p === '/mobile/players/3784') return ok({ ...PLAYER_339, playerId: 3784, playerName: 'Deft' });
   if (p === '/mobile/me/notification-subscriptions') {
     if (method === 'GET') return ok(state.teamSubs);
     if (method === 'POST') return ok({ ...(body ?? {}) });
