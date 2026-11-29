@@ -186,6 +186,8 @@ class WebViewWarmup {
   /// 탭에 (다시) 들어왔다. [reload] 면 이미 떠 있는 문서를 다시 받는다 — 문서가 살아
   /// 있어 웹이 재진입을 알 수 없는 화면(마이구독 피드·일정의 라이브 점수)만 켠다.
   Future<void> enter({bool reload = false}) async {
+    final override = debugEnterOverride;
+    if (override != null) return override(this, reload: reload);
     final c = _controller;
     if (c == null) return;
 
@@ -285,9 +287,18 @@ class WebViewWarmup {
     _attachDefaultBridge(controller);
   }
 
+  /// 테스트가 [enter] 호출(탭·reload 값)을 관찰·대체하는 통로. 실제 [enter] 는 인증 저장소·웹뷰를
+  /// 건드려 단위 테스트에서 못 돈다.
+  @visibleForTesting
+  static Future<void> Function(WebViewWarmup warmup, {required bool reload})?
+  debugEnterOverride;
+
   /// 테스트 사이에 탭별 인스턴스를 비운다.
   @visibleForTesting
-  static void debugReset() => _byTab.clear();
+  static void debugReset() {
+    _byTab.clear();
+    debugEnterOverride = null;
+  }
 
   /// 로드 시점의 인증·언어. [enter] 가 이것과 지금 값을 비교한다.
   String? _loadedKey;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'package:warding/app/bridge/webview_tab_screen.dart';
+import 'package:warding/app/bridge/webview_warmup.dart';
 import 'package:warding/app/navigation/main_tab_shell.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
@@ -341,6 +343,8 @@ void main() {
     expect(mounts, {AppNavTab.home: 1});
   });
 
+  reloadOnEnterTests();
+
   testWidgets('resetToHome 은 떠 있는 셸을 재사용하고 새 셸을 만들지 않는다', (tester) async {
     final nav = await pumpApp(tester);
     await tapNav(tester, 2); // 커뮤니티
@@ -384,4 +388,127 @@ class _CountingBodyState extends State<_CountingBody> {
 
   @override
   Widget build(BuildContext context) => Center(child: Text(widget.tab.name));
+}
+
+class _FakeWebController implements WebViewController {
+  @override
+  noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+/// 실제 `WebViewTabScreen` 을 셸 안에 마운트하고, 진입 때 `WebViewWarmup.enter(reload)` 가 정확히
+/// 몇 번·어떤 값으로 불리는지 본다. 웹뷰(플랫폼뷰)와 인증 저장소는 대역으로 바꾼다.
+void reloadOnEnterTests() {
+  group('reloadOnEnter(WebViewWarmup.enter 호출)', () {
+    late List<(AppNavTab, bool)> enters;
+
+    setUp(() {
+      WebViewWarmup.debugReset();
+      enters = [];
+      // 탭마다 가짜 컨트롤러를 미리 끼워 두면 warm() 이 웹뷰를 만들지 않는다.
+      for (final t in [
+        AppNavTab.home,
+        AppNavTab.schedule,
+        AppNavTab.community,
+        AppNavTab.subscription,
+        AppNavTab.mypage,
+      ]) {
+        WebViewWarmup.of(t).debugSetController(_FakeWebController());
+      }
+      WebViewWarmup.debugEnterOverride = (w, {required reload}) async =>
+          enters.add((w.tab, reload));
+      WebViewTabScreen.debugWebViewBuilder = (_) =>
+          const SizedBox.expand(key: ValueKey('fake-web'));
+      MainTabShell.debugBodyBuilder = null; // 실제 WebViewTabScreen 을 쓴다
+    });
+
+    tearDown(() {
+      WebViewWarmup.debugReset();
+      WebViewTabScreen.debugWebViewBuilder = null;
+    });
+
+    Future<void> settle(WidgetTester tester) async {
+      // 로딩 스피너가 무한 애니메이션이라 pumpAndSettle 을 못 쓴다.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<GlobalKey<NavigatorState>> pumpShell(WidgetTester tester) async {
+      final key = GlobalKey<NavigatorState>();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: key,
+          navigatorObservers: [AnalyticsRouteObserver.instance],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ko'),
+          home: const SizedBox.shrink(),
+        ),
+      );
+      key.currentState!.push(
+        tabRoute(const MainTabShell(), name: AnalyticsPage.home),
+      );
+      await settle(tester);
+      return key;
+    }
+
+    Future<void> tapNav(WidgetTester tester, int index) async {
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(AppBottomNav),
+              matching: find.byType(GestureDetector),
+            )
+            .at(index),
+      );
+      await settle(tester);
+    }
+
+    testWidgets('진입 때마다 정확히 한 번, 탭별 reload 값으로 부른다', (tester) async {
+      await pumpShell(tester);
+      expect(enters, [(AppNavTab.home, true)], reason: '홈은 reloadOnEnter');
+
+      await tapNav(tester, 2); // 커뮤니티
+      expect(enters.last, (AppNavTab.community, false));
+      expect(enters.length, 2);
+
+      await tapNav(tester, 1); // 일정
+      expect(enters.last, (AppNavTab.schedule, true));
+
+      await tapNav(tester, 3); // 마이페이지
+      expect(enters.last, (AppNavTab.mypage, false));
+
+      // 재진입도 한 번이다(들어올 때마다).
+      await tapNav(tester, 0); // 홈
+      expect(enters.last, (AppNavTab.home, true));
+      expect(enters.length, 5);
+    });
+
+    testWidgets('같은 탭 재탭은 enter 를 부르지 않는다', (tester) async {
+      await pumpShell(tester);
+      enters.clear();
+
+      await tapNav(tester, 0); // 홈 재탭
+      expect(enters, isEmpty);
+    });
+
+    testWidgets('탭 밖에서 같은 탭으로 건너오면 enter 가 정확히 한 번 더 불린다', (tester) async {
+      final nav = await pumpShell(tester);
+      late BuildContext ctx;
+      nav.currentState!.push(
+        analyticsRoute(AnalyticsPage.postDetail, (c) {
+          ctx = c;
+          return const Text('detail');
+        }),
+      );
+      await settle(tester);
+      enters.clear();
+
+      replaceWithTabScreen(ctx, AppNavTab.home);
+      await settle(tester);
+
+      expect(enters, [(AppNavTab.home, true)]);
+    });
+  });
 }

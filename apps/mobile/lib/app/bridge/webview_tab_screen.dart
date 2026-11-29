@@ -53,6 +53,10 @@ class WebViewTabScreen extends StatefulWidget {
     this.shell,
   });
 
+  /// 테스트가 플랫폼뷰 대신 가짜 위젯을 끼우는 통로. 운영 코드는 건드리지 않는다.
+  @visibleForTesting
+  static Widget Function(WebViewController controller)? debugWebViewBuilder;
+
   /// 셸 안에서 쓸 때의 연결. null 이면 예전처럼 화면이 자기 하단 네비를 그린다
   /// (네이티브 폴백 화면이 직접 여는 경우).
   final TabShellHooks? shell;
@@ -192,6 +196,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
     )..attach();
   }
 
+  static Widget _realWebView(WebViewController c) => WebViewWidget(controller: c);
+
   /// 웹이 뜨기 전 가림막. **커뮤니티만 목록 스켈레톤**을 쓴다 — 다른 탭에 커뮤니티 모양이
   /// 보이면 엉뚱한 화면이 뜬 것처럼 보인다. 나머지는 무늬 없는 배경과 진행 표시다.
   Widget _placeholder(BuildContext context) {
@@ -256,7 +262,7 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
       bottom: false,
       child: Stack(
         children: [
-          WebViewWidget(controller: controller),
+          (WebViewTabScreen.debugWebViewBuilder ?? _realWebView)(controller),
           // 웹이 아직 안 떴으면 **네이티브 스켈레톤**을 덮는다.
           //
           // 전에는 불투명 검정이었는데, 워밍업이 끝나기 전에 탭을
