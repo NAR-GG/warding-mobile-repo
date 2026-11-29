@@ -86,6 +86,12 @@ class AppBottomNav extends StatefulWidget {
   /// 길어져도 잘리지 않고 남는 폭만 간격이 줄어든다.
   static const double _inactiveSize = 40;
 
+  /// 아이콘별 시각 크기 보정(24 박스 대비 비율). 다른 아이콘은 24 격자에 16~19 로 그려지는데
+  /// `empty-heart.svg`(22x20)는 캔버스를 가득 채워 24 박스에서 더 크게 보이므로 줄인다.
+  /// 같은 에셋을 프로필 수정·알림 피드도 쓰므로 파일을 고치지 않고 여기서만 보정한다.
+  static double _iconFit(String icon) =>
+      icon == 'assets/icons/empty-heart.svg' ? 0.75 : 1.0;
+
   @override
   State<AppBottomNav> createState() => _AppBottomNavState();
 }
@@ -361,17 +367,25 @@ class _NavItem extends StatelessWidget {
                 Positioned(
                   left: iconLeft,
                   top: (box.maxHeight - iconSize) / 2,
-                  child: SvgPicture.asset(
-                    icon,
+                  // 24 격자 안에 시각 크기를 맞춘다 — 하트처럼 캔버스를 가득 채우는 아이콘은
+                  // 같은 24 박스에 그리면 다른 아이콘보다 커 보여서 [_iconFit] 만큼 줄인다.
+                  child: SizedBox(
                     width: iconSize,
                     height: iconSize,
-                    colorFilter: ColorFilter.mode(
-                      Color.lerp(
-                        AppColors.narDark200,
-                        AppColors.narGray400,
-                        activity.clamp(0.0, 1.0),
-                      )!,
-                      BlendMode.srcIn,
+                    child: Center(
+                      child: SvgPicture.asset(
+                        icon,
+                        width: iconSize * AppBottomNav._iconFit(icon),
+                        height: iconSize * AppBottomNav._iconFit(icon),
+                        colorFilter: ColorFilter.mode(
+                          Color.lerp(
+                            AppColors.narDark200,
+                            AppColors.narGray400,
+                            activity.clamp(0.0, 1.0),
+                          )!,
+                          BlendMode.srcIn,
+                        ),
+                      ),
                     ),
                   ),
                 ),
