@@ -9,9 +9,9 @@ import {
 
 import { readAuthToken } from '@/shared/auth/index.server';
 import { positionLabel } from '@/shared/lib';
+import { RatingDistribution } from '@/widgets/rating-distribution';
 
 import { PlayedChampCard } from './PlayedChampCard';
-import { RatingDistribution } from './RatingDistribution';
 import { RatingShell, type RatingSetOption } from './RatingShell';
 import { RatingSheet } from './RatingSheet';
 import { ReviewList } from './ReviewList';
