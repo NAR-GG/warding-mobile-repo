@@ -1,5 +1,7 @@
 # 루프 엔지니어링 워크플로우 Implementation Plan
 
+> 2026-11-30 Shorebird 폐기로 이 문서의 Shorebird 부분은 더 이상 유효하지 않다. 결정 당시의 기록이라 본문은 그대로 둔다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Discord `/intent` 커맨드 → intent.md/spec.md 자동 초안 → 개발자 셀프 머지 → Plan.md
