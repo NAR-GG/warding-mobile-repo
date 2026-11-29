@@ -2330,6 +2330,12 @@ abstract class AppLocalizations {
   /// **'경기리스트'**
   String get navMatchList;
 
+  /// No description provided for @navMyPlayer.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 선수'**
+  String get navMyPlayer;
+
   /// No description provided for @navCommunity.
   ///
   /// In ko, this message translates to:

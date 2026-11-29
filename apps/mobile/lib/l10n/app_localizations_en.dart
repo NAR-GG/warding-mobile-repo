@@ -1263,6 +1263,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMatchList => 'Matches';
 
   @override
+  String get navMyPlayer => 'My Players';
+
+  @override
   String get navCommunity => 'Community';
 
   @override

@@ -580,6 +580,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen>
       replaceWithTabScreen(context, AppNavTab.schedule);
     } else if (tab == AppNavTab.matchList) {
       replaceWithTabScreen(context, AppNavTab.schedule);
+    } else if (tab == AppNavTab.myPlayer) {
+      replaceWithTabScreen(context, AppNavTab.myPlayer);
     } else if (tab == AppNavTab.community) {
       // 커뮤니티는 웹뷰다(`WebViewTabScreen`). 다른 탭과 달리 화면을
       // 직접 짓지 않고 탭 전환 창구를 쓴다 — 분기가 또 갈리지 않게.

@@ -13,6 +13,10 @@ enum AppNavTab {
   home,
   schedule,
   matchList,
+
+  /// 내 선수 — 구독한 선수의 선수 페이지(웹). 값이 `my_player` 로 나간다(홈 '구독 N명 전체' 가 여는
+  /// 구독 선수 목록 화면은 `AnalyticsPage.myPlayers` 로 따로 있다).
+  myPlayer,
   community,
   subscription,
   mypage;
@@ -49,7 +53,8 @@ class AppBottomNav extends StatefulWidget {
   static const Duration moveDuration = Duration(milliseconds: 280);
   static const Curve moveCurve = Curves.easeOutCubic;
 
-  /// 탭 순서·아이콘 정의 (디자인 시안 순서). 라벨은 build에서 l10n으로 가져온다.
+  /// 탭 순서·아이콘 정의 (디자인 시안 순서: 홈·경기·내 선수·커뮤니티·마이페이지). 라벨은 build에서
+  /// l10n으로 가져온다.
   ///
   /// 마이구독은 홈 알림 벨로 진입 경로를 옮기며 하단 네비에서 뺐다(2026-09-29
   /// 결정). [AppNavTab.subscription] 자체와 화면·라우팅은 그대로 둬 다른 진입
@@ -63,6 +68,7 @@ class AppBottomNav extends StatefulWidget {
     (icon: 'assets/icons/home.svg', tab: AppNavTab.home),
     (icon: 'assets/icons/calendar-event.svg', tab: AppNavTab.schedule),
     // (icon: 'assets/icons/layout-list.svg', tab: AppNavTab.matchList),
+    (icon: 'assets/icons/empty-heart.svg', tab: AppNavTab.myPlayer),
     (icon: 'assets/icons/message-circle-heart.svg', tab: AppNavTab.community),
     // (icon: 'assets/icons/empty-stars.svg', tab: AppNavTab.subscription),
     (icon: 'assets/icons/user.svg', tab: AppNavTab.mypage),
@@ -141,6 +147,7 @@ class _AppBottomNavState extends State<AppBottomNav>
       AppNavTab.home: l.navHome,
       AppNavTab.schedule: l.navSchedule,
       AppNavTab.matchList: l.navMatchList,
+      AppNavTab.myPlayer: l.navMyPlayer,
       AppNavTab.community: l.navCommunity,
       AppNavTab.subscription: l.navSubscription,
       AppNavTab.mypage: l.navMyPage,

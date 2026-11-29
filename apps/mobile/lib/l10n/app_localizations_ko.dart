@@ -1229,6 +1229,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navMatchList => '경기리스트';
 
   @override
+  String get navMyPlayer => '내 선수';
+
+  @override
   String get navCommunity => '커뮤니티';
 
   @override

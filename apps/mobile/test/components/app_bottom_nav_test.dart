@@ -49,24 +49,69 @@ void main() {
     expect(find.byType(BackdropFilter), findsOneWidget);
   });
 
-  // 탭이 4개에서 5개로 늘며 바 폭(335)에 맞추려고 gap 과 비활성 chip 을 줄였다.
-  // 라벨이 가장 긴 탭이 활성일 때가 최악이므로 그 상태로 세 폭을 다 밟는다.
-  for (final width in [320.0, 375.0, 430.0]) {
-    testWidgets('폭 $width 에서 노출 탭이 overflow 없이 들어간다', (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          AppBottomNav(currentTab: AppNavTab.mypage, onTabSelected: (_) {}),
-          size: Size(width, 800),
-        ),
-      );
-      await tester.pumpAndSettle();
+  test('하단 네비는 시안 순서(홈·경기·내 선수·커뮤니티·마이페이지) 5개다', () {
+    expect(AppBottomNav.visibleTabCount, 5);
+  });
 
-      expect(
-        tester.takeException(),
-        isNull,
-        reason: '폭 $width 에서 RenderFlex overflow 가 나면 안 된다',
-      );
-    });
+  // 탭이 5개라 바 폭(335)이 빠듯하다. 활성 칸은 라벨만큼 넓어지고 나머지는 40 으로 고정이라, 어느
+  // 탭이 활성이든 칸이 바 안쪽(311*scale)을 넘으면 안 된다. 탭마다·세 폭마다 밟는다.
+  // 마이페이지(ko 가장 긴 라벨)와 My Players(en 가장 긴 라벨)가 최악이다.
+  for (final locale in ['ko', 'en']) {
+    for (final width in [320.0, 375.0, 430.0]) {
+      for (final tab in AppNavTab.values.where(
+        (t) => t != AppNavTab.matchList && t != AppNavTab.subscription,
+      )) {
+        testWidgets('[$locale] 폭 $width · 활성 ${tab.name}: overflow 없이 들어가고 칸이 바 안에 있다', (
+          tester,
+        ) async {
+          await tester.pumpWidget(
+            MediaQuery(
+              data: MediaQueryData(size: Size(width, 800)),
+              child: MaterialApp(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                locale: Locale(locale),
+                home: Scaffold(
+                  body: AppBottomNav(currentTab: tab, onTabSelected: (_) {}),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '폭 $width 에서 RenderFlex overflow 가 나면 안 된다',
+          );
+
+          // 칸 5개가 겹치지 않고 바 폭 안(335*scale)에 있다.
+          final scale = width.clamp(320.0, 430.0) / 375;
+          final bar = tester.getRect(find.byType(BackdropFilter));
+          final cells = find
+              .descendant(
+                of: find.byType(AppBottomNav),
+                matching: find.byType(GestureDetector),
+              )
+              .evaluate()
+              .map((e) => tester.getRect(find.byWidget(e.widget)))
+              .toList();
+          expect(cells, hasLength(5));
+          for (var i = 0; i < cells.length; i++) {
+            expect(cells[i].left, greaterThanOrEqualTo(bar.left - 0.01));
+            expect(cells[i].right, lessThanOrEqualTo(bar.right + 0.01));
+            if (i > 0) {
+              expect(
+                cells[i].left,
+                greaterThanOrEqualTo(cells[i - 1].right - 0.01),
+                reason: '칸 $i 가 앞 칸과 겹친다',
+              );
+            }
+          }
+          expect(bar.width, closeTo(335 * scale, 0.5));
+        });
+      }
+    }
   }
 
   testWidgets('탭을 누르면 콜백이 선택된 탭으로 불린다', (tester) async {
@@ -84,6 +129,27 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(tapped, [AppNavTab.mypage]);
+  });
+
+  testWidgets('세 번째 칸은 내 선수 탭이다', (tester) async {
+    final tapped = <AppNavTab>[];
+    await tester.pumpWidget(
+      wrap(AppBottomNav(currentTab: AppNavTab.home, onTabSelected: tapped.add)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(SvgPicture).at(2));
+    await tester.pumpAndSettle();
+
+    expect(tapped, [AppNavTab.myPlayer]);
+  });
+
+  testWidgets('내 선수가 활성이면 라벨이 나온다', (tester) async {
+    await tester.pumpWidget(
+      wrap(AppBottomNav(currentTab: AppNavTab.myPlayer, onTabSelected: (_) {})),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('내 선수'), findsOneWidget);
   });
 
   testWidgets('네비에 실제 0 크기 제약이 걸려도 예외 없이 그려진다', (tester) async {

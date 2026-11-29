@@ -13,6 +13,7 @@ import 'package:warding/core/util/analytics_route_observer.dart';
 String analyticsPageOfTab(AppNavTab tab) => switch (tab) {
   AppNavTab.home => AnalyticsPage.home,
   AppNavTab.schedule || AppNavTab.matchList => AnalyticsPage.schedule,
+  AppNavTab.myPlayer => AnalyticsPage.myPlayer,
   AppNavTab.community => AnalyticsPage.community,
   AppNavTab.subscription => AnalyticsPage.subscription,
   AppNavTab.mypage => AnalyticsPage.mypage,
@@ -145,6 +146,13 @@ class _MainTabShellState extends State<MainTabShell> {
     AppNavTab.schedule || AppNavTab.matchList => WebViewTabScreen(
       route: scheduleRoute,
       tab: AppNavTab.schedule,
+      reloadOnEnter: true,
+      shell: _hooks,
+    ),
+    // 구독한 선수의 선수 페이지(실시간 응원·솔랭 상태)라 들어올 때마다 다시 받는다.
+    AppNavTab.myPlayer => WebViewTabScreen(
+      route: myPlayerRoute,
+      tab: AppNavTab.myPlayer,
       reloadOnEnter: true,
       shell: _hooks,
     ),

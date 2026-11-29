@@ -35,7 +35,7 @@ import 'package:warding/features/auth/data/auth_service.dart';
 /// 앱이 뜰 때 홈 탭을 먼저 데우고, 홈이 뜬 뒤 나머지 탭을 하나씩 데운다([warmAll]).
 ///
 /// **한계를 적어 둔다.**
-/// - 방문한 탭만큼 웹뷰가 메모리에 상주한다(최대 5개).
+/// - 방문한 탭만큼 웹뷰가 메모리에 상주한다(최대 6개 — 마이구독 포함).
 /// - 상세·검색·글쓰기처럼 push 로 열리는 화면은 여전히 새로 만든다.
 /// - 데이터가 낡을 수 있다 — `reloadOnEnter` 인 탭은 들어올 때 다시 받는다.
 class WebViewWarmup {
@@ -52,6 +52,7 @@ class WebViewWarmup {
   static WebRoute _routeFor(AppNavTab tab) => switch (tab) {
     AppNavTab.home => homeRoute,
     AppNavTab.schedule || AppNavTab.matchList => scheduleRoute,
+    AppNavTab.myPlayer => myPlayerRoute,
     AppNavTab.community => communityListRoute,
     AppNavTab.subscription => subscriptionFeedRoute,
     AppNavTab.mypage => mypageRoute,
@@ -78,6 +79,7 @@ class WebViewWarmup {
     for (final tab in [
       AppNavTab.subscription,
       AppNavTab.schedule,
+      AppNavTab.myPlayer,
       AppNavTab.community,
       AppNavTab.mypage,
     ]) {

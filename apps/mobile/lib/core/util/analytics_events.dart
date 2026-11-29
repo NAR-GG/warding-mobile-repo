@@ -125,6 +125,10 @@ class AnalyticsPage {
   static const String mypage = 'mypage';
   static const String myPlayers = 'my_players';
 
+  /// 하단 탭 '내 선수'(구독한 선수의 선수 페이지). `AppNavTab.myPlayer.analyticsValue` 와 같아야 한다
+  /// (재탭을 `location_page == tab_name` 으로 판별한다). 구독 선수 목록 화면은 [myPlayers].
+  static const String myPlayer = 'my_player';
+
   /// 선수 페이지 — 홈 솔랭 카드·끝난 경기 칩에서 들어온다.
   static const String playerDetail = 'player_detail';
   static const String notice = 'notice';

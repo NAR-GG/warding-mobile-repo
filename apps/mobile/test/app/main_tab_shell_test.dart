@@ -73,7 +73,7 @@ void main() {
 
   Finder pill() => find.byKey(const ValueKey('nav-pill'));
 
-  // 네비 아이콘 탭: 순서 home, schedule, community, mypage.
+  // 네비 아이콘 탭: 순서 home, schedule, myPlayer, community, mypage.
   Future<void> tapNav(WidgetTester tester, int index) async {
     await tester.tap(
       find
@@ -96,7 +96,7 @@ void main() {
     });
     expect(routes, 1);
 
-    await tapNav(tester, 2); // 커뮤니티
+    await tapNav(tester, 3); // 커뮤니티
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('body-community')), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
     await pumpApp(tester); // 홈 활성
     final before = tester.getTopLeft(pill()).dx;
 
-    await tapNav(tester, 3); // 마이페이지
+    await tapNav(tester, 4); // 마이페이지
     await tester.pump(); // 전환 시작
     await tester.pump(const Duration(milliseconds: 100)); // 중간 프레임
     final mid = tester.getTopLeft(pill()).dx;
@@ -177,7 +177,7 @@ void main() {
 
   testWidgets('셸 위 상세가 닫혀 돌아오면 셸의 지금 탭이 기록된다', (tester) async {
     final nav = await pumpApp(tester);
-    await tapNav(tester, 2); // 커뮤니티
+    await tapNav(tester, 3); // 커뮤니티
     await tester.pumpAndSettle();
 
     nav.currentState!.push(
@@ -269,7 +269,7 @@ void main() {
     events.clear();
     mounts.clear();
 
-    await tapNav(tester, 2); // 커뮤니티
+    await tapNav(tester, 3); // 커뮤니티
     await tester.pumpAndSettle();
 
     expect(of(AnalyticsEvent.bottomNavTabClick), [
@@ -295,6 +295,70 @@ void main() {
       AnalyticsProp.locationPage: AnalyticsPage.home,
       AnalyticsProp.prevPage: AnalyticsPage.community,
     });
+  });
+
+  testWidgets('내 선수 탭(세 번째)을 누르면 pill 이 옮겨 가고 본문·계측이 그 탭으로 바뀐다', (tester) async {
+    await pumpApp(tester); // 홈
+    events.clear();
+    final from = tester.getCenter(pill());
+
+    await tapNav(tester, 2);
+    await tester.pump(); // 전환 시작 프레임
+    await tester.pump(const Duration(milliseconds: 140)); // 전환 중간
+    final mid = tester.getCenter(pill());
+    await tester.pumpAndSettle();
+    final to = tester.getCenter(pill());
+
+    expect(mid.dx, greaterThan(from.dx));
+    expect(mid.dx, lessThan(to.dx), reason: '순간이동이 아니라 중간을 지난다');
+    expect(find.byKey(const ValueKey('body-myPlayer')), findsOneWidget);
+    expect(find.byKey(const ValueKey('body-home')), findsNothing);
+    expect(find.byType(AppBottomNav), findsOneWidget);
+    expect(TabShellController.instance.currentTab, AppNavTab.myPlayer);
+    expect(AnalyticsRouteObserver.instance.currentPage, 'my_player');
+    expect(of(AnalyticsEvent.bottomNavTabClick), [
+      {
+        AnalyticsProp.locationPage: 'home',
+        AnalyticsProp.locationSection: AnalyticsSection.navigationBottom,
+        AnalyticsProp.tabName: 'my_player',
+      },
+    ]);
+    expect(of(AnalyticsEvent.pageView), [
+      {
+        AnalyticsProp.locationPage: 'my_player',
+        AnalyticsProp.prevPage: AnalyticsPage.home,
+      },
+    ]);
+  });
+
+  testWidgets('내 선수 탭 재탭은 클릭만 찍고 location_page == tab_name 이다', (tester) async {
+    await pumpApp(tester, initial: AppNavTab.myPlayer);
+    events.clear();
+    mounts.clear();
+
+    await tapNav(tester, 2);
+    await tester.pumpAndSettle();
+
+    expect(of(AnalyticsEvent.bottomNavTabClick), [
+      {
+        AnalyticsProp.locationPage: 'my_player',
+        AnalyticsProp.locationSection: AnalyticsSection.navigationBottom,
+        AnalyticsProp.tabName: 'my_player',
+      },
+    ]);
+    expect(of(AnalyticsEvent.pageView), isEmpty);
+    expect(mounts, isEmpty);
+  });
+
+  test('모든 탭의 page_view 이름은 tab_name(analyticsValue)과 같다 — 재탭 판별 규칙', () {
+    for (final tab in AppNavTab.values) {
+      final normalized = normalizeTab(tab);
+      expect(
+        analyticsPageOfTab(normalized),
+        normalized.analyticsValue,
+        reason: '$tab',
+      );
+    }
   });
 
   testWidgets('같은 탭 재탭은 클릭만 찍고(location_page == tab_name) page_view·마운트는 없다', (tester) async {
@@ -347,7 +411,7 @@ void main() {
 
   testWidgets('resetToHome 은 떠 있는 셸을 재사용하고 새 셸을 만들지 않는다', (tester) async {
     final nav = await pumpApp(tester);
-    await tapNav(tester, 2); // 커뮤니티
+    await tapNav(tester, 3); // 커뮤니티
     await tester.pumpAndSettle();
     late BuildContext ctx;
     nav.currentState!.push(
@@ -408,6 +472,7 @@ void reloadOnEnterTests() {
       for (final t in [
         AppNavTab.home,
         AppNavTab.schedule,
+        AppNavTab.myPlayer,
         AppNavTab.community,
         AppNavTab.subscription,
         AppNavTab.mypage,
@@ -469,20 +534,28 @@ void reloadOnEnterTests() {
       await pumpShell(tester);
       expect(enters, [(AppNavTab.home, true)], reason: '홈은 reloadOnEnter');
 
-      await tapNav(tester, 2); // 커뮤니티
+      await tapNav(tester, 3); // 커뮤니티
       expect(enters.last, (AppNavTab.community, false));
       expect(enters.length, 2);
 
       await tapNav(tester, 1); // 일정
       expect(enters.last, (AppNavTab.schedule, true));
 
-      await tapNav(tester, 3); // 마이페이지
+      await tapNav(tester, 4); // 마이페이지
       expect(enters.last, (AppNavTab.mypage, false));
 
       // 재진입도 한 번이다(들어올 때마다).
       await tapNav(tester, 0); // 홈
       expect(enters.last, (AppNavTab.home, true));
       expect(enters.length, 5);
+    });
+
+    testWidgets('내 선수 탭은 들어올 때마다 다시 받는다(reload=true)', (tester) async {
+      await pumpShell(tester);
+      enters.clear();
+
+      await tapNav(tester, 2); // 내 선수
+      expect(enters, [(AppNavTab.myPlayer, true)]);
     });
 
     testWidgets('같은 탭 재탭은 enter 를 부르지 않는다', (tester) async {

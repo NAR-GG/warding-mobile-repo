@@ -185,6 +185,14 @@ const playerRoute = WebRoute(path: '/player/:id', stage: BridgeStage.a);
 /// `_openMyPlayers` 를 `MyPlayersScreen` push 로 바꾼다).
 const myPlayersRoute = WebRoute(path: '/my-players', stage: BridgeStage.a);
 
+/// 하단 탭 '내 선수' — 구독한 선수의 선수 페이지를 **탭 루트**로 그린다.
+///
+/// 어느 선수인지는 웹이 `?id=`(없으면 구독 목록의 첫 선수)로 정한다 — 선수 칩은 웹 안에서
+/// `replace` 로 id 만 바꾸므로 네이티브 스택과 무관하다. 뒤로가기가 없고(탭 루트) 하단 네비는
+/// 탭 셸이 얹는다. 홈 '구독 N명 전체'([myPlayersRoute])는 이 탭이 아니라 **구독 선수 목록**
+/// (솔랭 현황 목록)이라 그대로 둔다. 브리지는 [playerRoute] 와 같은 Stage A 다.
+const myPlayerRoute = WebRoute(path: '/my-player', stage: BridgeStage.a);
+
 /// 일정(월 캘린더 + 이어지는 경기 목록). 쿼리 `month`·`date`·`league`·`season`·`sort`·`team`
 /// 이 상태다. 하단 탭 '경기일정'(경기리스트 포함)과 홈의 '일정 전체'가 이 경로를 연다 —
 /// 경기 카드는 웹 안의 `/match/:id` 로 가고(`WebLink`), 알림 벨 로그인만 기존
@@ -246,6 +254,7 @@ const webviewRoutes = <WebRoute>[
   cheerAdRoute,
   playerRoute,
   myPlayersRoute,
+  myPlayerRoute,
   playerRatingRoute,
   notificationsRoute,
   mySubscriptionSettingRoute,
