@@ -79,7 +79,6 @@ export function ReportSheet({
             value={detail}
             placeholder={t('etcHint')}
             aria-label={t('etcHint')}
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- Dart 도 기타를 고르면 입력칸에 포커스를 준다.
             autoFocus
             onChange={(e) => setDetail(e.target.value)}
           />
