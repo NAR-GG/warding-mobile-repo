@@ -1,7 +1,8 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import 'package:warding/core/theme/app_colors.dart';
 
@@ -77,15 +78,6 @@ class AppBottomNav extends StatelessWidget {
   /// 활성 라벨이 길어져도 잘리지 않고 남는 폭만 간격이 줄어든다.
   static const double _inactiveSize = 40;
 
-  static const LiquidGlassSettings _glassSettings = LiquidGlassSettings(
-    thickness: 16,
-    blur: 12,
-    refractiveIndex: 1.33,
-    glassColor: AppColors.narNavBg,
-    lightIntensity: 0.2,
-    saturation: 1.1,
-  );
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -123,9 +115,8 @@ class AppBottomNav extends StatelessWidget {
     // 탭 전환은 [tabRoute] 로 화면 자체가 통째로 교체돼(각 화면이 자기
     // AppBottomNav 를 따로 그림) 이 위젯의 State 는 탭이 바뀔 때마다 새로
     // 생성된다 — 로컬 애니메이션으로는 이전 위치에서 이어 그릴 방법이 없다.
-    // 대신 활성 pill 배경만 [Hero] 로 감싸 화면 전환(Navigator) 동안
-    // Flutter 가 직접 이전 화면의 pill 위치 → 새 화면의 pill 위치로
-    // 날아가는 모션을 만들게 한다.
+    // (참고: 이전 주석은 활성 pill 을 [Hero] 로 감싼다고 했으나 실제 코드에는
+    // Hero 가 없었다 — git 이력에도 없다. 동작은 바꾸지 않고 주석만 바로잡았다.)
     final bar = SizedBox(
       width: 335 * scale,
       height: 72 * scale,
@@ -138,123 +129,106 @@ class AppBottomNav extends StatelessWidget {
       ),
     );
 
-    // 축소는 AnimatedScale 로 통째로 줄인다. LiquidGlass 는 셰이더로 유리를
-    // 그려서 내부 치수를 따로 애니메이션하면 굴절 모양이 프레임마다 다시 잡혀
-    // 일렁인다. 통째 스케일이면 그려진 결과만 축소돼 매끄럽다.
+    // 축소는 AnimatedScale 로 통째로 줄인다. 내부 치수를 따로 애니메이션하면 블러
+    // 영역·테두리가 프레임마다 다시 잡히므로, 그려진 결과만 축소하는 쪽이 매끄럽다.
     //
     // alignment 를 bottomCenter 로 둬서 줄어들 때 아래쪽 여백(각 화면의
     // Positioned bottom)이 유지된 채 위쪽으로만 작아진다.
-    //
-    // 유리 효과는 셰이더용 지오메트리 이미지를 `toImageSync(w.ceil(),
-    // h.ceil())` 로 만드는데, 그 크기는 렌더 트랜스폼과 devicePixelRatio 에서
-    // 나온다. 화면에 실제 면적이 없는 프레임(탭 전환·라우트 전환 중간,
-    // 축소 애니메이션 도중, 오프스크린 프리워밍)에서는 0 으로 떨어져
-    // 'Invalid image dimensions.' 로 죽는다
-    // (Sentry WARDING-APP-FLUTTER-A, 3.6K events / 925 users — 전체 1위).
-    // 위 축소 애니메이션이 정확히 그 조건을 매 프레임 만들므로,
-    // [_GlassOrFallback] 이 면적을 확인한 프레임에서만 유리를 얹는다.
     return Center(
       child: AnimatedScale(
         scale: compact ? _compactFactor : 1,
         alignment: Alignment.bottomCenter,
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
-        child: _GlassOrFallback(
-          scale: scale,
-          settings: _glassSettings,
-          child: bar,
+        child: _GlassBar(scale: scale, child: bar),
+      ),
+    );
+  }
+}
+
+/// 하단 네비의 글래스 바탕.
+///
+/// 외부 글래스 패키지 없이 Flutter 기본 요소만 쓴다: [BackdropFilter] 로 뒤 화면을
+/// 흐리게 하고(블러+채도), [AppColors.narNavBg] 색을 얹고, 위쪽이 밝고 아래쪽이
+/// 옅은 1px 그라데이션 테두리로 유리 모서리를 낸다.
+///
+/// 셰이더 굴절 방식(`liquid_glass_renderer`)을 걷어낸 이유: 바 하나가 매 프레임
+/// 지오메트리 이미지·saveLayer 를 여러 번 만들어 스크롤이 무거웠고, 면적 0 프레임에서
+/// 'Invalid image dimensions.' 로 죽었다(Sentry WARDING-APP-FLUTTER-A). 이 구현은 셰이더가
+/// 없어 면적 0 이어도 안전하고, 블러 영역은 바 크기(335x72) 하나뿐이다.
+class _GlassBar extends StatelessWidget {
+  const _GlassBar({required this.scale, required this.child});
+
+  final double scale;
+  final Widget child;
+
+  /// 뒤 화면 블러 강도(sigma). 이전 설정(blur 12)과 같은 체감이 되도록 맞췄다.
+  static const double _blurSigma = 12;
+
+  /// 채도 1.1 배(이전 `saturation: 1.1`). 블러 뒤에 적용한다.
+  static const List<double> _saturation = [
+    1.2127, -0.2349, -0.0228, 0, 0, //
+    -0.0873, 1.0651, -0.0228, 0, 0, //
+    -0.0873, -0.2349, 1.3222, 0, 0, //
+    0, 0, 0, 1, 0, //
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(38 * scale);
+    return ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.compose(
+          outer: const ColorFilter.matrix(_saturation),
+          inner: ImageFilter.blur(
+            sigmaX: _blurSigma,
+            sigmaY: _blurSigma,
+            tileMode: TileMode.clamp,
+          ),
+        ),
+        child: CustomPaint(
+          foregroundPainter: _GlassRimPainter(radius: 38 * scale),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(color: AppColors.narNavBg),
+            child: child,
+          ),
         ),
       ),
     );
   }
 }
 
-/// 그릴 면적이 있는 프레임에서만 유리 효과를 얹는다.
-///
-/// 첫 빌드에서는 아직 렌더박스 크기를 알 수 없어 대체 배경으로 그리고,
-/// 레이아웃이 잡힌 다음 프레임에 유리로 승격한다. 사용자에게는 한 프레임
-/// 차이라 보이지 않지만, 면적 0 인 프레임에 셰이더가 도는 것을 막아준다.
-class _GlassOrFallback extends StatefulWidget {
-  const _GlassOrFallback({
-    required this.scale,
-    required this.settings,
-    required this.child,
-  });
+/// 유리 모서리 테두리. 위에서 아래로 밝음 → 투명으로 옅어지는 1px 선.
+class _GlassRimPainter extends CustomPainter {
+  const _GlassRimPainter({required this.radius});
 
-  final double scale;
-  final LiquidGlassSettings settings;
-  final Widget child;
+  final double radius;
 
   @override
-  State<_GlassOrFallback> createState() => _GlassOrFallbackState();
-}
-
-class _GlassOrFallbackState extends State<_GlassOrFallback> {
-  final GlobalKey _boxKey = GlobalKey();
-  bool _canRenderGlass = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _evaluate());
-  }
-
-  @override
-  void didUpdateWidget(_GlassOrFallback oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _evaluate());
-  }
-
-  /// 렌더박스가 셰이더를 돌릴 만한 실제 면적을 갖는지 확인한다.
-  void _evaluate() {
-    if (!mounted) return;
-    final box = _boxKey.currentContext?.findRenderObject();
-    final ok =
-        box is RenderBox &&
-        box.hasSize &&
-        box.size.width >= 1 &&
-        box.size.height >= 1 &&
-        box.size.width.isFinite &&
-        box.size.height.isFinite;
-    if (ok != _canRenderGlass) setState(() => _canRenderGlass = ok);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final sized = KeyedSubtree(key: _boxKey, child: widget.child);
-    if (!_canRenderGlass) {
-      return _FallbackNavBackground(scale: widget.scale, child: sized);
-    }
-    return LiquidGlassLayer(
-      settings: widget.settings,
-      child: LiquidGlass(
-        shape: LiquidRoundedRectangle(borderRadius: 38 * widget.scale),
-        child: sized,
-      ),
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = (Offset.zero & size).deflate(0.5);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          AppColors.narText.withValues(alpha: 0.32),
+          AppColors.narText.withValues(alpha: 0.06),
+          AppColors.narText.withValues(alpha: 0.14),
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(radius - 0.5)),
+      paint,
     );
   }
-}
-
-/// 유리 효과를 그릴 수 없는 프레임에서 쓰는 대체 배경.
-///
-/// 시각적으로 유리와 완전히 같지는 않지만 같은 치수·라운드를 유지해
-/// 레이아웃이 튀지 않는다. 효과 없이도 탭은 정상 동작한다.
-class _FallbackNavBackground extends StatelessWidget {
-  const _FallbackNavBackground({required this.scale, required this.child});
-
-  final double scale;
-  final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.narNavBg,
-        borderRadius: BorderRadius.circular(38 * scale),
-      ),
-      child: child,
-    );
-  }
+  bool shouldRepaint(_GlassRimPainter old) => old.radius != radius;
 }
 
 /// 스크롤 방향을 보고 [AppBottomNav] 의 축소 여부를 들고 있는 컨트롤러.

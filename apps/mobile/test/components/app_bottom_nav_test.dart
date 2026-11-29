@@ -6,10 +6,11 @@ import 'package:warding/l10n/app_localizations.dart';
 
 /// 하단 네비게이션의 유리 효과 렌더 회귀 테스트.
 ///
-/// 유리 효과는 셰이더용 지오메트리 이미지를 `toImageSync(w.ceil(), h.ceil())`
-/// 로 만드는데, 면적이 0 인 프레임에서 'Invalid image dimensions.' 로 죽었다
-/// (Sentry WARDING-APP-FLUTTER-A, 3.6K events / 925 users).
-/// 효과는 장식이므로 어떤 경우에도 앱을 죽이거나 탭을 막아선 안 된다.
+/// 예전 셰이더 구현(liquid_glass_renderer)은 면적이 0 인 프레임에서
+/// 'Invalid image dimensions.' 로 죽었다(Sentry WARDING-APP-FLUTTER-A,
+/// 3.6K events / 925 users). 지금은 BackdropFilter 구현이지만 같은 조건을
+/// 계속 밟아 회귀를 막는다. 효과는 장식이므로 어떤 경우에도 앱을 죽이거나
+/// 탭을 막아선 안 된다.
 void main() {
   Widget wrap(Widget child, {Size size = const Size(390, 844)}) {
     return MediaQuery(
@@ -37,6 +38,15 @@ void main() {
       find.byType(SvgPicture),
       findsNWidgets(AppBottomNav.visibleTabCount),
     );
+  });
+
+  testWidgets('유리 바탕은 BackdropFilter 하나로 그려진다', (tester) async {
+    await tester.pumpWidget(
+      wrap(AppBottomNav(currentTab: AppNavTab.home, onTabSelected: (_) {})),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackdropFilter), findsOneWidget);
   });
 
   // 탭이 4개에서 5개로 늘며 바 폭(335)에 맞추려고 gap 과 비활성 chip 을 줄였다.
@@ -68,24 +78,37 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 비활성 탭(마이페이지) 위치를 눌러 콜백을 확인한다.
-    await tester.tap(find.byType(AppBottomNav));
+    // 활성 탭(경기일정)이 아닌 마지막 아이콘(마이페이지)의 hit target 을 누른다.
+    await tester.tap(find.byType(SvgPicture).last);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    expect(tapped, [AppNavTab.mypage]);
   });
 
-  testWidgets('면적이 0 에 가까운 제약에서도 예외 없이 그려진다', (tester) async {
-    // 전환 애니메이션 중간처럼 폭이 거의 없는 프레임을 흉내 낸다.
+  testWidgets('네비에 실제 0 크기 제약이 걸려도 예외 없이 그려진다', (tester) async {
+    // 전환 애니메이션 중간처럼 면적이 없는 프레임을 흉내 낸다. 부모가 0x0 을 강제하면
+    // 네비(고정 335x72)도 0 으로 눌린다. 가장 긴 라벨(마이페이지)을 활성으로 둬
+    // 최악의 경우를 밟는다.
     await tester.pumpWidget(
-      wrap(const SizedBox(width: 0, height: 0, child: _NavProbe())),
+      wrap(
+        SizedBox(
+          width: 0,
+          height: 0,
+          child: AppBottomNav(
+            currentTab: AppNavTab.mypage,
+            onTabSelected: (_) {},
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
+    expect(tester.getSize(find.byType(AppBottomNav)), Size.zero);
     expect(
       tester.takeException(),
       isNull,
-      reason: '면적 0 프레임에서 셰이더가 돌아 죽으면 안 된다',
+      reason: '면적 0 프레임에서 유리 바탕이 죽으면 안 된다',
     );
   });
 
@@ -100,15 +123,4 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
-}
-
-class _NavProbe extends StatelessWidget {
-  const _NavProbe();
-
-  @override
-  Widget build(BuildContext context) => OverflowBox(
-    maxWidth: 400,
-    maxHeight: 100,
-    child: AppBottomNav(currentTab: AppNavTab.matchList, onTabSelected: (_) {}),
-  );
 }
