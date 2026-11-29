@@ -6,10 +6,11 @@ import 'package:warding/l10n/app_localizations.dart';
 
 /// 하단 네비게이션의 유리 효과 렌더 회귀 테스트.
 ///
-/// 유리 효과는 셰이더용 지오메트리 이미지를 `toImageSync(w.ceil(), h.ceil())`
-/// 로 만드는데, 면적이 0 인 프레임에서 'Invalid image dimensions.' 로 죽었다
-/// (Sentry WARDING-APP-FLUTTER-A, 3.6K events / 925 users).
-/// 효과는 장식이므로 어떤 경우에도 앱을 죽이거나 탭을 막아선 안 된다.
+/// 예전 셰이더 구현(liquid_glass_renderer)은 면적이 0 인 프레임에서
+/// 'Invalid image dimensions.' 로 죽었다(Sentry WARDING-APP-FLUTTER-A,
+/// 3.6K events / 925 users). 지금은 BackdropFilter 구현이지만 같은 조건을
+/// 계속 밟아 회귀를 막는다. 효과는 장식이므로 어떤 경우에도 앱을 죽이거나
+/// 탭을 막아선 안 된다.
 void main() {
   Widget wrap(Widget child, {Size size = const Size(390, 844)}) {
     return MediaQuery(
@@ -37,6 +38,26 @@ void main() {
       find.byType(SvgPicture),
       findsNWidgets(AppBottomNav.visibleTabCount),
     );
+  });
+
+  testWidgets('유리 바탕은 BackdropFilter 하나로 그려진다', (tester) async {
+    await tester.pumpWidget(
+      wrap(AppBottomNav(currentTab: AppNavTab.home, onTabSelected: (_) {})),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackdropFilter), findsOneWidget);
+  });
+
+  testWidgets('비활성 탭을 누르면 해당 탭으로 콜백이 불린다', (tester) async {
+    final tapped = <AppNavTab>[];
+    await tester.pumpWidget(
+      wrap(AppBottomNav(currentTab: AppNavTab.home, onTabSelected: tapped.add)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(SvgPicture).last);
+    expect(tapped, [AppNavTab.mypage]);
   });
 
   // 탭이 4개에서 5개로 늘며 바 폭(335)에 맞추려고 gap 과 비활성 chip 을 줄였다.
