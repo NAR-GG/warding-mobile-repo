@@ -24,7 +24,7 @@ enum AppNavTab {
   );
 }
 
-class AppBottomNav extends StatelessWidget {
+class AppBottomNav extends StatefulWidget {
   const AppBottomNav({
     super.key,
     this.currentTab = AppNavTab.schedule,
@@ -45,11 +45,15 @@ class AppBottomNav extends StatelessWidget {
   /// 축소 시 배율. 라벨까지 같이 줄어들어 읽기 힘들어지지 않도록 완만하게 잡았다.
   static const double _compactFactor = 0.82;
 
+  /// 활성 pill 이 이전 탭에서 새 탭으로 옮겨 가는 시간·곡선.
+  static const Duration moveDuration = Duration(milliseconds: 280);
+  static const Curve moveCurve = Curves.easeOutCubic;
+
   /// 탭 순서·아이콘 정의 (디자인 시안 순서). 라벨은 build에서 l10n으로 가져온다.
   ///
   /// 마이구독은 홈 알림 벨로 진입 경로를 옮기며 하단 네비에서 뺐다(2026-09-29
-  /// 결정). [AppNavTab.subscription] 자체와 화면·라우팅은 그대로 둬 다른
-  /// 진입 경로(구독하기 버튼 등)에는 영향이 없다.
+  /// 결정). [AppNavTab.subscription] 자체와 화면·라우팅은 그대로 둬 다른 진입
+  /// 경로(구독하기 버튼 등)에는 영향이 없다.
   ///
   /// 경기리스트도 같은 방식으로 뺐다 — 월간 캘린더와 리스트를 경기일정 화면
   /// 안에서 토글로 바꿔 보게 되면서(`ScheduleScreen`) 탭을 왕복할 이유가
@@ -70,13 +74,62 @@ class AppBottomNav extends StatelessWidget {
 
   /// 바 폭(335)에 맞추기 위해 좁힌 비활성 chip 치수. 탭이 5개였을 때 정한
   /// 값으로, 경기리스트를 빼 4개가 된 뒤에도 그대로 둔다 — 간격을
-  /// [MainAxisAlignment.spaceBetween] 으로 분배하므로 탭 수가 줄면 chip 은
-  /// 그대로고 간격만 넓어진다.
+  /// 남는 폭으로 자동 분배하므로 탭 수가 줄면 chip 은 그대로고 간격만 넓어진다.
   ///
-  /// 활성 chip 폭은 최소폭 없이 아이콘+라벨+패딩(좌우 16)만큼만 차지한다. 간격을
-  /// 고정 gap 대신 [MainAxisAlignment.spaceBetween] 으로 자동 분배해,
-  /// 활성 라벨이 길어져도 잘리지 않고 남는 폭만 간격이 줄어든다.
+  /// 활성 chip 폭은 최소폭 없이 아이콘+라벨+패딩(좌우 16)만큼만 차지한다. 활성 라벨이
+  /// 길어져도 잘리지 않고 남는 폭만 간격이 줄어든다.
   static const double _inactiveSize = 40;
+
+  @override
+  State<AppBottomNav> createState() => _AppBottomNavState();
+}
+
+class _AppBottomNavState extends State<AppBottomNav>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppBottomNav.moveDuration,
+    value: 1,
+  );
+
+  /// 전환 시작 시점의 탭별 활성도(0~1)와 끝 값. 진행 중에 다시 눌려도 **지금 보이는 값**에서
+  /// 이어 가도록 매번 스냅샷을 새로 잡는다.
+  late List<double> _from = _targetActivity(widget.currentTab);
+  late List<double> _to = _from;
+
+  /// 전환 시작 시점의 pill 사각형(바 안쪽 좌표)과 불투명도. 처음에는 아직 모른다(첫 build 에서 채움).
+  Rect? _pillFrom;
+  double _pillOpacityFrom = 1;
+
+  /// 마지막으로 그린 pill. 전환을 시작할 때 "지금 pill 이 어디 있는가" 의 근거다.
+  Rect? _lastPill;
+  double _lastPillOpacity = 1;
+
+  static List<double> _targetActivity(AppNavTab tab) => [
+    for (final item in AppBottomNav._items) item.tab == tab ? 1.0 : 0.0,
+  ];
+
+  @override
+  void didUpdateWidget(AppBottomNav old) {
+    super.didUpdateWidget(old);
+    if (old.currentTab == widget.currentTab) return;
+
+    // 지금 보이는 상태를 시작점으로 삼는다.
+    final e = AppBottomNav.moveCurve.transform(_controller.value);
+    _from = [for (var i = 0; i < _to.length; i++) _lerp(_from[i], _to[i], e)];
+    _pillFrom = _lastPill;
+    _pillOpacityFrom = _lastPillOpacity;
+    _to = _targetActivity(widget.currentTab);
+    _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  static double _lerp(double a, double b, double t) => a + (b - a) * t;
 
   @override
   Widget build(BuildContext context) {
@@ -93,38 +146,28 @@ class AppBottomNav extends StatelessWidget {
       AppNavTab.mypage: l.navMyPage,
     };
 
-    final children = [
-      for (final item in _items)
-        if (item.tab == currentTab)
-          Flexible(
-            child: _NavItemActive(
-              icon: item.icon,
-              label: labels[item.tab]!,
-              scale: scale,
-              onTap: () => onTabSelected(item.tab),
-            ),
-          )
-        else
-          _NavItemInactive(
-            icon: item.icon,
-            scale: scale,
-            onTap: () => onTabSelected(item.tab),
-          ),
-    ];
+    final geometry = _NavGeometry(
+      scale: scale,
+      labels: [for (final item in AppBottomNav._items) labels[item.tab]!],
+      textStyle: _labelStyle(scale),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    );
 
-    // 탭 전환은 [tabRoute] 로 화면 자체가 통째로 교체돼(각 화면이 자기
-    // AppBottomNav 를 따로 그림) 이 위젯의 State 는 탭이 바뀔 때마다 새로
-    // 생성된다 — 로컬 애니메이션으로는 이전 위치에서 이어 그릴 방법이 없다.
-    // (참고: 이전 주석은 활성 pill 을 [Hero] 로 감싼다고 했으나 실제 코드에는
-    // Hero 가 없었다 — git 이력에도 없다. 동작은 바꾸지 않고 주석만 바로잡았다.)
+    // 탭 전환은 라우트 교체가 아니라 상태 변경이다(→ `MainTabShell`). 바가 하나로
+    // 유지되므로 [didUpdateWidget] 에서 이전 상태를 이어받아 pill 을 옮길 수 있다.
     final bar = SizedBox(
       width: 335 * scale,
       height: 72 * scale,
       child: Padding(
         padding: EdgeInsets.all(12 * scale),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: children,
+        child: SizedBox(
+          width: geometry.innerWidth,
+          height: geometry.innerHeight,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) => _buildItems(geometry),
+          ),
         ),
       ),
     );
@@ -136,11 +179,215 @@ class AppBottomNav extends StatelessWidget {
     // Positioned bottom)이 유지된 채 위쪽으로만 작아진다.
     return Center(
       child: AnimatedScale(
-        scale: compact ? _compactFactor : 1,
+        scale: widget.compact ? AppBottomNav._compactFactor : 1,
         alignment: Alignment.bottomCenter,
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         child: _GlassBar(scale: scale, child: bar),
+      ),
+    );
+  }
+
+  static TextStyle _labelStyle(double scale) => TextStyle(
+    fontFamily: 'Pretendard',
+    fontWeight: FontWeight.w600,
+    fontSize: 14 * scale,
+    height: 24 / 14,
+    letterSpacing: 0,
+    color: AppColors.narGray400,
+  );
+
+  Widget _buildItems(_NavGeometry g) {
+    final e = AppBottomNav.moveCurve.transform(_controller.value);
+    final act = [
+      for (var i = 0; i < _to.length; i++) _lerp(_from[i], _to[i], e),
+    ];
+    final rects = g.itemRects(act);
+
+    // 새로 활성이 되는 탭(없으면 null — 마이구독처럼 바에 없는 탭).
+    final target = _to.indexOf(1.0);
+    final toRect = target < 0 ? null : g.itemRects(_to)[target];
+    final liveTo = target < 0 ? null : rects[target];
+
+    Rect? pill;
+    double pillOpacity;
+    if (liveTo != null) {
+      // 시작이 보이지 않았다면(처음·바 밖 탭에서 옴) 제자리에서 나타난다.
+      final from = _pillFrom ?? toRect!;
+      pillOpacity = _lerp(_pillOpacityFrom, 1, e);
+      pill = _pillOpacityFrom <= 0 ? liveTo : Rect.lerp(from, liveTo, e);
+    } else {
+      // 바 밖 탭으로 갔다 — 있던 자리에서 사라진다.
+      pill = _pillFrom;
+      pillOpacity = _lerp(_pillOpacityFrom, 0, e);
+    }
+    _lastPill = pill;
+    _lastPillOpacity = pill == null ? 0 : pillOpacity;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        if (pill != null && pillOpacity > 0)
+          Positioned.fromRect(
+            key: const ValueKey('nav-pill'),
+            rect: pill,
+            child: Opacity(
+              opacity: pillOpacity.clamp(0.0, 1.0),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.narNavSelectedBg,
+                  borderRadius: BorderRadius.circular(26 * g.scale),
+                ),
+              ),
+            ),
+          ),
+        for (var i = 0; i < AppBottomNav._items.length; i++)
+          Positioned.fromRect(
+            rect: rects[i],
+            child: _NavItem(
+              icon: AppBottomNav._items[i].icon,
+              label: g.labels[i],
+              scale: g.scale,
+              activity: act[i],
+              labelWidth: g.labelWidths[i],
+              onTap: () => widget.onTabSelected(AppBottomNav._items[i].tab),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// 바 안쪽 치수와 탭별 칸 위치 계산. 활성도(0~1)로 칸 폭을 보간하고, 남는 폭을 칸 사이에
+/// 고르게 나눈다(예전 `MainAxisAlignment.spaceBetween` 과 같은 배치).
+class _NavGeometry {
+  _NavGeometry({
+    required this.scale,
+    required this.labels,
+    required TextStyle textStyle,
+    required TextScaler textScaler,
+    required TextDirection textDirection,
+  }) : innerWidth = (335 - 24) * scale,
+       innerHeight = 48 * scale {
+    final inactive = AppBottomNav._inactiveSize * scale;
+    // 활성 칸이 가질 수 있는 최대폭 — 나머지 칸이 inactive 폭으로 들어가고도 남는 만큼.
+    final maxActive = innerWidth - (AppBottomNav._items.length - 1) * inactive;
+    labelWidths = [];
+    activeWidths = [];
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: textStyle),
+        textDirection: textDirection,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      final natural = painter.width;
+      painter.dispose();
+      // 패딩 16 + 아이콘 24 + 간격 8 + 라벨 + 패딩 16. 길면 라벨을 줄인다(말줄임).
+      final fixed = (16 + 24 + 8 + 16) * scale;
+      final width = (fixed + natural).clamp(inactive, maxActive);
+      activeWidths.add(width);
+      labelWidths.add(width - fixed < 0 ? 0 : width - fixed);
+    }
+  }
+
+  final double scale;
+  final List<String> labels;
+  final double innerWidth;
+  final double innerHeight;
+  late final List<double> labelWidths;
+  late final List<double> activeWidths;
+
+  List<Rect> itemRects(List<double> activity) {
+    final inactive = AppBottomNav._inactiveSize * scale;
+    final n = activity.length;
+    final widths = [
+      for (var i = 0; i < n; i++)
+        inactive + (activeWidths[i] - inactive) * activity[i].clamp(0.0, 1.0),
+    ];
+    final used = widths.fold<double>(0, (a, b) => a + b);
+    final gap = n > 1 ? (innerWidth - used) / (n - 1) : 0.0;
+    final rects = <Rect>[];
+    var x = 0.0;
+    for (var i = 0; i < n; i++) {
+      rects.add(Rect.fromLTWH(x, 0, widths[i], innerHeight));
+      x += widths[i] + (gap < 0 ? 0 : gap);
+    }
+    return rects;
+  }
+}
+
+/// 한 탭 칸. [activity] 가 0 이면 아이콘만 있는 정사각 chip, 1 이면 라벨이 펼쳐진 pill 안쪽이다.
+/// pill 배경은 칸이 아니라 바가 한 장으로 그린다(옮겨 가는 것은 그 한 장이다).
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.scale,
+    required this.activity,
+    required this.labelWidth,
+    required this.onTap,
+  });
+
+  final String icon;
+  final String label;
+  final double scale;
+  final double activity;
+  final double labelWidth;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconSize = 24 * scale;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // 아이콘: 가운데(비활성) → 왼쪽 패딩 16(활성).
+          final iconLeft =
+              (box.maxWidth - iconSize) / 2 * (1 - activity) +
+              16 * scale * activity;
+          return ClipRect(
+            child: Stack(
+              children: [
+                Positioned(
+                  left: iconLeft,
+                  top: (box.maxHeight - iconSize) / 2,
+                  child: SvgPicture.asset(
+                    icon,
+                    width: iconSize,
+                    height: iconSize,
+                    colorFilter: ColorFilter.mode(
+                      Color.lerp(
+                        AppColors.narDark200,
+                        AppColors.narGray400,
+                        activity.clamp(0.0, 1.0),
+                      )!,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ),
+                if (activity > 0)
+                  Positioned(
+                    left: (16 + 24 + 8) * scale,
+                    top: (box.maxHeight - 24 * scale) / 2,
+                    width: labelWidth,
+                    child: Opacity(
+                      opacity: activity.clamp(0.0, 1.0),
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
+                        style: _AppBottomNavState._labelStyle(scale),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -262,6 +509,13 @@ class BottomNavShrinkController extends ChangeNotifier {
   bool _compact = false;
   double _accumulated = 0;
 
+  /// 탭이 바뀔 때 부른다 — 이전 탭의 스크롤 기준·축소 상태를 버리고 원래 크기로 돌아간다.
+  void reset() {
+    _accumulated = 0;
+    _lastWebY = null;
+    _set(false);
+  }
+
   /// 지금 축소 상태인지.
   bool get compact => _compact;
 
@@ -345,107 +599,5 @@ class BottomNavShrinkController extends ChangeNotifier {
     if (_accumulated.abs() < _toggleDelta) return false;
     _set(_accumulated > 0);
     return false;
-  }
-}
-
-class _NavItemActive extends StatelessWidget {
-  const _NavItemActive({
-    required this.icon,
-    required this.label,
-    required this.scale,
-    required this.onTap,
-  });
-
-  final String icon;
-  final String label;
-  final double scale;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 48 * scale,
-        padding: EdgeInsets.symmetric(
-          vertical: 12 * scale,
-          horizontal: 16 * scale,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.narNavSelectedBg,
-          borderRadius: BorderRadius.circular(26 * scale),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SvgPicture.asset(
-              icon,
-              width: 24 * scale,
-              height: 24 * scale,
-              colorFilter: const ColorFilter.mode(
-                AppColors.narGray400,
-                BlendMode.srcIn,
-              ),
-            ),
-            SizedBox(width: 8 * scale), // gap 8
-            // 좁은 화면에서 라벨이 줄어들 수 있어야 한다 — 안 그러면 Row 가
-            // 고정폭을 요구해 바 폭을 넘긴다.
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                softWrap: false,
-                style: TextStyle(
-                  fontFamily: 'Pretendard',
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14 * scale,
-                  height: 24 / 14,
-                  letterSpacing: 0,
-                  color: AppColors.narGray400,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 비활성 탭: [AppBottomNav._inactiveSize] 정사각 고정 chip, 아이콘만 표시.
-class _NavItemInactive extends StatelessWidget {
-  const _NavItemInactive({
-    required this.icon,
-    required this.scale,
-    required this.onTap,
-  });
-
-  final String icon;
-  final double scale;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: AppBottomNav._inactiveSize * scale,
-        height: AppBottomNav._inactiveSize * scale,
-        child: Center(
-          child: SvgPicture.asset(
-            icon,
-            width: 24 * scale,
-            height: 24 * scale,
-            colorFilter: const ColorFilter.mode(
-              AppColors.narDark200,
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
