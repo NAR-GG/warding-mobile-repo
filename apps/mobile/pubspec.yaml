@@ -118,7 +118,6 @@ flutter:
     - assets/images/tiers/
     - assets/icons/
     - assets/icons/leagues/
-    - shorebird.yaml
 
   # To add assets to your application, add an assets section, like this:
   # assets:
