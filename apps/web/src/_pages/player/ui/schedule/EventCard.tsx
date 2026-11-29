@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Badge, Card } from 'warding-ui';
 
 import type { ScheduleEvent } from '../../lib/schedule/types';
 import { TeamLogo } from '../parts';
@@ -31,7 +32,7 @@ export function EventCard({ event: e }: { event: ScheduleEvent }) {
   const reporter = e.reporter !== null ? t('reporter', { name: e.reporter }) : null;
 
   return (
-    <li className={`ps-ev${pending ? ' ps-ev--mine' : ''}`}>
+    <Card as="li" dashed={pending} className="ps-ev">
       <div className="ps-ev__time">
         {e.time ?? '—'}
         {e.endTime !== null ? <small>~{e.endTime}</small> : null}
@@ -39,11 +40,11 @@ export function EventCard({ event: e }: { event: ScheduleEvent }) {
       <div className="ps-ev__body">
         <div className="ps-ev__tags">
           {pending ? (
-            <span className="ps-tag ps-tag--pending">{t('pending')}</span>
+            <Badge>{t('pending')}</Badge>
+          ) : e.origin === 'official' ? (
+            <span className="ps-tag ps-tag--official">{t('official')}</span>
           ) : (
-            <span className={`ps-tag ${e.origin === 'official' ? 'ps-tag--official' : 'ps-tag--fan'}`}>
-              {t(e.origin)}
-            </span>
+            <Badge>{t(e.origin)}</Badge>
           )}
           <span className="ps-cat">{t(e.category)}</span>
         </div>
@@ -69,6 +70,6 @@ export function EventCard({ event: e }: { event: ScheduleEvent }) {
           </small>
         ) : null}
       </div>
-    </li>
+    </Card>
   );
 }

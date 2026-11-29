@@ -10,12 +10,14 @@ import type { HTMLAttributes, ReactNode } from 'react';
 export type CardProps = {
   as?: 'div' | 'section' | 'li' | 'ul';
   dashed?: boolean;
+  /** 안쪽 여백·배치처럼 틀 밖의 것만 덧붙인다(색·테두리·모서리는 이 컴포넌트가 정한다). */
+  className?: string;
   children: ReactNode;
 } & Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'>;
 
-export function Card({ as: Tag = 'div', dashed = false, children, ...rest }: CardProps) {
+export function Card({ as: Tag = 'div', dashed = false, className, children, ...rest }: CardProps) {
   return (
-    <Tag className={`wd-card${dashed ? ' wd-card--dashed' : ''}`} {...rest}>
+    <Tag className={`wd-card${dashed ? ' wd-card--dashed' : ''}${className ? ` ${className}` : ''}`} {...rest}>
       {children}
     </Tag>
   );
