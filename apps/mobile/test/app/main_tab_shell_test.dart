@@ -4,6 +4,7 @@ import 'package:warding/app/bridge/webview_tab_screen.dart';
 import 'package:warding/app/navigation/main_tab_shell.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
+import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
 import 'package:warding/core/util/tab_route.dart';
@@ -14,12 +15,32 @@ import 'package:warding/l10n/app_localizations.dart';
 /// 웹뷰는 플랫폼뷰라 테스트에서 만들 수 없으므로 [MainTabShell.debugBodyBuilder] 로 가짜 본문을 끼운다.
 /// 셸·바·스택 정리·계측 규칙만 본다.
 void main() {
+  /// 발사된 계측 이벤트. `Analytics.debugSink` 로 모은다.
+  late List<(String, Map<String, dynamic>?)> events;
+
+  /// 탭 본문이 마운트된 횟수(탭별). 본문의 initState 가 곧 `reloadOnEnter` 가 도는 자리다.
+  late Map<AppNavTab, int> mounts;
+
+  List<Map<String, dynamic>?> of(String name) => [
+    for (final e in events)
+      if (e.$1 == name) e.$2,
+  ];
+
   setUp(() {
-    MainTabShell.debugBodyBuilder = (tab, hooks) =>
-        Center(key: ValueKey('body-${tab.name}'), child: Text(tab.name));
+    events = [];
+    mounts = {};
+    Analytics.debugSink = (e, p) => events.add((e, p));
+    MainTabShell.debugBodyBuilder = (tab, hooks) => _CountingBody(
+      key: ValueKey('body-${tab.name}'),
+      tab: tab,
+      onMount: () => mounts[tab] = (mounts[tab] ?? 0) + 1,
+    );
     AnalyticsRouteObserver.instance.overridePrevPage(null);
   });
-  tearDown(() => MainTabShell.debugBodyBuilder = null);
+  tearDown(() {
+    MainTabShell.debugBodyBuilder = null;
+    Analytics.debugSink = null;
+  });
 
   Future<GlobalKey<NavigatorState>> pumpApp(
     WidgetTester tester, {
@@ -240,4 +261,127 @@ void main() {
       isFalse,
     );
   });
+
+  testWidgets('탭 전환은 클릭 1회·page_view 1회를 prev_page 와 함께 찍고 본문을 한 번만 마운트한다', (tester) async {
+    await pumpApp(tester); // 홈
+    events.clear();
+    mounts.clear();
+
+    await tapNav(tester, 2); // 커뮤니티
+    await tester.pumpAndSettle();
+
+    expect(of(AnalyticsEvent.bottomNavTabClick), [
+      {
+        AnalyticsProp.locationPage: 'home',
+        AnalyticsProp.locationSection: AnalyticsSection.navigationBottom,
+        AnalyticsProp.tabName: 'community',
+      },
+    ]);
+    expect(of(AnalyticsEvent.pageView), [
+      {
+        AnalyticsProp.locationPage: AnalyticsPage.community,
+        AnalyticsProp.prevPage: AnalyticsPage.home,
+      },
+    ]);
+    expect(mounts, {AppNavTab.community: 1}, reason: '들어올 때 한 번 — reloadOnEnter 횟수');
+
+    // 되돌아오면 홈 본문이 한 번 더 마운트된다(들어올 때마다).
+    await tapNav(tester, 0);
+    await tester.pumpAndSettle();
+    expect(mounts, {AppNavTab.community: 1, AppNavTab.home: 1});
+    expect(of(AnalyticsEvent.pageView).last, {
+      AnalyticsProp.locationPage: AnalyticsPage.home,
+      AnalyticsProp.prevPage: AnalyticsPage.community,
+    });
+  });
+
+  testWidgets('같은 탭 재탭은 클릭만 찍고(location_page == tab_name) page_view·마운트는 없다', (tester) async {
+    await pumpApp(tester);
+    events.clear();
+    mounts.clear();
+
+    await tapNav(tester, 0);
+    await tester.pumpAndSettle();
+
+    expect(of(AnalyticsEvent.bottomNavTabClick), [
+      {
+        AnalyticsProp.locationPage: 'home',
+        AnalyticsProp.locationSection: AnalyticsSection.navigationBottom,
+        AnalyticsProp.tabName: 'home',
+      },
+    ]);
+    expect(of(AnalyticsEvent.pageView), isEmpty);
+    expect(mounts, isEmpty);
+  });
+
+  testWidgets('탭 밖에서 건너오면 클릭 없이 page_view 1회(prev_page=떠난 화면)이고 본문은 새로 마운트된다', (tester) async {
+    final nav = await pumpApp(tester); // 홈
+    late BuildContext detailContext;
+    nav.currentState!.push(
+      analyticsRoute(AnalyticsPage.postDetail, (c) {
+        detailContext = c;
+        return const Text('detail');
+      }),
+    );
+    await tester.pumpAndSettle();
+    events.clear();
+    mounts.clear();
+
+    // 같은 탭(홈)으로 건너온다 — 예전 pushReplacement 처럼 본문을 새로 연다.
+    replaceWithTabScreen(detailContext, AppNavTab.home);
+    await tester.pumpAndSettle();
+
+    expect(of(AnalyticsEvent.bottomNavTabClick), isEmpty);
+    expect(of(AnalyticsEvent.pageView), [
+      {
+        AnalyticsProp.locationPage: AnalyticsPage.home,
+        AnalyticsProp.prevPage: AnalyticsPage.postDetail,
+      },
+    ], reason: '스택을 되돌리는 중간 pop 이 복귀 page_view 를 내면 안 된다');
+    expect(mounts, {AppNavTab.home: 1});
+  });
+
+  testWidgets('resetToHome 은 떠 있는 셸을 재사용하고 새 셸을 만들지 않는다', (tester) async {
+    final nav = await pumpApp(tester);
+    await tapNav(tester, 2); // 커뮤니티
+    await tester.pumpAndSettle();
+    late BuildContext ctx;
+    nav.currentState!.push(
+      analyticsRoute(AnalyticsPage.postDetail, (c) {
+        ctx = c;
+        return const Text('detail');
+      }),
+    );
+    await tester.pumpAndSettle();
+    final shellRoute = TabShellController.instance.route;
+
+    resetToHome(ctx, prevPage: AnalyticsPage.login);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MainTabShell), findsOneWidget);
+    expect(TabShellController.instance.route, same(shellRoute));
+    expect(TabShellController.instance.currentTab, AppNavTab.home);
+    expect(find.text('detail'), findsNothing);
+  });
+}
+
+class _CountingBody extends StatefulWidget {
+  const _CountingBody({super.key, required this.tab, required this.onMount});
+
+  final AppNavTab tab;
+  final VoidCallback onMount;
+
+  @override
+  State<_CountingBody> createState() => _CountingBodyState();
+}
+
+class _CountingBodyState extends State<_CountingBody> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onMount();
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(child: Text(widget.tab.name));
 }

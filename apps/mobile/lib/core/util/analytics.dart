@@ -287,7 +287,13 @@ class Analytics {
     }
   }
 
+  /// 테스트가 발사된 이벤트를 모으는 통로. 테스트 환경에서는 SDK 가 없어 실제 전송을 볼 수 없다.
+  @visibleForTesting
+  static void Function(String event, Map<String, dynamic>? properties)?
+  debugSink;
+
   static void track(String event, [Map<String, dynamic>? properties]) {
+    debugSink?.call(event, properties);
     try {
       _mixpanel?.track(event, properties: properties);
     } catch (e) {

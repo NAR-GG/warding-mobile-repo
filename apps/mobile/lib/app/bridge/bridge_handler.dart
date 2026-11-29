@@ -117,6 +117,16 @@ class BridgeHandler {
     });
   }
 
+  /// 이 컨트롤러에 활성 핸들러가 있는가. 기본 핸들러를 되살릴지 정할 때 쓴다 — 이미 다른
+  /// 화면이 이어받았다면 덮어쓰지 않는다.
+  static bool hasActive(WebViewController controller) =>
+      _active[controller] != null;
+
+  /// 테스트가 지금 활성인 핸들러를 확인하는 통로.
+  @visibleForTesting
+  static BridgeHandler? activeFor(WebViewController controller) =>
+      _active[controller];
+
   /// 이 핸들러가 활성이면 내려놓는다. 다음 화면(또는 기본 핸들러)이 `attach` 로 이어받는다.
   ///
   /// 새 화면이 먼저 `attach` 한 뒤 옛 화면이 `detach` 해도 새 핸들러를 건드리지 않는다.

@@ -267,10 +267,27 @@ class WebViewWarmup {
   }
 
   /// 화면이 채널을 떼고 나간 뒤 기본 핸들러를 되살린다(웹이 계속 살아 있다).
+  ///
+  /// **활성 핸들러가 비어 있을 때만 되살린다.** 같은 탭에 다시 들어오면(탭 셸이 본문을 새로
+  /// 마운트) 새 화면이 먼저 `attach` 하고 옛 화면이 나중에 `dispose` 된다 — 무조건 붙이면 옛 화면의
+  /// 정리가 새 화면의 핸들러(이동·사진 뷰어)를 기본 핸들러로 덮는다. 옛 화면은 이 호출 전에
+  /// 자기 핸들러를 `detach` 하므로, 그때 비어 있다는 것은 이어받은 화면이 없다는 뜻이다.
   void restoreDefaultBridge() {
     final c = _controller;
-    if (c != null) _attachDefaultBridge(c);
+    if (c == null || BridgeHandler.hasActive(c)) return;
+    _attachDefaultBridge(c);
   }
+
+  /// 테스트에서 웹뷰(플랫폼뷰) 없이 가짜 컨트롤러를 끼운다.
+  @visibleForTesting
+  void debugSetController(WebViewController controller) {
+    _controller = controller;
+    _attachDefaultBridge(controller);
+  }
+
+  /// 테스트 사이에 탭별 인스턴스를 비운다.
+  @visibleForTesting
+  static void debugReset() => _byTab.clear();
 
   /// 로드 시점의 인증·언어. [enter] 가 이것과 지금 값을 비교한다.
   String? _loadedKey;

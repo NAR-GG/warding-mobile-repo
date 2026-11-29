@@ -93,12 +93,12 @@ void showTabClearingStack(NavigatorState nav, AppNavTab tab) {
   );
 }
 
-/// 로그인·온보딩을 거쳐 홈으로 들어갈 때처럼 스택을 비우는 이동.
-/// 직전 화면이 사라지므로 `prev_page` 를 [prevPage] 로 맞춘다.
+/// 스택을 비우고 홈으로 가는 이동. 직전 화면이 사라지므로 `prev_page` 를 [prevPage] 로 맞춘다.
+///
+/// 셸이 이미 떠 있으면 **새로 만들지 않고** 스택만 셸까지 되돌려 재사용한다([showTabClearingStack]) —
+/// 새 셸을 만들면 같은 탭 웹뷰 컨트롤러를 두 화면이 잠시 쥔다. 현재 호출처는 없다(로그인·온보딩은
+/// 자기 라우트로 `buildHomeScreen()` 을 직접 연다).
 void resetToHome(BuildContext context, {String? prevPage}) {
   AnalyticsRouteObserver.instance.overridePrevPage(prevPage);
-  Navigator.of(context).pushAndRemoveUntil(
-    tabRoute(buildHomeScreen(), name: AnalyticsPage.home),
-    (route) => false,
-  );
+  showTabClearingStack(Navigator.of(context), AppNavTab.home);
 }
