@@ -51,7 +51,7 @@ timestamp: 2026-10-01T00:00:00Z
 
 앱이 포그라운드로 돌아오면 마지막 새로고침에서 30초 넘게 지났을 때만 전 섹션을 다시 불러온다(`HomeViewModel.refreshOnResume`). 섹션 로더마다 세대 번호가 있어 겹친 요청 중 늦게 도착한 옛 응답은 버린다. "커뮤니티 전체"는 다른 탭 전환처럼 `pushReplacement`로 커뮤니티 탭을 연다.
 
-하단 네비는 홈을 포함한 모든 탭 화면에서 스크롤하면 `BottomNavShrinkController`로 축소된다(다른 탭과 동일한 동작으로 홈에도 연결). 활성 탭 칩은 최소 폭 없이 아이콘·라벨·패딩(수직 12·수평 16)만큼만 차지한다.
+하단 네비는 홈을 포함한 모든 탭 화면에서 스크롤하면 `BottomNavShrinkController`로 축소된다(다른 탭과 동일한 동작으로 홈에도 연결). 활성 탭 칩은 최소 폭 없이 아이콘·라벨·패딩(수직 12·수평 16)만큼만 차지하고, 웹뷰 탭에서는 바가 탭 셸에 하나만 있어 탭을 바꾸면 활성 pill 이 새 위치로 이동한다([탭 셸](/architecture/tab-shell.md)).
 
 **내 선수** 화면(`apps/mobile/lib/features/my_players/presentation/screens/`)은 구독 전체를 보여주는 조회 전용 화면이다. 홈의 "구독 N명 전체"에서 push하며, 뒤로 가면 홈으로 돌아온다.
 

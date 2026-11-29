@@ -301,6 +301,10 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   네이티브가 그려 얹는다 — 웹뷰가 탭까지 그리면 두 겹이 되고, 탭 전환이 웹
   라우팅이라 다른 탭으로 못 간다. push 로 열리는 화면(상세·공지)은
   `WebViewScreen` 을 그대로 쓴다.
+- **하단 네비는 탭 셸(`app/navigation/main_tab_shell.dart`)에 하나만 있다.** 탭 전환은 화면 교체가 아니라
+  셸의 상태 변경이라 활성 pill 이 이어서 움직인다. 탭 전환은 `showTab`(`tab_navigation.dart`)이 단일 창구고,
+  라우트가 안 바뀌므로 `page_view` 를 `AnalyticsRouteObserver.trackPage` 로 직접 찍는다. 본문은 현재 탭
+  하나만 마운트한다(IndexedStack 금지). 구조·근거는 [wiki/architecture/tab-shell.md](./wiki/architecture/tab-shell.md).
 - **웹으로 간 화면의 네이티브 코드는 지우지 않는다.** 커뮤니티가 웹뷰로
   갔지만 `features/community/presentation/` 은 남아 있다 — 웹 배포가 막혔을
   때 `tab_navigation.dart` 의 분기만 되돌리면 복귀한다. 전환이 안정된 뒤에

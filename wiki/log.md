@@ -1,5 +1,11 @@
 # Bundle Update Log
 
+## 2026-11-29 (하단 네비 탭 셸)
+
+* **하단 네비를 탭 화면 밖 공통 셸(`MainTabShell`)로 올렸다.** 탭마다 화면을 교체하며 바를 새로 그리던 구조를
+  바 하나 + 본문 교체로 바꿔, 활성 pill 이 이전 위치에서 새 위치로 이동한다(280ms). 탭 전환 시
+  `bottom_nav_tab_click`·`page_view` 는 같은 값으로 유지. 구조·대안·한계는 [탭 셸](/architecture/tab-shell.md).
+
 ## 2026-11-25 (웹앱 e2e)
 
 * **웹앱 e2e 스위트를 만들었다(Playwright, `apps/web/e2e/`).** 전 라우트 27개를 Chromium·WebKit 두
