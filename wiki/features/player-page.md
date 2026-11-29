@@ -12,6 +12,13 @@ timestamp: 2026-10-25T00:00:00Z
 
 # 구현됨 / 관련 코드
 
+- **하단 네비 '내 선수' 탭(웹 `/my-player`, 2026-11-30).** 구독 선수 중 `?id=`(없으면 목록의 첫 선수)의 선수
+  페이지를 탭 루트로 그린다. `_pages/player` 의 `PlayerPage` 를 `tabRoot` 로 재사용한다 — 뒤로가기 없음, 내 선수
+  줄의 칩은 `/my-player?id=` 로 **replace** 이동(히스토리·웹 깊이를 쌓지 않는다), `?tab=` 전환은 `id` 를 보존한다.
+  구독 0명·비회원은 구독 안내 빈 상태(`MyPlayerEmpty`), 서버가 토큰을 거절하면 `AuthRecover` 가 복구를 시도한다.
+  상세 push(`/player/[id]`)는 그대로다. 같은 슬라이스 안에 둔 이유: 다른 `_pages` 슬라이스를 import 하면 FSD(steiger)
+  위반이고, 선수 페이지를 복제하면 두 벌이 어긋난다. 구독 목록은 `MyPlayerTabPage` 가 한 번만 받아 `PlayerPage` 에 넘긴다.
+
 - API 3개(비로그인 가능, 로그인 시 개인화 필드): `GET /api/mobile/players/{id}`, `/worlds`, `/solo-rank`.
 - `apps/mobile/lib/features/player/domain/player_detail.dart`, `apps/mobile/lib/features/player/data/player_repository.dart`(+ `player_mock_source.dart`),
   `apps/mobile/lib/features/player/presentation/viewmodels/player_viewmodel.dart`, `apps/mobile/lib/features/player/presentation/screens/`.

@@ -29,11 +29,26 @@ timestamp: 2026-11-29T00:00:00Z
 - `WebViewTabScreen(shell: ...)` — 바를 그리지 않고 스크롤·`navVisible` 만 셸에 알린다. 네비 축소
   (`BottomNavShrinkController`)와 숨김 상태는 셸이 소유하고, 탭이 바뀌면 `reset` 한다.
 
+## 탭 구성 — 5개 (2026-11-30 '내 선수' 추가)
+
+홈 · 경기 · **내 선수** · 커뮤니티 · 마이페이지(기획 목업 `nav()` 순서). 마이구독·경기리스트는 enum 만 남은
+셸 안의 탭이다(바에 없다).
+
+- `AppNavTab.myPlayer` → 분석 값 `my_player`(`AnalyticsPage.myPlayer`). **`tab_name` 과 `page_view` 이름이
+  같아야 한다** — 재탭을 `location_page == tab_name` 으로 판별하기 때문이다(테스트가 모든 탭을 대조한다).
+  홈 '구독 N명 전체'가 여는 구독 선수 목록(`my_players`, `/my-players`)은 **다른 화면**이라 그대로 두었다.
+- 본문은 웹 `/my-player`(`myPlayerRoute`) — 구독 선수의 선수 페이지를 탭 루트로 그린다. 상세는
+  [선수 페이지](/features/player-page.md).
+- 5탭 폭: 바 안쪽 311·scale 에서 활성 칸만 라벨 폭이고 나머지는 40 고정이라, 가장 긴 라벨(ko 마이페이지·
+  en My Players)이 활성이어도 320~430 에서 칸이 겹치거나 넘치지 않는다(`app_bottom_nav_test` 가 탭×폭×언어로 확인).
+- 아이콘은 기존 `empty-heart.svg`(목업의 heart 와 같은 윤곽 하트).
+- `reloadOnEnter` — 실시간 응원·솔랭 상태를 보여 주므로 들어올 때마다 다시 받는다.
+
 ## 선정 근거와 버린 대안
 
 | 대안 | 판단 |
 |---|---|
-| `IndexedStack` 으로 5개 탭 동시 마운트 | 플랫폼뷰(WKWebView) 5개가 동시에 살고 브리지 채널이 겹친다. `WebViewWarmup` 이 탭별 컨트롤러를 이미 보관하므로 본문 교체는 즉시라서 이득이 없다 → 버림 |
+| `IndexedStack` 으로 탭 동시 마운트 | 플랫폼뷰(WKWebView) 여러 개가 동시에 살고 브리지 채널이 겹친다. `WebViewWarmup` 이 탭별 컨트롤러를 이미 보관하므로 본문 교체는 즉시라서 이득이 없다 → 버림 |
 | 바에 `Hero` | 라우트 전환이 있어야 동작하는데 전환 시간이 0 이다. 바가 하나로 유지되는 구조가 근본 해결 → 버림 |
 | 탭마다 바 유지 + 바 State 를 전역 보관 | 숨은 전역 상태가 생기고 화면 수명과 어긋난다 → 버림 |
 | 활성 칸마다 배경을 크로스페이드 | pill 이 "이동" 하지 않고 사라졌다 나타난다 → 바가 pill 한 장을 따로 그려 위치·폭을 보간 |

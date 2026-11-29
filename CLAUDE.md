@@ -305,6 +305,10 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   셸의 상태 변경이라 활성 pill 이 이어서 움직인다. 탭 전환은 `showTab`(`tab_navigation.dart`)이 단일 창구고,
   라우트가 안 바뀌므로 `page_view` 를 `AnalyticsRouteObserver.trackPage` 로 직접 찍는다. 본문은 현재 탭
   하나만 마운트한다(IndexedStack 금지). 구조·근거는 [wiki/architecture/tab-shell.md](./wiki/architecture/tab-shell.md).
+- **탭은 5개다 — 홈·경기·내 선수·커뮤니티·마이페이지.** `내 선수`(`AppNavTab.myPlayer`, 분석 값 `my_player`)는
+  웹 `/my-player`(구독 선수의 선수 페이지, 탭 루트)다. **탭을 더하면 `analyticsPageOfTab` 의 값이 `analyticsValue`
+  와 같아야 한다**(재탭 판별). 웹은 `NavClearProvider`·`RootLayout` 의 탭 루트 목록 **두 곳**에 경로를 넣는다.
+  홈 '구독 N명 전체'(`/my-players`)는 탭이 아니라 구독 선수 목록 화면이라 별개다.
 - **웹으로 간 화면의 네이티브 코드는 지우지 않는다.** 커뮤니티가 웹뷰로
   갔지만 `features/community/presentation/` 은 남아 있다 — 웹 배포가 막혔을
   때 `tab_navigation.dart` 의 분기만 되돌리면 복귀한다. 전환이 안정된 뒤에

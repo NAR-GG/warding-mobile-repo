@@ -1,5 +1,13 @@
 # Bundle Update Log
 
+## 2026-11-30 (하단 네비 '내 선수' 탭)
+
+* **하단 네비에 '내 선수' 탭을 추가했다(5탭: 홈·경기·내 선수·커뮤니티·마이페이지).** 선수 페이지를 웹앱으로 옮겼는데
+  네비에 진입 메뉴가 없었다. 탭은 웹 `/my-player` — 구독 선수 중 `?id=`(없으면 첫 선수)의 선수 페이지를 탭
+  루트로 그린다(뒤로가기 없음, 칩은 replace 이동). `AppNavTab.myPlayer`·분석 값 `my_player`·l10n `navMyPlayer`·
+  `kBridgeCapabilities` 변경 없음(새 브리지 메시지 없음). 홈 '구독 N명 전체'(`/my-players` 목록)는 유지.
+  구조·근거는 [탭 셸](/architecture/tab-shell.md), [선수 페이지](/features/player-page.md).
+
 ## 2026-11-29 (하단 네비 탭 셸)
 
 * **하단 네비를 탭 화면 밖 공통 셸(`MainTabShell`)로 올렸다.** 탭마다 화면을 교체하며 바를 새로 그리던 구조를
