@@ -24,6 +24,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 탭한 칩·버튼·탭에 브라우저 기본 포커스 링(파란 테두리)이 남는 것을 없앤다 — 네이티브엔 없다.
+ * `:where` 라 특이도가 0 이어서 컴포넌트가 따로 정한 `:focus` 스타일(입력창 테두리 등)은 그대로 이긴다.
+ * 글자 입력 요소는 건드리지 않는다. */
+:where(button, a, summary, [role='button'], [role='tab'], [role='radio'], [role='checkbox']):focus,
+:where(button, a, summary, [role='button'], [role='tab'], [role='radio'], [role='checkbox']):focus-visible {
+  outline: none;
+}
+
 /* margin·padding 리셋은 문서 요소에만 건다. 버튼·입력처럼 자체 치수를 갖는
  * 폼 요소는 컴포넌트가 정한 값을 쓴다. */
 body,
