@@ -16,7 +16,7 @@ import { PlayerPage } from './PlayerPage';
  * 화면 자체는 `PlayerPage` 를 그대로 재사용하고(`tabRoot`: 뒤로가기 없음, 칩은 같은 탭 안에서
  * 선수만 바꾼다), 이 컴포넌트는 "어느 선수를 보여 줄지" 만 정한다.
  *
- * - `?id=` 는 구독 목록에 없어도 그린다 — 시트에서 방금 구독을 해제한 선수가 화면에서 사라지면
+ * - 인증이 유효하면 `?id=` 는 구독 목록에 없어도 그린다 — 시트에서 방금 구독을 해제한 선수가 화면에서 사라지면
  *   안 된다. 숫자가 아니면 무시하고 첫 선수로 간다.
  * - 구독 목록이 비었거나(로그인) 비회원이면 빈 상태, 서버가 토큰을 거절하면 `AuthRecover` 가
  *   인증 복구를 시도한다(마이페이지와 같은 패턴). 그 밖의 조회 실패는 실패 문구만 그린다.
@@ -36,11 +36,7 @@ export async function MyPlayerTabPage({
   const token = await readAuthToken();
   const { players, status } = await loadStoryResult(token, new Date());
 
-  const target = playerId ?? players[0]?.playerId ?? null;
-  if (target !== null) {
-    return <PlayerPage playerId={target} tab={tab} tabRoot stories={players} />;
-  }
-
+  // 인증 상태가 선택 선수보다 먼저다 — 이 탭은 "내" 선수라 비회원·거절된 토큰이 `?id=` 로 우회하면 안 된다.
   if (status === 'guest' || status === 'unauthorized') {
     return (
       <>
@@ -50,6 +46,11 @@ export async function MyPlayerTabPage({
         </AuthRecover>
       </>
     );
+  }
+
+  const target = playerId ?? players[0]?.playerId ?? null;
+  if (target !== null) {
+    return <PlayerPage playerId={target} tab={tab} tabRoot stories={players} />;
   }
   if (status === 'failed') {
     return (
