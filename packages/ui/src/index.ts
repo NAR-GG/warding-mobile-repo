@@ -30,3 +30,9 @@ export type { UiLabels } from './labels';
 
 export { ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps } from './ConfirmDialog';
+
+export { Chip, ChipRow } from './Chip';
+export type { ChipProps } from './Chip';
+
+export { Card } from './Card';
+export type { CardProps } from './Card';
