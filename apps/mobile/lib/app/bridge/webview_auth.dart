@@ -43,7 +43,7 @@ class WebViewAuth {
 
   /// 토큰을 심는다. `token` 이 null 이면 비로그인 상태로 둔다.
   ///
-  /// [webHost] 는 웹이 떠 있는 오리진(`https://nar.kr` 등)이고, 쿠키 도메인은
+  /// [webHost] 는 웹이 떠 있는 오리진(`https://warding-web.vercel.app` 등)이고, 쿠키 도메인은
   /// 거기서 뽑는다 — API 서버가 아니라 **웹 서버**에 가야 Next 가 읽는다.
   ///
   /// [force] 가 true 면 캐시(`_lastApplied`)를 무시하고 다시 심는다 — 쿠키가 외부에서

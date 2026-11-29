@@ -87,3 +87,7 @@ apps/web/.next-*/
 # 웹앱 e2e 산출물
 apps/web/e2e/.results/
 apps/web/e2e/.report/
+
+# Vercel CLI 링크 정보
+.vercel
+.env*
