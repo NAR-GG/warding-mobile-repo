@@ -3,7 +3,6 @@ import { StarRating } from 'warding-ui';
 
 import { cloudinaryScaled } from '@/shared/lib';
 import { FadeImg } from '@/shared/ui';
-import { Avatar } from '@/widgets/review-card';
 
 /**
  * 평점·코멘트 한 건 — Flutter `player_comment_section.dart` 타일의 웹 구현.
@@ -16,7 +15,7 @@ import { Avatar } from '@/widgets/review-card';
 export function ReviewTile({
   id,
   nickname,
-  profileImageUrl,
+  avatar,
   teamImageUrl,
   time,
   rating,
@@ -27,7 +26,8 @@ export function ReviewTile({
 }: {
   id?: string;
   nickname: string;
-  profileImageUrl: string | null;
+  /** 아바타 32 — 호출부가 `widgets/review-card` 의 `Avatar` 를 넘긴다(위젯끼리는 import 하지 않는다). */
+  avatar: ReactNode;
   teamImageUrl?: string | null;
   time?: { iso: string; label: string } | null;
   rating?: number;
@@ -39,7 +39,7 @@ export function ReviewTile({
   return (
     <li id={id} className={`comment-tile${highlighted ? ' comment-tile--hl' : ''}`}>
       <div className="review-card__author">
-        <Avatar url={profileImageUrl} size={32} />
+        {avatar}
         <span className="review-card__nickname">{nickname}</span>
         {teamImageUrl ? (
           <FadeImg

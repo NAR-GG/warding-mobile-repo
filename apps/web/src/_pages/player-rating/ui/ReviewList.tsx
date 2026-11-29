@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Review } from 'warding-api';
 
 import { timeAgoLocalized } from '@/shared/lib';
+import { Avatar } from '@/widgets/review-card';
 import { ReviewSection, ReviewTile } from '@/widgets/review-list';
 
 import { loadMoreReviewsAction } from '../api/ratingActions';
@@ -104,7 +105,7 @@ export function ReviewList({
           key={r.ratingId}
           id={`rating-${r.ratingId}`}
           nickname={r.nickname}
-          profileImageUrl={r.profileImageUrl}
+          avatar={<Avatar url={r.profileImageUrl} size={32} />}
           teamImageUrl={r.teamImageUrl || null}
           time={r.createdAt ? { iso: r.createdAt.toISOString(), label: timeAgoLocalized(r.createdAt, t) } : null}
           rating={r.rating}
