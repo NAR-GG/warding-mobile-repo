@@ -8169,17 +8169,8 @@ dialog[open]:not(.pl-sheet):not(.wd-dialog):not(.rules-dialog)::backdrop {
 
 /* ── 선수 페이지 · 팬 위키 탭 (`_pages/player/ui/wiki`, 접두어 pw-) ───────────────
    warding-docs `features/player-page/mockup.html` ① 위키 탭·② 신청·③ 편집·⑦ 이력·⑨ 차단. 수치는 375 기준. */
-.pw { padding: 0 calc(20 * var(--scale)) calc(40 * var(--scale)); }
-.pw-sec {
-  display: flex;
-  align-items: center;
-  gap: calc(8 * var(--scale));
-  margin: 0;
-  padding: calc(22 * var(--scale)) 0 calc(10 * var(--scale));
-  font-size: calc(17 * var(--scale));
-  font-weight: 700;
-}
-.pw-sec h2 { margin: 0; font: inherit; flex: 1; }
+/* 좌우 거터는 `.pl-body`(--pl-gutter) 가 준다 — 여기서 또 주면 이중이 된다. */
+.pw { padding: 0; }
 .pw-sec__edit {
   display: flex;
   align-items: center;
@@ -8194,11 +8185,6 @@ dialog[open]:not(.pl-sheet):not(.wd-dialog):not(.rules-dialog)::backdrop {
   cursor: pointer;
 }
 .pw-sec__edit--off, .pw-sec__edit:disabled { opacity: 0.45; cursor: default; }
-.pw-card {
-  background: var(--color-nar-bg-tertiary);
-  border: 1px solid var(--color-nar-line);
-  border-radius: calc(12 * var(--scale));
-}
 .pw-pend {
   display: inline-flex;
   align-items: center;
@@ -8236,23 +8222,6 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 .pw-kv__k { flex: none; width: calc(72 * var(--scale)); color: var(--color-nar-text2); }
 .pw-kv__v { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .pw-kv__lockicon { display: flex; color: var(--color-nar-dark200); }
-.pw-kv__req {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(6 * var(--scale));
-  width: calc(100% - 32 * var(--scale));
-  height: calc(38 * var(--scale));
-  margin: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(14 * var(--scale));
-  border: 1px solid var(--color-nar-line2);
-  border-radius: calc(9 * var(--scale));
-  background: var(--color-nar-dark500);
-  color: var(--color-nar-text3);
-  font: inherit;
-  font-size: calc(13.5 * var(--scale));
-  font-weight: 600;
-  cursor: pointer;
-}
 
 /* 팬 위키 본문 */
 .pw-ban {
@@ -8296,58 +8265,16 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 }
 
 /* 폼 조각 — 신청 시트·편집 화면 */
-.pw-fld { display: block; margin: calc(16 * var(--scale)) 0 0; }
-.pw-fld--pad { margin: calc(16 * var(--scale)) calc(20 * var(--scale)) 0; }
-.pw-fld__label { display: block; margin-bottom: calc(6 * var(--scale)); color: var(--color-nar-text2); font-size: calc(12.5 * var(--scale)); font-weight: 600; }
-.pw-fld__label em { margin-left: calc(2 * var(--scale)); color: var(--color-nar-violet3); font-style: normal; }
-.pw-fld__err { display: block; margin-top: calc(4 * var(--scale)); color: var(--color-nar-text-red); font-size: calc(11.5 * var(--scale)); }
-.pw-inp {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  min-height: calc(42 * var(--scale));
-  padding: calc(11 * var(--scale)) calc(12 * var(--scale));
-  border: 1px solid var(--color-nar-line2);
-  border-radius: calc(9 * var(--scale));
-  background: var(--color-nar-bg-tertiary);
-  color: var(--color-nar-text);
-  font: inherit;
-  font-size: calc(14 * var(--scale));
-}
-.pw-inp::placeholder { color: var(--color-nar-dark200); }
-.pw-inp:focus { outline: none; border-color: var(--color-nar-chip-active); }
-.pw-inp--ro { background: var(--color-nar-dark600); border-color: var(--color-nar-line); color: var(--color-nar-text2); }
-.pw-inp--bad { border-color: var(--color-nar-text-red); }
-.pw-cta {
-  width: 100%;
-  height: calc(48 * var(--scale));
-  margin-top: calc(18 * var(--scale));
-  border: 0;
-  border-radius: calc(10 * var(--scale));
-  background: var(--color-nar-button1-bg);
-  color: var(--color-nar-button1-text);
-  font: inherit;
-  font-size: calc(15 * var(--scale));
-  font-weight: 700;
-  cursor: pointer;
-}
-.pw-cta:disabled { background: var(--color-nar-dark500); color: var(--color-nar-button-disabled-text); cursor: default; }
+.pw-grow { flex: 1; }
+.pw-kv__cta { padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(14 * var(--scale)); }
+.pw-req__cta { margin-top: calc(18 * var(--scale)); }
+/* 공용 `pe-field` 입력 위에 얹는 것들 — 필수 표시·읽기 전용·칩 줄(`sf-chip` 재사용) */
+.pe-field__label em { margin-left: calc(2 * var(--scale)); color: var(--color-nar-violet3); font-style: normal; }
+.pw-ro { color: var(--color-nar-text2); }
 .pw-chips { display: flex; flex-wrap: wrap; gap: calc(6 * var(--scale)); }
-.pw-chip {
-  height: calc(32 * var(--scale));
-  padding: 0 calc(14 * var(--scale));
-  border: 1px solid var(--color-nar-line2);
-  border-radius: calc(16 * var(--scale));
-  background: var(--color-nar-bg-tertiary);
-  color: var(--color-nar-text2);
-  font: inherit;
-  font-size: calc(13 * var(--scale));
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.pw-chip--on { background: var(--color-nar-chip-selected-bg); border-color: var(--color-nar-chip-active); color: var(--color-nar-text); }
-.pw-chip:disabled { opacity: 0.45; cursor: default; }
+.pw-chips .sf-chip:disabled { opacity: 0.45; }
+.pw-fld { margin: calc(16 * var(--scale)) 0 0; }
+.pw-fld--pad { margin: calc(16 * var(--scale)) calc(20 * var(--scale)) 0; }
 .pw-req__title, .pw-hist__title { margin: 0; padding: 0 calc(4 * var(--scale)); font-size: calc(18 * var(--scale)); font-weight: 700; }
 .pw-req__sub, .pw-hist__sub { margin: 0; padding: calc(4 * var(--scale)) calc(4 * var(--scale)) 0; color: var(--color-nar-text2); font-size: calc(12.5 * var(--scale)); }
 .pw-hist__title span { color: var(--color-nar-text2); font-weight: 500; }
@@ -8392,7 +8319,6 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
   cursor: pointer;
 }
 .pw-rev__rep:disabled { opacity: 0.5; cursor: default; }
-.pw-more { display: block; width: 100%; padding: calc(12 * var(--scale)) 0; border: 0; background: none; color: var(--color-nar-text2); font: inherit; font-size: calc(13 * var(--scale)); cursor: pointer; }
 
 /* ③ 편집 전체 화면 */
 .pw-edit {
@@ -8410,28 +8336,6 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
   pointer-events: auto;
 }
 .pw-edit__card { display: flex; flex-direction: column; height: 100%; }
-.pw-edit__head {
-  display: flex;
-  align-items: center;
-  gap: calc(12 * var(--scale));
-  padding: calc(12 * var(--scale)) calc(20 * var(--scale));
-  border-bottom: 1px solid var(--color-nar-line);
-}
-.pw-edit__head h2 { flex: 1; margin: 0; font-size: calc(17 * var(--scale)); font-weight: 700; }
-.pw-edit__x { display: flex; padding: 0; border: 0; background: none; color: var(--color-nar-text); cursor: pointer; }
-.pw-edit__save {
-  height: calc(32 * var(--scale));
-  padding: 0 calc(14 * var(--scale));
-  border: 0;
-  border-radius: calc(8 * var(--scale));
-  background: var(--color-nar-button1-bg);
-  color: var(--color-nar-button1-text);
-  font: inherit;
-  font-size: calc(13.5 * var(--scale));
-  font-weight: 700;
-  cursor: pointer;
-}
-.pw-edit__save:disabled { opacity: 0.5; cursor: default; }
 .pw-edit__fs { min-width: 0; margin: 0; padding: 0; border: 0; }
 .pw-edit__scroll { flex: 1; overflow-y: auto; padding-bottom: calc(60 * var(--scale)); overscroll-behavior: contain; }
 .pw-esec { margin-top: calc(18 * var(--scale)); }

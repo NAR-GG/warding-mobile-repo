@@ -17,11 +17,6 @@ export const LockIcon = () => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
 );
-export const SendIcon = () => (
-  <svg {...base}>
-    <path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" />
-  </svg>
-);
 export const PenIcon = () => (
   <svg {...base}>
     <path d="M4 20h4L19 9l-4-4L4 16z" />
@@ -46,10 +41,5 @@ export const TrashIcon = () => (
 export const PlusIcon = () => (
   <svg {...base}>
     <path d="M12 5v14M5 12h14" />
-  </svg>
-);
-export const XIcon = () => (
-  <svg {...base} width={22} height={22}>
-    <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 );

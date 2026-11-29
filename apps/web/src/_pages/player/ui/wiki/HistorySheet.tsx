@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Sheet } from '@/shared/ui';
 
 import type { WikiRevision } from '../../lib/wiki';
+import { MoreChevron } from '../MoreChevron';
 import { agoLabel } from './format';
 import { FlagIcon } from './WikiIcons';
 
@@ -93,8 +94,9 @@ export function HistorySheet({
           })}
         </ul>
         {remaining > 0 ? (
-          <button type="button" className="pw-more" onClick={onMore}>
+          <button type="button" className="pl-more pl-more--solo" onClick={onMore}>
             {t('historyMore', { n: remaining })}
+            <MoreChevron />
           </button>
         ) : null}
       </div>

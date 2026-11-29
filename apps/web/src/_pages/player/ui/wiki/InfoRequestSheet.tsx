@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { CommonButton } from 'warding-ui';
 
 import { Sheet } from '@/shared/ui';
 
@@ -49,8 +50,8 @@ export function InfoRequestSheet({
         <h2 className="pw-req__title">{t('requestTitle')}</h2>
         <p className="pw-req__sub">{t('requestSub')}</p>
 
-        <div className="pw-fld">
-          <span className="pw-fld__label">
+        <div className="pe-field pw-fld">
+          <span className="pe-field__label">
             {t('requestField')}
             <em>*</em>
           </span>
@@ -62,7 +63,7 @@ export function InfoRequestSheet({
                 role="radio"
                 aria-checked={r.field === field}
                 disabled={r.pending}
-                className={`pw-chip${r.field === field ? ' pw-chip--on' : ''}`}
+                className={`sf-chip${r.field === field ? ' sf-chip--on' : ''}`}
                 onClick={() => setField(r.field)}
               >
                 {t(`field.${r.field}`)}
@@ -72,29 +73,29 @@ export function InfoRequestSheet({
           </div>
         </div>
 
-        <label className="pw-fld">
-          <span className="pw-fld__label">{t('requestCurrent')}</span>
-          <input className="pw-inp pw-inp--ro" readOnly value={current?.value ?? '-'} />
+        <label className="pe-field pw-fld">
+          <span className="pe-field__label">{t('requestCurrent')}</span>
+          <input className="pe-field__input pw-ro" readOnly value={current?.value ?? '-'} />
         </label>
-        <label className="pw-fld">
-          <span className="pw-fld__label">
+        <label className="pe-field pw-fld">
+          <span className="pe-field__label">
             {t('requestProposed')}
             <em>*</em>
           </span>
           <input
-            className="pw-inp"
+            className="pe-field__input"
             value={proposed}
             maxLength={100}
             onChange={(e) => setProposed(e.target.value)}
           />
         </label>
-        <label className="pw-fld">
-          <span className="pw-fld__label">
+        <label className="pe-field pw-fld">
+          <span className="pe-field__label">
             {t('requestEvidence')}
             <em>*</em>
           </span>
           <input
-            className={`pw-inp${urlBad ? ' pw-inp--bad' : ''}`}
+            className={`pe-field__input${urlBad ? ' pe-field__input--error' : ''}`}
             type="url"
             inputMode="url"
             value={url}
@@ -102,12 +103,12 @@ export function InfoRequestSheet({
             placeholder={t('requestEvidenceHint')}
             onChange={(e) => setUrl(e.target.value)}
           />
-          {urlBad ? <span className="pw-fld__err">{t('requestEvidenceBad')}</span> : null}
+          {urlBad ? <span className="pe-field__error">{t('requestEvidenceBad')}</span> : null}
         </label>
-        <label className="pw-fld">
-          <span className="pw-fld__label">{t('requestMemo')}</span>
+        <label className="pe-field pw-fld">
+          <span className="pe-field__label">{t('requestMemo')}</span>
           <input
-            className="pw-inp"
+            className="pe-field__input"
             value={memo}
             maxLength={200}
             placeholder={t('requestMemoHint')}
@@ -115,17 +116,18 @@ export function InfoRequestSheet({
           />
         </label>
 
-        <button
-          type="button"
-          className="pw-cta"
-          disabled={!ok}
-          onClick={() => {
-            if (!ok || field === null) return;
-            onSubmit({ field, proposed: proposed.trim(), evidenceUrl: url.trim(), memo: memo.trim() });
-          }}
-        >
-          {t('requestSubmit')}
-        </button>
+        <div className="pw-req__cta">
+          <CommonButton
+            variant="primary"
+            disabled={!ok}
+            onClick={() => {
+              if (!ok || field === null) return;
+              onSubmit({ field, proposed: proposed.trim(), evidenceUrl: url.trim(), memo: memo.trim() });
+            }}
+          >
+            {t('requestSubmit')}
+          </CommonButton>
+        </div>
       </div>
     </Sheet>
   );
