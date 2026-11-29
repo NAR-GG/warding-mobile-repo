@@ -22,7 +22,7 @@ function TierA({ s }: { s: TierSummary }) {
         <small>{t('recTier')}</small>
         <b>
           <Emblem asset={s.asset} size="sm" />
-          {s.name ?? DASH}
+          <span className="pl-rec__name">{s.name ?? DASH}</span>
         </b>
       </Card>
       <Card className="pl-rec__cell">

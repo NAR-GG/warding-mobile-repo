@@ -4900,13 +4900,26 @@ span.pe-team__logo {
 /* 기록 */
 .pl-rec__tiers {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* 티어 칸이 가장 길다(엠블럼 + "Diamond I") — 같은 폭이면 줄바꿈으로 밀린다. */
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 1.1fr);
   gap: calc(8 * var(--scale));
   margin-top: calc(14 * var(--scale));
 }
 
 .pl-rec__cell {
+  min-width: 0;
   padding: calc(12 * var(--scale));
+}
+
+.pl-rec__cell small,
+.pl-rec__cell b {
+  white-space: nowrap;
+}
+
+.pl-rec__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pl-rec__cell small {
@@ -4925,6 +4938,7 @@ span.pe-team__logo {
 }
 
 .pl-rec__emb--sm {
+  flex: none;
   width: calc(18 * var(--scale));
   height: calc(18 * var(--scale));
 }
