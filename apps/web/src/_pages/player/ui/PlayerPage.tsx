@@ -53,7 +53,10 @@ export async function PlayerPage({ playerId, tab }: { playerId: number; tab: Pla
   const loggedIn = token !== null;
 
   return (
+    // key — 내 선수 줄·만난 선수 링크로 다른 선수에게 이동하면 같은 인스턴스가 재사용돼 이전 선수의
+    // 상세·응원 상태와 폴링 대상 id 가 남는다. 선수가 바뀔 때만 다시 마운트한다(같은 선수의 탭 전환은 유지).
     <PlayerStage
+      key={d.playerId}
       initial={d}
       initialNow={now}
       host={API_HOST}
