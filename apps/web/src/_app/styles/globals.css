@@ -8649,7 +8649,7 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 @keyframes pc-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pc-week__n--pop { animation: none; } }
 .pc-week__btn { flex: none; width: calc(96 * var(--scale)); }
-.pc-write { margin-top: calc(8 * var(--scale)); }
+.pc-write { margin-top: calc(16 * var(--scale)); }
 .pc-rank { list-style: none; margin: 0; padding: 0; }
 .pc-rank__row { display: flex; align-items: center; gap: calc(12 * var(--scale)); padding: calc(12 * var(--scale)) calc(16 * var(--scale)); border-top: 1px solid var(--color-nar-line); font-size: calc(14 * var(--scale)); }
 .pc-rank__row:first-child { border-top: 0; }
