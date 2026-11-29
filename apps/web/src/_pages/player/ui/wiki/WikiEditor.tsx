@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { ConfirmDialog } from 'warding-ui';
+import { Button, ConfirmDialog, DetailHeader } from 'warding-ui';
 
 import {
   blankParagraph,
@@ -14,7 +14,7 @@ import {
   type DraftSection,
   type WikiSection,
 } from '../../lib/wiki';
-import { PlusIcon, TrashIcon, XIcon } from './WikiIcons';
+import { PlusIcon, TrashIcon } from './WikiIcons';
 
 const SUMMARY_MAX = 40;
 
@@ -148,27 +148,27 @@ export function WikiEditor({
       >
         {open ? (
           <div className="pw-edit__card">
-            <div className="pw-edit__head">
-              <button type="button" className="pw-edit__x" aria-label={t('close')} disabled={saving} onClick={requestClose}>
-                <XIcon />
-              </button>
-              <h2>{t('editTitle')}</h2>
-              <button
-                type="button"
-                className="pw-edit__save"
-                disabled={saving}
-                onClick={async () => {
-                  setSaving(true);
-                  try {
-                    await onSave(draft, summary);
-                  } finally {
-                    setSaving(false);
-                  }
-                }}
-              >
-                {t('save')}
-              </button>
-            </div>
+            <DetailHeader
+              title={t('editTitle')}
+              backLabel={t('close')}
+              onBack={requestClose}
+              trailing={
+                <Button
+                  variant="type1"
+                  disabled={saving}
+                  onClick={async () => {
+                    setSaving(true);
+                    try {
+                      await onSave(draft, summary);
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                >
+                  {t('save')}
+                </Button>
+              }
+            />
 
             <div className="pw-edit__scroll">
               {/* 저장 중에는 편집 조작 전부를 막는다(fieldset disabled 가 안쪽 입력·버튼을 한꺼번에 끈다). */}
@@ -286,10 +286,10 @@ export function WikiEditor({
                   {t('addSection')}
                 </button>
 
-                <label className="pw-fld pw-fld--pad">
-                  <span className="pw-fld__label">{t('summaryLabel')}</span>
+                <label className="pe-field pw-fld pw-fld--pad">
+                  <span className="pe-field__label">{t('summaryLabel')}</span>
                   <input
-                    className="pw-inp"
+                    className="pe-field__input"
                     value={summary}
                     maxLength={SUMMARY_MAX}
                     placeholder={t('summaryHint')}

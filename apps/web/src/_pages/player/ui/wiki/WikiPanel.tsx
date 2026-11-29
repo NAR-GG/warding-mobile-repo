@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { Button, Card } from 'warding-ui';
+
 import { requestNavigate } from '@/shared/bridge';
 import { ReportSheet, useSnack } from '@/shared/ui';
 
@@ -18,7 +20,7 @@ import {
 import { agoLabel, splitCareer } from './format';
 import { HistorySheet } from './HistorySheet';
 import { InfoRequestSheet } from './InfoRequestSheet';
-import { ClockIcon, LockIcon, PenIcon, SendIcon } from './WikiIcons';
+import { ClockIcon, LockIcon, PenIcon } from './WikiIcons';
 import { WikiEditor } from './WikiEditor';
 
 /** 이력 "더 보기" 한 번에 붙는 개수. */
@@ -136,8 +138,10 @@ export function WikiPanel({
 
   return (
     <div className="pw">
-      <h2 className="pw-sec">{t('infoTitle')}</h2>
-      <div className="pw-card pw-kv">
+      <div className="pl-section">
+        <h2 className="pl-section__title">{t('infoTitle')}</h2>
+      </div>
+      <Card>
         <div className="pw-kv__head">
           <span className="pw-kv__lock">
             <LockIcon />
@@ -157,20 +161,20 @@ export function WikiPanel({
             )}
           </div>
         ))}
-        <button
-          type="button"
-          className="pw-kv__req"
-          onClick={() => {
-            if (!needLogin()) setRequesting(true);
-          }}
-        >
-          <SendIcon />
-          {t('requestOpen')}
-        </button>
-      </div>
+        <div className="pw-kv__cta">
+          <Button
+            variant="set1"
+            onClick={() => {
+              if (!needLogin()) setRequesting(true);
+            }}
+          >
+            {t('requestOpen')}
+          </Button>
+        </div>
+      </Card>
 
-      <div className="pw-sec">
-        <h2>{t('wikiTitle')}</h2>
+      <div className="pl-section">
+        <h2 className="pl-section__title pw-grow">{t('wikiTitle')}</h2>
         <button
           type="button"
           className={`pw-sec__edit${data.editBlocked ? ' pw-sec__edit--off' : ''}`}
@@ -185,13 +189,13 @@ export function WikiPanel({
       </div>
 
       {data.editBlocked ? (
-        <div className="pw-ban" role="status">
+        <Card className="pw-ban" role="status">
           <b>{t('blockedTitle')}</b>
           {t('blockedBody')}
-        </div>
+        </Card>
       ) : null}
 
-      <div className="pw-card">
+      <Card>
         {data.sections.map((s) => (
           <div key={s.id} className="pw-ws">
             <h3 className="pw-ws__h">
@@ -234,7 +238,7 @@ export function WikiPanel({
             {t('historyCount', { n: data.revisionTotal })}
           </button>
         </div>
-      </div>
+      </Card>
 
       <WikiEditor open={editing} sections={data.sections} onClose={() => setEditing(false)} onSave={save} />
       <InfoRequestSheet

@@ -610,6 +610,12 @@
   color: var(--color-nar-text);
 }
 
+/* 선택할 수 없는 칩(이미 검토 중인 항목 등) — 눌려도 반응하지 않는다는 것이 보여야 한다. */
+.wd-chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* ── 카드 틀 ──────────────────────────────────────────────
  * Flutter: core/ui/nar_card.dart — narBgTertiary + narLine + radius 12
  */
