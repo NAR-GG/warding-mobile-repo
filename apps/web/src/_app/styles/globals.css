@@ -3762,8 +3762,15 @@ span.pe-team__logo {
    치수는 Dart 와 같은 값에 `--scale` 을 곱한다(단위 없는 calc). 시뮬레이터
    대조는 아직 하지 않았다 — 값은 Dart 소스에서 옮긴 것이다. */
 .pl-body {
-  padding: calc(12 * var(--scale)) calc(20 * var(--scale)) calc(40 * var(--scale) + var(--nav-clear));
+  padding: calc(12 * var(--scale)) var(--pl-gutter) calc(40 * var(--scale) + var(--nav-clear));
   color: var(--color-nar-text);
+}
+
+/* 자기 좌우 20 을 이미 가진 공용 UI(RatingDistribution·ReviewCard 등 평점 화면 컴포넌트)를 `.pl-body` 안에서
+ * 화면 폭 가득 그린다 — 거터가 이중으로 쌓여 좁아지는 것을 막는다. */
+.pl-bleed {
+  margin-right: calc(-1 * var(--pl-gutter));
+  margin-left: calc(-1 * var(--pl-gutter));
 }
 
 .pl-card {
@@ -4633,7 +4640,7 @@ span.pe-team__logo {
 .pl-story {
   display: flex;
   align-items: flex-start;
-  padding: calc(4 * var(--scale)) calc(12 * var(--scale)) calc(12 * var(--scale)) calc(16 * var(--scale));
+  padding: calc(4 * var(--scale)) calc(12 * var(--scale)) calc(12 * var(--scale)) var(--pl-gutter);
 }
 
 .pl-story__list {
@@ -4783,7 +4790,7 @@ span.pe-team__logo {
 .pl-hero2__info {
   position: absolute;
   bottom: calc(16 * var(--scale));
-  left: calc(20 * var(--scale));
+  left: var(--pl-gutter);
   z-index: 2;
 }
 
@@ -4834,7 +4841,7 @@ span.pe-team__logo {
 
 /* 배너 자리 — 솔랭 중 카드 또는 다음 경기. 카드가 자기 모서리를 갖는다. */
 .pl-slot {
-  padding: calc(2 * var(--scale)) calc(20 * var(--scale)) calc(8 * var(--scale));
+  padding: calc(2 * var(--scale)) var(--pl-gutter) calc(8 * var(--scale));
 }
 
 /* 탭 바 — 위에 붙어 스크롤해도 남는다. */
@@ -7322,6 +7329,9 @@ span.ss-logo {
   /* 네이티브 하단 네비: `Positioned(bottom: 26)`(고정 px) + 높이 `72 * scale`. 26 은 scale 을 곱하지 않는다. */
   --nav-gap: 26px;
   --nav-clear: 0px;
+  /* 선수 페이지 좌우 거터 — 홈(.hm-pad/.hm-box)·평점(.rating-dist/.review-card)·내 리뷰와 같은 20.
+   * 선수 페이지 안의 패널·카드는 이 변수를 쓴다(임의 px 금지). */
+  --pl-gutter: calc(20 * var(--scale));
 }
 
 /* 네비는 탭 웹뷰에서만 떠 있다 — `NavClearProvider`/`RootLayout` 이 `data-nav` 를 정한다. */
