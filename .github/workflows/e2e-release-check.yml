@@ -1,6 +1,6 @@
 name: 릴리즈 직전 e2e 체크
 
-# shorebird release 를 돌리기 직전에 수동으로 실행한다 (CLAUDE.md 릴리즈 절차 참고).
+# 스토어 빌드(flutter build ipa/appbundle)를 돌리기 직전에 수동으로 실행한다 (CLAUDE.md 릴리즈 절차 참고).
 # PR마다 도는 ci-flutter-test.yml 과 분리한 이유: integration_test 는 iOS 시뮬레이터가
 # 있는 macOS 러너가 필요해 ubuntu 러너보다 느리고 비싸다 — 매 PR이 아니라 릴리즈
 # 직전 1회로 빈도를 낮춘다.
