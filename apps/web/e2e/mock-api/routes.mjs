@@ -99,6 +99,15 @@ export async function handle({ method, path, query, body, loggedIn }) {
   }
   if (p === '/mobile/me/solo-rank') return ok(pkg('solo-rank/fixtures/my-solo-rank.json'));
   if (p === '/mobile/me/ratings') return ok(pkg('rating/fixtures/my-ratings.json'));
+  // 선수 페이지 피드 탭 팬 평점(실데이터 경로) — 선수 상세 녹화가 339 하나뿐이라, 최근 평점의 첫 건을 339 의 것으로 바꿔 준다.
+  // 이 목록에 선수가 없으면 피드가 예시 데이터로 떨어진다(다른 선수 id 로 그 경로를 본다).
+  if (p === '/mobile/ratings/recent') {
+    const recent = pkg('rating/fixtures/recent.json');
+    return ok({ ...recent, ratings: [{ ...recent.ratings[0], playerId: 339 }] });
+  }
+  if (p === '/mobile/live/games/115660540726095137/participants/8/ratings') {
+    return ok(pkg('rating/fixtures/player-rating-detail.json'));
+  }
 
   // 알림함
   if (p === '/mobile/me/notifications') {

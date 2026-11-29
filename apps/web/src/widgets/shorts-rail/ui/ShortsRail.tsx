@@ -2,12 +2,23 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { shortsUrl, verticalThumbnailUrl, type ShortsVideo } from 'warding-api';
 
 import { isInWebView } from '@/shared/bridge';
 
-function ShortsCard({ v, onOpen, badge }: { v: ShortsVideo; onOpen: () => void; badge: ReactNode }) {
+function ShortsCard({
+  v,
+  onOpen,
+  badge,
+  inApp,
+}: {
+  v: ShortsVideo;
+  onOpen: () => void;
+  badge: ReactNode;
+  /** 앱 웹뷰 안인가 — 마운트 뒤에야 안다(서버 렌더와 첫 클라이언트 렌더가 같아야 해서). */
+  inApp: boolean;
+}) {
   const t = useTranslations('home');
   const locale = useLocale();
   const url = shortsUrl(v);
@@ -33,7 +44,7 @@ function ShortsCard({ v, onOpen, badge }: { v: ShortsVideo; onOpen: () => void; 
     </>
   );
   // 앱 안이면 전체화면 세로 피드, 브라우저에서는 유튜브 주소(개발·폴백).
-  return isInWebView() ? (
+  return inApp ? (
     <button type="button" className="hm-shorts__card" onClick={onOpen}>
       {body}
     </button>
@@ -62,11 +73,14 @@ export function ShortsRail({
   onOpen: (index: number) => void;
   badge?: (video: ShortsVideo) => ReactNode;
 }) {
+  // 서버는 웹뷰인지 모른다 — 렌더 중에 `isInWebView()` 를 부르면 하이드레이션이 어긋난다(#418). 마운트 뒤에 정한다.
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => setInApp(isInWebView()), []);
   return (
     <ul className="hm-shorts">
       {videos.map((v, i) => (
         <li key={v.videoId}>
-          <ShortsCard v={v} onOpen={() => onOpen(i)} badge={badge(v)} />
+          <ShortsCard v={v} onOpen={() => onOpen(i)} badge={badge(v)} inApp={inApp} />
         </li>
       ))}
     </ul>
