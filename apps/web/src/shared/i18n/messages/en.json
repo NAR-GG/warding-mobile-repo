@@ -771,7 +771,6 @@
     "messagesCount": "{n}",
     "inputPlaceholder": "Say something to {name} ({max} chars)",
     "submit": "Post",
-    "emptyInput": "Write a message first",
     "posted": "Message posted",
     "menuReport": "Report",
     "menuDelete": "Delete",
@@ -781,7 +780,11 @@
     "me": "Me",
     "like": "Like",
     "more": "More",
-    "noMessages": "No messages yet. Be the first."
+    "noMessages": "No messages yet. Be the first.",
+    "write": "Leave a message",
+    "sheetTitle": "Leave a cheer message",
+    "close": "Close",
+    "warning": "Excessive slander or inappropriate remarks about players may be removed without notice under our policy."
   },
   "timeAgo": {
     "justNow": "Just now",

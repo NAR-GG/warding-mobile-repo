@@ -771,7 +771,6 @@
     "messagesCount": "{n}개",
     "inputPlaceholder": "{name}에게 한마디 ({max}자)",
     "submit": "등록",
-    "emptyInput": "한마디를 적어 주세요",
     "posted": "한마디를 남겼어요",
     "menuReport": "신고하기",
     "menuDelete": "삭제하기",
@@ -781,7 +780,11 @@
     "me": "나",
     "like": "공감",
     "more": "더보기",
-    "noMessages": "아직 한마디가 없어요. 첫 번째로 남겨 주세요."
+    "noMessages": "아직 한마디가 없어요. 첫 번째로 남겨 주세요.",
+    "write": "한마디 남기기",
+    "sheetTitle": "응원 한마디 남기기",
+    "close": "닫기",
+    "warning": "선수에 대한 지나친 비방 및 부적절한 표현은 운영 정책에 따라 사전 안내 없이 삭제될 수 있습니다."
   },
   "timeAgo": {
     "justNow": "방금 전",

@@ -66,15 +66,21 @@ test.describe('선수 응원 탭', () => {
 
   test('한마디: 40자 제한, 등록하면 맨 위에 "나" 로 붙고 삭제할 수 있다', async ({ page }) => {
     await page.goto(CHEER);
-    const input = page.getByPlaceholder(/한마디 \(40자\)/);
+    await page.getByRole('button', { name: '한마디 남기기', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: '응원 한마디 남기기' });
+    const input = sheet.getByPlaceholder(/한마디 \(40자\)/);
+    const submit = sheet.getByRole('button', { name: '등록' });
+    await expect(submit).toBeDisabled();
     await input.fill('가'.repeat(50));
     await expect(input).toHaveValue('가'.repeat(40));
+    await expect(sheet.locator('.rating-sheet__counter')).toHaveText('40/40');
 
     await input.fill('오늘도 화이팅');
-    await page.getByRole('button', { name: '등록' }).click();
-    const mine = page.locator('.pc-msg', { hasText: '오늘도 화이팅' });
+    await submit.click();
+    await expect(sheet).toBeHidden();
+    const mine = page.locator('.comment-tile', { hasText: '오늘도 화이팅' });
     await expect(mine).toBeVisible();
-    await expect(mine.locator('b')).toHaveText('나');
+    await expect(mine.locator('.review-card__nickname')).toHaveText('나');
 
     await mine.getByRole('button', { name: '더보기' }).click();
     await page.getByRole('button', { name: '삭제하기' }).click();
@@ -83,7 +89,7 @@ test.describe('선수 응원 탭', () => {
 
   test('남의 한마디 ⋯ → 신고 → 사유 선택 → 접수되면 접힌다. 기타는 상세가 있어야 제출된다', async ({ page, api }) => {
     await page.goto(CHEER);
-    const msg = page.locator('.pc-msg', { hasText: '스위스 3승 가즈아' });
+    const msg = page.locator('.comment-tile', { hasText: '스위스 3승 가즈아' });
     await msg.getByRole('button', { name: '더보기' }).click();
     await page.getByRole('button', { name: '신고하기' }).click();
 
