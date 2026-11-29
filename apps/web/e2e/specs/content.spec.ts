@@ -44,10 +44,10 @@ test.describe('내 선수·선수 상세·평점', () => {
     await expectNoBrokenImages(page);
   });
 
-  test('선수 상세: 헤더·솔랭 기록(월즈 탭은 없다)', async ({ page }) => {
+  test('선수 상세: 히어로·탭 5개(기본 피드)', async ({ page }) => {
     await page.goto('/player/339');
-    await expect(page.getByText('Canna').first()).toBeVisible();
-    await expect(page.getByRole('tab')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Canna' })).toBeVisible();
+    await expect(page.getByRole('tablist', { name: '선수 페이지 탭' }).getByRole('tab')).toHaveCount(5);
     await expectNoBrokenImages(page);
   });
 
