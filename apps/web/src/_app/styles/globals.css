@@ -4898,31 +4898,6 @@ span.pe-team__logo {
 }
 
 /* 기록 */
-.pl-rec__chips {
-  display: flex;
-  gap: calc(6 * var(--scale));
-  padding-bottom: calc(4 * var(--scale));
-}
-
-.pl-rec__chip {
-  height: calc(32 * var(--scale));
-  padding: 0 calc(14 * var(--scale));
-  border: 1px solid var(--color-nar-line2);
-  border-radius: calc(16 * var(--scale));
-  background: var(--color-nar-bg-tertiary);
-  color: var(--color-nar-text2);
-  font-size: calc(13 * var(--scale));
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.pl-rec__chip--on {
-  border-color: var(--color-nar-chip-active);
-  background: var(--color-nar-chip-selected-bg);
-  color: var(--color-nar-text);
-}
-
 .pl-rec__tiers {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -8390,17 +8365,9 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
  * 접두어로 다른 탭(`pw-` 위키, `pl-` 뼈대)과 이름이 겹치지 않게 한다. */
 
 /* 일정 탭 */
-.ps { padding: 0 calc(20 * var(--scale)) calc(40 * var(--scale)); }
+.ps { padding: 0 0 calc(40 * var(--scale)); } /* 좌우 거터는 .pl-body(--pl-gutter) 가 준다 */
 .ps-ic { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ps-chips { display: flex; gap: calc(6 * var(--scale)); overflow-x: auto; scrollbar-width: none; padding-top: calc(14 * var(--scale)); }
-.ps-chips::-webkit-scrollbar { display: none; }
-.ps-chips--wrap { flex-wrap: wrap; padding-top: 0; overflow: visible; }
-.ps-chip {
-  flex: none; height: calc(32 * var(--scale)); padding: 0 calc(14 * var(--scale)); border-radius: calc(16 * var(--scale));
-  background: var(--color-nar-bg-tertiary); border: 1px solid var(--color-nar-line2); color: var(--color-nar-text2);
-  font: 500 calc(13 * var(--scale)) / 1 'Pretendard', sans-serif; white-space: nowrap; cursor: pointer;
-}
-.ps-chip--on { background: var(--color-nar-chip-selected-bg); border-color: var(--color-nar-chip-active); color: var(--color-nar-text); }
+.ps-chips { padding-top: calc(14 * var(--scale)); }
 .ps-head { display: flex; align-items: center; gap: calc(8 * var(--scale)); padding: calc(22 * var(--scale)) 0 calc(10 * var(--scale)); }
 .ps-head h2 { margin: 0; font-size: calc(17 * var(--scale)); font-weight: 700; }
 .ps-report {
@@ -8416,9 +8383,7 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 .ps-list { list-style: none; margin: 0; padding: 0; }
 .ps-ev {
   display: flex; gap: calc(12 * var(--scale)); padding: calc(12 * var(--scale)) calc(14 * var(--scale)); margin-top: calc(8 * var(--scale));
-  background: var(--color-nar-bg-tertiary); border: 1px solid var(--color-nar-line); border-radius: 12px;
 }
-.ps-ev--mine { border-style: dashed; background: transparent; }
 .ps-ev__time { width: calc(42 * var(--scale)); padding-top: 1px; color: var(--color-nar-text3); font-size: calc(14 * var(--scale)); font-weight: 700; }
 .ps-ev__time small { display: block; color: var(--color-nar-dark200); font-size: calc(11 * var(--scale)); font-weight: 400; }
 .ps-ev__body { flex: 1; min-width: 0; }
@@ -8429,8 +8394,6 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 .ps-ev__meta { display: inline-flex; align-items: center; gap: calc(4 * var(--scale)); }
 .ps-tag { height: calc(20 * var(--scale)); padding: 0 calc(8 * var(--scale)); border-radius: 6px; font-size: calc(11 * var(--scale)); font-weight: 600; line-height: calc(18 * var(--scale)); border: 1px solid transparent; }
 .ps-tag--official { background: var(--gradient-nar-solo-tint-soft); border-color: var(--color-nar-solo-line); color: var(--color-nar-solo-text); }
-.ps-tag--fan { background: var(--color-nar-dark500); border-color: var(--color-nar-line2); color: var(--color-nar-text3); }
-.ps-tag--pending { border-color: var(--color-nar-line2); color: var(--color-nar-text2); }
 .ps-cat { height: calc(20 * var(--scale)); padding: 0 calc(6 * var(--scale)); color: var(--color-nar-dark200); font-size: calc(11 * var(--scale)); font-weight: 500; line-height: calc(20 * var(--scale)); }
 .ps-more, .ps-past { display: block; width: 100%; padding: calc(12 * var(--scale)) 0; background: none; border: 0; cursor: pointer; }
 .ps-more { color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); }
@@ -8454,11 +8417,7 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 .ps-inp::placeholder { color: var(--color-nar-dark200); }
 .ps-inp:focus { border-color: var(--color-nar-chip-active); }
 .ps-notice { margin: calc(14 * var(--scale)) 0 0; padding: calc(10 * var(--scale)) calc(12 * var(--scale)); border-radius: 10px; background: var(--color-nar-bg-tertiary); color: var(--color-nar-text2); font-size: calc(12 * var(--scale)); line-height: 1.5; }
-.ps-cta {
-  width: 100%; height: calc(48 * var(--scale)); margin-top: calc(20 * var(--scale)); border: 0; border-radius: 12px;
-  background: var(--gradient-nar-bg); color: var(--color-nar-text); font-size: calc(15 * var(--scale)); font-weight: 700; cursor: pointer;
-}
-.ps-cta:disabled { background: var(--color-nar-dark500); color: var(--color-nar-dark200); cursor: default; }
+.ps-cta { margin-top: calc(20 * var(--scale)); } /* 버튼은 CommonButton(primary) */
 
 /* 응원 탭 */
 .pc { padding: 0 calc(20 * var(--scale)) calc(40 * var(--scale)); }

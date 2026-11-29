@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { PlayerSoloRank } from 'warding-api';
+import { Card } from 'warding-ui';
 
 import { TIER_VARIANT, summarizeTier, type TierSummary, type TierVariant } from '../../lib/tier';
 import { formatCount } from '../../lib/format';
@@ -17,21 +18,21 @@ function TierA({ s }: { s: TierSummary }) {
   const t = useTranslations('player');
   return (
     <div className="pl-rec__tiers">
-      <div className="pl-card pl-rec__cell">
+      <Card className="pl-rec__cell">
         <small>{t('recTier')}</small>
         <b>
           <Emblem asset={s.asset} size="sm" />
           {s.name ?? DASH}
         </b>
-      </div>
-      <div className="pl-card pl-rec__cell">
+      </Card>
+      <Card className="pl-rec__cell">
         <small>LP</small>
         <b>{s.lp === null ? DASH : formatCount(s.lp)}</b>
-      </div>
-      <div className="pl-card pl-rec__cell">
+      </Card>
+      <Card className="pl-rec__cell">
         <small>{t('recRecentGames', { count: s.games })}</small>
         <b>{s.games === 0 ? DASH : t('winLoss', { wins: s.wins, losses: s.losses })}</b>
-      </div>
+      </Card>
     </div>
   );
 }
@@ -41,7 +42,7 @@ function TierB({ s }: { s: TierSummary }) {
   const t = useTranslations('player');
   const wins = s.dots.filter(Boolean).length;
   return (
-    <div className="pl-card pl-rec__card">
+    <Card className="pl-rec__card">
       <Emblem asset={s.asset} size="md" />
       <div className="pl-rec__card-info">
         <b>{s.name ?? DASH}</b>
@@ -56,7 +57,7 @@ function TierB({ s }: { s: TierSummary }) {
           <small>{s.dots.length === 0 ? DASH : t('winLoss', { wins, losses: s.dots.length - wins })}</small>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 

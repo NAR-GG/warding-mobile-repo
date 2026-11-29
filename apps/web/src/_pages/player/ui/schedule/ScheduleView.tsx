@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
+import { Chip, ChipRow } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
 import { useSnack } from '@/shared/ui';
@@ -108,21 +109,21 @@ export function ScheduleView({
 
   return (
     <div className="ps">
-      <div className="ps-chips" role="group">
-        {[null, ...SCHEDULE_CATEGORIES].map((c) => (
-          <button
-            key={c ?? 'all'}
-            type="button"
-            aria-pressed={category === c}
-            className={`ps-chip${category === c ? ' ps-chip--on' : ''}`}
-            onClick={() => {
-              setCategory(c);
-              setShowLater(false);
-            }}
-          >
-            {t(c ?? 'all')}
-          </button>
-        ))}
+      <div className="ps-chips">
+        <ChipRow role="group">
+          {[null, ...SCHEDULE_CATEGORIES].map((c) => (
+            <Chip
+              key={c ?? 'all'}
+              selected={category === c}
+              onClick={() => {
+                setCategory(c);
+                setShowLater(false);
+              }}
+            >
+              {t(c ?? 'all')}
+            </Chip>
+          ))}
+        </ChipRow>
       </div>
 
       <div className="ps-head">
