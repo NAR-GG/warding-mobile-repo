@@ -14,7 +14,7 @@ import 'package:warding/core/theme/app_colors.dart';
 /// 문장이 함께 있어야 한다.
 ///
 /// 문서는 외부 브라우저로 연다. 인앱 웹뷰(`webview_flutter`)는 네이티브 의존성이라
-/// 넣는 순간 Shorebird 코드푸시로 못 나가고 스토어 재제출이 필요해진다. 약관을
+/// 넣는 순간 스토어 재제출이 필요해진다. 약관을
 /// 읽히자고 낼 비용이 아니다.
 class LoginConsentNotice extends StatelessWidget {
   const LoginConsentNotice({super.key});

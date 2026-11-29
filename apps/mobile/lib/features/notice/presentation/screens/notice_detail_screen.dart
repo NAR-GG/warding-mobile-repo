@@ -83,8 +83,8 @@ class _NoticeDetailScreenState extends State<NoticeDetailScreen> {
                           ),
                         );
                       },
-                      // 아이콘 폰트는 릴리즈 트리셰이킹 때문에 shorebird 패치로
-                      // 새 글리프를 못 실어서 텍스트 버튼을 쓴다.
+                      // 아이콘 폰트는 릴리즈 트리셰이킹 때문에 새 글리프를 추가하려면
+                      // 폰트를 다시 빌드해야 해서 텍스트 버튼을 쓴다.
                       child: Text(
                         l.noticeListButton,
                         style: TextStyle(
