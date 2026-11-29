@@ -14,45 +14,31 @@ function Box({ w, h, r = 4 }: { w: number; h: number; r?: number }) {
 }
 
 /**
- * 선수 페이지 첫 로딩 틀(Dart `PlayerSkeleton`). 실제 화면과 같은 순서로 둔다 —
- * 큰 카드 → 지표 3칸 → 탭 → 섹션 제목 + 카드. 헤더는 제목·벨 없이 뒤로가기만 있다
- * (Dart 도 `detail == null` 이면 제목 `''`, 벨 없음).
+ * 선수 페이지 첫 로딩 틀. 실제 화면과 같은 순서로 둔다 — 내 선수 줄 → 히어로 → 탭 5개 → 섹션
+ * 제목 + 카드. 헤더는 제목·벨 없이 뒤로가기만 있다(Dart 도 `detail == null` 이면 제목 `''`, 벨 없음).
  */
 export function PlayerSkeleton() {
   const t = useTranslations('player');
   return (
     <>
       <PlayerHeader title="" />
-      <div className="pl-body pl-sk" aria-busy="true" aria-label={t('loading')}>
-        <div className="pl-card pl-sk__hero">
-          <div className="pl-sk__row">
-            <Box w={20} h={20} r={10} />
-            <Box w={90} h={13} />
-          </div>
-          <div className="pl-sk__spacer" />
-          <Box w={70} h={12} />
-          <div className="pl-sk__row pl-sk__row--last">
-            <Box w={20} h={20} r={6} />
-            <Box w={160} h={14} />
-          </div>
-        </div>
-
-        <div className="pl-stats">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="pl-stat">
-              <span className="pl-stat__label">{' '}</span>
-              <span className="pl-sk__value">
-                <Box w={40} h={17} />
-              </span>
-            </div>
+      <div className="pl-sk" aria-busy="true" aria-label={t('loading')}>
+        <div className="pl-sk__stories">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Box key={i} w={58} h={58} r={29} />
           ))}
         </div>
-
-        <div className="pl-sk__tabs">
-          <Box w={60} h={20} />
-          <Box w={60} h={20} />
+        <div className="pl-sk__herobox">
+          <Box w={90} h={13} />
+          <Box w={150} h={38} r={6} />
+          <Box w={180} h={13} />
         </div>
-
+        <div className="pl-sk__tabs">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Box key={i} w={40} h={20} />
+          ))}
+        </div>
+        <div className="pl-body">
         <div className="pl-sk__title">
           <Box w={120} h={17} />
         </div>
@@ -67,6 +53,7 @@ export function PlayerSkeleton() {
               <Box w={36} h={24} />
             </div>
           ))}
+        </div>
         </div>
       </div>
     </>

@@ -21,8 +21,11 @@ import {
   setSubscribedAction,
 } from '../api/actions';
 import { LIVE_POLL_MS } from '../lib/live';
-import { HeroCard, NextMatchCard, StatsRow } from './HeroCards';
+import { HeroCard, NextMatchCard } from './HeroCards';
+import type { PlayerTab } from '../lib/tabs';
 import { PlayerHeader } from './PlayerHeader';
+import { PlayerHero } from './PlayerHero';
+import { PlayerTabs } from './PlayerTabs';
 import { SubscribeSheet } from './SubscribeSheet';
 
 /** 안내 문구가 떠 있는 시간. */
@@ -51,6 +54,9 @@ export function PlayerStage({
   initialNow,
   host,
   loggedIn,
+  weeklyCheer,
+  activeTab,
+  topSlot,
   children,
 }: {
   initial: PlayerDetail;
@@ -58,6 +64,13 @@ export function PlayerStage({
   initialNow: Date;
   host: string;
   loggedIn: boolean;
+  /** 히어로 메타 줄의 "이번 주 응원" — 데이터 소스 경계가 서버에서 준 값. */
+  weeklyCheer: number;
+  /** 서버가 `?tab=` 으로 그린 탭. */
+  activeTab: PlayerTab;
+  /** 헤더 아래 "내 선수" 줄 — 서버가 그려 넘긴다. */
+  topSlot: ReactNode;
+  /** 활성 탭 내용 — 서버가 그려 넘긴다. */
   children: ReactNode;
 }) {
   const t = useTranslations('player');
@@ -319,27 +332,36 @@ export function PlayerStage({
   return (
     <>
       <PlayerHeader
-        title={detail.playerName}
+        title=""
+        playerName={detail.playerName}
         subscribed={detail.subscribed}
         onBell={() => setSubOpen(true)}
         onBack={() => void back()}
       />
-      <div className="pl-body">
-        <HeroCard
-          detail={detail}
-          host={host}
-          now={now}
-          cheer={detail.live ? { total: cheer.total, mine: cheer.mine, onTap: tapCheer } : undefined}
-        />
-        {next !== null ? (
-          <NextMatchCard
-            match={next}
-            host={host}
-            now={now}
-            alarm={{ on: matchAlarm.on, onTap: matchAlarm.onTap }}
-          />
-        ) : null}
-        <StatsRow stats={detail.stats} />
+      {topSlot}
+      <PlayerHero detail={detail} host={host} weeklyCheer={weeklyCheer} />
+      {/* 배너 자리 — 솔랭 중이면 응원 카드, 아니면 다음 경기, 둘 다 없으면 비운다. */}
+      {detail.live !== null || next !== null ? (
+        <div className="pl-slot">
+          {detail.live !== null ? (
+            <HeroCard
+              detail={detail}
+              host={host}
+              now={now}
+              cheer={{ total: cheer.total, mine: cheer.mine, onTap: tapCheer }}
+            />
+          ) : next !== null ? (
+            <NextMatchCard
+              match={next}
+              host={host}
+              now={now}
+              alarm={{ on: matchAlarm.on, onTap: matchAlarm.onTap }}
+            />
+          ) : null}
+        </div>
+      ) : null}
+      <PlayerTabs active={activeTab} />
+      <div className="pl-body" id="pl-tabpanel" role="tabpanel" aria-labelledby={`pl-tab-${activeTab}`}>
         {children}
       </div>
 

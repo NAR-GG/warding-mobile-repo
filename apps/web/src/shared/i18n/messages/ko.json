@@ -571,7 +571,32 @@
     "hoursAgo": "{hours}시간 전",
     "daysAgo": "{days}일 전",
     "singleGame": "단판",
-    "bestOf": "{games}판 {wins}선승"
+    "bestOf": "{games}판 {wins}선승",
+    "myPlayers": "내 선수",
+    "storyLiveAria": "{name} — 지금 솔랭 중",
+    "manage": "관리",
+    "weeklyCheer": "이번 주 응원",
+    "tabsAria": "선수 페이지 탭",
+    "tab": {
+      "feed": "피드",
+      "schedule": "일정",
+      "wiki": "위키",
+      "record": "기록",
+      "cheer": "응원"
+    },
+    "feedHighlights": "하이라이트",
+    "feedNews": "뉴스",
+    "feedFanRating": "팬 평점",
+    "feedVoters": "{count}명",
+    "feedReviewsAll": "한줄평 전체 {count}개 보기",
+    "recChipsAria": "기록 종류",
+    "recGame": "경기",
+    "recSolo": "솔랭",
+    "recTier": "티어",
+    "recRecentGames": "최근 {count}판",
+    "recRecent10": "최근 10판",
+    "recSummary": "{games}경기 · {wins}승 {losses}패",
+    "recEmptyOfficial": "경기 기록이 없어요"
   },
   "myPlayers": {
     "empty": "구독한 선수가 없어요",

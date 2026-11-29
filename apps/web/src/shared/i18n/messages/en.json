@@ -571,7 +571,32 @@
     "hoursAgo": "{hours}h ago",
     "daysAgo": "{days}d ago",
     "singleGame": "Bo1",
-    "bestOf": "Bo{games}"
+    "bestOf": "Bo{games}",
+    "myPlayers": "My players",
+    "storyLiveAria": "{name} — playing solo queue now",
+    "manage": "Manage",
+    "weeklyCheer": "Cheers this week",
+    "tabsAria": "Player page tabs",
+    "tab": {
+      "feed": "Feed",
+      "schedule": "Schedule",
+      "wiki": "Wiki",
+      "record": "Record",
+      "cheer": "Cheer"
+    },
+    "feedHighlights": "Highlights",
+    "feedNews": "News",
+    "feedFanRating": "Fan rating",
+    "feedVoters": "{count} votes",
+    "feedReviewsAll": "See all {count} reviews",
+    "recChipsAria": "Record type",
+    "recGame": "Matches",
+    "recSolo": "Solo queue",
+    "recTier": "Tier",
+    "recRecentGames": "Last {count} games",
+    "recRecent10": "Last 10",
+    "recSummary": "{games} games · {wins}W {losses}L",
+    "recEmptyOfficial": "No match records"
   },
   "myPlayers": {
     "empty": "No subscribed players",

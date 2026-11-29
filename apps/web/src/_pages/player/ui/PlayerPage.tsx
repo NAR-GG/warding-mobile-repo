@@ -1,35 +1,42 @@
 import { getTranslations } from 'next-intl/server';
-import {
-  API_HOST,
-  fetchPlayerDetail,
-  fetchPlayerSoloRank,
-} from 'warding-api/server';
+import { API_HOST, fetchPlayerDetail } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 import { PullToRefresh } from '@/shared/ui';
 
+import { loadStoryPlayers } from '../api/load';
+import { weeklyCheerSource } from '../lib/hero/weeklyCheer';
+import type { PlayerTab } from '../lib/tabs';
+import { MyPlayersRow } from './MyPlayersRow';
 import { PlayerHeader } from './PlayerHeader';
 import { PlayerStage } from './PlayerStage';
-import { SoloPanel } from './SoloPanel';
+import { CheerTab } from './tabs/CheerTab';
+import { FeedTab } from './tabs/FeedTab';
+import { RecordTab } from './tabs/RecordTab';
+import { ScheduleTab } from './tabs/ScheduleTab';
+import { WikiTab } from './tabs/WikiTab';
 
 /**
- * 선수 페이지 — 열일곱 번째 웹뷰 전환 화면.
+ * 선수 페이지(팬 위키) — 내 선수 줄 + 히어로 + 탭 5개(피드·일정·위키·기록·응원).
  *
- * 서버는 두 응답을 SSR 로 그리고, 구독 시트·응원·경기 알림·5초 실시간 갱신은
- * 클라이언트 경계 `PlayerStage` 가 맡는다(솔랭 패널은 서버가 그린 채 그대로 둔다).
+ * **서버가 그리는 것**: 상세·내 선수 줄·이번 주 응원·**활성 탭 내용**(`?tab=` — 라우트가 넘긴다).
+ * 다른 탭의 데이터는 받지 않는다(기록 탭을 열 때만 솔랭 응답을 받는다). **클라이언트 경계**는
+ * 상태를 쥐는 `PlayerStage`(구독 시트·응원·경기 알림·5초 실시간 갱신)와 탭 바·칩·시트뿐이다.
  *
- * **비회원 조회가 열려 있다**(실측 2026-11-23, HTTP 200). 토큰이 있으면
- * `subscribed`·`cheerMine` 이 채워지므로 캐시하지 않고, 없으면 짧게 캐시한다.
- * 상세가 404 면 없는 선수, 솔랭이 실패해도 상세는 그린다.
+ * **비회원 조회가 열려 있다**(실측 2026-11-23, HTTP 200). 토큰이 있으면 `subscribed`·`cheerMine` 이
+ * 채워지므로 캐시하지 않고, 없으면 짧게 캐시한다. 상세가 404 면 없는 선수.
  */
-export async function PlayerPage({ playerId }: { playerId: number }) {
+export async function PlayerPage({ playerId, tab }: { playerId: number; tab: PlayerTab }) {
   const t = await getTranslations('player');
   const token = await readAuthToken();
-  const options = token === null ? { revalidate: 15 } : { token, cache: 'no-store' as const };
+  const options =
+    token === null ? { revalidate: 15 } : { token, cache: 'no-store' as const };
+  const now = new Date();
 
-  const [detail, solo] = await Promise.all([
+  const [detail, stories, weeklyCheer] = await Promise.all([
     fetchPlayerDetail(playerId, options),
-    fetchPlayerSoloRank(playerId, options),
+    loadStoryPlayers(token, now),
+    weeklyCheerSource.weeklyCheer(playerId),
   ]);
 
   if (!detail.ok) {
@@ -37,22 +44,37 @@ export async function PlayerPage({ playerId }: { playerId: number }) {
     return (
       <>
         <PlayerHeader title="" />
-        <p className="activity-empty">
-          {notFound ? t('notFound') : t('loadFailed')}
-        </p>
+        <p className="activity-empty">{notFound ? t('notFound') : t('loadFailed')}</p>
       </>
     );
   }
 
   const d = detail.value;
-  const now = new Date();
-  const s = solo.ok ? solo.value : null;
+  const loggedIn = token !== null;
 
   return (
-    <PlayerStage initial={d} initialNow={now} host={API_HOST} loggedIn={token !== null}>
+    <PlayerStage
+      initial={d}
+      initialNow={now}
+      host={API_HOST}
+      loggedIn={loggedIn}
+      weeklyCheer={weeklyCheer}
+      activeTab={tab}
+      topSlot={<MyPlayersRow players={stories} currentId={playerId} host={API_HOST} />}
+    >
       {/* Dart `AppRefreshIndicator(showCompleteSnackBar: false)` — 당기면 다시 받되 완료 스낵바는 없다. */}
       <PullToRefresh silent />
-      <SoloPanel detail={d} solo={s} host={API_HOST} now={now} />
+      {tab === 'feed' ? (
+        <FeedTab playerId={playerId} playerName={d.playerName} teamCode={d.teamCode} now={now} />
+      ) : tab === 'schedule' ? (
+        <ScheduleTab playerId={playerId} loggedIn={loggedIn} />
+      ) : tab === 'wiki' ? (
+        <WikiTab playerId={playerId} loggedIn={loggedIn} />
+      ) : tab === 'record' ? (
+        <RecordTab detail={d} host={API_HOST} now={now} options={options} />
+      ) : (
+        <CheerTab playerId={playerId} playerName={d.playerName} loggedIn={loggedIn} />
+      )}
     </PlayerStage>
   );
 }

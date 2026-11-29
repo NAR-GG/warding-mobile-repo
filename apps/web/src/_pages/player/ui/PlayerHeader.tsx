@@ -18,11 +18,14 @@ const BELL_CHECK =
  */
 export function PlayerHeader({
   title,
+  playerName = title,
   subscribed,
   onBell,
   onBack = goBack,
 }: {
   title: string;
+  /** 벨 접근성 라벨에 쓰는 이름. 제목을 비워 둔 화면(이름이 히어로에 있다)이 넘긴다. */
+  playerName?: string;
   subscribed?: boolean;
   onBell?: () => void;
   /** 기본은 바로 뒤로가기. 쌓인 응원을 먼저 보내야 하는 화면이 바꾼다. */
@@ -39,7 +42,7 @@ export function PlayerHeader({
           <button
             type="button"
             className={`pl-bell${subscribed ? ' pl-bell--on' : ''}`}
-            aria-label={subscribed ? t('unsubscribeAria', { name: title }) : t('subscribeAria', { name: title })}
+            aria-label={subscribed ? t('unsubscribeAria', { name: playerName }) : t('subscribeAria', { name: playerName })}
             onClick={onBell}
           >
             {/* 네이티브 `SubscribeBell` 과 같은 아이콘(assets/icons/bell-plus·bell-check.svg). */}

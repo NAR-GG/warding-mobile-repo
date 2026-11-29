@@ -2,7 +2,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import type {
   PlayerDetail,
   PlayerNextMatch,
-  PlayerStats,
 } from 'warding-api';
 
 import {
@@ -10,14 +9,12 @@ import {
   liveSeconds,
 } from '../lib/live';
 import {
-  agoLabel,
   bestOfLabel,
   daysUntil,
   ddayLabel,
   formatClock,
   formatCount,
   formatMonthDayWeekday,
-  oneDecimal,
   resolveImageUrl,
   stakeParts,
   winLossLabel,
@@ -29,7 +26,7 @@ import type { Locale } from '@/shared/i18n';
 
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
 
-import { ChampionIcon, Kda, TeamLogo } from './parts';
+import { TeamLogo } from './parts';
 import { FadeImg } from '@/shared/ui';
 
 /** 응원 줄이 쓰는 값과 핸들러. 상태는 `PlayerStage` 가 쥔다. */
@@ -40,8 +37,8 @@ export type CheerBar = {
 };
 
 /**
- * 솔랭 중이면 큰 카드 + 응원 줄, 쉬면 프로필 줄 + 마지막 솔랭(Dart
- * `_RestingCard` 와 `SoloHeroCard`·`SoloCheerCard`). 경과 시간은 `now` 로 계산하므로
+ * 솔랭 중 카드 — 큰 카드 + 응원 줄(Dart `SoloHeroCard`·`SoloCheerCard`). 쉬는 중이면 null 이다
+ * (프로필·히어로는 `PlayerHero`, 마지막 솔랭은 기록 탭). 경과 시간은 `now` 로 계산하므로
  * 부르는 쪽이 매초 `now` 를 갱신한다.
  */
 export function HeroCard({
@@ -60,7 +57,6 @@ export function HeroCard({
   const photo = resolveImageUrl(detail.playerImageUrl, host);
   const teamLogo = resolveImageUrl(detail.teamImageUrl, host);
   const live = detail.live;
-  const last = detail.lastGame;
   // 응원 카드의 움직임(글로우·튕김·세어 올리기·+1·불꽃) — Dart `SoloCheerCard`.
   const motion = useCheerMotion({ total: cheer?.total ?? 0, onTap: cheer?.onTap ?? (() => undefined), disabled: !cheer });
 
@@ -145,39 +141,8 @@ export function HeroCard({
     );
   }
 
-  return (
-    <section className="pl-card pl-hero">
-      {photo !== null && photo !== '' ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <FadeImg className="pl-hero__photo" src={photo} alt="" />
-      ) : null}
-      <div className="pl-hero__body">
-        <div className="pl-hero__team">
-          <TeamLogo code={detail.teamCode} url={teamLogo} size={20} />
-          <span>{[detail.teamCode, role].filter((x) => x !== null && x !== '').join(' · ')}</span>
-        </div>
-
-        {last ? (
-          <div className="pl-hero__last">
-            <p className="pl-hero__last-title">{t('lastSolo', { ago: agoLabel(last.endedAt, now, t) })}</p>
-            <p className="pl-hero__line">
-              <ChampionIcon
-                name={last.championName}
-                url={resolveImageUrl(last.championImageUrl, host)}
-                size={20}
-              />
-              <span className={last.win ? 'pl-win pl-strong' : 'pl-dim pl-strong'}>
-                {last.win ? t('win') : t('loss')}
-              </span>
-              {' '}
-              {t('gameLine', { champion: last.championName, minutes: Math.floor(last.durationSeconds / 60) })}
-              {` · ${last.kills}/${last.deaths}/${last.assists}`}
-            </p>
-          </div>
-        ) : null}
-      </div>
-    </section>
-  );
+  // 쉬는 중이면 카드가 없다 — 프로필은 `PlayerHero` 가 그린다.
+  return null;
 }
 
 /** 경기 알림 버튼 상태. 눌렀을 때의 흐름(로그인·시트)은 `PlayerStage` 가 맡는다. */
@@ -278,22 +243,5 @@ function AlarmIcon({ on }: { on: boolean }) {
         }
       />
     </svg>
-  );
-}
-
-/** 구독자·최근 7일 응원 두 칸(Dart `_StatsRow`). */
-export function StatsRow({ stats }: { stats: PlayerStats }) {
-  const t = useTranslations('player');
-  return (
-    <div className="pl-stats">
-      <div className="pl-stat">
-        <span className="pl-stat__label">{t('statSubscribers')}</span>
-        <strong className="pl-stat__value">{formatCount(stats.subscriberCount)}</strong>
-      </div>
-      <div className="pl-stat">
-        <span className="pl-stat__label">{t('statCheers7d')}</span>
-        <strong className="pl-stat__value">{formatCount(stats.cheers7d)}</strong>
-      </div>
-    </div>
   );
 }
