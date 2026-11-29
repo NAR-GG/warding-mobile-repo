@@ -13,8 +13,11 @@ import type { ReactNode } from 'react';
  */
 export type DetailHeaderProps = {
   title: string;
-  /** 뒤로가기 처리. 웹뷰에서는 브리지로 네이티브에 위임한다. */
-  onBack: () => void;
+  /**
+   * 뒤로가기 처리. 웹뷰에서는 브리지로 네이티브에 위임한다.
+   * **없으면 뒤로가기 버튼을 그리지 않는다** — 하단 네비가 있는 탭 루트 화면(되돌아갈 곳이 없다).
+   */
+  onBack?: () => void;
   /** 우측 슬롯 (스포방지 토글 등) */
   trailing?: ReactNode;
   /** 제목 앞에 붙는 요소 (`align="start"` 일 때만 쓴다 — Dart 의 `titleLeading`) */
@@ -52,7 +55,7 @@ export function DetailHeader({
   backIcon = 'back',
   backLabel = '뒤로',
 }: DetailHeaderProps) {
-  const back = (
+  const back = onBack ? (
     <button
       type="button"
       className="wd-detail-header__back"
@@ -61,7 +64,7 @@ export function DetailHeader({
     >
       <BackIcon kind={backIcon} />
     </button>
-  );
+  ) : null;
 
   const titleEl = <h1 className="wd-detail-header__title">{title}</h1>;
   const trailingEl = trailing ? (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useOptimistic, useTransition } from 'react';
 
 import { PLAYER_TABS, type PlayerTab } from '../lib/tabs';
@@ -18,6 +18,7 @@ export function PlayerTabs({ active }: { active: PlayerTab }) {
   const t = useTranslations('player');
   const router = useRouter();
   const pathname = usePathname();
+  const search = useSearchParams();
   const [, startTransition] = useTransition();
   const [shown, setShown] = useOptimistic(active);
 
@@ -25,7 +26,10 @@ export function PlayerTabs({ active }: { active: PlayerTab }) {
     if (tab === shown) return;
     startTransition(() => {
       setShown(tab);
-      router.replace(`${pathname}?tab=${tab}`, { scroll: false });
+      // 다른 검색 파라미터(`/my-player?id=` 의 선수)는 그대로 둔다 — 탭만 바꾼다.
+      const next = new URLSearchParams(search.toString());
+      next.set('tab', tab);
+      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     });
   }
 

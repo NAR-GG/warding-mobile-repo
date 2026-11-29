@@ -17,11 +17,11 @@ function Box({ w, h, r = 4 }: { w: number; h: number; r?: number }) {
  * 선수 페이지 첫 로딩 틀. 실제 화면과 같은 순서로 둔다 — 내 선수 줄 → 히어로 → 탭 5개 → 섹션
  * 제목 + 카드. 헤더는 제목·벨 없이 뒤로가기만 있다(Dart 도 `detail == null` 이면 제목 `''`, 벨 없음).
  */
-export function PlayerSkeleton() {
+export function PlayerSkeleton({ tabRoot = false }: { tabRoot?: boolean }) {
   const t = useTranslations('player');
   return (
     <>
-      <PlayerHeader title="" />
+      <PlayerHeader title="" hideBack={tabRoot} />
       <div className="pl-sk" aria-busy="true" aria-label={t('loading')}>
         <div className="pl-sk__stories">
           {[0, 1, 2, 3, 4].map((i) => (

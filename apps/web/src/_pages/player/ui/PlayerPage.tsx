@@ -4,7 +4,7 @@ import { API_HOST, fetchPlayerDetail } from 'warding-api/server';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { PullToRefresh } from '@/shared/ui';
 
-import { loadStoryPlayers } from '../api/load';
+import { loadStoryPlayers, type StoryPlayer } from '../api/load';
 import { weeklyCheerSource } from '../lib/hero/weeklyCheer';
 import type { PlayerTab } from '../lib/tabs';
 import { MyPlayersRow } from './MyPlayersRow';
@@ -26,7 +26,22 @@ import { WikiTab } from './tabs/WikiTab';
  * **비회원 조회가 열려 있다**(실측 2026-11-23, HTTP 200). 토큰이 있으면 `subscribed`·`cheerMine` 이
  * 채워지므로 캐시하지 않고, 없으면 짧게 캐시한다. 상세가 404 면 없는 선수.
  */
-export async function PlayerPage({ playerId, tab }: { playerId: number; tab: PlayerTab }) {
+export async function PlayerPage({
+  playerId,
+  tab,
+  tabRoot = false,
+  stories: preloadedStories,
+}: {
+  playerId: number;
+  tab: PlayerTab;
+  /**
+   * 하단 네비 "내 선수" 탭의 루트(`/my-player`)로 그린다 — 뒤로가기를 그리지 않고, 내 선수 줄의 칩이
+   * 히스토리를 쌓지 않는 `/my-player?id=` 로 간다. 선수 상세(`/player/[id]`)는 기본값(false)이다.
+   */
+  tabRoot?: boolean;
+  /** 내 선수 줄 데이터를 호출부가 이미 받았으면 다시 받지 않는다(탭 루트가 구독 목록을 먼저 본다). */
+  stories?: StoryPlayer[];
+}) {
   const t = await getTranslations('player');
   const token = await readAuthToken();
   const options =
@@ -35,7 +50,7 @@ export async function PlayerPage({ playerId, tab }: { playerId: number; tab: Pla
 
   const [detail, stories, weeklyCheer] = await Promise.all([
     fetchPlayerDetail(playerId, options),
-    loadStoryPlayers(token, now),
+    preloadedStories ?? loadStoryPlayers(token, now),
     weeklyCheerSource.weeklyCheer(playerId),
   ]);
 
@@ -43,7 +58,7 @@ export async function PlayerPage({ playerId, tab }: { playerId: number; tab: Pla
     const notFound = detail.failure.kind === 'server' && detail.failure.statusCode === 404;
     return (
       <>
-        <PlayerHeader title="" />
+        <PlayerHeader title="" hideBack={tabRoot} />
         <p className="activity-empty">{notFound ? t('notFound') : t('loadFailed')}</p>
       </>
     );
@@ -63,7 +78,10 @@ export async function PlayerPage({ playerId, tab }: { playerId: number; tab: Pla
       loggedIn={loggedIn}
       weeklyCheer={weeklyCheer}
       activeTab={tab}
-      topSlot={<MyPlayersRow players={stories} currentId={playerId} host={API_HOST} />}
+      tabRoot={tabRoot}
+      topSlot={
+        <MyPlayersRow players={stories} currentId={playerId} host={API_HOST} tabRoot={tabRoot} />
+      }
     >
       {/* Dart `AppRefreshIndicator(showCompleteSnackBar: false)` — 당기면 다시 받되 완료 스낵바는 없다. */}
       <PullToRefresh silent />

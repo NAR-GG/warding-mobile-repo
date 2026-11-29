@@ -56,6 +56,7 @@ export function PlayerStage({
   loggedIn,
   weeklyCheer,
   activeTab,
+  tabRoot = false,
   topSlot,
   children,
 }: {
@@ -68,6 +69,8 @@ export function PlayerStage({
   weeklyCheer: number;
   /** 서버가 `?tab=` 으로 그린 탭. */
   activeTab: PlayerTab;
+  /** 하단 네비 탭의 루트다 — 헤더에 뒤로가기를 그리지 않는다. */
+  tabRoot?: boolean;
   /** 헤더 아래 "내 선수" 줄 — 서버가 그려 넘긴다. */
   topSlot: ReactNode;
   /** 활성 탭 내용 — 서버가 그려 넘긴다. */
@@ -337,6 +340,7 @@ export function PlayerStage({
         subscribed={detail.subscribed}
         onBell={() => setSubOpen(true)}
         onBack={() => void back()}
+        hideBack={tabRoot}
       />
       {topSlot}
       <PlayerHero detail={detail} host={host} weeklyCheer={weeklyCheer} />

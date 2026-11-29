@@ -27,14 +27,28 @@ export function WebLink({
   className,
   children,
   'aria-label': ariaLabel,
+  replace = false,
 }: {
   href: string;
   className?: string;
   children: ReactNode;
   /** 아이콘만 있는 링크(알림 벨 등)는 라벨이 있어야 읽힌다. */
   'aria-label'?: string;
+  /**
+   * 히스토리를 쌓지 않고 현재 항목을 바꾼다. **같은 탭 루트 안에서 보는 대상만 바꿀 때** 쓴다
+   * (`/my-player?id=` 선수 칩) — 깊이를 올리지 않으므로 뒤로가기 기준이 바뀌지 않고, 슬라이드
+   * 전환도 하지 않는다(화면이 들어오는 것이 아니라 같은 화면의 내용이 바뀐다).
+   */
+  replace?: boolean;
 }) {
   const router = useRouter();
+  if (replace) {
+    return (
+      <Link className={className} href={href} replace scroll={false} aria-label={ariaLabel}>
+        {children}
+      </Link>
+    );
+  }
   return (
     <Link
       className={className}

@@ -679,7 +679,11 @@
     "recRecentGames": "Last {count} games",
     "recRecent10": "Last 10",
     "recSummary": "{games} games · {wins}W {losses}L",
-    "recEmptyOfficial": "No match records"
+    "recEmptyOfficial": "No match records",
+    "tabLoginRequired": "Log in to subscribe to your favorite players",
+    "tabLogin": "Log in",
+    "tabEmpty": "You haven't subscribed to any players yet. Subscribe to follow their solo queue here",
+    "tabSubscribe": "Subscribe to players"
   },
   "myPlayers": {
     "empty": "No subscribed players",

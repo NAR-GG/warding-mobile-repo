@@ -16,10 +16,13 @@ export function MyPlayersRow({
   players,
   currentId,
   host,
+  tabRoot = false,
 }: {
   players: StoryPlayer[];
   currentId: number;
   host: string;
+  /** 하단 네비 "내 선수" 탭 안이다 — 칩은 히스토리를 쌓지 않고 같은 탭의 선수만 바꾼다. */
+  tabRoot?: boolean;
 }) {
   const t = useTranslations('player');
   return (
@@ -31,7 +34,8 @@ export function MyPlayersRow({
           return (
             <li key={p.playerId}>
               <WebLink
-                href={`/player/${p.playerId}`}
+                href={tabRoot ? `/my-player?id=${p.playerId}` : `/player/${p.playerId}`}
+                replace={tabRoot}
                 className={`pl-story__item${current ? ' pl-story__item--on' : ''}`}
                 aria-label={p.live ? t('storyLiveAria', { name: p.playerName }) : p.playerName}
               >

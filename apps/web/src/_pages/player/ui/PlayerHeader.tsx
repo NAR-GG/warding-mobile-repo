@@ -22,6 +22,7 @@ export function PlayerHeader({
   subscribed,
   onBell,
   onBack = goBack,
+  hideBack = false,
 }: {
   title: string;
   /** 벨 접근성 라벨에 쓰는 이름. 제목을 비워 둔 화면(이름이 히어로에 있다)이 넘긴다. */
@@ -30,13 +31,15 @@ export function PlayerHeader({
   onBell?: () => void;
   /** 기본은 바로 뒤로가기. 쌓인 응원을 먼저 보내야 하는 화면이 바꾼다. */
   onBack?: () => void;
+  /** 탭 루트(`/my-player`)에서는 되돌아갈 곳이 없어 뒤로가기를 그리지 않는다. */
+  hideBack?: boolean;
 }) {
   const t = useTranslations('player');
   return (
     <DetailHeader
       title={title}
       align="start"
-      onBack={onBack}
+      onBack={hideBack ? undefined : onBack}
       trailing={
         subscribed === undefined ? undefined : (
           <button

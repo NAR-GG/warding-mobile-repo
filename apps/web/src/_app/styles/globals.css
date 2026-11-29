@@ -4626,6 +4626,10 @@ span.pe-team__logo {
 /* ── 선수 페이지(팬 위키) — 내 선수 줄·히어로·탭·피드·기록 ───────────────
    치수는 목업(`warding-docs/features/player-page/mockup.html`, 375 기준)의 값에 `--scale` 을 곱한다
    (단위 없는 calc). 색은 전부 토큰이다. */
+.pl-tabempty {
+  padding-bottom: calc(24 * var(--scale));
+}
+
 .pl-story {
   display: flex;
   align-items: flex-start;

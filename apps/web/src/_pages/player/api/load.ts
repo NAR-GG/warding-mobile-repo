@@ -21,10 +21,23 @@ export type StoryPlayer = {
  * 대조한다(내 선수 화면과 같은 키).
  */
 export async function loadStoryPlayers(token: string | null, now: Date): Promise<StoryPlayer[]> {
-  if (token === null) return [];
+  return (await loadStoryResult(token, now)).players;
+}
+
+/** [loadStoryPlayers] 와 같되, 구독 목록이 왜 비었는지(`status`)도 돌려준다 — 탭 루트가 빈 상태를 가른다. */
+export type StoryResult = {
+  players: StoryPlayer[];
+  /** `ok` 정상 · `guest` 토큰 없음 · `unauthorized` 서버가 토큰을 거절 · `failed` 그 밖의 실패. */
+  status: 'ok' | 'guest' | 'unauthorized' | 'failed';
+};
+
+export async function loadStoryResult(token: string | null, now: Date): Promise<StoryResult> {
+  if (token === null) return { players: [], status: 'guest' };
   const options = { token, cache: 'no-store' as const };
   const [subs, solo] = await Promise.all([fetchMyPlayerSubscriptions(options), fetchMySoloRank(now, options)]);
-  if (!subs.ok) return [];
+  if (!subs.ok) {
+    return { players: [], status: subs.failure.kind === 'unauthorized' ? 'unauthorized' : 'failed' };
+  }
   const liveIds = new Set<number>();
   const liveNames = new Set<string>();
   if (solo.ok) {
@@ -33,11 +46,11 @@ export async function loadStoryPlayers(token: string | null, now: Date): Promise
       liveNames.add(p.name);
     }
   }
-  return subs.value
-    .map((p: PlayerSubscription) => ({
-      playerId: p.playerId,
-      playerName: p.playerName,
-      playerImageUrl: p.playerImageUrl,
-      live: liveIds.has(p.playerId) || liveNames.has(p.playerName),
-    }));
+  const players = subs.value.map((p: PlayerSubscription) => ({
+    playerId: p.playerId,
+    playerName: p.playerName,
+    playerImageUrl: p.playerImageUrl,
+    live: liveIds.has(p.playerId) || liveNames.has(p.playerName),
+  }));
+  return { players, status: 'ok' };
 }

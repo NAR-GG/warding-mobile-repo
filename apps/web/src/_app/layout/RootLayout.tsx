@@ -9,7 +9,7 @@ import { NavBridge } from './NavBridge';
 import { NavClearProvider } from './NavClearProvider';
 
 /** 첫 페인트 전에 `data-nav` 를 정한다(`NavClearProvider` 와 같은 규칙) — 바닥 고정 UI 가 한 번 튀지 않게. */
-const NAV_BOOT = `(function(){try{var r=['/','/home','/schedule','/community','/subscription-feed','/mypage'];var d=Number(sessionStorage.getItem('warding:webview:depth')||'0');document.documentElement.dataset.nav=(r.indexOf(location.pathname)>=0||d>0)?'1':'0'}catch(e){document.documentElement.dataset.nav='1'}})();`;
+const NAV_BOOT = `(function(){try{var r=['/','/home','/schedule','/community','/subscription-feed','/my-player','/mypage'];var d=Number(sessionStorage.getItem('warding:webview:depth')||'0');document.documentElement.dataset.nav=(r.indexOf(location.pathname)>=0||d>0)?'1':'0'}catch(e){document.documentElement.dataset.nav='1'}})();`;
 
 /**
  * 루트 레이아웃 본체. `app/layout.tsx` 가 이것을 re-export 한다.

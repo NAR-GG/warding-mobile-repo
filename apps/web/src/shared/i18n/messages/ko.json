@@ -679,7 +679,11 @@
     "recRecentGames": "최근 {count}판",
     "recRecent10": "최근 10판",
     "recSummary": "{games}경기 · {wins}승 {losses}패",
-    "recEmptyOfficial": "경기 기록이 없어요"
+    "recEmptyOfficial": "경기 기록이 없어요",
+    "tabLoginRequired": "로그인하고 좋아하는 선수를 구독해 보세요",
+    "tabLogin": "로그인",
+    "tabEmpty": "아직 구독한 선수가 없어요. 선수를 구독하면 솔랭 소식을 여기서 볼 수 있어요",
+    "tabSubscribe": "선수 구독하기"
   },
   "myPlayers": {
     "empty": "구독한 선수가 없어요",

@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ROUTE_EVENT, hasWebDepth, onBroadcast } from '@/shared/bridge';
 
 /** 탭 웹뷰가 처음 여는 루트들(`webview_warmup.dart` `_routeFor`). 여기서는 네이티브 하단 네비가 항상 떠 있다. */
-const TAB_ROOTS = ['/', '/home', '/schedule', '/community', '/subscription-feed', '/mypage'];
+const TAB_ROOTS = ['/', '/home', '/schedule', '/community', '/subscription-feed', '/my-player', '/mypage'];
 
 /** 지금 화면 위에 네이티브 하단 네비가 떠 있는가. 탭 루트이거나, 탭 웹뷰 안에서 `WebLink` 로 들어온 화면이다. */
 export function navVisible(pathname: string): boolean {
