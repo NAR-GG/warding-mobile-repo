@@ -74,7 +74,7 @@ test.describe('선수 페이지 · 위키 탭', () => {
     await page.getByRole('button', { name: '편집' }).click();
     await editor.getByRole('textbox', { name: '내용을 입력하세요' }).first().fill('2026 – T1 주장');
     await editor.getByRole('button', { name: '닫기' }).click();
-    const confirm = page.getByRole('dialog', { name: '저장하지 않고 나갈까요?' });
+    const confirm = page.locator('dialog.wd-dialog', { hasText: '저장하지 않고 나갈까요?' });
     await expect(confirm).toBeVisible();
     await confirm.getByRole('button', { name: '계속 편집' }).click();
     await expect(editor).toBeVisible();
@@ -101,10 +101,10 @@ test.describe('선수 페이지 · 위키 탭', () => {
     const hist = page.getByRole('dialog', { name: '수정 이력' });
     await expect(hist).toBeVisible();
     // 되돌려진 수정(ㅇㅇ123)에는 신고 버튼이 없다.
-    await expect(hist.getByRole('button', { name: '신고' })).toHaveCount(3);
+    await expect(hist.getByRole('button', { name: '신고', exact: true })).toHaveCount(3);
     await hist.getByRole('button', { name: /플레이스타일 · 한타 서술 구체화/ }).click();
     await expect(hist.getByText('한타에서는 이니시 각을 먼저 보는 편이다.')).toBeVisible();
-    await hist.getByRole('button', { name: '신고' }).first().click();
+    await hist.getByRole('button', { name: '신고', exact: true }).first().click();
     const report = page.getByRole('dialog', { name: '신고 사유' });
     await expect(report).toBeVisible();
     const submit = report.getByRole('button', { name: '신고하기' });

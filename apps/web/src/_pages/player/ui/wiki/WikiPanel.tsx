@@ -57,24 +57,32 @@ export function WikiPanel({
     return true;
   };
 
-  const save = async (draft: DraftSection[], summary: string) => {
+  /** 저장 성공이면 true — 편집 화면은 그때만 닫혀 실패해도 초안이 남는다. */
+  const save = async (draft: DraftSection[], summary: string): Promise<boolean> => {
     const result = applyDraft(data.sections, draft, {
       summary,
       fallbackTitle: t('newSectionTitle'),
       fallbackSummary: t('defaultSummary'),
     });
-    setEditing(false);
     if (result.revision === null) {
+      setEditing(false);
       show(t('noChange'));
-      return;
+      return true;
     }
     const { revision } = result;
     try {
-      await localWikiWriter.saveEdit(playerId, revision.summary);
+      await localWikiWriter.saveEdit(playerId, {
+        summary: revision.summary,
+        sections: result.sections,
+        added: revision.added,
+        removed: revision.removed,
+        pending: revision.pending,
+      });
     } catch {
       show(t('saveFailed'));
-      return;
+      return false;
     }
+    setEditing(false);
     setData((d) => ({
       ...d,
       sections: result.sections,
@@ -86,6 +94,7 @@ export function WikiPanel({
       lastEdit: { nick: '', minutesAgo: 0 },
     }));
     show(revision.pending ? t('savedPending') : t('saved'));
+    return true;
   };
 
   const submitRequest = async (request: {

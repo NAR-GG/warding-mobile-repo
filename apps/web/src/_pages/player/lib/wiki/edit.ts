@@ -23,7 +23,7 @@ let seq = 0;
 export const newId = (prefix: string): string => `${prefix}-${Date.now().toString(36)}-${(seq += 1)}`;
 
 export function toDraft(sections: readonly WikiSection[]): DraftSection[] {
-  return sections.map((s) => ({
+  const draft: DraftSection[] = sections.map((s) => ({
     id: s.id,
     title: s.title,
     base: s.base,
@@ -39,6 +39,9 @@ export function toDraft(sections: readonly WikiSection[]): DraftSection[] {
       remove: false,
     })),
   }));
+  // 비어 있는 기본 섹션은 바로 쓸 수 있게 빈 문단 하나를 둔다(비워 두면 저장 때 버려진다).
+  for (const s of draft) if (s.base && s.paragraphs.length === 0) s.paragraphs.push(blankParagraph());
+  return draft;
 }
 
 export const blankParagraph = (): DraftParagraph => ({

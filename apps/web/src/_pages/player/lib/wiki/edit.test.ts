@@ -101,6 +101,15 @@ describe('applyDraft', () => {
   });
 });
 
+describe('toDraft', () => {
+  it('비어 있는 기본 섹션에는 빈 문단 하나가 붙고 저장 때 버려진다', async () => {
+    const before = await load();
+    const d = toDraft(before);
+    assert.equal(d[2]!.paragraphs.length, 1);
+    assert.equal(applyDraft(before, d, opts).revision, null);
+  });
+});
+
 describe('moveItem', () => {
   it('범위 밖이면 그대로, 안이면 옮긴다', () => {
     assert.deepEqual(moveItem([1, 2, 3], 0, 2), [2, 3, 1]);

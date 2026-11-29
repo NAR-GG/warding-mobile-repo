@@ -1,4 +1,4 @@
-import type { InfoField, WikiData } from './types';
+import type { InfoField, WikiData, WikiSection } from './types';
 
 /**
  * 팬 위키 **읽기** 데이터 소스 경계.
@@ -22,7 +22,14 @@ export interface WikiSource {
  * 생기면 이 구현만 실제 호출로 바꾸고, 실패는 `Promise` 거절로 올려 화면이 되돌린다.
  */
 export interface WikiWriter {
-  saveEdit(playerId: number, summary: string): Promise<void>;
+  /**
+   * 편집 저장. `sections` 는 저장 뒤의 **전체 본문**(순서·"삭제 검토 중" 표시 포함)이고 나머지는 이력 한 줄을
+   * 만드는 값이다 — 서버가 패치를 원하면 이전 본문과의 차이는 그쪽에서 계산한다.
+   */
+  saveEdit(
+    playerId: number,
+    change: { summary: string; sections: readonly WikiSection[]; added: number; removed: number; pending: boolean },
+  ): Promise<void>;
   requestInfoChange(
     playerId: number,
     request: { field: InfoField; proposed: string; evidenceUrl: string; memo: string },

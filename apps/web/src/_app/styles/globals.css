@@ -7844,6 +7844,7 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
   font-weight: 700;
   cursor: pointer;
 }
+.pw-edit__save:disabled { opacity: 0.5; cursor: default; }
 .pw-edit__scroll { flex: 1; overflow-y: auto; padding-bottom: calc(60 * var(--scale)); overscroll-behavior: contain; }
 .pw-esec { margin-top: calc(18 * var(--scale)); }
 .pw-esec__head { display: flex; align-items: center; gap: calc(6 * var(--scale)); padding: 0 calc(20 * var(--scale)); font-size: calc(15 * var(--scale)); font-weight: 700; }

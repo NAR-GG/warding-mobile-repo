@@ -74,13 +74,15 @@ export function WikiEditor({
   open: boolean;
   sections: readonly WikiSection[];
   onClose: () => void;
-  onSave: (draft: DraftSection[], summary: string) => void;
+  /** 저장 성공이면 true. 실패(false)면 이 화면과 초안을 그대로 둔다. */
+  onSave: (draft: DraftSection[], summary: string) => Promise<boolean>;
 }) {
   const t = useTranslations('playerWiki');
   const ref = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<DraftSection[]>([]);
   const [summary, setSummary] = useState('');
   const [confirmClose, setConfirmClose] = useState(false);
+  const [saving, setSaving] = useState(false);
   const drag = useRef<{ section: string; id: string } | null>(null);
 
   useEffect(() => {
@@ -149,7 +151,19 @@ export function WikiEditor({
                 <XIcon />
               </button>
               <h2>{t('editTitle')}</h2>
-              <button type="button" className="pw-edit__save" onClick={() => onSave(draft, summary)}>
+              <button
+                type="button"
+                className="pw-edit__save"
+                disabled={saving}
+                onClick={async () => {
+                  setSaving(true);
+                  try {
+                    await onSave(draft, summary);
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+              >
                 {t('save')}
               </button>
             </div>
