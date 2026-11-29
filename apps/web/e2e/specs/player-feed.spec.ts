@@ -15,6 +15,12 @@ test.describe('선수 페이지 피드 탭 — 공용 UI', () => {
     await expectNoBrokenImages(page);
   });
 
+  test('최근 평점에 없는 선수는 예시 데이터라고 표시한다', async ({ page }) => {
+    await page.goto('/player/3784');
+    await expect(page.getByText('팬 평점')).toBeVisible();
+    await expect(page.getByText(/예시 데이터/)).toBeVisible();
+  });
+
   test('하이라이트는 공용 쇼츠 카드(hm-shorts)이고 본문 거터와 겹치지 않는다', async ({ page }) => {
     await page.goto('/player/339');
     const first = page.locator('.hm-shorts__card').first();

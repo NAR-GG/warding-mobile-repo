@@ -65,7 +65,12 @@ export async function FeedTab({
         <>
           <SectionTitle
             title={t('feedFanRating')}
-            sub={`${rating.scope ?? t('feedLatestSet')} · ${t('feedVoters', { count: formatCount(rating.voters) })}`}
+            sub={
+              rating.source === 'sample'
+                ? // 예시 데이터는 실제 집계로 오인하지 않게 제목 옆에 밝힌다(spec — 예시 데이터 구분).
+                  `${t('feedSample')} · ${rating.scope ?? ''}`
+                : `${t('feedLatestSet')} · ${t('feedVoters', { count: formatCount(rating.voters) })}`
+            }
           />
           <FanRating rating={rating} />
         </>
