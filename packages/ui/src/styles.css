@@ -577,6 +577,10 @@
   gap: calc(8 * var(--scale));
   overflow-x: auto;
   scrollbar-width: none;
+  /* 가로 스크롤 행은 세로도 잘린다 — 칩이 소수 픽셀(34*scale)에 걸치면 아래 테두리가 한 줄 잘려 보인다.
+   * 위아래로 2px 여유를 주고 같은 만큼 마진을 당겨 배치는 그대로 둔다. */
+  padding-block: 2px;
+  margin-block: -2px;
 }
 
 .wd-chip-row::-webkit-scrollbar {
@@ -586,6 +590,8 @@
 .wd-chip-row--wrap {
   flex-wrap: wrap;
   overflow: visible;
+  padding-block: 0;
+  margin-block: 0;
 }
 
 .wd-chip {

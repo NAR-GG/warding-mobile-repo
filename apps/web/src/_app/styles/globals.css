@@ -8332,12 +8332,19 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 .ps-fld { display: block; min-width: 0; margin: calc(14 * var(--scale)) 0 0; padding: 0; border: 0; }
 .ps-fld > span, .ps-fld > legend, .ps-fld label > span { display: block; margin-bottom: calc(6 * var(--scale)); padding: 0; color: var(--color-nar-text3); font-size: calc(12.5 * var(--scale)); font-weight: 600; }
 .ps-fld em { margin-left: 2px; color: var(--color-nar-violet3); font-style: normal; }
-.ps-fld--row { display: flex; gap: calc(8 * var(--scale)); }
+.ps-fld--row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: calc(8 * var(--scale)); }
 .ps-fld--row > label { flex: 1; min-width: 0; }
 .ps-inp {
   width: 100%; height: calc(44 * var(--scale)); padding: 0 calc(12 * var(--scale)); border-radius: 10px;
   background: var(--color-nar-bg-tertiary); border: 1px solid var(--color-nar-line2); color: var(--color-nar-text);
   font: 400 calc(14 * var(--scale)) / 1 'Pretendard', sans-serif; outline: none;
+}
+/* 날짜·시간 입력 — iOS 는 네이티브 모양(둥근 회색 + 가운데 정렬 + 줄 높이 1 로 눌린 글자)을 입혀 옆 칸과 높이·정렬이 어긋난다. */
+.ps-inp[type='date'], .ps-inp[type='time'] {
+  display: flex; align-items: center; min-width: 0; -webkit-appearance: none; appearance: none; text-align: left; line-height: normal;
+}
+.ps-inp[type='date']::-webkit-date-and-time-value, .ps-inp[type='time']::-webkit-date-and-time-value {
+  display: flex; align-items: center; min-height: 0; margin: 0; padding: 0; text-align: left;
 }
 .ps-inp::placeholder { color: var(--color-nar-dark200); }
 .ps-inp:focus { border-color: var(--color-nar-chip-active); }
