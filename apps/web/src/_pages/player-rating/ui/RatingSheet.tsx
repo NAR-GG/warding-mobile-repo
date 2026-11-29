@@ -2,16 +2,16 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { Button, CommonButton, ConfirmDialog, StarRating } from 'warding-ui';
+import { Button, ConfirmDialog, StarRating } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
 import { cloudinaryScaled } from '@/shared/lib';
-import { FadeImg, Sheet, useSnackBar } from '@/shared/ui';
+import { FadeImg, useSnackBar } from '@/shared/ui';
+import { RatingComposeSheet } from '@/widgets/rating-sheet';
 import { Avatar } from '@/widgets/review-card';
 
 import { deleteRating, saveRating } from '../api/saveRating';
 import { laneIconPath } from '../lib/lane';
-import { StarInput } from './StarInput';
 
 /** 한줄평 최대 길이. Dart `RatingCommentSheet._maxLength` 와 같다. */
 const MAX_LENGTH = 150;
@@ -160,52 +160,22 @@ export function RatingSheet({
         </div>
       )}
 
-      {/* 네이티브 `showModalBottomSheet` — 공용 `Sheet`(올라오기·끌어 닫기·배경 탭)에 평점 시트 모양만 덮는다. */}
-      <Sheet open={open} onClose={() => setOpen(false)} label={t('sheetTitle')} className="rating-sheet">
-        <div className="rating-sheet__card">
-          {/* 헤더: 타이틀 + 닫기(24, narLine2). */}
-          <div className="rating-sheet__head">
-            <p className="rating-sheet__title">{t('sheetTitle')}</p>
-            <button type="button" className="rating-sheet__close" aria-label={t('close')} onClick={() => setOpen(false)}>
-              <span
-                aria-hidden="true"
-                style={{ maskImage: 'url(/icons/close.svg)', WebkitMaskImage: 'url(/icons/close.svg)' }}
-              />
-            </button>
-          </div>
-
-          <p className="rating-sheet__player">
-            <span className="rating-sheet__name">{playerName.trim()}</span>
-            {lane !== null ? (
-              <img className="rating-sheet__lane" src={lane} alt="" />
-            ) : (
-              <span className="rating-sheet__lane rating-sheet__lane--none" aria-hidden="true" />
-            )}
-            <span className="rating-sheet__pos">{position}</span>
-          </p>
-
-          <div className="rating-sheet__stars">
-            <StarInput value={rating} onChange={setRating} starSize={32} gap={4} />
-          </div>
-
-          <textarea
-            className="rating-sheet__input"
-            value={comment}
-            maxLength={MAX_LENGTH}
-            placeholder={t('placeholder')}
-            onChange={(e) => setComment(e.target.value)}
-          />
-          <p className="rating-sheet__counter">
-            {comment.length}
-            <span>/{MAX_LENGTH}</span>
-          </p>
-          <p className="rating-sheet__warning">{t('warning')}</p>
-
-          <CommonButton variant="primary" onClick={submit} disabled={pending || rating <= 0}>
-            {t('submit')}
-          </CommonButton>
-        </div>
-      </Sheet>
+      <RatingComposeSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t('sheetTitle')}
+        closeLabel={t('close')}
+        subject={{ name: playerName, position, laneSrc: lane }}
+        stars={{ value: rating, onChange: setRating, label: t('starLabel', { rating }) }}
+        value={comment}
+        onChange={setComment}
+        maxLength={MAX_LENGTH}
+        placeholder={t('placeholder')}
+        warning={t('warning')}
+        submitLabel={t('submit')}
+        submitDisabled={pending || rating <= 0}
+        onSubmit={submit}
+      />
 
       <ConfirmDialog
         open={confirmDelete}

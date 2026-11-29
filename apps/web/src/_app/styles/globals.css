@@ -2572,6 +2572,9 @@ body {
   padding: 0 calc(19.5 * var(--scale));
 }
 
+/* 이미 자기 좌우 거터가 있는 안(선수 페이지 본문)에 넣을 때 — 이중 거터를 막는다. */
+.comment-section--flush { padding-left: 0; padding-right: 0; }
+
 .comment-section__head {
   display: flex;
   align-items: center;
