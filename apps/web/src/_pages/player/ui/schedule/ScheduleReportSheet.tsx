@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Chip, ChipRow, CommonButton } from 'warding-ui';
 
 import { Sheet } from '@/shared/ui';
 
@@ -76,20 +77,13 @@ export function ScheduleReportSheet({
             {t('kind')}
             <em aria-label={t('required')}>*</em>
           </legend>
-          <div className="ps-chips ps-chips--wrap" role="radiogroup">
+          <ChipRow wrap role="radiogroup">
             {REPORT_KINDS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={kind === k}
-                className={`ps-chip${kind === k ? ' ps-chip--on' : ''}`}
-                onClick={() => setKind(k)}
-              >
+              <Chip key={k} role="radio" selected={kind === k} aria-checked={kind === k} onClick={() => setKind(k)}>
                 {t(KIND_KEY[k])}
-              </button>
+              </Chip>
             ))}
-          </div>
+          </ChipRow>
         </fieldset>
 
         <label className="ps-fld">
@@ -152,9 +146,11 @@ export function ScheduleReportSheet({
         </label>
 
         <p className="ps-notice">{t('notice')}</p>
-        <button type="submit" className="ps-cta" disabled={!valid}>
-          {t('submit')}
-        </button>
+        <div className="ps-cta">
+          <CommonButton type="submit" disabled={!valid}>
+            {t('submit')}
+          </CommonButton>
+        </div>
       </form>
     </Sheet>
   );

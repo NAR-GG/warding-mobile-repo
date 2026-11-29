@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
+import { Chip, ChipRow } from 'warding-ui';
 
 type Pane = 'game' | 'solo';
 
@@ -14,20 +15,13 @@ export function RecordChips({ game, solo }: { game: ReactNode; solo: ReactNode }
   const [pane, setPane] = useState<Pane>('game');
   return (
     <>
-      <div className="pl-rec__chips" role="tablist" aria-label={t('recChipsAria')}>
+      <ChipRow role="tablist" aria-label={t('recChipsAria')}>
         {(['game', 'solo'] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={pane === k}
-            className={`pl-rec__chip${pane === k ? ' pl-rec__chip--on' : ''}`}
-            onClick={() => setPane(k)}
-          >
+          <Chip key={k} role="tab" selected={pane === k} aria-selected={pane === k} onClick={() => setPane(k)}>
             {k === 'game' ? t('recGame') : t('recSolo')}
-          </button>
+          </Chip>
         ))}
-      </div>
+      </ChipRow>
       <div hidden={pane !== 'game'}>{game}</div>
       <div hidden={pane !== 'solo'}>{solo}</div>
     </>

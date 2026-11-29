@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { Card } from 'warding-ui';
 
 import { ChampionIcon, Kda, ResultRow, SectionTitle } from '../parts';
 import type { OfficialSection } from '../../lib/record/recordSource';
@@ -16,7 +17,7 @@ export function OfficialGames({ sections }: { sections: OfficialSection[] }) {
         return (
           <section key={s.title}>
             <SectionTitle title={s.title} sub={sub} />
-            <div className="pl-card">
+            <Card>
               {s.games.map((g, i) => (
                 <ResultRow key={`${g.opponent}${g.note}`} win={g.win} first={i === 0}>
                   <ChampionIcon name={g.championName} url={null} size={34} />
@@ -33,7 +34,7 @@ export function OfficialGames({ sections }: { sections: OfficialSection[] }) {
                   <strong className="pl-rec__rating">{g.rating === null ? '-' : oneDecimal(g.rating)}</strong>
                 </ResultRow>
               ))}
-            </div>
+            </Card>
           </section>
         );
       })}

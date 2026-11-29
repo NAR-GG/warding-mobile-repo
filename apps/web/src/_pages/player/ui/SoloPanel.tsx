@@ -17,6 +17,8 @@ import {
 } from '../lib/format';
 import { ExpandList } from './ExpandList';
 import { ChampionIcon, FireIcon, Kda, ResultRow, SectionTitle, SoloFace } from './parts';
+import { Card } from 'warding-ui';
+
 import { WebLink } from '@/shared/ui';
 
 const GAMES_PREVIEW = 5;
@@ -57,7 +59,7 @@ export function SoloPanel({
           {solo.champions.length > 0 ? (
             <>
               <SectionTitle title={t('mostPlayed')} sub={t('soloRecent', { count: recent.games })} />
-              <div className="pl-card">
+              <Card>
                 {solo.champions.map((c, i) => {
                   const rate = c.games === 0 ? 0 : c.wins / c.games;
                   return (
@@ -86,7 +88,7 @@ export function SoloPanel({
                     </div>
                   );
                 })}
-              </div>
+              </Card>
             </>
           ) : null}
 
@@ -183,7 +185,7 @@ function RecentCard({ recent }: { recent: PlayerSoloRecent }) {
   const t = useTranslations('player');
   const winRate = recent.games === 0 ? 0 : Math.round((recent.wins * 100) / recent.games);
   return (
-    <section className="pl-card pl-recent">
+    <Card as="section" className="pl-recent">
       <div className="pl-recent__cols">
         <div>
           <span className="pl-recent__label">{t('record')}</span>
@@ -216,7 +218,7 @@ function RecentCard({ recent }: { recent: PlayerSoloRecent }) {
           </div>
         </>
       ) : null}
-    </section>
+    </Card>
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Card } from 'warding-ui';
 
 import { MoreChevron } from './MoreChevron';
 
@@ -43,7 +44,7 @@ export function ExpandList({
   ) : null;
   return cardItems ? (
     <>
-      <div className="pl-card">{rows}</div>
+      <Card>{rows}</Card>
       {more}
     </>
   ) : (
