@@ -12,7 +12,7 @@ import { positionFromRole, resolveImageUrl } from '../lib/format';
 import { formatElapsed, liveSeconds } from '../lib/live';
 
 /**
- * 선수 구독 시트 — Dart `WorldsPlayerSheet`(`my_players`) 를 그대로 옮긴 것.
+ * 선수 구독 시트 — Dart `WorldsPlayerSheet`(`my_players`) 를 옮긴 것(이름만 월즈, 일반 선수 구독 시트다).
  *
  * 시작/종료 알림 토글 두 개와 구독 버튼이다. **구독 전에는 토글이 로컬 값**
  * (기본 켜짐·켜짐)이고 구독하는 순간 같이 보낸다. **구독 중에는 토글이 바로

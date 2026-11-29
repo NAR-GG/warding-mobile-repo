@@ -1,4 +1,4 @@
-// 내 솔랭·월즈 솔랭 매퍼 회귀 테스트 — `tsx --test` 로 돈다.
+// 내 솔랭 매퍼 회귀 테스트 — `tsx --test` 로 돈다.
 //
 // fixture 는 실제 서버 응답이다(2026-11-24, 로그인 계정에서 받음). 계정 고유 값
 // (`cheerMine`)만 0 으로 중립화했다. 타입 체크는 런타임 응답을 보지 않으므로 이쪽이
@@ -15,7 +15,6 @@ import {
   toPlayerSubscription,
   toPlayerSubscriptions,
   toSoloRankSnapshot,
-  toWorldsSoloSnapshot,
 } from './mappers';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -85,22 +84,6 @@ test('구독 선수: 알림 기본값은 시작·종료 모두 켜짐 (선수 �
   assert.equal(p.subscribed, false);
 });
 
-test('월즈 솔랭: 명단·솔랭·오늘 전적·리그', () => {
-  const w = toWorldsSoloSnapshot(fx('worlds-solo-rank'), NOW);
-  assert.ok(w.players.length > 50);
-  assert.ok(w.players.every((p) => p.teamCode !== ''));
-  assert.ok(w.solo.finished.length > 0);
-  const ids = Object.keys(w.today).map(Number);
-  assert.ok(ids.length > 0);
-  const t = w.today[ids[0]!]!;
-  assert.equal(t.games >= t.wins + t.losses || t.games === t.wins + t.losses, true);
-});
-
-test('오늘 전적에 선수 id 가 없으면 건너뛴다', () => {
-  const w = toWorldsSoloSnapshot({ today: [{ games: 1 }, { playerId: 5, games: 2, wins: 1, losses: 1 }] }, NOW);
-  assert.deepEqual(Object.keys(w.today), ['5']);
-});
-
 test('해외 지역 표기: KR 은 없고 숫자는 뗀다', () => {
   assert.equal(overseasRegion(null), null);
   assert.equal(overseasRegion(''), null);
@@ -112,7 +95,6 @@ test('해외 지역 표기: KR 은 없고 숫자는 뗀다', () => {
 test('필드가 비어도 터지지 않는다', () => {
   assert.doesNotThrow(() => {
     toSoloRankSnapshot({}, NOW);
-    toWorldsSoloSnapshot({}, NOW);
   });
   assert.throws(() => toPlayerSubscriptions({}), TypeError);
 });

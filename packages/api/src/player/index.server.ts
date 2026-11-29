@@ -11,15 +11,11 @@ import { ok } from '../failure';
 import { isObject, numOr } from '../json';
 import {
   toPlayerDetail,
-  toPlayerReviewPage,
   toPlayerSoloRank,
-  toPlayerWorlds,
 } from './mappers';
 import type {
   PlayerDetail,
-  PlayerReviewPage,
   PlayerSoloRank,
-  PlayerWorlds,
 } from './types';
 
 /**
@@ -48,33 +44,12 @@ export function fetchPlayerDetail(
   return getJson(base(playerId), object('player', toPlayerDetail), options);
 }
 
-/** 월즈 탭. */
-export function fetchPlayerWorlds(
-  playerId: number,
-  options: RequestOptions = {},
-): Promise<Result<PlayerWorlds>> {
-  return getJson(`${base(playerId)}/worlds`, object('worlds', toPlayerWorlds), options);
-}
-
 /** 솔랭 탭. */
 export function fetchPlayerSoloRank(
   playerId: number,
   options: RequestOptions = {},
 ): Promise<Result<PlayerSoloRank>> {
   return getJson(`${base(playerId)}/solo-rank`, object('solo-rank', toPlayerSoloRank), options);
-}
-
-/** 월즈 한줄평 페이지(스크롤로 이어 받는다). */
-export function fetchPlayerWorldsReviews(
-  playerId: number,
-  { page = 0, size = 20 }: { page?: number; size?: number } = {},
-  options: RequestOptions = {},
-): Promise<Result<PlayerReviewPage>> {
-  return getJson(
-    `${base(playerId)}/worlds/reviews?page=${page}&size=${size}`,
-    object('worlds/reviews', toPlayerReviewPage),
-    options,
-  );
 }
 
 /** 본문을 안 읽는 쓰기용 — 본문 없는 성공(204·빈 본문)을 성공으로 되돌린다. */

@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-/** 내 선수·월즈 솔랭 로딩 틀 — 줄 모양만 잡는다. */
+/** 내 선수 로딩 틀 — 줄 모양만 잡는다. */
 export function MyPlayersSkeleton() {
   const t = useTranslations('myPlayers');
   return (

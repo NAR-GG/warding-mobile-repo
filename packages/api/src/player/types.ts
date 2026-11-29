@@ -2,7 +2,7 @@
  * 선수 페이지 도메인 타입.
  *
  * Flutter `features/player/domain/player_detail.dart` 의 널 판단을 복제한다.
- * 세 응답(상세·월즈·솔랭)과 한줄평 페이지로 나뉜다. 시각은 서버가 offset 을
+ * 두 응답(상세·솔랭)으로 나뉜다. 시각은 서버가 offset 을
  * 안 줄 수 있어 `serverDate` 로 읽는다(KST 가정).
  */
 
@@ -46,12 +46,9 @@ export type PlayerLastGame = {
   endedAt: Date | null;
 };
 
-export type PlayerRatingSummary = { average: number; count: number };
-
 export type PlayerStats = {
   subscriberCount: number;
   cheers7d: number;
-  worldsRating: PlayerRatingSummary | null;
 };
 
 export type PlayerDetail = {
@@ -69,77 +66,6 @@ export type PlayerDetail = {
   lastGame: PlayerLastGame | null;
   nextMatch: PlayerNextMatch | null;
   stats: PlayerStats;
-};
-
-export type PlayerWorldsStat = {
-  key: string;
-  value: number;
-  positionAvg: number | null;
-  positionRank: number | null;
-  positionCount: number | null;
-};
-
-export type PlayerWorldsGame = {
-  gameId: string;
-  playedAt: Date | null;
-  win: boolean;
-  stage: string;
-  opponentTeamCode: string;
-  opponentTeamName: string;
-  opponentTeamImageUrl: string | null;
-  championName: string;
-  championImageUrl: string | null;
-  kills: number;
-  deaths: number;
-  assists: number;
-  cs: number;
-  damage: number;
-  rating: PlayerRatingSummary | null;
-};
-
-export type PlayerChampionRecord = {
-  championName: string;
-  championImageUrl: string | null;
-  soloWins: number;
-  soloLosses: number;
-  worldsWins: number;
-  worldsLosses: number;
-};
-
-export type PlayerReview = {
-  ratingId: number | null;
-  gameId: string | null;
-  participantId: number | null;
-  teamSide: string | null;
-  rating: number;
-  comment: string;
-  opponentTeamCode: string;
-  stage: string;
-};
-
-export type PlayerWorldsRating = {
-  average: number;
-  count: number;
-  /** 별점(1~5) → 비율(%). */
-  distribution: Record<number, number>;
-  reviews: PlayerReview[];
-  reviewCount: number;
-};
-
-export type PlayerWorlds = {
-  games: number;
-  wins: number;
-  losses: number;
-  stats: PlayerWorldsStat[];
-  matches: PlayerWorldsGame[];
-  champions: PlayerChampionRecord[];
-  rating: PlayerWorldsRating | null;
-};
-
-export type PlayerReviewPage = {
-  reviews: PlayerReview[];
-  totalCount: number;
-  hasNext: boolean;
 };
 
 export type PlayerSoloAccount = {

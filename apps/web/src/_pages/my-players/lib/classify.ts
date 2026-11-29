@@ -1,5 +1,5 @@
 /**
- * 내 선수·월즈 솔랭의 **분류·필터 규칙** — 순수 함수만.
+ * 내 선수의 **분류·필터 규칙** — 순수 함수만.
  *
  * Flutter `my_players_viewmodel.dart` 와 `solo_rank_rules.dart` 의 복제다. 코드를
  * 공유하지 않으므로 **한쪽을 고치면 반드시 다른 쪽도 본다.** 상태를 쥐는 쪽은
@@ -17,43 +17,6 @@ export type MyPlayerEntry = {
   status: MyPlayerStatus;
   live?: LiveSoloPlayer;
   finished?: FinishedSoloPlayer;
-};
-
-/**
- * 월즈 출전 팀 → 소속 리그. **리그 칩 순서도 이 맵 순서를 따른다.**
- *
- * 서버 응답에 리그가 없고 DB 의 팀별 경기 리그는 국제전·컵이 섞여 못 쓴다(Dart
- * `worldsTeamLeague`, "월즈 한정 고정 맵"). 다른 대회로 넓히면 서버가 팀 리그를
- * 내려주게 바꾼다 — 그때 이 맵을 지운다.
- */
-export const WORLDS_TEAM_LEAGUE: Readonly<Record<string, string>> = {
-  T1: 'LCK',
-  GEN: 'LCK',
-  HLE: 'LCK',
-  DK: 'LCK',
-  KT: 'LCK',
-  BLG: 'LPL',
-  TES: 'LPL',
-  AL: 'LPL',
-  IG: 'LPL',
-  JDG: 'LPL',
-  WBG: 'LPL',
-  G2: 'LEC',
-  MKOI: 'LEC',
-  FNC: 'LEC',
-  KC: 'LEC',
-  FLY: 'LCS',
-  '100T': 'LCS',
-  TL: 'LCS',
-  TLAW: 'LCS',
-  LYON: 'LCS',
-  C9: 'LCS',
-  CFO: 'LCP',
-  PSG: 'LCP',
-  TSW: 'LCP',
-  GAM: 'LCP',
-  VKS: 'CBLOL',
-  LOUD: 'CBLOL',
 };
 
 /** 소식 없음 묶음이 접혀 있을 때 보이는 선수 수(Dart `quietVisibleCap`). */
@@ -127,36 +90,17 @@ export type Filter = {
   query: string;
   /** null 이면 전체. */
   teamCode: string | null;
-  /** null 이면 전체(월즈). */
-  leagueCode: string | null;
-  /** 월즈 "구독 선수" 탭. */
-  subscribedOnly: boolean;
 };
 
-/** 검색(이름 부분일치·대소문자 무시)·팀·리그·구독 필터. 아무것도 안 걸렸으면 같은 배열. */
+/** 검색(이름 부분일치·대소문자 무시)·팀 필터. 아무것도 안 걸렸으면 같은 배열. */
 export function filterEntries(list: readonly MyPlayerEntry[], f: Filter): readonly MyPlayerEntry[] {
   const q = f.query.trim().toLowerCase();
-  if (q === '' && f.teamCode === null && f.leagueCode === null && !f.subscribedOnly) return list;
+  if (q === '' && f.teamCode === null) return list;
   return list.filter(
     (e) =>
-      (!f.subscribedOnly || e.player.subscribed) &&
-      (f.leagueCode === null || WORLDS_TEAM_LEAGUE[e.player.teamCode] === f.leagueCode) &&
       (f.teamCode === null || e.player.teamCode === f.teamCode) &&
       (q === '' || e.player.playerName.toLowerCase().includes(q)),
   );
-}
-
-/** 팀 칩 — 리그를 골랐으면 그 리그 팀만(Dart `teamCodes`). */
-export function visibleTeamCodes(teamCodes: readonly string[], leagueCode: string | null): string[] {
-  if (leagueCode === null) return [...teamCodes];
-  return teamCodes.filter((t) => WORLDS_TEAM_LEAGUE[t] === leagueCode);
-}
-
-/** 명단에 있는 리그 — `WORLDS_TEAM_LEAGUE` 순서. 맵에 없는 팀은 빠진다(Dart `leagueCodes`). */
-export function leagueCodesOf(teamCodes: readonly string[]): string[] {
-  const present = new Set(teamCodes.map((t) => WORLDS_TEAM_LEAGUE[t]));
-  const all = [...new Set(Object.values(WORLDS_TEAM_LEAGUE))];
-  return all.filter((l) => present.has(l));
 }
 
 /** 소식 없음 묶음의 접기 상태. */
@@ -165,15 +109,6 @@ export function quietView(quiet: readonly MyPlayerEntry[], expanded: boolean) {
   const visible = expanded || !collapsible ? quiet : quiet.slice(0, QUIET_VISIBLE_CAP);
   const hidden = expanded ? 0 : Math.max(0, quiet.length - QUIET_VISIBLE_CAP);
   return { visible, hidden, collapsible };
-}
-
-/** 구독 선수 한 명의 값만 바꾼 새 배열(낙관적 갱신·되돌리기용). */
-export function patchPlayer(
-  players: readonly PlayerSubscription[],
-  playerId: number,
-  patch: Partial<PlayerSubscription>,
-): PlayerSubscription[] {
-  return players.map((p) => (p.playerId === playerId ? { ...p, ...patch } : p));
 }
 
 // ── 시간 ──────────────────────────────────────────────────

@@ -281,10 +281,9 @@ function AlarmIcon({ on }: { on: boolean }) {
   );
 }
 
-/** 구독자·최근 7일 응원·월즈 팬 평점 세 칸(Dart `_StatsRow`). */
+/** 구독자·최근 7일 응원 두 칸(Dart `_StatsRow`). */
 export function StatsRow({ stats }: { stats: PlayerStats }) {
   const t = useTranslations('player');
-  const rating = stats.worldsRating;
   return (
     <div className="pl-stats">
       <div className="pl-stat">
@@ -294,19 +293,6 @@ export function StatsRow({ stats }: { stats: PlayerStats }) {
       <div className="pl-stat">
         <span className="pl-stat__label">{t('statCheers7d')}</span>
         <strong className="pl-stat__value">{formatCount(stats.cheers7d)}</strong>
-      </div>
-      <div className="pl-stat">
-        <span className="pl-stat__label">{t('statWorldsRating')}</span>
-        <strong className="pl-stat__value">
-          {rating === null ? (
-            '-'
-          ) : (
-            <>
-              <span className="pl-accent">{oneDecimal(rating.average)}</span>
-              <span className="pl-stat__of"> / 5</span>
-            </>
-          )}
-        </strong>
       </div>
     </div>
   );

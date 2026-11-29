@@ -10,11 +10,8 @@ import {
   filterEntries,
   formatElapsed,
   formatMinutesAgo,
-  leagueCodesOf,
   liveElapsedSeconds,
-  patchPlayer,
   quietView,
-  visibleTeamCodes,
   type Filter,
 } from './classify';
 
@@ -58,7 +55,7 @@ const done = (name: string, minutesAgo: number, won = true): FinishedSoloPlayer 
   playerId: null,
 });
 
-const NONE: Filter = { query: '', teamCode: null, leagueCode: null, subscribedOnly: false };
+const NONE: Filter = { query: '', teamCode: null };
 
 test('분류: 솔랭 중 > 오늘 경기함 > 소식 없음', () => {
   const c = classify(
@@ -120,27 +117,11 @@ test('필터: 아무것도 안 걸렸으면 같은 배열을 돌려준다', () =
   assert.equal(filterEntries(c.quiet, NONE), c.quiet);
 });
 
-test('필터: 리그·팀·구독 조합', () => {
-  const c = classify(
-    [player(1, 'a', 'T1', true), player(2, 'b', 'T1', false), player(3, 'c', 'BLG', true), player(4, 'd', 'ZZZ', true)],
-    null,
-  );
+test('필터: 팀 코드로 거른다', () => {
+  const c = classify([player(1, 'a', 'T1'), player(2, 'b', 'BLG'), player(3, 'c', 'T1')], null);
   const names = (f: Partial<Filter>) => filterEntries(c.quiet, { ...NONE, ...f }).map((e) => e.player.playerName);
-  assert.deepEqual(names({ leagueCode: 'LCK' }), ['a', 'b']);
-  assert.deepEqual(names({ leagueCode: 'LCK', subscribedOnly: true }), ['a']);
-  assert.deepEqual(names({ teamCode: 'BLG' }), ['c']);
-  // 맵에 없는 팀은 어느 리그에도 안 걸린다.
-  assert.deepEqual(names({ leagueCode: 'LPL' }), ['c']);
-});
-
-test('리그 칩은 맵 순서, 맵에 없는 팀은 빠진다', () => {
-  assert.deepEqual(leagueCodesOf(['BLG', 'T1', 'ZZZ', 'G2']), ['LCK', 'LPL', 'LEC']);
-  assert.deepEqual(leagueCodesOf(['ZZZ']), []);
-});
-
-test('팀 칩은 고른 리그의 팀만', () => {
-  assert.deepEqual(visibleTeamCodes(['T1', 'BLG', 'GEN'], 'LCK'), ['T1', 'GEN']);
-  assert.deepEqual(visibleTeamCodes(['T1', 'BLG'], null), ['T1', 'BLG']);
+  assert.deepEqual(names({ teamCode: 'T1' }), ['a', 'c']);
+  assert.deepEqual(names({ teamCode: 'BLG' }), ['b']);
 });
 
 test('소식 없음 접기: 상한 이하면 접기 버튼이 없다', () => {
@@ -161,14 +142,6 @@ test('소식 없음 접기: 접힘 → 앞 5명 + 숨은 수, 펼침 → 전부'
   assert.equal(open.visible.length, 8);
   assert.equal(open.hidden, 0);
   assert.equal(open.collapsible, true);
-});
-
-test('patchPlayer 는 한 명만 바꾸고 원본은 그대로다', () => {
-  const before = [player(1, 'a', 'T1', false), player(2, 'b', 'T1', false)];
-  const after = patchPlayer(before, 1, { subscribed: true });
-  assert.equal(after[0]!.subscribed, true);
-  assert.equal(after[1]!.subscribed, false);
-  assert.equal(before[0]!.subscribed, false);
 });
 
 test('경과: 시작 시각이 있어도 스냅샷보다 작아지지 않는다', () => {

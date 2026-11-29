@@ -18,13 +18,6 @@ export const oneDecimal = (v: number): string => v.toFixed(1);
 export const formatCount = (n: number): string =>
   new Intl.NumberFormat('en-US').format(n);
 
-/** Dart `NumberFormat.compact(locale: ko)..significantDigits = 2`. */
-export const compactNumber = (n: number, locale: Locale = 'ko'): string =>
-  new Intl.NumberFormat(locale === 'ko' ? 'ko-KR' : 'en-US', {
-    notation: 'compact',
-    maximumSignificantDigits: 2,
-  }).format(n);
-
 export const gameKda = (k: number, d: number, a: number): number =>
   (k + a) / (d === 0 ? 1 : d);
 
@@ -63,42 +56,6 @@ export function positionFromRole(role: string, t: Tx): string {
       return t('laneSupport');
     default:
       return role;
-  }
-}
-
-/** 지표 키 → 라벨(Dart `_StatGrid.label`). */
-export function statLabel(key: string, t: Tx): string {
-  switch (key) {
-    case 'KDA':
-      return t('statKda');
-    case 'KP':
-      return t('statKp');
-    case 'DPM':
-      return t('statDpm');
-    case 'CSPM':
-      return t('statCspm');
-    case 'GD15':
-      return t('statGd15');
-    case 'VSPM':
-      return t('statVspm');
-    default:
-      return key;
-  }
-}
-
-/** 지표 값 표기(Dart `_StatGrid.value`). `round` 는 반올림이다(음수는 0 에서 먼 쪽). */
-export function statValue(key: string, v: number): string {
-  // Dart `round()` 는 0 에서 먼 쪽으로 반올림한다(-2.5 → -3). JS `Math.round` 는 아니다.
-  const r = Math.sign(v) * Math.round(Math.abs(v));
-  switch (key) {
-    case 'KP':
-      return `${r}%`;
-    case 'DPM':
-      return `${r}`;
-    case 'GD15':
-      return `${v >= 0 ? '+' : ''}${r}`;
-    default:
-      return oneDecimal(v);
   }
 }
 
@@ -229,30 +186,3 @@ export function tierCrest(tier: string | null): { asset: string; label: string }
 
 /** Dart `resolveImageUrl` — 구현은 `shared/lib` 에 있다(내 선수 화면도 쓴다). */
 export { resolveImageUrl } from '@/shared/lib';
-
-// ── 챔피언 표 ──────────────────────────────────────────
-
-export type ChampionSort = 'solo' | 'worlds';
-
-type ChampionCounts = {
-  soloWins: number;
-  soloLosses: number;
-  worldsWins: number;
-  worldsLosses: number;
-};
-
-/** 판 수 많은 순, 같으면 승 많은 순(Dart `sortedChampions`). 원본은 건드리지 않는다. */
-export function sortChampions<T extends ChampionCounts>(list: readonly T[], by: ChampionSort): T[] {
-  const games = (c: T) => (by === 'solo' ? c.soloWins + c.soloLosses : c.worldsWins + c.worldsLosses);
-  const wins = (c: T) => (by === 'solo' ? c.soloWins : c.worldsWins);
-  return [...list].sort((a, b) => games(b) - games(a) || wins(b) - wins(a));
-}
-
-/** 그 챔피언을 마지막으로 한 시각. 없으면 null(Dart `championLastPlayed`). */
-export function latestTime(times: readonly (Date | null)[]): Date | null {
-  let latest: Date | null = null;
-  for (const t of times) {
-    if (t !== null && (latest === null || t.getTime() > latest.getTime())) latest = t;
-  }
-  return latest;
-}

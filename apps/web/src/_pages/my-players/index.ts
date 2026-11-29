@@ -1,2 +1,2 @@
-export { MyPlayersPage, WorldsSoloPage } from './ui/MyPlayersPage';
+export { MyPlayersPage } from './ui/MyPlayersPage';
 export { MyPlayersSkeleton } from './ui/MyPlayersSkeleton';

@@ -2626,12 +2626,6 @@ body {
   padding: calc(20 * var(--scale));
 }
 
-.rating-dist--card {
-  /* 카드 안이라 시안(20)보다 좁게, 별점↔분포는 시안(14)보다 2 넓게 — Dart `RatingDistributionSection(padding: 16, gap: 16)`. */
-  gap: calc(16 * var(--scale));
-  padding: calc(16 * var(--scale));
-}
-
 .rating-dist__summary {
   display: flex;
   flex: 0 0 auto;
@@ -3795,10 +3789,6 @@ span.pe-team__logo {
   font-weight: 700;
 }
 
-.pl-accent {
-  color: var(--color-nar-guide-accent);
-}
-
 /* 헤더 구독 벨(상태 표시) */
 .pl-bell {
   /* 버튼이라 기본 테두리·패딩을 지운다(전역 리셋이 폼 요소를 제외한다). */
@@ -4018,7 +4008,7 @@ span.pe-team__logo {
 /* 지표 줄 */
 .pl-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: calc(8 * var(--scale));
   margin-top: calc(12 * var(--scale));
 }
@@ -4044,60 +4034,6 @@ span.pe-team__logo {
   font-weight: 700;
 }
 
-.pl-stat__of {
-  color: var(--color-nar-text2);
-  font-size: calc(11 * var(--scale));
-  font-weight: 400;
-}
-
-/* 탭 — 네이티브 `NarTabBar`(page): 좌우 27.5, 높이 45, 선택 탭은 글자 폭 + 12 의 그라데이션 2px 선 */
-.pl-tabs {
-  display: flex;
-  margin-top: calc(20 * var(--scale));
-  padding: 0 calc(27.5 * var(--scale));
-  border-bottom: 1px solid var(--color-nar-line2);
-}
-
-.pl-tab {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  height: calc(45 * var(--scale));
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-nar-text3);
-  font-size: calc(16 * var(--scale));
-  font-weight: 500;
-}
-
-.pl-tab__in {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.pl-tab__text {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  padding: 0 calc(6 * var(--scale));
-  line-height: calc(25 / 16);
-}
-
-.pl-tab__line {
-  height: calc(2 * var(--scale));
-}
-
-.pl-tab--on {
-  color: var(--color-nar-text-tertiary);
-  font-weight: 700;
-}
-
-.pl-tab--on .pl-tab__line {
-  background: var(--gradient-nar-bg);
-}
-
 /* 섹션 제목 */
 .pl-section {
   display: flex;
@@ -4117,13 +4053,6 @@ span.pe-team__logo {
   color: var(--color-nar-text2);
   font-size: calc(12 * var(--scale));
   font-weight: 400;
-}
-
-.pl-pending {
-  padding: calc(28 * var(--scale)) calc(16 * var(--scale));
-  color: var(--color-nar-text2);
-  font-size: calc(13 * var(--scale));
-  text-align: center;
 }
 
 /* 경기·솔랭 한 줄 */
@@ -4164,33 +4093,11 @@ span.pe-team__logo {
   font-size: calc(12 * var(--scale));
 }
 
-.pl-row__vs {
-  font-size: calc(12 * var(--scale));
-  font-weight: 400;
-}
-
-/* 상대 팀 + 라운드(12/600 gray400) 와 날짜(11) — 좁으면 함께 말줄임 */
-.pl-row__opp {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-nar-gray400);
-  font-size: calc(12 * var(--scale));
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: pre;
-}
-
-.pl-row__date {
-  font-size: calc(11 * var(--scale));
-  font-weight: 400;
-}
-
 .pl-row__title .pl-team-logo {
   margin-right: calc(3 * var(--scale));
 }
 
-.pl-row__side,
-.pl-row__rating {
+.pl-row__side {
   display: flex;
   flex: none;
   flex-direction: column;
@@ -4201,16 +4108,11 @@ span.pe-team__logo {
   font-weight: 700;
 }
 
-.pl-row__rating small,
 .pl-row__side small {
   color: var(--color-nar-dark200);
   font-family: Pretendard, sans-serif;
   font-size: calc(10 * var(--scale));
   font-weight: 400;
-}
-
-.pl-row__rating .pl-accent small {
-  color: var(--color-nar-text2);
 }
 
 /* 더 보기 */
@@ -4252,157 +4154,6 @@ span.pe-team__logo {
   width: calc(16 * var(--scale));
   height: calc(16 * var(--scale));
   flex: none;
-}
-
-/* 월즈 지표 격자 — 네이티브 `_StatGrid`: 카드 패딩 14/16/0, 한 줄 아래 14, 셀 구분선 없음 */
-.pl-statgrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  row-gap: calc(14 * var(--scale));
-  padding: calc(14 * var(--scale)) calc(16 * var(--scale)) calc(14 * var(--scale));
-}
-
-.pl-statgrid__cell {
-  display: flex;
-  flex-direction: column;
-}
-
-.pl-statgrid__label {
-  margin-bottom: calc(3 * var(--scale));
-  color: var(--color-nar-text2);
-  font-size: calc(11 * var(--scale));
-}
-
-.pl-statgrid__value {
-  font-family: 'Open Sans', sans-serif;
-  font-size: calc(17 * var(--scale));
-  font-weight: 700;
-}
-
-.pl-statgrid__sub {
-  color: var(--color-nar-dark200);
-  font-size: calc(10.5 * var(--scale));
-}
-
-.pl-statgrid__sub.pl-red {
-  color: var(--color-nar-red500);
-}
-
-/* 챔피언 표 — 네이티브 `NarChipMultiSelect.single` + `_ChampionRow`(열 72 고정, 오른쪽 정렬) */
-.pl-chips {
-  display: flex;
-  gap: calc(8 * var(--scale));
-  margin-bottom: calc(10 * var(--scale));
-}
-
-.pl-chip {
-  height: calc(34 * var(--scale));
-  padding: 0 calc(16 * var(--scale));
-  border: 1px solid var(--color-nar-line2);
-  border-radius: 999px;
-  background: var(--color-nar-bg-tertiary);
-  color: var(--color-nar-text2);
-  font-size: calc(14 * var(--scale));
-  font-weight: 500;
-  line-height: 1;
-}
-
-.pl-chip--on {
-  border-color: transparent;
-  background: var(--color-nar-chip-selected-bg, var(--color-nar-chip-badge-bg));
-  color: var(--color-nar-text);
-}
-
-.pl-champs {
-  padding: 0;
-}
-
-.pl-champ-row {
-  display: grid;
-  grid-template-columns: 1fr calc(72 * var(--scale)) calc(72 * var(--scale));
-  align-items: center;
-  padding: calc(8 * var(--scale)) calc(14 * var(--scale));
-  border-top: 1px solid var(--color-nar-line);
-  font-size: calc(13 * var(--scale));
-}
-
-.pl-champ-row--head {
-  padding: calc(9 * var(--scale)) calc(14 * var(--scale));
-  border-top: 0;
-  color: var(--color-nar-dark200);
-  font-size: calc(11 * var(--scale));
-}
-
-.pl-champ-row--head > span:nth-child(n + 2) {
-  text-align: right;
-}
-
-.pl-champ-row__name {
-  display: flex;
-  align-items: center;
-  gap: calc(10 * var(--scale));
-  min-width: 0;
-  font-weight: 600;
-}
-
-.pl-champ-row__rec {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-size: calc(12 * var(--scale));
-  font-weight: 600;
-}
-
-.pl-champ-row__rec small {
-  color: var(--color-nar-text2);
-  font-size: calc(10.5 * var(--scale));
-  font-weight: 400;
-}
-
-/* 한줄평 */
-.pl-review {
-  /* 카드 안의 한 줄 — 위쪽 구분선만(네이티브 `_ReviewRow`, 패딩 16) */
-  display: block;
-  padding: calc(16 * var(--scale));
-  border-top: 1px solid var(--color-nar-line);
-  color: inherit;
-  text-decoration: none;
-}
-
-.pl-review__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(8 * var(--scale));
-}
-
-.pl-review__meta {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-nar-text2);
-  font-size: calc(11 * var(--scale));
-  text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pl-review__comment {
-  margin: calc(8 * var(--scale)) 0 0;
-  font-size: calc(14 * var(--scale));
-  line-height: 1.45;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.pl-loader {
-  /* 네이티브: padding 위 16·아래 8, 20 스피너(narChipActive) */
-  display: flex;
-  justify-content: center;
-  padding: calc(16 * var(--scale)) 0 calc(8 * var(--scale));
-}
-
-.pl-loader .wd-cpi__arc {
-  stroke: var(--color-nar-chip-active);
 }
 
 /* 솔랭 탭 — 네이티브 `PlayerSoloTab` */
@@ -5098,60 +4849,10 @@ img.ma-team__logo { background: none; }
 /* `AppBottomSheet` 틀의 안쪽 여백: 위 12·좌우 16. 아래는 네이티브 네비 위에 버튼이 오도록 `--nav-clear` 에 8 을 더한다. */
 .pl-sheet--frame .pl-sheet__body { padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(8 * var(--scale) + var(--nav-clear)); }
 
-/* 챔피언 표 — 처음에는 5행만 보인다(`CHAMPION_PREVIEW`). 헤더는 목록 밖에 있다. */
-.pl-champs:not(.pl-champs--open) > div:not([hidden]) > .pl-champ-list > .pl-champ-row:nth-child(n + 6) {
-  display: none;
-}
-
 /* ─────────────────────────────────────────────────────────────
- * 내 선수 · 월즈 솔랭 (`mp-`)
- * 수치는 Flutter `my_players_screen.dart`·`my_player_tile.dart`·
- * `worlds_player_sheet.dart` 와 맞춘다(375 기준 × --scale).
+ * 내 선수 (`mp-`)
+ * 수치는 Flutter `my_players_screen.dart`·`my_player_tile.dart` 와 맞춘다(375 기준 × --scale).
  * ───────────────────────────────────────────────────────────── */
-.mp-title-icon {
-  width: calc(22 * var(--scale));
-  height: calc(22 * var(--scale));
-  object-fit: contain;
-}
-
-/* 탭 — Dart `NarTabBar`(페이지형): 좌우 27.5, 높이 45, 글자 폭만큼 그라데이션 밑줄. */
-.mp-tabs {
-  display: flex;
-  padding: 0 calc(27.5 * var(--scale));
-  margin-bottom: calc(14 * var(--scale));
-  border-bottom: 1px solid var(--color-nar-line2);
-}
-
-.mp-tab {
-  flex: 1;
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  height: calc(45 * var(--scale));
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-nar-text3);
-  font-size: calc(16 * var(--scale));
-  font-weight: 500;
-}
-
-.mp-tab__label {
-  display: flex;
-  align-items: center;
-  padding: 0 calc(6 * var(--scale));
-  border-bottom: calc(2 * var(--scale)) solid transparent;
-  white-space: nowrap;
-}
-
-.mp-tab--on {
-  color: var(--color-nar-text-tertiary);
-  font-weight: 700;
-}
-
-.mp-tab--on .mp-tab__label {
-  border-image: var(--gradient-nar-bg) 1;
-}
 
 /* 검색줄 */
 .mp-search {
@@ -5205,16 +4906,6 @@ img.ma-team__logo { background: none; }
   display: none;
 }
 
-/* 월즈는 리그 줄·팀 줄을 위아래 패딩을 줄여 붙인다. */
-.mp-chips--tight {
-  padding: calc(8 * var(--scale)) calc(20 * var(--scale));
-}
-
-.mp-chips--tight + .mp-chips--tight {
-  padding-top: calc(2 * var(--scale));
-  padding-bottom: calc(2 * var(--scale));
-}
-
 .mp-chip {
   display: inline-flex;
   flex: none;
@@ -5236,19 +4927,6 @@ img.ma-team__logo { background: none; }
   border-color: transparent;
   background: var(--color-nar-chip-selected-bg);
   color: var(--color-nar-text);
-}
-
-/* 리그 아이콘은 원본 색이 어두워 글자색으로 칠한다(시안). */
-.mp-chip__icon {
-  width: calc(16 * var(--scale));
-  height: calc(16 * var(--scale));
-  background: currentColor;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
 }
 
 /* 묶음 */
@@ -5300,11 +4978,6 @@ img.ma-team__logo { background: none; }
   padding: calc(11 * var(--scale)) 0 calc(11 * var(--scale)) calc(13 * var(--scale));
   color: inherit;
   text-decoration: none;
-}
-
-/* 벨이 없는 줄(내 선수)은 오른쪽 안쪽 여백을 줄 쪽에서 채운다. */
-.mp-row:not(:has(.mp-bell)) {
-  padding-right: calc(13 * var(--scale));
 }
 
 .mp-row__text {
@@ -5439,32 +5112,6 @@ img.ma-team__logo { background: none; }
   font-weight: 700;
 }
 
-/* 구독 벨 — 구독 중이면 보라 체크 벨, 아니면 회색 플러스 벨. */
-.mp-bell {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: calc(36 * var(--scale));
-  height: calc(36 * var(--scale));
-  margin-left: calc(8 * var(--scale));
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-nar-dark500);
-  color: var(--color-nar-text2);
-}
-
-.mp-bell--on {
-  background: rgba(112, 72, 232, 0.22);
-  color: var(--color-nar-violet3);
-}
-
-.mp-bell svg {
-  width: calc(18 * var(--scale));
-  height: calc(18 * var(--scale));
-}
-
 /* "N명 더 보기" */
 .mp-more {
   display: flex;
@@ -5502,40 +5149,6 @@ img.ma-team__logo { background: none; }
 /* 하단 네비 높이만큼 더 띄워 마지막 줄이 네비에 가려지지 않게 한다. */
 .mp-bottom {
   height: calc(24 * var(--scale) + var(--nav-clear));
-}
-
-/* 구독 시트 — 틀은 `.pl-sheet`(shared/ui/Sheet) 를 쓴다. */
-.mp-sheet__head {
-  display: flex;
-  align-items: center;
-  gap: calc(14 * var(--scale));
-}
-
-.mp-sheet__who {
-  display: flex;
-  flex-direction: column;
-  gap: calc(3 * var(--scale));
-  min-width: 0;
-}
-
-.mp-sheet__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: calc(22 * var(--scale));
-  line-height: 1.1;
-}
-
-.mp-sheet__sub {
-  color: var(--color-nar-text2);
-  font-size: calc(13 * var(--scale));
-}
-
-.mp-sheet__hint {
-  margin: calc(10 * var(--scale)) 0 0;
-  color: var(--color-nar-dark200);
-  font-size: calc(12 * var(--scale));
-  text-align: center;
 }
 
 /* 진행 중인 판 배너 */
@@ -5619,13 +5232,6 @@ img.ma-team__logo { background: none; }
   font-weight: 600;
 }
 
-/* 오늘 솔랭 / 오늘 전적 */
-.mp-stats {
-  display: flex;
-  gap: calc(10 * var(--scale));
-  margin-top: calc(12 * var(--scale));
-}
-
 .mp-stat {
   display: flex;
   flex: 1;
@@ -5635,65 +5241,6 @@ img.ma-team__logo { background: none; }
   border: 1px solid var(--color-nar-line);
   border-radius: calc(12 * var(--scale));
   background: var(--color-nar-bg-tertiary);
-}
-
-.mp-stat__label {
-  color: var(--color-nar-text2);
-  font-size: calc(13 * var(--scale));
-}
-
-.mp-stat__value {
-  font-size: calc(20 * var(--scale));
-  font-weight: 700;
-}
-
-.mp-stat__win {
-  color: var(--color-score-win);
-}
-
-.mp-stat__unit {
-  font-size: calc(15 * var(--scale));
-  font-weight: 600;
-}
-
-/* 알림 토글 두 줄 */
-.mp-toggles {
-  margin-top: calc(18 * var(--scale));
-  border: 1px solid var(--color-nar-line);
-  border-radius: calc(12 * var(--scale));
-  background: var(--color-nar-bg-tertiary);
-}
-
-.mp-toggles__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: calc(52 * var(--scale));
-  margin: 0 calc(14 * var(--scale));
-  color: var(--color-nar-text-tertiary);
-  font-size: calc(15 * var(--scale));
-  font-weight: 500;
-}
-
-.mp-toggles__row + .mp-toggles__row {
-  border-top: 1px solid var(--color-nar-line);
-}
-
-.mp-cta {
-  width: 100%;
-  height: calc(52 * var(--scale));
-  margin-top: calc(16 * var(--scale));
-  border: 0;
-  border-radius: calc(10 * var(--scale));
-  background: var(--color-nar-button2-bg);
-  color: var(--color-nar-button2-text);
-  font-size: calc(16 * var(--scale));
-  font-weight: 700;
-}
-
-.mp-cta--filled {
-  background: var(--gradient-nar-bg);
-  color: var(--color-nar-text);
 }
 
 /* 로딩 틀 */
@@ -5752,22 +5299,12 @@ img.ma-team__logo { background: none; }
   margin-bottom: calc(8 * var(--scale));
 }
 
-
-
-
-
 .ss-empty {
   padding: calc(48 * var(--scale)) calc(20 * var(--scale));
   color: var(--color-nar-text2);
   font-size: calc(14 * var(--scale));
   text-align: center;
 }
-
-
-
-
-
-
 
 /* 마이 구독 설정 — Dart `subscription_manage_entry`·`subscription_alarm_section`·
  * `live_event_detail_card`. 섹션 좌우 20, 라벨 15/600 narText4(위아래 10). */
@@ -6149,39 +5686,12 @@ span.ss-logo {
   color: var(--color-nar-button1-text);
 }
 
-
-
-
-
-
-
-
-
-
-
-
 .sc-empty {
   padding: calc(32 * var(--scale)) 0;
   color: var(--color-nar-text2);
   font-size: calc(14 * var(--scale));
   text-align: center;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ── 경기 상세 (md-) ─────────────────────────────────────── */
 .md-skel { height: calc(320 * var(--scale)); margin: calc(16 * var(--scale)); border-radius: calc(12 * var(--scale)); background: var(--color-nar-dark800); }
@@ -6646,7 +6156,6 @@ span.ss-logo {
 .hm-row__cmt { color: var(--color-nar-chip-active); }
 .hm-ico { display: inline-block; width: calc(13 * var(--scale)); height: calc(13 * var(--scale)); background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
 .hm-ico--thumb { -webkit-mask-image: url('/icons/thumb-up.svg'); mask-image: url('/icons/thumb-up.svg'); }
-.hm-ico--bellplus { -webkit-mask-image: url('/icons/bell-plus.svg'); mask-image: url('/icons/bell-plus.svg'); }
 .hm-ico--msg { -webkit-mask-image: url('/icons/message-circle.svg'); mask-image: url('/icons/message-circle.svg'); }
 .hm-row__thumb { flex: none; width: calc(44 * var(--scale)); height: calc(44 * var(--scale)); border-radius: calc(8 * var(--scale)); object-fit: cover; background: var(--color-nar-line2); }
 .hm-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; background: var(--color-nar-dark500); }
@@ -6711,9 +6220,6 @@ span.ss-logo {
 .hm-chip__result--win { color: var(--color-nar-green-win); }
 .hm-chip__ago { color: var(--color-nar-text2); font-size: calc(11 * var(--scale)); }
 .hm-solo__all { display: flex; align-items: center; justify-content: center; margin-top: calc(10 * var(--scale)); height: calc(40 * var(--scale)); border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-tertiary); color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); text-decoration: none; }
-.hm-worlds { display: flex; align-items: center; gap: calc(8 * var(--scale)); margin: calc(12 * var(--scale)) calc(20 * var(--scale)) 0; padding: calc(10 * var(--scale)) calc(14 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(12 * var(--scale)); color: inherit; text-decoration: none; font-size: calc(13 * var(--scale)); }
-.hm-worlds__title { font-weight: 700; }
-.hm-worlds__sub { flex: 1; color: var(--color-nar-text2); }
 
 /* 오늘 경기 */
 .hm-matches { display: flex; gap: calc(10 * var(--scale)); margin: calc(10 * var(--scale)) 0 0; padding: 0 calc(20 * var(--scale)); list-style: none; overflow-x: auto; scrollbar-width: none; }
@@ -6838,35 +6344,12 @@ span.ss-logo {
 /* ── 일정 2차 (sc-) — 이어지는 목록·필터·알림 벨·칩 ─────────────── */
 .sc--stage { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .sc-sentinel { height: 1px; }
-
 
 .sc-date em { background: var(--color-nar-text); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; font-weight: 700; }
 .sc-date hr { flex: 1; height: 1px; margin: 0; border: 0; background: var(--color-nar-line2); }
 .sc-more { margin: 0; padding: calc(12 * var(--scale)); color: var(--color-nar-text2); font-size: calc(12 * var(--scale)); text-align: center; }
 .sc-retry { margin-top: calc(8 * var(--scale)); padding: calc(8 * var(--scale)) calc(16 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(16 * var(--scale)); background: none; color: var(--color-nar-text); font-size: calc(13 * var(--scale)); }
-
-
-
-
-
-
-
 
 .sc-toast { position: fixed; right: calc(15 * var(--scale)); bottom: calc(10 * var(--scale) + var(--nav-clear)); left: calc(15 * var(--scale)); z-index: 5; box-sizing: border-box; margin: 0; padding: calc(14 * var(--scale)) calc(16 * var(--scale)); border-radius: 8px; background: var(--color-nar-dark600); color: var(--color-nar-text); font-size: 14px; font-weight: 500; line-height: 1.43; }
 /* 일정 필터 시트 — Dart `NarFilterSheet`·`NarSheetHeader`(375 기준). 틀(.pl-sheet--frame)이 위 12·좌우 16 을 준다.
@@ -6914,9 +6397,8 @@ span.ss-logo {
 
 /* 위쪽에 붙일 때 scrollTop 을 직접 보정하므로 브라우저 기본 앵커링을 끈다(이중 보정 방지). */
 
-
-/* ── 홈: 솔랭 카드·월즈·광고·팝업 (hm-sc / hm-ad / hm-pop) ─────────────────
-   Flutter `solo_hero_card.dart`·`solo_cheer.dart`·`home_worlds_solo.dart`·`cheer_ad_banner.dart` 와
+/* ── 홈: 솔랭 카드·광고·팝업 (hm-sc / hm-ad / hm-pop) ─────────────────
+   Flutter `solo_hero_card.dart`·`solo_cheer.dart`·`cheer_ad_banner.dart` 와
    맞춘다. 수치는 375 기준 `calc(n * var(--scale))` 이다. */
 .hm-tablink { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .hm-match__link { display: block; color: inherit; text-decoration: none; }
@@ -6963,51 +6445,6 @@ span.ss-logo {
 .hm-sc__cheer-nums { flex-flow: row wrap; align-items: baseline; column-gap: calc(8 * var(--scale)); }
 .hm-sc__cheer-label { flex-basis: 100%; }
 
-/* 월즈 블록 */
-.hm-sc__below { padding: calc(12 * var(--scale)) calc(20 * var(--scale)) 0; }
-.hm-sc__below--first { padding-top: 0; padding-bottom: calc(10 * var(--scale)); }
-.hm-sc__below--label { padding-top: calc(20 * var(--scale)); }
-.hm-sc__label { display: flex; align-items: center; gap: calc(6 * var(--scale)); }
-.hm-sc__label img { width: calc(16 * var(--scale)); height: calc(16 * var(--scale)); opacity: 0.75; }
-.hm-sc__label-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-nar-dark200); font-size: calc(13 * var(--scale)); font-weight: 600; }
-.hm-sc__label-text span { margin-left: calc(8 * var(--scale)); color: var(--color-nar-dark300); font-weight: 400; }
-.hm-sc__label-all { display: inline-flex; align-items: center; color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); text-decoration: none; }
-.hm-sc__sub { display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--scale)); padding: calc(12 * var(--scale)) calc(14 * var(--scale)); border-top: 1px solid var(--color-nar-dark500); background: var(--color-nar-bg-tertiary); }
-.hm-sc__sub-text { display: flex; min-width: 0; flex-direction: column; gap: calc(2 * var(--scale)); }
-.hm-sc__sub-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(14 * var(--scale)); font-weight: 600; }
-.hm-sc__sub-text span { color: var(--color-nar-text2); font-size: calc(12 * var(--scale)); }
-.hm-sc__sub-btn { flex: none; display: inline-flex; align-items: center; height: calc(36 * var(--scale)); padding: 0 calc(16 * var(--scale)); border-radius: calc(18 * var(--scale)); background: var(--gradient-nar-bg); color: var(--color-nar-text); font-size: calc(13 * var(--scale)); font-weight: 600; text-decoration: none; }
-
-.hm-sc__minis { display: flex; gap: calc(8 * var(--scale)); margin: calc(10 * var(--scale)) 0 0; padding: 0 calc(20 * var(--scale)); list-style: none; overflow-x: auto; scrollbar-width: none; }
-.hm-sc__minis::-webkit-scrollbar { display: none; }
-.hm-sc__mini { position: relative; flex: none; width: calc(148 * var(--scale)); overflow: hidden; border: 1px solid var(--color-nar-line); border-radius: calc(14 * var(--scale)); background: var(--color-nar-bg-tertiary); }
-.hm-sc__mini-link { display: block; color: inherit; text-decoration: none; }
-.hm-sc__mini-top { position: relative; display: block; height: calc(104 * var(--scale)); overflow: hidden; background: var(--color-nar-solo-hero-bg); }
-.hm-sc__mini-photo { position: absolute; right: calc(-14 * var(--scale)); bottom: calc(-6 * var(--scale)); width: calc(118 * var(--scale)); height: calc(100 * var(--scale)); object-fit: contain; object-position: bottom center; }
-.hm-sc__mini-tags { position: absolute; top: calc(8 * var(--scale)); left: calc(8 * var(--scale)); display: flex; align-items: center; gap: calc(4 * var(--scale)); }
-.hm-sc__region { padding: 0 calc(5 * var(--scale)); border-radius: calc(4 * var(--scale)); background: var(--color-nar-dark-opacity62); color: var(--color-nar-gray400); font-size: calc(10 * var(--scale)); font-weight: 700; line-height: calc(16 * var(--scale)); }
-.hm-sc__mini-info { display: flex; align-items: center; padding: calc(10 * var(--scale)) calc(10 * var(--scale)) calc(10 * var(--scale)) calc(12 * var(--scale)); }
-.hm-sc__mini-text { display: flex; min-width: 0; flex-direction: column; gap: calc(2 * var(--scale)); padding-right: calc(34 * var(--scale)); }
-.hm-sc__mini-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(15 * var(--scale)); font-weight: 700; }
-.hm-sc__mini-text span { display: flex; align-items: center; gap: calc(4 * var(--scale)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-nar-solo-text); font-size: calc(12 * var(--scale)); }
-.hm-sc__mini-bell { position: absolute; right: calc(10 * var(--scale)); bottom: calc(10 * var(--scale)); display: flex; align-items: center; justify-content: center; width: calc(32 * var(--scale)); height: calc(32 * var(--scale)); border-radius: 50%; background: var(--color-nar-dark500); color: var(--color-nar-text2); }
-.hm-sc__mini-bell .hm-ico { width: calc(16 * var(--scale)); height: calc(16 * var(--scale)); }
-
-.hm-sc__entry { display: flex; align-items: center; gap: calc(14 * var(--scale)); padding: calc(16 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(14 * var(--scale)); background: var(--color-nar-bg-tertiary); color: inherit; text-decoration: none; }
-.hm-sc__entry-faces { display: flex; flex: none; }
-.hm-sc__entry-face { position: relative; display: block; }
-.hm-sc__entry-face + .hm-sc__entry-face { margin-left: calc(-12 * var(--scale)); }
-.hm-sc__entry-face .hm-face { width: calc(38 * var(--scale)); height: calc(38 * var(--scale)); border-color: var(--color-nar-bg-tertiary); }
-.hm-sc__entry-dot { position: absolute; right: 0; bottom: calc(1 * var(--scale)); width: calc(9 * var(--scale)); height: calc(9 * var(--scale)); border: calc(2 * var(--scale)) solid var(--color-nar-bg-tertiary); border-radius: 50%; background: var(--color-nar-solo-dot); }
-.hm-sc__entry-text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: calc(5 * var(--scale)); }
-.hm-sc__entry-title { display: flex; align-items: center; gap: calc(6 * var(--scale)); color: var(--color-nar-text-tertiary); font-size: calc(15 * var(--scale)); font-weight: 600; }
-.hm-sc__entry-title img { width: calc(18 * var(--scale)); height: calc(18 * var(--scale)); }
-.hm-sc__entry-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); }
-.hm-sc__line { display: flex; align-items: center; gap: calc(8 * var(--scale)); height: calc(40 * var(--scale)); padding: 0 calc(12 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-tertiary); color: var(--color-nar-text2); font-size: calc(13 * var(--scale)); text-decoration: none; }
-.hm-sc__line img { width: calc(16 * var(--scale)); height: calc(16 * var(--scale)); opacity: 0.75; }
-.hm-sc__line-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hm-sc__line-text strong { color: var(--color-nar-text3); font-weight: 600; }
-
 /* 광고 — 배너(960×300)·팝업(1080×1440) */
 .hm-ad { padding: calc(16 * var(--scale)) calc(20 * var(--scale)) 0; }
 .hm-ad__link { display: block; color: inherit; text-decoration: none; }
@@ -7051,8 +6488,6 @@ span.ss-logo {
 .sc-calwrap--hidden { grid-template-rows: 0fr; }
 .sc-calwrap__inner { min-height: 0; overflow: hidden; }
 /* 날짜 칸 높이 — 월간 56, 주간 64(네이티브 monthRowHeight · ScheduleWeekCalendar.rowHeight). */
-
-
 
 /* 홈 로딩 스켈레톤 — 섹션별 실제 크기(Dart home_skeletons.dart). 박스는 narLine2 60%. */
 .hm-sk__box { display: block; flex: none; background: color-mix(in srgb, var(--color-nar-line2) 60%, transparent); animation: hm-sk-pulse 1.1s ease-in-out infinite alternate; }
@@ -7772,7 +7207,6 @@ span.ss-logo {
 .write-leave__actions > * {
   flex: 1 1 0;
 }
-
 
 /* 임시저장 목록 시트 — Dart `community_draft_sheet.dart`. 시트 본문 패딩(20)을 상쇄해 제목·행이 가장자리까지 간다. */
 .draft-sheet {

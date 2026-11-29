@@ -68,45 +68,31 @@ export type { MatchAlarmFlags, MatchSubscriptionStatus } from './match-alarm';
 
 export {
   toPlayerDetail,
-  toPlayerReview,
-  toPlayerReviewPage,
   toPlayerSoloRank,
-  toPlayerWorlds,
 } from './player';
 export type {
-  PlayerChampionRecord,
   PlayerDetail,
   PlayerLastGame,
   PlayerLive,
   PlayerMatchTeam,
   PlayerMet,
   PlayerNextMatch,
-  PlayerRatingSummary,
-  PlayerReview,
-  PlayerReviewPage,
   PlayerSoloAccount,
   PlayerSoloChampion,
   PlayerSoloGame,
   PlayerSoloRank,
   PlayerSoloRecent,
   PlayerStats,
-  PlayerWorlds,
-  PlayerWorldsGame,
-  PlayerWorldsRating,
-  PlayerWorldsStat,
 } from './player';
 
 export {
   overseasRegion,
   toSoloRankSnapshot,
-  toWorldsSoloSnapshot,
 } from './solo-rank';
 export type {
   FinishedSoloPlayer,
   LiveSoloPlayer,
   SoloRankSnapshot,
-  WorldsSoloSnapshot,
-  WorldsTodayRecord,
 } from './solo-rank';
 export {
   FALLBACK_LEAGUE_CODES,
