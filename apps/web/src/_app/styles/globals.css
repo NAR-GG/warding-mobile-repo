@@ -5312,8 +5312,9 @@ img.ma-team__logo { background: none; }
 .ma-confirm { margin-top: calc(24 * var(--scale)); }
 .ma-off { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(48 * var(--scale)); padding: 0; border: 0; background: none; color: var(--color-nar-text-red); font-size: calc(15 * var(--scale)); font-weight: 600; }
 
-/* `AppBottomSheet` 틀의 안쪽 여백: 위 12·좌우 16. 아래는 네이티브 네비 위에 버튼이 오도록 `--nav-clear` 에 8 을 더한다. */
-.pl-sheet--frame .pl-sheet__body { padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(8 * var(--scale) + var(--nav-clear)); }
+/* `AppBottomSheet` 틀의 안쪽 여백: 위 12·좌우 16. 아래는 네이티브 네비 위에 버튼이 오도록 `--nav-clear` 에 8 을 더한다.
+ * 시트가 열려 네비가 숨으면 `--nav-clear` 가 0 이라 버튼이 홈 인디케이터에 가려졌다 — 홈 인디케이터 높이(`--safe-bottom`)를 바닥 최소값으로 둔다. */
+.pl-sheet--frame .pl-sheet__body { padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(8 * var(--scale) + max(var(--nav-clear), var(--safe-bottom))); }
 
 /* ─────────────────────────────────────────────────────────────
  * 내 선수 (`mp-`)
