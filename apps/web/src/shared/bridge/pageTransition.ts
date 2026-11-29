@@ -14,11 +14,21 @@ export const ROUTE_EVENT = 'warding:route';
 
 export type PageDirection = 'forward' | 'back';
 
-type ViewTransitionLike = { finished: Promise<unknown> };
+type ViewTransitionLike = { finished: Promise<unknown>; skipTransition?: () => void };
 type DocWithVT = Document & { startViewTransition?: (cb: () => Promise<void> | void) => ViewTransitionLike };
 
-/** 라우트가 안 바뀌거나 이벤트를 놓쳐도 전환이 멈추지 않게 하는 상한. */
-const SETTLE_TIMEOUT_MS = 1200;
+/**
+ * 새 화면이 이 안에 커밋되지 않으면 애니메이션을 포기한다. 라우트가 안 바뀌거나 이벤트를 놓쳐도
+ * 전환이 멈추지 않게 하는 상한을 겸한다.
+ *
+ * 전환 콜백이 도는 동안 브라우저는 **렌더링을 멈추고 이전 화면 스냅샷을 그대로 보여 준다.** 서버가
+ * 느리면 그 시간 내내 이전 화면이 얼어 있어 — `loading.tsx` 스켈레톤이 있어도 — 사용자는 아무 일도
+ * 일어나지 않는 것으로 본다. 그래서 짧게만 기다리고, 늦으면 전환을 건너뛰어(`skipTransition`)
+ * 렌더를 풀어 준다. 이동은 이미 시작돼 있으므로 스켈레톤이 바로 뜨고 도착하면 평소처럼 바뀐다.
+ * 값은 빠른 응답에서는 애니메이션이 유지되고 느린 응답에서는 멈춘 구간이 짧도록 잡았다 —
+ * 실기기에서 조정할 수 있다.
+ */
+const COMMIT_WAIT_MS = 250;
 
 let running = false;
 
@@ -45,12 +55,21 @@ export function runPageTransition(direction: PageDirection, navigate: () => void
   running = true;
   root.dataset.vt = direction;
 
-  let transition: ViewTransitionLike;
+  let transition: ViewTransitionLike | undefined;
   try {
     transition = (document as DocWithVT).startViewTransition!(
       () =>
         new Promise<void>((resolve) => {
           let done = false;
+          // 커밋이 늦다 — 전환을 건너뛰어 렌더를 풀고 스켈레톤이 보이게 한다(이동은 이미 진행 중).
+          const giveUp = () => {
+            if (done) return;
+            done = true;
+            window.removeEventListener(ROUTE_EVENT, finish);
+            clearTimeout(timer);
+            resolve();
+            transition?.skipTransition?.();
+          };
           const finish = () => {
             if (done) return;
             done = true;
@@ -60,7 +79,7 @@ export function runPageTransition(direction: PageDirection, navigate: () => void
             // `requestAnimationFrame` 은 쓸 수 없다(안 불려서 전환이 시간 상한까지 멈춘다) — 타이머로 한 틱만 양보한다.
             setTimeout(() => resolve(), 30);
           };
-          const timer = setTimeout(finish, SETTLE_TIMEOUT_MS);
+          const timer = setTimeout(giveUp, COMMIT_WAIT_MS);
           window.addEventListener(ROUTE_EVENT, finish);
           navigate();
         }),
