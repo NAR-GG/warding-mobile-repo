@@ -171,6 +171,17 @@
     "refresh": "새로고침",
     "refreshDone": "반영 완료!"
   },
+  "reportSheet": {
+    "title": "신고 사유",
+    "submit": "신고하기",
+    "etcHint": "어떤 점이 문제인지 알려주세요",
+    "abuse": "욕설·비방",
+    "obscene": "음란물 유포",
+    "ad": "상업적 광고 및 판매",
+    "fraud": "유출·사칭·사기",
+    "spam": "도배",
+    "etc": "기타"
+  },
   "matchAlarm": {
     "title": "경기 알림 설정",
     "close": "닫기",

@@ -171,6 +171,17 @@
     "refresh": "Refresh",
     "refreshDone": "Refreshed!"
   },
+  "reportSheet": {
+    "title": "Reason",
+    "submit": "Report",
+    "etcHint": "Tell us what the problem is",
+    "abuse": "Abuse",
+    "obscene": "Sexual content",
+    "ad": "Advertising or selling",
+    "fraud": "Leaks, impersonation, scams",
+    "spam": "Spam",
+    "etc": "Other"
+  },
   "matchAlarm": {
     "title": "Match Alarm Settings",
     "close": "Close",

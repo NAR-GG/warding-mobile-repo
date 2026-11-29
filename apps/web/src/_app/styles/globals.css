@@ -4719,6 +4719,76 @@ span.pe-team__logo {
   padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(28 * var(--scale) + var(--nav-clear));
 }
 
+/* 신고 사유 시트 — Dart `_ReasonPicker`(`report_sheet.dart`). 시트 틀(위 12·좌우 16) 안쪽. */
+.rs__title {
+  margin: 0 0 calc(6 * var(--scale));
+  font-size: calc(16 * var(--scale));
+  font-weight: 700;
+  line-height: 1.45;
+}
+.rs__row {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--scale));
+  width: 100%;
+  padding: calc(10 * var(--scale)) 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text);
+  font: inherit;
+  font-size: calc(14 * var(--scale));
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+.rs__radio {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(18 * var(--scale));
+  height: calc(18 * var(--scale));
+  border: 2px solid var(--color-nar-line2);
+  border-radius: 50%;
+}
+.rs__radio--on {
+  border: 5px solid var(--color-nar-chip-active);
+}
+.rs__detail {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin-top: calc(4 * var(--scale));
+  padding: calc(11 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: calc(8 * var(--scale));
+  background: var(--color-nar-dark600);
+  color: var(--color-nar-text);
+  font: inherit;
+  font-size: calc(13 * var(--scale));
+  line-height: 1.5;
+  resize: none;
+}
+.rs__detail::placeholder { color: var(--color-nar-dark300); }
+.rs__detail:focus { outline: none; border-color: var(--color-nar-chip-active); }
+.rs__submit {
+  width: 100%;
+  height: calc(48 * var(--scale));
+  margin-top: calc(8 * var(--scale));
+  border: 0;
+  border-radius: calc(10 * var(--scale));
+  background: var(--color-nar-button1-bg);
+  color: var(--color-nar-button1-text);
+  font: inherit;
+  font-size: calc(15 * var(--scale));
+  font-weight: 700;
+  cursor: pointer;
+}
+.rs__submit:disabled {
+  background: var(--color-nar-dark500);
+  color: var(--color-nar-button-disabled-text);
+  cursor: default;
+}
+
 /* 구독 시트 — Dart `WorldsPlayerSheet`: 안쪽 패딩 4/12/4 위에 시트 틀(위 12·좌우 16)이 얹힌다.
    아래는 틀의 `8 + --nav-clear` 로 모자란 만큼 Dart 의 60 까지 채운다. */
 .pl-sub {
