@@ -1,9 +1,6 @@
-import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { championIconUrl } from '@/shared/lib';
-
-import { winLossParts } from '../lib/format';
 
 /** 챔피언 아이콘. 서버 URL 이 없으면 빈 네모(Dart `ChampionIcon` 의 placeholder). */
 export function ChampionIcon({
@@ -78,19 +75,6 @@ export function Kda({ k, d, a }: { k: number; d: number; a: number }) {
   return (
     <>
       {k} / <span className="pl-red">{d}</span> / {a}
-    </>
-  );
-}
-
-/** `3승 2패` — 승 부분만 색을 입힌다. 둘 다 0 이면 `—`(Dart `WinLossText`). */
-export function WinLoss({ wins, losses }: { wins: number; losses: number }) {
-  const t = useTranslations('player');
-  const p = winLossParts(wins, losses, t);
-  if (p === null) return <span className="pl-dim">—</span>;
-  return (
-    <>
-      <span className="pl-win">{p.win}</span>
-      {p.rest}
     </>
   );
 }

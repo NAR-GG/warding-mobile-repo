@@ -21,7 +21,6 @@ export const ROUTES: string[] = [
   '/ad-guide',
   '/cheer-ad',
   '/my-players',
-  '/my-players/worlds',
   '/player/339',
   '/rating/117030752644841644/1',
   '/subscription-feed',

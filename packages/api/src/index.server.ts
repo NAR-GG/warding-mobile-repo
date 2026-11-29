@@ -22,13 +22,8 @@ export {
   unsubscribePlayer,
   updatePlayerAlarm,
   fetchPlayerSoloRank,
-  fetchPlayerWorlds,
-  fetchPlayerWorldsReviews,
 } from './player/index.server';
-export {
-  fetchMySoloRank,
-  fetchMyWorldsSoloRank,
-} from './solo-rank/index.server';
+export { fetchMySoloRank } from './solo-rank/index.server';
 export {
   UTC_OFFSET_MINUTES,
   fetchMatches,

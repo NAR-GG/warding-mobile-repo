@@ -17,11 +17,6 @@ import {
   CheerCard,
   Face,
   HeroCard,
-  MiniCard,
-  SubscribeBar,
-  WorldsEntryRow,
-  WorldsLabel,
-  WorldsLine,
   playerHref,
 } from './SoloCards';
 import { useAgo } from './useAgo';
@@ -68,7 +63,7 @@ function Swipe({ count, children }: { count: number; children: React.ReactNode }
 }
 
 /**
- * 구독 선수 솔랭 카드 + 월즈 솔랭 — Flutter `home_solo_rank_section.dart`·`home_worlds_solo.dart`.
+ * 구독 선수 솔랭 카드 — Flutter `home_solo_rank_section.dart`.
  * 상태 세 갈래(구독 0명 / 조용함 / 진행·끝난 경기)는 `soloCardState` 가 가른다.
  *
  * **상태를 쥔다.** 솔랭은 실시간이라 5초 폴링(`refreshSoloAction`)으로 다시 받고, 경과 시간은
@@ -77,9 +72,6 @@ function Swipe({ count, children }: { count: number; children: React.ReactNode }
  * 홈이 서버에서 다시 그려져 `initial` 이 바뀌면 그 값으로 맞춘다(서브 화면에서 돌아온 경우).
  *
  * 응원은 카드에서 바로 누른다(`useCheers` — 묶어 보내고 화면을 떠날 때 flush).
- *
- * **월즈 구독**: 네이티브는 홈에서 시트를 띄우는데, 웹은 그 시트가 월즈 솔랭 화면에 있어서 구독
- * 버튼이 선수 페이지(`/player/:id`)로 간다 — 거기에 같은 구독 시트가 있다(알려진 차이).
  */
 export function SoloSection({
   initial,
@@ -149,7 +141,7 @@ export function SoloSection({
   }, [refresh]);
 
   // ── 경과 시간(매초) ─────────────────────────────────────
-  const anyLive = solo.live.length > 0 || (solo.worlds?.liveAll.length ?? 0) > 0;
+  const anyLive = solo.live.length > 0;
   useEffect(() => {
     if (!anyLive) return;
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -158,12 +150,6 @@ export function SoloSection({
 
   const total = solo.subscribed.length;
   const state = soloCardState(total, solo.live, solo.finished);
-  const worlds = solo.worlds;
-
-  // 월즈 선수 중 구독하지 않은 사람 — 구독 선수는 위 큰 카드에 이미 나온다.
-  const subscribedNames = new Set(solo.subscribed.map((p) => p.playerName));
-  const worldsLive: LiveSoloPlayer[] =
-    worlds === null ? [] : worlds.liveAll.filter((p) => !subscribedNames.has(p.name));
 
   /** 큰 카드 한 장 + 응원 줄. */
   const liveCard = (p: LiveSoloPlayer) => {
@@ -197,61 +183,6 @@ export function SoloSection({
     );
   };
 
-  /** 월즈 큰 카드 한 장 + 구독 안내 줄(구독 0명일 때). */
-  const worldsCard = (p: LiveSoloPlayer) => {
-    const href = playerHref(p.playerId);
-    const hero = <HeroCard player={p} now={now} showRegion />;
-    return (
-      <li key={p.name} className="hm-sc__item">
-        <div className="hm-sc__card">
-          {href !== null ? (
-            <WebLink className="hm-sc__link" href={href}>
-              {hero}
-            </WebLink>
-          ) : (
-            hero
-          )}
-          <SubscribeBar player={p} />
-        </div>
-      </li>
-    );
-  };
-
-  /** Dart `_worldsBelow` — 큰 카드·조용한 줄 아래에 붙는 월즈 블록. */
-  const worldsBelow = () => {
-    if (worlds === null) return null;
-    if (solo.live.length > 0) {
-      return (
-        <div className="hm-sc__below">
-          {worlds.liveAll.length > 0 ? (
-            <WorldsEntryRow live={worlds.liveAll} teamCount={worlds.teamCount} />
-          ) : (
-            <WorldsLine last={worlds.lastFinished} />
-          )}
-        </div>
-      );
-    }
-    if (worldsLive.length === 0) {
-      return (
-        <div className="hm-sc__below">
-          <WorldsLine last={worlds.lastFinished} />
-        </div>
-      );
-    }
-    return (
-      <>
-        <div className="hm-sc__below hm-sc__below--label">
-          <WorldsLabel count={worldsLive.length} seeAll />
-        </div>
-        <ul className="hm-sc__minis">
-          {worldsLive.map((p) => (
-            <MiniCard key={p.name} player={p} now={now} />
-          ))}
-        </ul>
-      </>
-    );
-  };
-
   const quiet = (
     <div className="hm-solo__pad">
       <WebLink className="hm-quiet" href="/my-players">
@@ -269,20 +200,6 @@ export function SoloSection({
 
   // ── 구독 0명 ────────────────────────────────────────────
   if (state === 'noSubscription') {
-    // 월즈 선수가 솔랭 중이면 빈 카드 자리를 월즈 큰 카드가 채운다.
-    if (worlds !== null && worldsLive.length > 0) {
-      return (
-        <section className="hm-solo">
-          <div className="hm-sc__below hm-sc__below--first">
-            <WorldsLabel count={worldsLive.length} seeAll={false} />
-          </div>
-          <Swipe count={worldsLive.length}>{worldsLive.map(worldsCard)}</Swipe>
-          <div className="hm-solo__pad">
-            <SeeAll label={t('worldsSeeAll')} href="/my-players/worlds" />
-          </div>
-        </section>
-      );
-    }
     return (
       <section className="hm-solo">
         <div className="hm-solo__pad">
@@ -302,7 +219,6 @@ export function SoloSection({
             </WebLink>
           </div>
         </div>
-        {worldsBelow()}
       </section>
     );
   }
@@ -312,7 +228,6 @@ export function SoloSection({
     return (
       <section className="hm-solo">
         {quiet}
-        {worldsBelow()}
       </section>
     );
   }
@@ -321,7 +236,6 @@ export function SoloSection({
   return (
     <section className="hm-solo">
       {solo.live.length > 0 ? <Swipe count={solo.live.length}>{solo.live.map(liveCard)}</Swipe> : quiet}
-      {solo.live.length === 0 ? worldsBelow() : null}
 
       {solo.finished.length > 0 ? (
         <>
@@ -361,7 +275,6 @@ export function SoloSection({
       <div className="hm-solo__pad">
         <SeeAll label={t('subscribedSeeAll', { count: total })} href="/my-players" />
       </div>
-      {solo.live.length > 0 ? worldsBelow() : null}
     </section>
   );
 }

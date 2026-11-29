@@ -14,8 +14,6 @@ import type {
   LiveSoloPlayer,
   PlayerSubscription,
   SoloRankSnapshot,
-  WorldsSoloSnapshot,
-  WorldsTodayRecord,
 } from './types';
 
 /** `intl` 없는 `Duration.inMinutes.clamp(0, …)` — 미래이거나 모르면 0(Dart `minutesSince`). */
@@ -90,22 +88,6 @@ export function toSoloRankSnapshot(json: unknown, now: Date): SoloRankSnapshot {
   return {
     live: list(json.live, (e) => live(e, now)),
     finished: list(json.finished, (e) => e).filter((e) => typeof e.win === 'boolean').map((e) => finished(e, now)),
-  };
-}
-
-/** `GET /api/mobile/me/solo-rank/worlds`. */
-export function toWorldsSoloSnapshot(json: unknown, now: Date): WorldsSoloSnapshot {
-  if (!isObject(json)) throw new TypeError('solo-rank/worlds: 객체가 아니다');
-  const today: Record<number, WorldsTodayRecord> = {};
-  for (const e of list(json.today, (x) => x)) {
-    const id = num(e.playerId);
-    if (id === null) continue;
-    today[id] = { games: numOr(e.games, 0), wins: numOr(e.wins, 0), losses: numOr(e.losses, 0) };
-  }
-  return {
-    players: list(json.players, toPlayerSubscription),
-    solo: toSoloRankSnapshot(json, now),
-    today,
   };
 }
 

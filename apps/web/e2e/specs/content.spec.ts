@@ -44,35 +44,10 @@ test.describe('내 선수·선수 상세·평점', () => {
     await expectNoBrokenImages(page);
   });
 
-  test('월즈 솔랭: 탭·리그/팀 칩·검색·더 보기', async ({ page }) => {
-    await page.goto('/my-players/worlds');
-    await expect(page.getByRole('tab', { name: /전체 68/ })).toBeVisible();
-    await expect(page.getByRole('tab', { name: /구독 선수/ })).toBeVisible();
-    await page.getByRole('button', { name: 'LCK' }).click();
-    await page.getByRole('button', { name: /더 보기/ }).click().catch(() => {});
-    await expectNoBrokenImages(page);
-  });
-
-  test('월즈 솔랭: 구독 → 확인 시트 → POST player-subscriptions {playerId}(+알림 PUT)', async ({ page, api }) => {
-    await page.goto('/my-players/worlds');
-    await page.getByRole('button', { name: 'Keria 구독' }).click();
-    const sheet = page.getByRole('dialog').first();
-    await expect(sheet).toBeVisible();
-    await sheet.getByRole('button', { name: '구독하기' }).click();
-    await expect
-      .poll(async () => (await api.requests()).filter((r) => r.method === 'POST' && r.path.endsWith('/me/player-subscriptions')).length)
-      .toBe(1);
-    const post = (await api.requests()).find((r) => r.method === 'POST' && r.path.endsWith('/me/player-subscriptions'))!;
-    expect(post.body).toEqual({ playerId: 121 });
-    expect(post.auth).toBe(true);
-  });
-
-  test('선수 상세: 헤더·월즈/솔랭 탭·경기별 기록', async ({ page }) => {
+  test('선수 상세: 헤더·솔랭 기록(월즈 탭은 없다)', async ({ page }) => {
     await page.goto('/player/339');
     await expect(page.getByText('Canna').first()).toBeVisible();
-    await expect(page.getByRole('tab', { name: '월즈' })).toBeVisible();
-    await page.getByRole('tab', { name: '솔랭' }).click();
-    await expect(page.getByRole('tab', { name: '솔랭' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab')).toHaveCount(0);
     await expectNoBrokenImages(page);
   });
 

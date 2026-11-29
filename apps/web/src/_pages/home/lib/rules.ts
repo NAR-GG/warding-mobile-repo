@@ -45,7 +45,7 @@ export function formatElapsed(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
-/** 구독 선수 중 구독한(`subscribed`) 사람만. 월즈 명단은 전부 오지만 구독 표시가 갈린다. */
+/** 구독 선수 중 구독한(`subscribed`) 사람만. */
 export const subscribedOnly = (players: readonly PlayerSubscription[]): PlayerSubscription[] =>
   players.filter((p) => p.subscribed);
 

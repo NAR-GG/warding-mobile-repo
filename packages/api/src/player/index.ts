@@ -1,30 +1,19 @@
 // 클라이언트·서버 공용 공개 API — 타입과 순수 함수만.
 export type {
-  PlayerChampionRecord,
   PlayerDetail,
   PlayerLastGame,
   PlayerLive,
   PlayerMatchTeam,
   PlayerMet,
   PlayerNextMatch,
-  PlayerRatingSummary,
-  PlayerReview,
-  PlayerReviewPage,
   PlayerSoloAccount,
   PlayerSoloChampion,
   PlayerSoloGame,
   PlayerSoloRank,
   PlayerSoloRecent,
   PlayerStats,
-  PlayerWorlds,
-  PlayerWorldsGame,
-  PlayerWorldsRating,
-  PlayerWorldsStat,
 } from './types';
 export {
   toPlayerDetail,
-  toPlayerReview,
-  toPlayerReviewPage,
   toPlayerSoloRank,
-  toPlayerWorlds,
 } from './mappers';

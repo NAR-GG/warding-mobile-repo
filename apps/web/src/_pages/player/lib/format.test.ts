@@ -12,13 +12,10 @@ import {
   formatMonthDay,
   formatMonthDayWeekday,
   gameKda,
-  latestTime,
   oneDecimal,
   positionFromRole,
   resolveImageUrl,
-  sortChampions,
   stakeParts,
-  statValue,
   tierCrest,
   winLossParts,
 } from './format';
@@ -35,17 +32,6 @@ test('KDA: 데스 0 은 1 로 나눈다', () => {
 test('승패: 둘 다 0 이면 null, 승 부분만 가른다', () => {
   assert.equal(winLossParts(0, 0, t), null);
   assert.deepEqual(winLossParts(3, 2, t), { win: '3승', rest: ' 2패' });
-});
-
-test('지표 값: 킬관여 % · 15분 골드 차 부호', () => {
-  assert.equal(statValue('KP', 54.3), '54%');
-  assert.equal(statValue('DPM', 612.6), '613');
-  assert.equal(statValue('GD15', 120.2), '+120');
-  assert.equal(statValue('GD15', -35.4), '-35');
-  assert.equal(statValue('KDA', 2.5), '2.5');
-  // Dart round(): 절반은 0 에서 먼 쪽
-  assert.equal(statValue('GD15', -2.5), '-3');
-  assert.equal(statValue('DPM', 2.5), '3');
 });
 
 test('포지션: 별칭을 같은 한글로, 모르면 원문', () => {
@@ -124,24 +110,4 @@ test('이미지 주소: 상대 경로·http 보정', () => {
   assert.equal(resolveImageUrl('http://x/y.png', h), 'https://x/y.png');
   assert.equal(resolveImageUrl('https://x/y.png', h), 'https://x/y.png');
   assert.equal(resolveImageUrl(null, h), null);
-});
-
-test('챔피언 정렬: 판 수, 같으면 승 수. 원본은 그대로', () => {
-  const list = [
-    { n: 'a', soloWins: 1, soloLosses: 1, worldsWins: 5, worldsLosses: 0 },
-    { n: 'b', soloWins: 4, soloLosses: 0, worldsWins: 0, worldsLosses: 0 },
-    { n: 'c', soloWins: 2, soloLosses: 2, worldsWins: 0, worldsLosses: 5 },
-    { n: 'd', soloWins: 3, soloLosses: 1, worldsWins: 0, worldsLosses: 0 },
-  ];
-  assert.deepEqual(sortChampions(list, 'solo').map((c) => c.n), ['b', 'd', 'c', 'a']);
-  assert.deepEqual(sortChampions(list, 'worlds').map((c) => c.n), ['a', 'c', 'b', 'd']);
-  assert.equal(list[0]!.n, 'a');
-});
-
-test('가장 최근 시각', () => {
-  const a = new Date('2026-11-01T00:00:00Z');
-  const b = new Date('2026-11-05T00:00:00Z');
-  assert.equal(latestTime([a, null, b])?.getTime(), b.getTime());
-  assert.equal(latestTime([null]), null);
-  assert.equal(latestTime([]), null);
 });

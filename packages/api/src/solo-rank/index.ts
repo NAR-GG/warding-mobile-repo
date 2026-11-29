@@ -4,13 +4,10 @@ export type {
   LiveSoloPlayer,
   PlayerSubscription,
   SoloRankSnapshot,
-  WorldsSoloSnapshot,
-  WorldsTodayRecord,
 } from './types';
 export {
   overseasRegion,
   toPlayerSubscription,
   toPlayerSubscriptions,
   toSoloRankSnapshot,
-  toWorldsSoloSnapshot,
 } from './mappers';

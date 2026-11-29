@@ -90,7 +90,7 @@ apps/web/
 | 프로필 수정 | `mypage`, `profile-write-extra` | 저장 본문 `{name,tag,favoriteTeamId,profileImageUrl}`·409 중복·응원팀 30일 잠금 |
 | 캘린더·경기 리스트 설정 | `mypage` | `getPref` 초기값·`setPref` 값 |
 | 공지·광고 안내·응원 광고 | `content` | 고정 공지 순서·본문·외부 링크·가격표·없는 공지 |
-| 내 선수·월즈·선수 상세·평점 | `content` | 구독 시트 → `POST {playerId}`·평점 `PUT {rating:정수, comment}`·탭·검색 |
+| 내 선수·선수 상세·평점 | `content` | 구독 시트 → `POST {playerId}`·평점 `PUT {rating:정수, comment}`·탭·검색 |
 | 구독 피드·설정·마이 구독 설정 | `content` | 필터 칩·탭·스위치 3개·알림 권한 배너 → `requestNotificationPermission` |
 | 영어 | `i18n-nav` | 번역 화면 9개 영어 문구·`<html lang>`·영어 로그인 안내 |
 | 네비 여백·브리지 없음·구앱 | `i18n-nav` | `data-nav`·`--nav-clear`·바닥 고정 버튼이 뷰포트 안·브리지 없는 브라우저·`env` 미수신 |
