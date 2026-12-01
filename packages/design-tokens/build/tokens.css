@@ -30,7 +30,7 @@
   --color-nar-button2-bg: #5c5f66;
   --color-nar-button2-line: #373a40;
   --color-nar-button2-text: #fcfdfe;
-  --color-nar-nav-bg: rgba(37, 38, 43, 0.502); /* rgba(37,38,43,0.5) */
+  --color-nar-nav-bg: rgba(37, 38, 43, 0.702); /* rgba(37,38,43,0.7) — 0.5 에서 올렸다(배경 위에서 네비가 잘 안 보인다는 피드백) */
   --color-nar-nav-selected-bg: rgba(16, 17, 19, 0.502); /* rgba(16,17,19,0.5) */
   --color-nar-gray400: #ced4da; /* 활성 아이콘·텍스트 */
   --color-nar-dark200: #909296; /* 비활성 아이콘 */
