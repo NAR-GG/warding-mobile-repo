@@ -947,6 +947,10 @@ body {
 .sk-comment__avatar { flex: none; width: calc(28 * var(--scale)); height: calc(28 * var(--scale)); border-radius: 50%; }
 .sk-comment__body { flex: 1; }
 
+/* `SkeletonBox` — 인라인 span 이라 크기가 먹도록 블록으로 둔다. */
+.sk-box { display: block; flex: none; max-width: 100%; }
+.sk-thumb { border-radius: calc(12 * var(--scale)); }
+
 .skeleton--title {
   width: 70%;
   height: calc(16 * var(--scale));

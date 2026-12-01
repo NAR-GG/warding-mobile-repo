@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CommonButton, SettingHeader } from 'warding-ui';
 
 import { goBack, usePref } from '@/shared/bridge';
+import { PrefCardSkeleton } from '@/shared/ui';
 
 const OPTIONS = [
   { value: 'monday', labelKey: 'monday' },
@@ -45,7 +46,9 @@ export function CalendarSettingPage() {
       <SettingHeader title={t('title')} onBack={goBack} />
       {error ? (
         <p className="activity-empty">{t('loadFailed')}</p>
-      ) : current === null ? null : (
+      ) : current === null ? (
+        <PrefCardSkeleton />
+      ) : (
         <section className="account-card pref-section">
           <div className="pref-card">
             <p className="pref-title">{t('weekStartTitle')}</p>

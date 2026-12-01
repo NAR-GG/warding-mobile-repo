@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CommonButton, SettingHeader } from 'warding-ui';
 
 import { goBack, usePref } from '@/shared/bridge';
+import { PrefCardSkeleton } from '@/shared/ui';
 
 /**
  * 마이페이지 '경기리스트 설정' — 열여섯 번째 웹뷰 전환 화면. 스포 방지 카드
@@ -38,7 +39,9 @@ export function MatchListSettingPage() {
       <SettingHeader title={t('title')} onBack={goBack} />
       {error ? (
         <p className="activity-empty">{t('loadFailed')}</p>
-      ) : current === null ? null : (
+      ) : current === null ? (
+        <PrefCardSkeleton rows={1} />
+      ) : (
         <section className="account-card pref-section">
           <div className="pref-card">
             <div className="pref-toggle-row">
