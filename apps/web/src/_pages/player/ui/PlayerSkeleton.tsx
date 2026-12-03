@@ -21,19 +21,22 @@ export function PlayerSkeleton({ tabRoot = false }: { tabRoot?: boolean }) {
   const t = useTranslations('player');
   return (
     <>
-      <PlayerHeader title="" hideBack={tabRoot} />
+      <PlayerHeader title="" hideBack={tabRoot} subscribed={false} />
       <div className="pl-sk" aria-busy="true" aria-label={t('loading')}>
-        <div className="pl-sk__stories">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Box key={i} w={58} h={58} r={29} />
+        <div className="pl-sk__stories" style={{ justifyContent: 'space-between' }}>
+          {[0, 1].map((i) => (
+            <span key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(6 * var(--scale))' }}>
+              <Box w={58} h={58} r={29} />
+              <Box w={28} h={12} />
+            </span>
           ))}
         </div>
         <div className="pl-sk__herobox">
           <Box w={90} h={13} />
-          <Box w={150} h={38} r={6} />
+          <Box w={140} h={34} r={6} />
           <Box w={180} h={13} />
         </div>
-        <div className="pl-sk__tabs">
+        <div className="pl-sk__tabs" style={{ paddingTop: 'calc(15 * var(--scale))', paddingBottom: 'calc(15 * var(--scale))' }}>
           {[0, 1, 2, 3, 4].map((i) => (
             <Box key={i} w={40} h={20} />
           ))}
@@ -42,16 +45,9 @@ export function PlayerSkeleton({ tabRoot = false }: { tabRoot?: boolean }) {
         <div className="pl-sk__title">
           <Box w={120} h={17} />
         </div>
-        <div className="pl-card pl-sk__list">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="pl-sk__item">
-              <Box w={34} h={34} r={6} />
-              <span className="pl-sk__lines">
-                <Box w={140} h={13} />
-                <Box w={90} h={12} />
-              </span>
-              <Box w={36} h={24} />
-            </div>
+        <div style={{ display: 'flex', gap: 'calc(10 * var(--scale))', overflow: 'hidden' }}>
+          {[0, 1, 2].map((i) => (
+            <Box key={i} w={112} h={250} r={12} />
           ))}
         </div>
         </div>

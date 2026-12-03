@@ -10,10 +10,54 @@ const bar = (w: number | 'full', h: number, r = 4, extra = '') => (
   />
 );
 
-function Title() {
+/** 실제 `SectionHeader` 높이(약 21)에 맞춘 제목 줄 — 뒤 콘텐츠와의 간격 10 은 각 부품의 마진과 같다. */
+function Title({ w = 88, gap = 10 }: { w?: number; gap?: number }) {
   return (
-    <div className="hm-sk__title">
-      {bar(88, 17)}
+    <div
+      className="hm-pad"
+      style={{ display: 'flex', alignItems: 'center', height: 'calc(21 * var(--scale))', marginBottom: `calc(${gap} * var(--scale))` }}
+    >
+      {bar(w, 17)}
+    </div>
+  );
+}
+
+/** 솔랭 히어로 카드 — 얼굴 영역(198) + 응원 패널(74) 두 단. 아래로 "오늘 끝난 경기" 줄·칩·전체 보기 버튼. */
+function Solo() {
+  return (
+    <section className="hm-sec">
+      <div className="hm-pad">
+        <div className="hm-sk__card" style={{ borderRadius: 'calc(14 * var(--scale))' }}>
+          <div style={{ height: 'calc(198 * var(--scale))', padding: 'calc(16 * var(--scale))', boxSizing: 'border-box' }}>
+            {bar(22, 22, 11)}
+            <div style={{ height: 'calc(10 * var(--scale))' }} />
+            {bar(80, 28, 6)}
+            <div style={{ height: 'calc(40 * var(--scale))' }} />
+            {bar(170, 40, 6)}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 'calc(74 * var(--scale))', padding: '0 calc(16 * var(--scale))', boxSizing: 'border-box' }}>
+            <div>
+              {bar(80, 12)}
+              <div className="hm-sk__gap8" />
+              {bar(60, 24, 6)}
+            </div>
+            {bar(118, 47, 14)}
+          </div>
+        </div>
+      </div>
+      <div style={{ margin: 'calc(16 * var(--scale)) calc(20 * var(--scale)) 0' }}>{bar(150, 15)}</div>
+      <div style={{ margin: 'calc(10 * var(--scale)) calc(20 * var(--scale)) 0' }}>{bar(154, 44, 22)}</div>
+      <div style={{ margin: 'calc(10 * var(--scale)) calc(20 * var(--scale)) 0' }}>{bar('full', 40, 10)}</div>
+    </section>
+  );
+}
+
+function Chips() {
+  return (
+    <div className="hm-chips" aria-hidden="true">
+      {[84, 112, 124].map((w, i) => (
+        <span key={i}>{bar(w, 30, 999)}</span>
+      ))}
     </div>
   );
 }
@@ -34,7 +78,7 @@ function TodayMatches() {
       ))}
     </div>
   );
-  return <div className="hm-sk__strip hm-sk__strip--matches">{[0, 1, 2].map(card)}</div>;
+  return <div className="hm-sk__strip hm-sk__strip--matches" style={{ marginTop: 0 }}>{[0, 1, 2].map(card)}</div>;
 }
 
 function Standings() {
@@ -94,39 +138,48 @@ function NewsCard({ rows }: { rows: number }) {
 export function HomeSkeleton() {
   return (
     <main className="hm" aria-busy="true">
-      <div className="hm-top" />
-      <section className="hm-sec">
-        <Title />
-        <div className="hm-sk__hero" />
-      </section>
-      <section className="hm-sec">
-        <Title />
-        <TodayMatches />
-      </section>
-      <section className="hm-sec">
-        <Title />
-        <div className="hm-sk__inset">
-          <Standings />
-        </div>
-      </section>
-      <section className="hm-sec">
-        <Title />
-        <div className="hm-sk__inset">
-          <ListCard rows={4} />
-        </div>
-      </section>
-      <section className="hm-sec">
-        <Title />
-        <div className="hm-sk__inset">
-          <ListCard rows={4} />
-        </div>
-      </section>
-      <section className="hm-sec">
-        <Title />
-        <div className="hm-sk__inset">
-          <NewsCard rows={4} />
-        </div>
-      </section>
+      <div className="hm-fixed">
+        <header className="hm-top">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="hm-top__logo" src="/images/warding.svg" alt="Warding" />
+          <span className="hm-top__bell" style={{ background: 'none' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="hm-top__bell-icon" src="/icons/bell.svg" alt="" />
+          </span>
+        </header>
+      </div>
+      <div className="hm-body">
+        <Solo />
+        <section className="hm-sec">
+          <Title w={80} />
+          <TodayMatches />
+        </section>
+        <section className="hm-sec">
+          <Title w={100} gap={0} />
+          <Chips />
+          <div className="hm-sk__inset" style={{ marginTop: 'calc(10 * var(--scale))' }}>
+            <Standings />
+          </div>
+        </section>
+        <section className="hm-sec">
+          <Title />
+          <div className="hm-sk__inset">
+            <ListCard rows={4} />
+          </div>
+        </section>
+        <section className="hm-sec">
+          <Title />
+          <div className="hm-sk__inset">
+            <ListCard rows={4} />
+          </div>
+        </section>
+        <section className="hm-sec">
+          <Title />
+          <div className="hm-sk__inset">
+            <NewsCard rows={4} />
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

@@ -10,7 +10,7 @@ import { MatchDetailHeader } from './MatchDetailHeader';
 export function MatchDetailSkeleton() {
   return (
     <>
-      <MatchDetailHeader />
+      <MatchDetailHeader bell={<SkeletonBox w={86} h={36} r={18} />} />
       <div aria-busy="true">
         <section className="md-score" aria-hidden="true">
           <div className="md-score__meta">
@@ -39,12 +39,29 @@ export function MatchDetailSkeleton() {
           ))}
         </div>
 
-        <div aria-hidden="true" style={{ padding: 'calc(16 * var(--scale)) calc(16 * var(--scale)) 0' }}>
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} style={{ marginBottom: 'calc(8 * var(--scale))' }}>
-              <SkeletonBox w="full" h={64} r={12} />
-            </div>
-          ))}
+        <div aria-hidden="true" style={{ padding: 'calc(16 * var(--scale)) calc(12 * var(--scale)) 0' }}>
+          <SkeletonBox w={110} h={18} />
+          <div style={{ display: 'flex', gap: 'calc(4 * var(--scale))', marginTop: 'calc(44 * var(--scale))' }}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <SkeletonBox key={i} w={38} h={38} r={8} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 'calc(2 * var(--scale))', marginTop: 'calc(8 * var(--scale))' }}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <SkeletonBox key={i} w={64} h={107} r={8} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'calc(12 * var(--scale))' }}>
+            <SkeletonBox w={62} h={24} r={8} />
+            <SkeletonBox w={80} h={26} />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'center', margin: 'calc(10 * var(--scale)) 0' }}>
+            <SkeletonBox w={56} h={34} />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <SkeletonBox w={200} h={26} />
+            <SkeletonBox w={62} h={24} r={8} />
+          </div>
         </div>
       </div>
     </>
@@ -60,7 +77,8 @@ function SkeletonTeam() {
         <SkeletonBox w={80} h={80} r={10} />
       </span>
       <span style={{ marginTop: 'calc(8 * var(--scale))', display: 'block' }}>
-        <SkeletonBox w={56} h={16} />
+        <SkeletonBox w={64} h={19} />
+        <SkeletonBox w={44} h={19} />
       </span>
     </span>
   );
