@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FilterTeam } from 'warding-api';
 
 import { usePref } from '@/shared/bridge';
@@ -78,10 +78,18 @@ export function ScheduleStage({
   const [mode, setMode] = useState<CalendarMode>('month');
   const modeRef = useRef<CalendarMode>('month');
   const accRef = useRef(0);
-  const changeMode = useCallback((next: CalendarMode) => {
-    modeRef.current = next;
-    accRef.current = 0;
-    setMode(next);
+
+  // 캘린더 높이 — 월간(6줄)·주간(1줄)·숨김(0)을 **하나의 height 전환**으로 잇는다(네이티브 AnimatedSize).
+  // 전에는 grid-template-rows 1fr↔0fr 만 전환해서 월간↔주간은 높이가 한 프레임에 바뀌고 아래 목록이
+  // 292px 튀었다(측정). 안쪽 내용의 자연 높이를 재서 px 로 넣고, CSS transition 이 사이를 채운다.
+  const calRef = useRef<HTMLDivElement>(null);
+  const calInnerRef = useRef<HTMLDivElement>(null);
+  const syncCalHeight = useCallback(() => {
+    const wrap = calRef.current;
+    const inner = calInnerRef.current;
+    if (wrap === null || inner === null) return;
+    const h = modeRef.current === 'hidden' ? 0 : inner.getBoundingClientRect().height;
+    wrap.style.height = `${h}px`;
   }, []);
 
   // 캘린더가 보는 달·선택·주 기준 날짜. 처음엔 URL 의 값이고, 목록을 스크롤하면 따라간다.
@@ -91,6 +99,15 @@ export function ScheduleStage({
   const [pickedSelected, setPickedSelected] = useState<string | null>(selected);
   const [weekFocus, setWeekFocus] = useState(initialFocus);
   const weekFocusRef = useRef(initialFocus);
+
+  const changeMode = useCallback((next: CalendarMode) => {
+    modeRef.current = next;
+    accRef.current = 0;
+    // 숨김에서 주간으로 돌아올 때 주간 줄이 숨은 사이 따라간 기준 날짜로 바로 그려지게 한다
+    // (숨김·월간 중에는 setWeekFocus 를 부르지 않고 ref 만 갱신한다).
+    if (next === 'week') setWeekFocus(weekFocusRef.current);
+    setMode(next);
+  }, []);
   const [chipCache, setChipCache] = useState<Record<string, Record<string, DayChip[]>>>({
     [month]: chips,
   });
@@ -98,6 +115,17 @@ export function ScheduleStage({
   chipCacheRef.current = chipCache;
   /** 사용자가 방금 고른 달이다 — 목록이 다른 달 경기를 보여 줘도 캘린더는 여기 머문다. */
   const pickedByUser = useRef(true);
+
+  // 모드·달·주가 바뀌어 내용 높이가 달라지면 px 로 다시 넣는다(layout effect 라 페인트 전이다).
+  // 주 시작 요일 설정이 늦게 도착해 줄 수가 바뀌는 경우처럼 코드 밖의 크기 변화는 ResizeObserver 가 잡는다.
+  useLayoutEffect(syncCalHeight, [syncCalHeight, mode, displayMonth, weekFocus]);
+  useEffect(() => {
+    const inner = calInnerRef.current;
+    if (inner === null || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(syncCalHeight);
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, [syncCalHeight]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -233,19 +261,23 @@ export function ScheduleStage({
         />
 
         <div
+          ref={calRef}
           className={`sc-calwrap${mode === 'hidden' ? ' sc-calwrap--hidden' : ''}`}
+          aria-hidden={mode === 'hidden' ? true : undefined}
           onTouchStart={onSwipeStart}
           onTouchEnd={onSwipeEnd}
         >
-          <div className="sc-calwrap__inner">
+          <div ref={calInnerRef} className="sc-calwrap__inner">
             <CalendarGrid
               month={displayMonth}
               selected={pickedSelected ?? today}
               today={today}
               filterQs={filterQs}
               chips={chipCache[displayMonth] ?? {}}
-              week={mode === 'week'}
-              focus={mode === 'week' ? weekFocus : weekFocusRef.current}
+              // 숨김은 주간 모양을 그대로 둔 채 높이만 0 으로 접는다. 전에는 숨기는 순간 월간 격자로
+              // 바뀌어 높이가 147 → 438 로 튀었다가 0 으로 접혔다(측정).
+              week={mode !== 'month'}
+              focus={weekFocus}
             />
             <button
               type="button"

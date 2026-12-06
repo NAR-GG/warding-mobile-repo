@@ -6962,10 +6962,13 @@ span.ss-logo {
 .hm-pop__bar button { flex: 1; height: 100%; padding: 0 calc(8 * var(--scale)); border: 0; background: none; color: var(--color-nar-text); font-size: calc(15 * var(--scale)); font-weight: 600; white-space: nowrap; cursor: pointer; }
 .hm-pop__sep { width: 1px; height: calc(24 * var(--scale)); background: var(--color-nar-line); }
 
-/* 일정 캘린더 접기 — 월간 → 주간 → 숨김. 높이는 240ms 로 이어진다(네이티브 AnimatedSize). */
-.sc-calwrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.24s cubic-bezier(0.33, 1, 0.68, 1); }
-.sc-calwrap--hidden { grid-template-rows: 0fr; }
-.sc-calwrap__inner { min-height: 0; overflow: hidden; }
+/* 일정 캘린더 접기 — 월간 → 주간 → 숨김. 높이는 240ms 로 이어진다(네이티브 AnimatedSize).
+   height 는 ScheduleStage 가 안쪽 내용의 자연 높이(숨김이면 0)를 px 로 넣고 여기서 전환한다.
+   값이 들어가기 전(SSR·첫 페인트)에는 auto 라 첫 화면은 그대로다. */
+.sc-calwrap { overflow: hidden; transition: height 0.24s cubic-bezier(0.33, 1, 0.68, 1), visibility 0s; }
+/* 접힌 뒤에는 탭 순서에서도 빠진다 — 접히는 240ms 동안은 보이게 둔다. */
+.sc-calwrap--hidden { visibility: hidden; transition: height 0.24s cubic-bezier(0.33, 1, 0.68, 1), visibility 0s 0.24s; }
+@media (prefers-reduced-motion: reduce) { .sc-calwrap, .sc-calwrap--hidden, .sc-handle img { transition: none; } }
 /* 날짜 칸 높이 — 월간 56, 주간 64(네이티브 monthRowHeight · ScheduleWeekCalendar.rowHeight). */
 
 /* 홈 로딩 스켈레톤 — 섹션별 실제 크기(Dart home_skeletons.dart). 박스는 narLine2 60%. */
