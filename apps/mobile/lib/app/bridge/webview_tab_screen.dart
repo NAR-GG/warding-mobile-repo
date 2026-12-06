@@ -14,6 +14,7 @@ import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
+import 'package:warding/core/ui/web_loading_skeleton.dart';
 import 'package:warding/core/ui/app_bottom_nav_dock.dart';
 import 'package:warding/core/ui/load_error.dart';
 import 'package:warding/l10n/app_localizations.dart';
@@ -199,22 +200,10 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   static Widget _realWebView(WebViewController c) => WebViewWidget(controller: c);
 
   /// 웹이 뜨기 전 가림막. **커뮤니티만 목록 스켈레톤**을 쓴다 — 다른 탭에 커뮤니티 모양이
-  /// 보이면 엉뚱한 화면이 뜬 것처럼 보인다. 나머지는 무늬 없는 배경과 진행 표시다.
+  /// 보이면 엉뚱한 화면이 뜬 것처럼 보인다. 나머지는 범용 스켈레톤이다(스피너를 쓰지 않는다 — WKWebView 가 로드 완료 전에는 웹 스켈레톤을 그리지 않는다).
   Widget _placeholder(BuildContext context) {
     if (widget.route.path.startsWith('/community')) return _skeleton(context);
-    return const ColoredBox(
-      color: AppColors.narDark800,
-      child: Center(
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: AppColors.narDark200,
-          ),
-        ),
-      ),
-    );
+    return const WebLoadingSkeleton();
   }
 
   /// 웹이 뜨기 전 자리를 메우는 목록 스켈레톤.
