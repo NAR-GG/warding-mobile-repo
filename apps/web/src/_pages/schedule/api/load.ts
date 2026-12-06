@@ -14,6 +14,8 @@ export type ListParams = {
   today: string;
   /** 선택한 리그의 이름(안전망 필터용). 전체면 null. */
   leagueName: string | null;
+  /** 기기 UTC 오프셋(분) — 일정 API 가 이 시간대로 날짜를 묶는다. 생략하면 KST. */
+  utcOffset?: number;
 };
 
 /** 과거→미래 오름차순 경기 + 양쪽 끝 커서. */
@@ -39,7 +41,12 @@ const tail = (page: MatchPage) => ({
   hasPast: page.hasPrev && page.prevCursor !== null,
 });
 
-const base = (p: ListParams) => ({ league: p.filter.league, size: PAGE_SIZE, seasonYear: p.filter.season });
+const base = (p: ListParams) => ({
+  league: p.filter.league,
+  size: PAGE_SIZE,
+  seasonYear: p.filter.season,
+  ...(p.utcOffset === undefined ? {} : { utcOffset: p.utcOffset }),
+});
 
 /** 첫 페이지. '오늘 이후' 는 `from`, 그 외는 `around` 로 과거 절반+미래 절반을 한 번에 받는다. */
 async function fetchEntry(p: ListParams): Promise<ChunkResult> {

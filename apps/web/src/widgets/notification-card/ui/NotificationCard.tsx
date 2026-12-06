@@ -26,6 +26,7 @@ export function NotificationCard({
   notification,
   now,
   showUnread = true,
+  utcOffset,
 }: {
   notification: MemberNotification;
   /** 상대 시각 기준. 서버에서 한 번 정해 넘긴다 — 항목마다 `new Date()`
@@ -33,10 +34,12 @@ export function NotificationCard({
   now: Date;
   /** 안 읽은 알림의 틴트·점을 그릴지. 네이티브 알림함은 그리지만 마이구독 피드는 안 그린다. */
   showUnread?: boolean;
+  /** 기기 UTC 오프셋(분). 서버·클라이언트가 같은 값을 넘겨야 같은 시각 문자열이 나온다. 생략하면 KST. */
+  utcOffset?: number;
 }) {
   const t = useTranslations();
   const locale = parseLocale(useLocale());
-  const v = toView(notification, now, t, locale);
+  const v = toView(notification, now, t, locale, utcOffset);
 
   return (
     <article className="noti-card">

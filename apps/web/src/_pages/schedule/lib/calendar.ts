@@ -1,12 +1,16 @@
 // 일정 화면의 순수 날짜 계산. 날짜는 전부 `YYYY-MM-DD` 문자열이다 —
 // 서버(UTC)와 브라우저 시간대가 달라 `Date` 를 들고 다니면 하루씩 어긋난다.
 
+import { DEFAULT_UTC_OFFSET_MINUTES, dateKeyAt } from '@/shared/lib';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** KST 기준 오늘(`YYYY-MM-DD`). 사용자는 한국이고 SSR 서버는 UTC 라 +9h 로 옮긴다. */
-export function todayKst(now: Date = new Date()): string {
-  const k = new Date(now.getTime() + 9 * 3600_000);
-  return `${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())}`;
+/**
+ * 기기 시간대 기준 오늘(`YYYY-MM-DD`). SSR 서버는 UTC 라 `offsetMinutes`(네이티브가 쿠키로 알려 준
+ * 기기 UTC 오프셋)를 더해 옮긴다. 생략하면 KST — 이름의 `Kst` 는 기본값이 KST 였던 때의 것이다.
+ */
+export function todayKst(now: Date = new Date(), offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
+  return dateKeyAt(now, offsetMinutes);
 }
 
 export const monthOf = (date: string) => date.slice(0, 7);

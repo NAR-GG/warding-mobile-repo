@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import type { Comment } from 'warding-api';
 
-import { cloudinaryScaled, timeAgo, type Translate } from '@/shared/lib';
+import { cloudinaryScaled, timeAgo, useUtcOffset, type Translate } from '@/shared/lib';
 
 /**
  * 댓글 목록 — Flutter `features/community/presentation/widgets/comment_tile.dart`
@@ -115,6 +115,7 @@ function CommentRow({
   onMore: (comment: Comment) => void;
 }) {
   const t = useTranslations();
+  const utcOffset = useUtcOffset();
   const hidden = comment.status !== 'VISIBLE';
   const cls = isReply ? 'comment comment--reply' : 'comment';
 
@@ -182,7 +183,7 @@ function CommentRow({
 
         <div className="comment__foot">
           <span className="comment__time">
-            {timeAgo(comment.createdAt, undefined, t)}
+            {timeAgo(comment.createdAt, undefined, t, utcOffset)}
             {comment.edited ? ` · ${t('community.comment.edited')}` : ''}
           </span>
           <button

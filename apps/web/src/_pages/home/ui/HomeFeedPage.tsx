@@ -1,3 +1,5 @@
+import { dateKeyAt } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 import { AdBanner } from '@/widgets/cheer-ad-banner';
 
 import { loadHome } from '../api/load';
@@ -37,6 +39,8 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
   const sp = await searchParams;
   const data = await loadHome({ league: sp.league });
   const { now } = data;
+  // 순위표의 시즌 연도 — 서버(UTC)의 연도가 아니라 기기 시간대의 연도(연말·연초 9시간 어긋남 방지).
+  const year = Number(dateKeyAt(now, await readUtcOffset()).slice(0, 4));
 
   return (
     <main className="hm">
@@ -49,7 +53,7 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
       <div className="hm-body">
       <SoloSection initial={data.solo} initialNow={now} loggedIn={data.loggedIn} />
       <TodayMatches matches={data.todayMatches} now={now} />
-      <StandingsSection standings={data.standings} year={now.getFullYear()} />
+      <StandingsSection standings={data.standings} year={year} />
       <AdBanner ad={data.ads.home} />
       <CommunitySection posts={data.posts} now={now} />
       <ReviewSection reviews={data.reviews} now={now} />

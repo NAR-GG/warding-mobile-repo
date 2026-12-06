@@ -6,6 +6,7 @@ import { fetchComments, fetchPostDetail } from 'warding-api/server';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { RouterPullRefresh } from '@/shared/ui';
 import { cloudinaryScaled, timeAgo } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { CommentSection } from './CommentSection';
 import { PollCard } from './PollCard';
@@ -32,6 +33,7 @@ export async function CommunityPostPage({
   const { id } = await params;
   const t = await getTranslations('community');
   const tRoot = await getTranslations();
+  const utcOffset = await readUtcOffset();
   const postId = Number(id);
 
   if (!Number.isFinite(postId)) {
@@ -110,7 +112,7 @@ export async function CommunityPostPage({
               ) : null}
             </span>
             <span className="post__ago">
-              {timeAgo(post.createdAt, undefined, tRoot)}
+              {timeAgo(post.createdAt, undefined, tRoot, utcOffset)}
               {post.edited ? ` · ${t('post.edited')}` : ''}
             </span>
           </div>

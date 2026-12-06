@@ -25,7 +25,7 @@ if (names.some((n) => !(n in TARGETS))) {
   process.exit(2);
 }
 // 나머지 인자(예: --mutate 'src/x.ts')는 Stryker 로 그대로 넘긴다.
-const extra = process.argv.slice(3);
+const extra = process.argv.slice(3).filter((a, i) => !(i === 0 && a === '--'));
 
 // 설정 한 벌 = Stryker 실행 한 번. `groups` 가 있으면 그룹마다 따로 돈다 —
 // 커맨드 러너는 변이마다 테스트 명령 전체를 다시 돌리므로(테스트별 커버리지가 없다),

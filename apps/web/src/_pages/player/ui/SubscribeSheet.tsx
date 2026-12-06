@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { overseasRegion } from 'warding-api';
 import type { PlayerDetail } from 'warding-api';
 
-import { championSplashUrl } from '@/shared/lib';
+import { championSplashUrl, isSameDayAt, useUtcOffset } from '@/shared/lib';
 import { FadeImg, Sheet, Switch } from '@/shared/ui';
 
 import { positionFromRole, resolveImageUrl } from '../lib/format';
@@ -41,6 +41,7 @@ export function SubscribeSheet({
 }) {
   const t = useTranslations('player');
   const tm = useTranslations('myPlayers');
+  const utcOffset = useUtcOffset();
   const [draftStart, setDraftStart] = useState(true);
   const [draftEnd, setDraftEnd] = useState(true);
 
@@ -72,7 +73,7 @@ export function SubscribeSheet({
   // 오늘 끝난 판이 있으면 "N분 전 · 승리", 아니면 "오늘 솔랭 없음"(Dart `MyPlayerStatusLine`).
   const last = detail.lastGame;
   const lastEnded = last?.endedAt ?? null;
-  const playedToday = lastEnded !== null && isSameKstDay(lastEnded, now);
+  const playedToday = lastEnded !== null && isSameDayAt(lastEnded, now, utcOffset);
   const minutesAgo = lastEnded === null ? 0 : Math.max(0, Math.floor((now.getTime() - lastEnded.getTime()) / 60_000));
 
   const photo = resolveImageUrl(detail.playerImageUrl, host);
@@ -153,9 +154,6 @@ export function SubscribeSheet({
     </Sheet>
   );
 }
-
-const KST_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
-const isSameKstDay = (a: Date, b: Date): boolean => KST_DAY.format(a) === KST_DAY.format(b);
 
 /** 얼굴(없으면 이니셜 원) + 오른쪽 아래 팀 배지 — Dart `MyPlayerAvatar`(지름 56, 배지 22). */
 function Avatar({

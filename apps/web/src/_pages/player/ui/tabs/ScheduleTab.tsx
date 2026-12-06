@@ -2,6 +2,7 @@ import { API_HOST, fetchPlayerDetail } from 'warding-api/server';
 import type { PlayerNextMatch } from 'warding-api';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { kstDateKey, kstTime } from '../../lib/schedule/rules';
 import { mockScheduleSource } from '../../lib/schedule/source';
@@ -21,22 +22,23 @@ export async function ScheduleTab({ playerId, loggedIn }: { playerId: number; lo
   const token = await readAuthToken();
   const options = token === null ? { revalidate: 15 } : { token, cache: 'no-store' as const };
   const now = new Date();
+  const utcOffset = await readUtcOffset();
 
   const [detail, listed] = await Promise.all([
     fetchPlayerDetail(playerId, options),
-    mockScheduleSource.list({ playerId, loggedIn, now }),
+    mockScheduleSource.list({ playerId, loggedIn, now, utcOffset }),
   ]);
 
   const events: ScheduleEvent[] = [...listed];
   if (detail.ok && detail.value.nextMatch !== null) {
-    const m = matchEvent(detail.value.nextMatch);
+    const m = matchEvent(detail.value.nextMatch, utcOffset);
     if (m !== null) events.push(m);
   }
 
-  return <ScheduleView events={events} todayKey={kstDateKey(now)} loggedIn={loggedIn} />;
+  return <ScheduleView events={events} todayKey={kstDateKey(now, utcOffset)} loggedIn={loggedIn} />;
 }
 
-function matchEvent(m: PlayerNextMatch): ScheduleEvent | null {
+function matchEvent(m: PlayerNextMatch, utcOffset: number): ScheduleEvent | null {
   if (m.scheduledAt === null) return null; // 날짜가 없으면 날짜별 목록에 둘 곳이 없다.
   const side = (t: PlayerNextMatch['team']) => ({
     code: t.teamCode,
@@ -46,8 +48,8 @@ function matchEvent(m: PlayerNextMatch): ScheduleEvent | null {
     id: `match-${m.matchId}`,
     origin: 'official',
     category: 'match',
-    date: kstDateKey(m.scheduledAt),
-    time: kstTime(m.scheduledAt),
+    date: kstDateKey(m.scheduledAt, utcOffset),
+    time: kstTime(m.scheduledAt, utcOffset),
     endTime: null,
     title: `${m.team.teamCode} vs ${m.opponent.teamCode}`,
     versus: { home: side(m.team), away: side(m.opponent) },

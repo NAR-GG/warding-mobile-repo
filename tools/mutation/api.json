@@ -13,6 +13,8 @@
     "src/client.ts",
     "src/json.ts",
     "src/failure.ts",
+    "src/match/index.server.ts",
+    "src/utcOffset.ts",
     "src/community/embed.ts",
     "src/match/status.ts",
     "src/match/leagues.ts",

@@ -33,6 +33,8 @@ import {
 } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { dateKeyAt } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 
 import {
   COMMUNITY_POST_COUNT,
@@ -52,11 +54,8 @@ import {
  * 비어 있거나 null 이면 그 섹션이 숨는다 — 에러 화면은 spec 상 그리지 않는다).
  */
 
-const kstDate = (now: Date): string => {
-  const k = new Date(now.getTime() + 9 * 3_600_000);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${k.getUTCFullYear()}-${p(k.getUTCMonth() + 1)}-${p(k.getUTCDate())}`;
-};
+// 오늘 날짜 — 기기 시간대(쿠키 오프셋)로. 일정 API 도 같은 오프셋으로 그 날짜를 묶는다.
+const todayAt = (now: Date, utcOffset: number): string => dateKeyAt(now, utcOffset);
 
 export type HomeSolo = {
   /** 구독 선수 전체(구독 N명 = 길이). 비회원·실패는 빈 배열. */
@@ -155,6 +154,7 @@ async function loadShorts(token: string | null): Promise<HomeShorts> {
 export async function loadHome({ league }: Query): Promise<HomeData> {
   const token = await readAuthToken();
   const now = new Date();
+  const utcOffset = await readUtcOffset();
   // 로그인 상태에서는 캐시하지 않는다 — `viewer` 가 사용자마다 다르다.
   const authed = token === null ? { revalidate: 15 } : { token, cache: 'no-store' as const };
 
@@ -168,7 +168,7 @@ export async function loadHome({ league }: Query): Promise<HomeData> {
     // 벨 배지는 알림함 **전체** 범위다(Dart 주석). 장식이라 실패는 0.
     token === null ? null : fetchNotifications({ size: 1 }, { token, cache: 'no-store' }),
     loadSolo(token, now),
-    fetchSchedulesByDate({ date: kstDate(now), leagues: dayLeagues }, { cache: 'no-store' }),
+    fetchSchedulesByDate({ date: todayAt(now, utcOffset), leagues: dayLeagues, utcOffset }, { cache: 'no-store' }),
     loadStandings(leagues, serverDefault, league),
     fetchPosts({ size: COMMUNITY_POST_COUNT }, authed),
     fetchRecentRatings({ size: 20 }, token === null ? { revalidate: 30 } : { token, cache: 'no-store' }),

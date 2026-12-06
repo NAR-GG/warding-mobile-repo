@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import type { MemberNotification } from 'warding-api';
 
+import { useUtcOffset } from '@/shared/lib';
 import { useSnackBar } from '@/shared/ui';
 
 import { NotificationCard } from './NotificationCard';
@@ -53,6 +54,7 @@ export function NotificationSwipeRow({
   /** 안 읽은 알림 표시(틴트·점). 마이구독 피드는 끈다. */
   showUnread?: boolean;
 }) {
+  const utcOffset = useUtcOffset();
   const t = useTranslations('notifications');
   const [dx, setDx] = useState(0);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -212,7 +214,7 @@ export function NotificationSwipeRow({
           onClick={open}
           disabled={!openable}
         >
-          <NotificationCard notification={notification} now={now} showUnread={showUnread} />
+          <NotificationCard notification={notification} now={now} showUnread={showUnread} utcOffset={utcOffset} />
         </button>
       </div>
 

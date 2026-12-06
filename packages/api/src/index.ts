@@ -244,3 +244,10 @@ export { QUIET_HOURS_INITIAL, isSameTime, toQuietHours } from './quiet-hours';
 export type { QuietHours } from './quiet-hours';
 export { adFor, toAds } from './ad';
 export type { Ad } from './ad';
+
+export {
+  DEFAULT_UTC_OFFSET_MINUTES,
+  MAX_UTC_OFFSET_MINUTES,
+  MIN_UTC_OFFSET_MINUTES,
+  normalizeUtcOffset,
+} from './utcOffset';

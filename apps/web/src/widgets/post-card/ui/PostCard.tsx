@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { PostSummary } from 'warding-api';
 
 import { cloudinaryScaled, timeAgo } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { WebLink } from '@/shared/ui';
 
@@ -32,6 +33,7 @@ import { PostPreview } from './PostPreview';
  */
 export async function PostCard({ post }: { post: PostSummary }) {
   const t = await getTranslations();
+  const utcOffset = await readUtcOffset();
   const thumb = post.thumbnailUrl;
 
   return (
@@ -63,7 +65,7 @@ export async function PostCard({ post }: { post: PostSummary }) {
               </span>
             ) : null}
 
-            <span className="post-item__time">{timeAgo(post.createdAt, undefined, t)}</span>
+            <span className="post-item__time">{timeAgo(post.createdAt, undefined, t, utcOffset)}</span>
 
             <span className="post-item__author">
               {/* 닉네임을 따로 감싼다 — `text-overflow: ellipsis` 는 블록

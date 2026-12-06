@@ -2,15 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 
-import type { PostDraft } from '@/shared/lib';
+import { dateKeyAt, timeKeyAt, useUtcOffset, type PostDraft } from '@/shared/lib';
 import { Sheet } from '@/shared/ui';
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
-/** `yyyy.MM.dd HH:mm`(Dart `DateFormat('yyyy.MM.dd HH:mm')`). */
-function stamp(ms: number): string {
+/** `yyyy.MM.dd HH:mm`(Dart `DateFormat('yyyy.MM.dd HH:mm')`) — 기기 시간대(쿠키 오프셋)로 그린다. */
+function stamp(ms: number, utcOffset: number): string {
   const d = new Date(ms);
-  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${dateKeyAt(d, utcOffset).replaceAll('-', '.')} ${timeKeyAt(d, utcOffset)}`;
 }
 
 /** 드래프트에 투표가 붙어 있는가 — 목록에 '투표' 뱃지를 단다. */
@@ -38,6 +36,7 @@ export function DraftSheet({
   onClose: () => void;
 }) {
   const t = useTranslations('communityWrite');
+  const utcOffset = useUtcOffset();
   return (
     <Sheet open={open} onClose={onClose} label={t('draftListTitle')}>
       <div className="draft-sheet">
@@ -55,7 +54,7 @@ export function DraftSheet({
                     {d.editPostId !== undefined ? <span className="draft-sheet__badge">{t('draftEditingBadge')}</span> : null}
                     {hasPoll(d) ? <span className="draft-sheet__badge">{t('pollLabel')}</span> : null}
                   </span>
-                  <span className="draft-sheet__date">{stamp(d.savedAt)}</span>
+                  <span className="draft-sheet__date">{stamp(d.savedAt, utcOffset)}</span>
                 </button>
                 <button type="button" className="draft-sheet__delete" aria-label={t('draftDelete')} onClick={() => onDelete(d.id)}>
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">

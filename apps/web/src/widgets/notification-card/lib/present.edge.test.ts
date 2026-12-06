@@ -6,13 +6,16 @@ import { createTranslator } from 'next-intl';
 import { toMemberNotification } from 'warding-api';
 
 import ko from '../../../shared/i18n/messages/ko.json';
-import type { Translate } from '../../../shared/lib/timeAgo';
+import type { Translate } from '../../../shared/lib/time/timeAgo';
 import { particleEuro, toView } from './present';
 
+/** KST 벽시계 시각 → 순간. 테스트가 실행 기기 시간대에 흔들리지 않게 한다(기본 오프셋이 KST). */
+const kst = (y: number, m: number, d: number, h = 0, mi = 0) => new Date(Date.UTC(y, m - 1, d, h - 9, mi));
+
 const T = createTranslator({ locale: 'ko', messages: ko }) as unknown as Translate;
-const NOW = new Date(2026, 10, 23, 17, 0);
+const NOW = kst(2026, 11, 23, 17, 0);
 const mk = (type: string, data: Record<string, string> = {}) =>
-  toMemberNotification({ id: 1, type, title: 'T', body: 'B', createdAt: new Date(2026, 10, 23, 16, 6).toISOString(), data });
+  toMemberNotification({ id: 1, type, title: 'T', body: 'B', createdAt: kst(2026, 11, 23, 16, 6).toISOString(), data });
 const view = (type: string, data?: Record<string, string>) => toView(mk(type, data), NOW, T);
 
 test('종류별 아이콘 경로와 크기', () => {

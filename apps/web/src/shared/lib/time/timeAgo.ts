@@ -1,4 +1,5 @@
 import { formatDate } from './formatDate';
+import { DEFAULT_UTC_OFFSET_MINUTES } from './utcOffset';
 
 /**
  * next-intl 번역 함수의 최소 모양 — **루트 번역기**(`useTranslations()`·
@@ -29,9 +30,16 @@ export type Translate = (key: string, values?: Record<string, string | number>) 
  * Dart 의 한국어 arb 값과 같은 문자열을 쓴다. 7일 이상의 `YYYY.MM.DD` 는 로케일과
  * 무관하다(Dart 도 같다).
  *
+ * 7일 이상의 날짜는 `offsetMinutes`(기기 시간대, 기본 KST)로 그린다. 상대 표기(분·시간·일)는 시간대와 무관하다.
+ *
  * `now` 는 테스트 주입용이다(Dart 쪽도 같은 파라미터를 받는다).
  */
-export function timeAgo(time: Date | null, now: Date = new Date(), t?: Translate): string {
+export function timeAgo(
+  time: Date | null,
+  now: Date = new Date(),
+  t?: Translate,
+  offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
+): string {
   if (time === null) return '';
 
   const ms = now.getTime() - time.getTime();
@@ -48,5 +56,5 @@ export function timeAgo(time: Date | null, now: Date = new Date(), t?: Translate
   const days = Math.floor(hours / 24);
   if (days < 7) return t ? t('timeAgo.days', { n: days }) : `${days}일 전`;
 
-  return formatDate(time);
+  return formatDate(time, offsetMinutes);
 }

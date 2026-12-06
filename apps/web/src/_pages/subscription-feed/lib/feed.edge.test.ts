@@ -6,6 +6,9 @@ import { toMemberNotification } from 'warding-api';
 
 import { TYPE_LABEL_KEYS, type TypeKey, dayKey, markedDays, nextFilters, syncAll } from './feed';
 
+/** KST 벽시계 시각 → 순간. 테스트가 실행 기기 시간대에 흔들리지 않게 한다(기본 오프셋이 KST). */
+const kst = (y: number, m: number, d: number, h = 0, mi = 0) => new Date(Date.UTC(y, m - 1, d, h - 9, mi));
+
 const noti = (id: number, at: Date) =>
   toMemberNotification({ id, type: 'SET_START', title: 't', body: 'b', data: {}, read: false, createdAt: at.toISOString() });
 
@@ -34,12 +37,12 @@ test('nextFilters: ALL 을 새로 골랐을 때만 비우고, 이미 ALL 이면 
 });
 
 test('dayKey: 한 자리 월·일은 0 을 채운다', () => {
-  assert.equal(dayKey(new Date(2026, 0, 5, 12)), '2026-01-05');
-  assert.equal(dayKey(new Date(2026, 11, 31, 12)), '2026-12-31');
+  assert.equal(dayKey(kst(2026, 1, 5, 12)), '2026-01-05');
+  assert.equal(dayKey(kst(2026, 12, 31, 12)), '2026-12-31');
 });
 
 test('markedDays: 해당 연·월만 센다', () => {
-  const src = [noti(1, new Date(2026, 11, 7, 12)), noti(2, new Date(2026, 10, 7, 12)), noti(3, new Date(2025, 11, 9, 12))];
+  const src = [noti(1, kst(2026, 12, 7, 12)), noti(2, kst(2026, 11, 7, 12)), noti(3, kst(2025, 12, 9, 12))];
   const all = new Set<TypeKey>(['ALL']);
   assert.deepEqual([...markedDays(src, all, new Set(), 2026, 12)], [7]);
   assert.deepEqual([...markedDays(src, all, new Set(), 2025, 12)], [9]);

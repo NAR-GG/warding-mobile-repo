@@ -3,6 +3,7 @@ import type { MyComment } from 'warding-api';
 import { BoardBadge } from 'warding-ui';
 
 import { timeAgo } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 import { WebLink } from '@/shared/ui';
 
 /**
@@ -17,6 +18,7 @@ import { WebLink } from '@/shared/ui';
  */
 export async function MyCommentRow({ comment }: { comment: MyComment }) {
   const t = await getTranslations();
+  const utcOffset = await readUtcOffset();
   return (
     <li className="activity-comment">
       <WebLink className="activity-comment__link" href={`/community/post/${comment.postId}`}>
@@ -36,7 +38,7 @@ export async function MyCommentRow({ comment }: { comment: MyComment }) {
         {/* Dart `myCommunityCommentMeta` 와 같은 조합이다. */}
         <p className="activity-comment__meta">
           {t('myActivity.commentMeta', {
-            timeAgo: timeAgo(comment.createdAt, undefined, t),
+            timeAgo: timeAgo(comment.createdAt, undefined, t, utcOffset),
             likeCount: comment.likeCount,
           })}
         </p>

@@ -7,6 +7,8 @@ import { SectionTitle } from '../parts';
 import { feedSource } from '../../lib/feed/feedSource';
 import { SHORTS_FETCH_SIZE } from '../../lib/feed/shortsRoute';
 import { formatCount } from '../../lib/format';
+import { readUtcOffset } from '@/shared/lib/index.server';
+
 import { FanRating } from '../feed/FanRating';
 import { HighlightRow } from '../feed/HighlightRow';
 
@@ -34,6 +36,7 @@ export async function FeedTab({
   now: Date;
 }) {
   const t = await getTranslations('player');
+  const utcOffset = await readUtcOffset();
   const [shorts, newsAll, rating] = await Promise.all([
     fetchShortsPage({ size: SHORTS_FETCH_SIZE, ...(teamCode !== '' ? { teamCode } : {}) }, { revalidate: 60 }),
     fetchHomeNews({ revalidate: 300 }),
@@ -72,7 +75,7 @@ export async function FeedTab({
                 : `${t('feedLatestSet')} · ${t('feedVoters', { count: formatCount(rating.voters) })}`
             }
           />
-          <FanRating rating={rating} />
+          <FanRating rating={rating} utcOffset={utcOffset} />
         </>
       ) : null}
     </div>

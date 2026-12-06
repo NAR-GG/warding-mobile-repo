@@ -1,3 +1,5 @@
+import { DEFAULT_UTC_OFFSET_MINUTES, dateKeyAt, timeKeyAt } from '@/shared/lib';
+
 import type {
   ReportKind,
   ScheduleCategory,
@@ -32,14 +34,17 @@ export function addDays(dateKey: string, days: number): string {
   return new Date(toUtc(dateKey) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** [Date] 를 KST 기준 `YYYY-MM-DD` 로. */
-export function kstDateKey(at: Date): string {
-  return new Date(at.getTime() + 9 * 3_600_000).toISOString().slice(0, 10);
+/**
+ * [Date] 를 `YYYY-MM-DD` 로 — 기기 시간대(`offsetMinutes`) 기준, 기본은 KST.
+ * (이름의 `kst` 는 기본값이 KST 였던 때의 것이다 — 호출부가 쿠키 오프셋을 넘긴다.)
+ */
+export function kstDateKey(at: Date, offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
+  return dateKeyAt(at, offsetMinutes);
 }
 
-/** [Date] 를 KST 기준 `HH:mm` 으로. */
-export function kstTime(at: Date): string {
-  return new Date(at.getTime() + 9 * 3_600_000).toISOString().slice(11, 16);
+/** [Date] 를 `HH:mm` 으로 — 기기 시간대 기준, 기본은 KST. */
+export function kstTime(at: Date, offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
+  return timeKeyAt(at, offsetMinutes);
 }
 
 /** 오늘로부터 며칠 뒤인지(오늘 0, 내일 1, 어제 -1). */

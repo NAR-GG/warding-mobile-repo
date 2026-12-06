@@ -6,6 +6,8 @@ import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { ReviewCard } from '@/widgets/review-card';
 
+import { readUtcOffset } from '@/shared/lib/index.server';
+
 import { dateKey, groupByDate } from '../lib/groupByDate';
 import { LoadMoreReviews } from './LoadMoreReviews';
 import { MyReviewHeader } from './MyReviewHeader';
@@ -69,7 +71,8 @@ export async function MyReviewPage() {
   }
 
   const { ratings, totalElements } = result.value;
-  const groups = groupByDate(ratings);
+  const utcOffset = await readUtcOffset();
+  const groups = groupByDate(ratings, utcOffset);
 
   return (
     <>
@@ -87,7 +90,7 @@ export async function MyReviewPage() {
           <h2 className="review-date">{date}</h2>
           <ul className="review-list">
             {items.map((item) => (
-              <ReviewCard key={item.ratingId} item={item} />
+              <ReviewCard key={item.ratingId} item={item} utcOffset={utcOffset} />
             ))}
           </ul>
         </section>
@@ -95,7 +98,7 @@ export async function MyReviewPage() {
 
       {/* 다음 쪽 — 바닥 근처에서 자동으로 이어 받는다(Dart `loadMore`). */}
       {hasMore(result.value) ? (
-        <LoadMoreReviews lastDate={ratings.length === 0 ? null : dateKey(ratings[ratings.length - 1]!.createdAt)} />
+        <LoadMoreReviews lastDate={ratings.length === 0 ? null : dateKey(ratings[ratings.length - 1]!.createdAt, utcOffset)} />
       ) : null}
       <div className="review-end" aria-hidden="true" />
     </>

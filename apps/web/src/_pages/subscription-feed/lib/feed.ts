@@ -1,6 +1,7 @@
 import { type MemberNotification, isCommunityType } from 'warding-api';
 
 import type { Tx } from '@/shared/i18n';
+import { DEFAULT_UTC_OFFSET_MINUTES, dateKeyAt } from '@/shared/lib';
 
 /**
  * 마이구독 피드의 필터·묶음 계산 — 순수 함수만.
@@ -84,10 +85,9 @@ export function orderTypeKeys(selected: ReadonlySet<TypeKey>): TypeKey[] {
   return ['ALL', ...rest.filter((k) => selected.has(k)), ...rest.filter((k) => !selected.has(k))];
 }
 
-/** `YYYY-MM-DD`(기기 시간대). 같은 날짜끼리 묶는 키다. */
-export function dayKey(t: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+/** `YYYY-MM-DD`(기기 시간대 — `offsetMinutes`, 기본 KST). 같은 날짜끼리 묶는 키다. */
+export function dayKey(t: Date, offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
+  return dateKeyAt(t, offsetMinutes);
 }
 
 export type FeedItem =
@@ -103,12 +103,13 @@ export function flatten(
   source: readonly MemberNotification[],
   types: ReadonlySet<TypeKey>,
   players: ReadonlySet<string>,
+  offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
 ): FeedItem[] {
   const out: FeedItem[] = [];
   let last: string | null = null;
   for (const n of source) {
     if (!matchesFilter(n, types, players)) continue;
-    const day = dayKey(n.createdAt);
+    const day = dayKey(n.createdAt, offsetMinutes);
     if (day !== last) {
       out.push({ kind: 'header', day });
       last = day;
@@ -128,13 +129,13 @@ export function markedDays(
   players: ReadonlySet<string>,
   year: number,
   month: number,
+  offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
 ): Set<number> {
   const days = new Set<number>();
   for (const n of source) {
     if (!matchesFilter(n, types, players)) continue;
-    if (n.createdAt.getFullYear() === year && n.createdAt.getMonth() + 1 === month) {
-      days.add(n.createdAt.getDate());
-    }
+    const [y, m, d] = dayKey(n.createdAt, offsetMinutes).split('-').map(Number);
+    if (y === year && m === month && d !== undefined) days.add(d);
   }
   return days;
 }

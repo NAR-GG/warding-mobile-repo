@@ -6,6 +6,7 @@ import { ConfirmDialog } from 'warding-ui';
 import { type MemberNotification, type NotificationPage, matchId, opggUrl } from 'warding-api';
 
 import { pushWebDepth } from '@/shared/bridge';
+import { dateKeyAt, useUtcOffset } from '@/shared/lib';
 import { Sheet, useSnackBar, usePullToRefresh } from '@/shared/ui';
 import { NotificationSwipeRow } from '@/widgets/notification-card';
 
@@ -60,6 +61,7 @@ export function SubscriptionFeedView({
   const [clearing, startClear] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [now] = useState(() => new Date());
+  const utcOffset = useUtcOffset();
 
   const loading = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -71,7 +73,7 @@ export function SubscriptionFeedView({
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
-  const flat = useMemo(() => flatten(items, types, picked), [items, types, picked]);
+  const flat = useMemo(() => flatten(items, types, picked, utcOffset), [items, types, picked, utcOffset]);
 
   const loadMore = useCallback(async () => {
     if (loading.current || !hasMore || clearingRef.current) return;
@@ -310,7 +312,8 @@ export function SubscriptionFeedView({
       <Sheet open={sheet === 'date'} onClose={() => setSheet(null)} label={t('pickDate')}>
         <DatePicker
           initial={items.find((n) => flat.some((f) => f.kind === 'notification' && f.notification.id === n.id))?.createdAt ?? new Date()}
-          marked={(y, m) => markedDays(items, types, picked, y, m)}
+          utcOffset={utcOffset}
+          marked={(y, m) => markedDays(items, types, picked, y, m, utcOffset)}
           onPick={pickDay}
         />
       </Sheet>
@@ -395,15 +398,20 @@ function PlayerPicker({
 /** 날짜 점프 시트 — 월 이동 + 요일 행 + 날짜 격자. 점이 있는 날만 누를 수 있다. */
 function DatePicker({
   initial,
+  utcOffset,
   marked,
   onPick,
 }: {
   initial: Date;
+  utcOffset: number;
   marked: (year: number, month: number) => Set<number>;
   onPick: (day: string) => void;
 }) {
   const t = useTranslations('subscriptionFeed');
-  const [ym, setYm] = useState({ y: initial.getFullYear(), m: initial.getMonth() + 1 });
+  const [ym, setYm] = useState(() => {
+    const [y, m] = dateKeyAt(initial, utcOffset).split('-').map(Number);
+    return { y: y ?? 1970, m: m ?? 1 };
+  });
   const dots = marked(ym.y, ym.m);
   const last = new Date(ym.y, ym.m, 0).getDate();
   const lead = (new Date(ym.y, ym.m - 1, 1).getDay() + 6) % 7; // 월요일 시작(Dart 와 같다)

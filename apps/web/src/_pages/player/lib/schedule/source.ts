@@ -14,7 +14,7 @@ import type { ScheduleEvent } from './types';
 
 export interface ScheduleSource {
   /** 공개된 일정 + (로그인이면) 본인이 제보해 검토 중인 일정. 정렬은 부르는 쪽이 한다. */
-  list(input: { playerId: number; loggedIn: boolean; now: Date }): Promise<ScheduleEvent[]>;
+  list(input: { playerId: number; loggedIn: boolean; now: Date; utcOffset?: number }): Promise<ScheduleEvent[]>;
 }
 
 const base = {
@@ -28,8 +28,8 @@ const base = {
 };
 
 export const mockScheduleSource: ScheduleSource = {
-  async list({ playerId, loggedIn, now }) {
-    const today = kstDateKey(now);
+  async list({ playerId, loggedIn, now, utcOffset }) {
+    const today = kstDateKey(now, utcOffset);
     const day = (n: number) => addDays(today, n);
     const id = (k: string) => `mock-${playerId}-${k}`;
     const events: ScheduleEvent[] = [

@@ -7,6 +7,8 @@
  */
 import type { FinishedSoloPlayer, LiveSoloPlayer, PlayerSubscription } from 'warding-api';
 
+import { DEFAULT_UTC_OFFSET_MINUTES, shiftToOffset } from '@/shared/lib';
+
 /** 솔랭 카드 상태 — Dart `SoloCardState`. 구독 조회가 끝나야 그리므로 loading 은 없다(SSR). */
 export type SoloCardState = 'noSubscription' | 'noneActive' | 'active';
 
@@ -146,10 +148,12 @@ export function effectiveBracketView(
 }
 
 /**
- * 오늘 날짜(KST)를 `Date` 로 — **UTC 필드가 KST 날짜를 가리키도록** 9시간을 더한 값이다.
- * 라벨은 `formatMonthDay` 가 UTC 로 포맷한다(서버·기기 시간대와 무관하게 같은 날짜).
+ * 오늘 날짜(기기 시간대)를 `Date` 로 — **UTC 필드가 그 시간대의 날짜를 가리키도록** 오프셋을 더한 값이다.
+ * 라벨은 `formatMonthDay` 가 UTC 로 포맷한다(서버·기기 시간대와 무관하게 같은 날짜). 오프셋을 생략하면 KST.
+ * (이름의 `kst` 는 기본값이 KST 였던 때의 것이다.)
  */
-export const kstDay = (now: Date): Date => new Date(now.getTime() + 9 * 3_600_000);
+export const kstDay = (now: Date, offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): Date =>
+  shiftToOffset(now, offsetMinutes);
 
 /** `M월 D일` / `Nov 24` — Dart `DateFormat.MMMd(locale)`. */
 export function formatMonthDay(kst: Date, locale: string): string {

@@ -7,6 +7,8 @@ import type { ReactNode } from 'react';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { ReviewCard } from '@/widgets/review-card';
 
+import { readUtcOffset } from '@/shared/lib/index.server';
+
 import { dateKey, groupByDate } from '../lib/groupByDate';
 
 export type MoreReviews = {
@@ -29,14 +31,15 @@ export async function loadMoreReviews(page: number, lastDate: string | null): Pr
   const result = await fetchMyRatings({ page }, { token, cache: 'no-store' });
   if (!result.ok) return null;
 
-  const groups = [...groupByDate(result.value.ratings)];
+  const utcOffset = await readUtcOffset();
+  const groups = [...groupByDate(result.value.ratings, utcOffset)];
 
   const items = groups.map(([date, list], i) => (
     <section key={`${page}-${date}`}>
       {i === 0 && date === lastDate ? null : <h2 className="review-date">{date}</h2>}
       <ul className="review-list">
         {list.map((item) => (
-          <ReviewCard key={item.ratingId} item={item} />
+          <ReviewCard key={item.ratingId} item={item} utcOffset={utcOffset} />
         ))}
       </ul>
     </section>
@@ -45,7 +48,7 @@ export async function loadMoreReviews(page: number, lastDate: string | null): Pr
   const last = result.value.ratings[result.value.ratings.length - 1];
   return {
     items,
-    lastDate: last === undefined ? lastDate : dateKey(last.createdAt),
+    lastDate: last === undefined ? lastDate : dateKey(last.createdAt, utcOffset),
     hasNext: hasMore(result.value),
   };
 }

@@ -12,7 +12,7 @@ import {
 } from 'warding-api';
 
 import type { Locale } from '@/shared/i18n';
-import { championToEn, type Translate } from '@/shared/lib';
+import { DEFAULT_UTC_OFFSET_MINUTES, championToEn, dateKeyAt, timeKeyAt, type Translate } from '@/shared/lib';
 
 /**
  * 알림 한 건 → 화면에 그릴 값.
@@ -73,13 +73,9 @@ function iconSizeFor(type: NotificationType): number {
   return 44;
 }
 
-/** `2026-11-23 16:06` — Dart `formatNotificationAbsolute` 와 같다. */
-export function formatAbsolute(t: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return (
-    `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ` +
-    `${p(t.getHours())}:${p(t.getMinutes())}`
-  );
+/** `2026-11-23 16:06` — Dart `formatNotificationAbsolute` 와 같다. 기기 시간대(`offsetMinutes`, 기본 KST)로 그린다. */
+export function formatAbsolute(t: Date, offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
+  return `${dateKeyAt(t, offsetMinutes)} ${timeKeyAt(t, offsetMinutes)}`;
 }
 
 /**
@@ -124,11 +120,12 @@ export function toView(
   now: Date,
   t: Translate,
   locale: Locale = 'ko',
+  offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
 ): NotificationView {
   const base = {
     icon: iconFor(n.type),
     iconSize: iconSizeFor(n.type),
-    absolute: formatAbsolute(n.createdAt),
+    absolute: formatAbsolute(n.createdAt, offsetMinutes),
     relative: formatRelative(n.createdAt, now, t),
   };
   const isEn = locale === 'en';

@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { Button } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
-import { timeAgo } from '@/shared/lib';
+import { timeAgo, useUtcOffset } from '@/shared/lib';
 import { ReportSheet, Sheet, useSnack } from '@/shared/ui';
 import { RatingComposeSheet } from '@/widgets/rating-sheet';
 import { Avatar } from '@/widgets/review-card';
@@ -41,6 +41,7 @@ export function CheerView({
 }) {
   const t = useTranslations('playerCheer');
   const tAgo = useTranslations();
+  const utcOffset = useUtcOffset();
   const snack = useSnack();
   const now = new Date(nowIso);
 
@@ -159,7 +160,7 @@ export function CheerView({
               nickname={m.mine ? t('me') : m.nickname}
               // 한마디에는 프로필 사진·응원팀 정보가 없다(예시 데이터) — 기본 실루엣, 팀 로고 자리는 그리지 않는다.
               avatar={<Avatar url={null} size={32} />}
-              time={{ iso: m.createdAt, label: timeAgo(new Date(m.createdAt), now, tAgo) }}
+              time={{ iso: m.createdAt, label: timeAgo(new Date(m.createdAt), now, tAgo, utcOffset) }}
               text={m.text}
               actions={
                 <>

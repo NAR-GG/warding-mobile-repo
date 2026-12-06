@@ -21,7 +21,7 @@ import {
 } from '../lib/format';
 import { overseasRegion } from 'warding-api';
 
-import { championSplashUrl } from '@/shared/lib';
+import { championSplashUrl, useUtcOffset } from '@/shared/lib';
 import type { Locale } from '@/shared/i18n';
 
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
@@ -163,7 +163,8 @@ export function NextMatchCard({
   const t = useTranslations('player');
   const locale = useLocale() as Locale;
   const at = match.scheduledAt;
-  const days = at === null ? null : daysUntil(at, now);
+  const utcOffset = useUtcOffset();
+  const days = at === null ? null : daysUntil(at, now, utcOffset);
   const stake = match.stakeLabel === null ? null : stakeParts(match.stakeLabel);
 
   const team = (side: PlayerNextMatch['team']) => (
@@ -195,8 +196,8 @@ export function NextMatchCard({
         <div className="pl-nm__center">
           {at !== null ? (
             <>
-              <span className="pl-nm__date">{formatMonthDayWeekday(at, locale)}</span>
-              <span className="pl-nm__time">{formatClock(at)}</span>
+              <span className="pl-nm__date">{formatMonthDayWeekday(at, locale, utcOffset)}</span>
+              <span className="pl-nm__time">{formatClock(at, utcOffset)}</span>
             </>
           ) : null}
           <span className="pl-nm__bo">{bestOfLabel(match.bestOf, t)}</span>

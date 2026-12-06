@@ -1,6 +1,7 @@
 import { fetchScheduleCalendar, fetchScheduleFilters } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { loadEntry } from '../api/load';
 import { alarmLeagueCodes } from '../lib/alarm';
@@ -33,7 +34,8 @@ type Search = FilterSearch & { month?: string; date?: string };
  */
 export async function SchedulePage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
-  const today = todayKst();
+  const utcOffset = await readUtcOffset();
+  const today = todayKst(new Date(), utcOffset);
   const thisYear = Number(today.slice(0, 4));
   const month = isValidMonth(sp.month) ? sp.month : monthOf(today);
 
@@ -61,7 +63,7 @@ export async function SchedulePage({ searchParams }: { searchParams: Promise<Sea
   const teams = teamsRes !== null && teamsRes.ok ? teamsRes.value.teams : [];
 
   const calendar = await fetchScheduleCalendar(
-    { month, leagues: [ALL_LEAGUES], teamIds: [] },
+    { month, leagues: [ALL_LEAGUES], teamIds: [], utcOffset },
     { revalidate: 60 },
   );
   const chips: Record<string, DayChip[]> = {};
@@ -76,7 +78,7 @@ export async function SchedulePage({ searchParams }: { searchParams: Promise<Sea
   const leagueName =
     filter.league === ALL_LEAGUES ? null : (leagues.find((l) => l.code === filter.league)?.name ?? null);
 
-  const entry = await loadEntry({ filter, anchor, today, leagueName });
+  const entry = await loadEntry({ filter, anchor, today, leagueName, utcOffset });
   const loggedIn = (await readAuthToken()) !== null;
 
   return (

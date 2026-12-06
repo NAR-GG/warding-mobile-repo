@@ -1,6 +1,7 @@
-import { formatDate } from './formatDate';
+import { formatDate } from './time/formatDate';
+import { DEFAULT_UTC_OFFSET_MINUTES } from './time/utcOffset';
 
-import type { Translate } from './timeAgo';
+import type { Translate } from './time/timeAgo';
 
 /**
  * 로케일을 따르는 상대 시간 — `timeAgo` 와 **분기 경계가 같다**(1분·60분·24시간·7일).
@@ -12,7 +13,12 @@ import type { Translate } from './timeAgo';
  * `timeAgo` 는 한국어 고정이라 건드리지 않았다(다른 화면이 쓴다). 번역을 끝낸 화면부터
  * 이쪽으로 옮기고, 마지막에 하나로 합친다.
  */
-export function timeAgoLocalized(time: Date | null, t: Translate, now: Date = new Date()): string {
+export function timeAgoLocalized(
+  time: Date | null,
+  t: Translate,
+  now: Date = new Date(),
+  offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
+): string {
   if (time === null) return '';
 
   const ms = now.getTime() - time.getTime();
@@ -27,7 +33,7 @@ export function timeAgoLocalized(time: Date | null, t: Translate, now: Date = ne
   const days = Math.floor(hours / 24);
   if (days < 7) return t('timeDays', { count: days });
 
-  return formatDate(time);
+  return formatDate(time, offsetMinutes);
 }
 
 /**

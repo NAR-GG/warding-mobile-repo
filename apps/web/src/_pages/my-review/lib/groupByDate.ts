@@ -1,5 +1,7 @@
 import type { MyReviewItem } from 'warding-api';
 
+import { DEFAULT_UTC_OFFSET_MINUTES, formatDate } from '@/shared/lib';
+
 /**
  * 작성일 기준 `YYYY.MM.DD` 로 묶는다 — Flutter
  * `my_review_ui_state.dart` 의 `groupByCreatedDate` 와 같다.
@@ -12,10 +14,11 @@ import type { MyReviewItem } from 'warding-api';
  */
 export function groupByDate(
   items: MyReviewItem[],
+  offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
 ): Map<string, MyReviewItem[]> {
   const map = new Map<string, MyReviewItem[]>();
   for (const item of items) {
-    const key = dateKey(item.createdAt);
+    const key = dateKey(item.createdAt, offsetMinutes);
     const bucket = map.get(key);
     if (bucket === undefined) map.set(key, [item]);
     else bucket.push(item);
@@ -23,9 +26,8 @@ export function groupByDate(
   return map;
 }
 
-export function dateKey(createdAt: Date | null): string {
+/** `YYYY.MM.DD` — 기기 시간대(`offsetMinutes`, 기본 KST) 기준. 작성일이 없으면 `-`. */
+export function dateKey(createdAt: Date | null, offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
   if (createdAt === null) return '-';
-  const m = String(createdAt.getMonth() + 1).padStart(2, '0');
-  const d = String(createdAt.getDate()).padStart(2, '0');
-  return `${createdAt.getFullYear()}.${m}.${d}`;
+  return formatDate(createdAt, offsetMinutes);
 }

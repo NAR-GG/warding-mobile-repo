@@ -1,6 +1,8 @@
 import { fetchPlayerSoloRank } from 'warding-api/server';
 import type { PlayerDetail } from 'warding-api';
 
+import { readUtcOffset } from '@/shared/lib/index.server';
+
 import { recordSource } from '../../lib/record/recordSource';
 import { SoloPanel } from '../SoloPanel';
 import { OfficialGames } from '../record/OfficialGames';
@@ -31,13 +33,14 @@ export async function RecordTab({
     recordSource.officialGames(detail.playerId),
   ]);
   const s = solo.ok ? solo.value : null;
+  const utcOffset = await readUtcOffset();
   return (
     <RecordChips
       game={<OfficialGames sections={official} />}
       solo={
         <>
           <TierBlock solo={s} />
-          <SoloPanel detail={detail} solo={s} host={host} now={now} />
+          <SoloPanel detail={detail} solo={s} host={host} now={now} utcOffset={utcOffset} />
         </>
       }
     />

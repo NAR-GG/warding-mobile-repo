@@ -6,13 +6,16 @@ import { toMemberNotification } from 'warding-api';
 
 import en from '../../../shared/i18n/messages/en.json';
 import ko from '../../../shared/i18n/messages/ko.json';
-import type { Translate } from '../../../shared/lib/timeAgo';
+import type { Translate } from '../../../shared/lib/time/timeAgo';
 import {
   formatAbsolute,
   formatRelative,
   particleEuro,
   toView as renderView,
 } from './present';
+
+/** KST 벽시계 시각 → 순간. 테스트가 실행 기기 시간대에 흔들리지 않게 한다(기본 오프셋이 KST). */
+const kst = (y: number, m: number, d: number, h = 0, mi = 0) => new Date(Date.UTC(y, m - 1, d, h - 9, mi));
 
 /** 문구는 메시지 파일에서 온다 — 한국어 기대값이 그대로 맞아야 회귀가 없는 것이다. */
 const T: Record<'ko' | 'en', Translate> = {
@@ -28,9 +31,9 @@ function toView(
   return renderView(n, now, T[locale], locale);
 }
 
-const NOW = new Date(2026, 10, 23, 17, 0);
+const NOW = kst(2026, 11, 23, 17, 0);
 
-function soloRank(data: Record<string, string>, at = new Date(2026, 10, 23, 16, 6)) {
+function soloRank(data: Record<string, string>, at = kst(2026, 11, 23, 16, 6)) {
   return toMemberNotification({
     id: 1,
     type: 'PLAYER_SOLO_RANK_STARTED',
@@ -161,8 +164,8 @@ test('커뮤니티는 서버 title/body 를 그대로 쓴다', () => {
 });
 
 test('절대 시각 포맷', () => {
-  assert.equal(formatAbsolute(new Date(2026, 10, 23, 16, 6)), '2026-11-23 16:06');
-  assert.equal(formatAbsolute(new Date(2026, 0, 5, 9, 7)), '2026-01-05 09:07');
+  assert.equal(formatAbsolute(kst(2026, 11, 23, 16, 6)), '2026-11-23 16:06');
+  assert.equal(formatAbsolute(kst(2026, 1, 5, 9, 7)), '2026-01-05 09:07');
 });
 
 test('상대 시각 경계', () => {

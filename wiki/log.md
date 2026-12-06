@@ -1,5 +1,13 @@
 # Bundle Update Log
 
+## 2026-12-07 (웹 기기 시간대 지원 — KST 고정 → 쿠키 `warding_utc_offset`)
+
+* **웹의 날짜·시각 표기와 "오늘"·일정 API `utcOffset` 을 KST 고정에서 기기 시간대로 바꿨다.** 네이티브가 기기 UTC 오프셋(분)을 쿠키로 심고,
+  서버가 읽어(`readUtcOffset`) 쓰며, 클라이언트 컴포넌트는 `UtcOffsetProvider` 로 같은 값을 받는다 — SSR 과 하이드레이션이 같은 문자열을 낸다.
+  쿠키가 없거나 정수·`[-720, 840]` 이 아니면 KST(540). 모듈은 `shared/lib/time/`(steiger 의 `shared/lib` 모듈 수 상한 때문에 폴더로 묶었다).
+* 바꾸지 않은 것: 응원 광고 '오늘 하루 보지 않기'(네이티브가 KST 날짜로 저장하는 비즈니스 규칙), 서버가 오프셋 없이 준 시각의 KST 해석(`serverDate`).
+* **한계**: 오프셋 하나라 서머타임 경계의 과거·미래 날짜는 1시간 어긋날 수 있다. 자세한 내용은 [경기](/features/matches.md).
+
 ## 2026-12-07 (웹 로직 전수 점검 + 뮤테이션 테스트 도입)
 
 * **`pnpm typecheck` 가 깨져 있던 원인은 `packages/api` 에 `@types/node` 가 없던 것**(테스트의 `node:*`·`process`). 추가하자 그 뒤에 가려져 있던

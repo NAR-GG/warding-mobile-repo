@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { fetchNotices } from 'warding-api/server';
 
 import { formatDate } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 import { NoticeBody } from '@/widgets/notice-body';
 
 import { NoticeHeader } from './NoticeHeader';
@@ -21,6 +22,7 @@ export async function NoticePage({
   params: Promise<{ id: string }>;
 }) {
   const t = await getTranslations('notice');
+  const utcOffset = await readUtcOffset();
   const { id } = await params;
   const noticeId = Number(id);
 
@@ -50,7 +52,7 @@ export async function NoticePage({
         <h1 className="notice__title">{notice.title}</h1>
         {notice.publishedAt ? (
           <time className="notice__date" dateTime={notice.publishedAt.toISOString()}>
-            {formatDate(notice.publishedAt)}
+            {formatDate(notice.publishedAt, utcOffset)}
           </time>
         ) : null}
 

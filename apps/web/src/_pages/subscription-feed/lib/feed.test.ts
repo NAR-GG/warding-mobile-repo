@@ -16,6 +16,9 @@ import {
   syncAll,
 } from './feed';
 
+/** KST 벽시계 시각 → 순간. 테스트가 실행 기기 시간대에 흔들리지 않게 한다(기본 오프셋이 KST). */
+const kst = (y: number, m: number, d: number, h = 0, mi = 0) => new Date(Date.UTC(y, m - 1, d, h - 9, mi));
+
 let seq = 0;
 function noti(type: string, at: Date, data: Record<string, string> = {}) {
   seq += 1;
@@ -86,10 +89,10 @@ test('칩 순서 — 선택된 것이 ALL 바로 뒤로 온다', () => {
 });
 
 test('flatten — 날짜가 바뀌는 곳에만 헤더를 끼운다', () => {
-  const a = noti('SET_START', new Date(2026, 10, 23, 20, 0));
-  const b = noti('SET_END', new Date(2026, 10, 23, 18, 0));
-  const c = noti('SET_START', new Date(2026, 10, 22, 21, 0));
-  const hidden = noti('COMMUNITY_COMMENT', new Date(2026, 10, 22, 20, 0));
+  const a = noti('SET_START', kst(2026, 11, 23, 20, 0));
+  const b = noti('SET_END', kst(2026, 11, 23, 18, 0));
+  const c = noti('SET_START', kst(2026, 11, 22, 21, 0));
+  const hidden = noti('COMMUNITY_COMMENT', kst(2026, 11, 22, 20, 0));
   const items = flatten([a, b, c, hidden], ALL, NONE);
   assert.deepEqual(
     items.map((i) => (i.kind === 'header' ? i.day : i.notification.id)),
@@ -98,9 +101,9 @@ test('flatten — 날짜가 바뀌는 곳에만 헤더를 끼운다', () => {
 });
 
 test('markedDays — 그 달·필터 통과분만 센다', () => {
-  const a = noti('SET_START', new Date(2026, 10, 23, 20, 0));
-  const b = noti('SET_END', new Date(2026, 10, 5, 20, 0));
-  const c = noti('SET_START', new Date(2026, 9, 5, 20, 0));
+  const a = noti('SET_START', kst(2026, 11, 23, 20, 0));
+  const b = noti('SET_END', kst(2026, 11, 5, 20, 0));
+  const c = noti('SET_START', kst(2026, 10, 5, 20, 0));
   assert.deepEqual([...markedDays([a, b, c], ALL, NONE, 2026, 11)].sort((x, y) => x - y), [5, 23]);
   assert.deepEqual([...markedDays([a, b, c], new Set<TypeKey>(['SET_START']), NONE, 2026, 11)], [23]);
 });

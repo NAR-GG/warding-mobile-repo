@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { hasBracket, type BracketMatch, type BracketRound, type BracketTeam, type StandingsResult } from 'warding-api';
 
+import { timeKeyAt, useUtcOffset } from '@/shared/lib';
+
 import { collapsedRest, effectiveBracketView, groupKey } from '../lib/rules';
 
 import { Chevron, TeamBadge } from './parts';
@@ -99,9 +101,9 @@ function KnTeam({ team, time, live }: { team: BracketTeam; time: string | null; 
 function KnNode({ m }: { m: BracketMatch }) {
   const today = m.status === 'live';
   const t = m.scheduledTime;
-  // 시각은 KST 로 보인다(웹뷰가 한국 시간대가 아닐 수 있다).
-  const kst = t === null ? null : new Date(t.getTime() + 9 * 3_600_000);
-  const hhmm = kst === null ? '' : `${String(kst.getUTCHours()).padStart(2, '0')}:${String(kst.getUTCMinutes()).padStart(2, '0')}`;
+  // 시각은 기기 시간대로 보인다(쿠키 오프셋 — SSR 과 같은 문자열).
+  const utcOffset = useUtcOffset();
+  const hhmm = t === null ? '' : timeKeyAt(t, utcOffset);
   const noScore = m.teamA.gameWins === null && m.teamB.gameWins === null;
   const time = today && noScore && hhmm !== '' ? hhmm : null;
   const live = today && time === null;

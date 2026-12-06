@@ -6,7 +6,7 @@ import type { Team, UserProfile } from 'warding-api';
 import { CommonButton, ConfirmDialog } from 'warding-ui';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
-import { resizeImage, uploadToCloudinary } from '@/shared/lib';
+import { formatDate, resizeImage, uploadToCloudinary, useUtcOffset } from '@/shared/lib';
 import { FadeImg } from '@/shared/ui';
 
 import { saveProfileAction, signProfileImageAction } from '../api/actions';
@@ -16,9 +16,6 @@ const TAG_PATTERN = /^[A-Za-z0-9]{2,5}$/;
 
 /** 프로필 사진은 512px 로 줄인다(Dart `maxWidth: 512`). */
 const AVATAR_MAX_EDGE = 512;
-
-const dateLabel = (d: Date) =>
-  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 
 /**
  * 프로필 수정 폼.
@@ -36,6 +33,7 @@ export function ProfileEditForm({
   teams: Team[];
 }) {
   const t = useTranslations('profileEdit');
+  const utcOffset = useUtcOffset();
   const [name, setName] = useState(profile.name);
   const [tag, setTag] = useState(profile.tag);
   const [teamId, setTeamId] = useState<number | null>(profile.favoriteTeamId);
@@ -254,7 +252,7 @@ export function ProfileEditForm({
         title={t('lockedTitle')}
         message={
           profile.favoriteTeamChangeAvailableFrom
-            ? t('lockedBody', { date: dateLabel(profile.favoriteTeamChangeAvailableFrom) })
+            ? t('lockedBody', { date: formatDate(profile.favoriteTeamChangeAvailableFrom, utcOffset) })
             : ''
         }
         onCancel={() => setLockedHint(false)}

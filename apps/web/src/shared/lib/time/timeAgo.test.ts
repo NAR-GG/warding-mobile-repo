@@ -65,8 +65,8 @@ test('미래 시각은 방금 전으로 접는다', () => {
 
 import { createTranslator } from 'next-intl';
 
-import en from '../i18n/messages/en.json';
-import ko from '../i18n/messages/ko.json';
+import en from '../../i18n/messages/en.json';
+import ko from '../../i18n/messages/ko.json';
 import type { Translate } from './timeAgo';
 
 const tr = (locale: 'ko' | 'en') =>

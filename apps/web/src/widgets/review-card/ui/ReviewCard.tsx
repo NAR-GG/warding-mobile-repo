@@ -22,7 +22,7 @@ import { DeleteReviewButton } from './DeleteReviewButton';
  * **삭제만 클라이언트 경계다.** 확인 후 서버 액션을 부르므로 카드 본체는
  * 서버 컴포넌트로 남는다.
  */
-export function ReviewCard({ item }: { item: MyReviewItem }) {
+export function ReviewCard({ item, utcOffset }: { item: MyReviewItem; utcOffset?: number }) {
   const t = useTranslations('myReview');
   // 매핑이 없으면 리그·팀 줄을 비운다(Dart 와 같다).
   const league = item.match?.leagueName ?? '';
@@ -54,7 +54,7 @@ export function ReviewCard({ item }: { item: MyReviewItem }) {
             className="review-card__time"
             dateTime={item.createdAt.toISOString()}
           >
-            {timeAgoLocalized(item.createdAt, t)}
+            {timeAgoLocalized(item.createdAt, t, undefined, utcOffset)}
           </time>
         ) : null}
       </div>

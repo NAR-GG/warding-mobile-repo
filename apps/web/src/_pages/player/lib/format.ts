@@ -5,12 +5,13 @@
  * Dart 와 코드를 공유하지 않으므로 **한쪽을 고치면 반드시 다른 쪽도 본다.**
  * 라벨은 `t`(`player` 네임스페이스 번역 함수)로 받는다 — 값은 `app_ko.arb`·`app_en.arb` 를 따른다.
  *
- * **시각은 전부 KST 로 그린다.** Dart 는 `toLocal()` 로 기기 시간대를 쓰지만
- * 이쪽은 서버 컴포넌트라 "로컬" 이 서버의 시간대(Vercel 은 UTC)다 — 그대로 쓰면
- * 경기 시각이 9시간 어긋난다. 앱 사용자가 한국에 몰려 있어 KST 로 고정한다.
+ * **시각은 기기 시간대(`offsetMinutes`, 기본 KST)로 그린다.** Dart 는 `toLocal()` 이다. 이쪽은 서버
+ * 컴포넌트라 "로컬" 이 서버의 시간대(Vercel 은 UTC)여서, 네이티브가 쿠키로 알려 준 UTC 오프셋을
+ * 호출부가 넘긴다(`shared/lib/time`). 쿠키가 없으면 KST 다.
  */
 
 import type { Locale, Tx } from '@/shared/i18n';
+import { DEFAULT_UTC_OFFSET_MINUTES, shiftToOffset } from '@/shared/lib';
 
 export const oneDecimal = (v: number): string => v.toFixed(1);
 
@@ -59,13 +60,15 @@ export function positionFromRole(role: string, t: Tx): string {
   }
 }
 
-// ── 시각 (KST) ─────────────────────────────────────────
+// ── 시각 (기기 시간대) ───────────────────────────────────
 
-const KST = 'Asia/Seoul';
-
-function kstParts(d: Date) {
+/**
+ * 오프셋을 더해 UTC 필드가 벽시계를 가리키게 한 뒤 `timeZone: 'UTC'` 로 포맷한다 — 서버(UTC)와 브라우저가
+ * 같은 문자열을 낸다(`Intl` 에 오프셋 시간대를 직접 줄 수 없고, IANA 이름은 쿠키에 없다).
+ */
+function wallParts(d: Date, offsetMinutes: number) {
   const parts = new Intl.DateTimeFormat('ko-KR', {
-    timeZone: KST,
+    timeZone: 'UTC',
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
@@ -73,7 +76,7 @@ function kstParts(d: Date) {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-  }).formatToParts(d);
+  }).formatToParts(shiftToOffset(d, offsetMinutes));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   return {
     year: Number(get('year')),
@@ -86,39 +89,50 @@ function kstParts(d: Date) {
 }
 
 /** `11월 7일`(en `Nov 7`) — Dart `DateFormat.MMMd(locale)`. */
-export function formatMonthDay(d: Date, locale: Locale = 'ko'): string {
+export function formatMonthDay(d: Date, locale: Locale = 'ko', offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
   if (locale === 'en') {
-    return new Intl.DateTimeFormat('en-US', { timeZone: KST, month: 'short', day: 'numeric' }).format(d);
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(
+      shiftToOffset(d, offsetMinutes),
+    );
   }
-  const p = kstParts(d);
+  const p = wallParts(d, offsetMinutes);
   return `${p.month}월 ${p.day}일`;
 }
 
 /** `11월 7일 (금)`(en `Fri, Nov 7`) — Dart `DateFormat.MMMEd(locale)`. */
-export function formatMonthDayWeekday(d: Date, locale: Locale = 'ko'): string {
+export function formatMonthDayWeekday(
+  d: Date,
+  locale: Locale = 'ko',
+  offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
+): string {
   if (locale === 'en') {
     return new Intl.DateTimeFormat('en-US', {
-      timeZone: KST,
+      timeZone: 'UTC',
       weekday: 'short',
       month: 'short',
       day: 'numeric',
-    }).format(d);
+    }).format(shiftToOffset(d, offsetMinutes));
   }
-  const p = kstParts(d);
+  const p = wallParts(d, offsetMinutes);
   return `${p.month}월 ${p.day}일 (${p.weekday})`;
 }
 
 /** `HH:mm`. */
-export function formatClock(d: Date): string {
-  const p = kstParts(d);
+export function formatClock(d: Date, offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
+  const p = wallParts(d, offsetMinutes);
   return `${p.hour}:${p.minute}`;
 }
 
 /**
  * 상대 시각 — Dart `ratingTimeAgo`. 1분 미만 방금 전, 60분 미만 N분 전,
- * 24시간 미만 N시간 전, 7일 미만 N일 전, 그 이상은 `YYYY.MM.DD`(KST).
+ * 24시간 미만 N시간 전, 7일 미만 N일 전, 그 이상은 `YYYY.MM.DD`(기기 시간대).
  */
-export function agoLabel(time: Date | null, now: Date, t: Tx): string {
+export function agoLabel(
+  time: Date | null,
+  now: Date,
+  t: Tx,
+  offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
+): string {
   if (time === null) return '';
   const minutes = Math.floor(Math.max(now.getTime() - time.getTime(), 0) / 60_000);
   if (minutes < 1) return t('justNow');
@@ -127,14 +141,14 @@ export function agoLabel(time: Date | null, now: Date, t: Tx): string {
   if (hours < 24) return t('hoursAgo', { hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return t('daysAgo', { days });
-  const p = kstParts(time);
+  const p = wallParts(time, offsetMinutes);
   return `${p.year}.${String(p.month).padStart(2, '0')}.${String(p.day).padStart(2, '0')}`;
 }
 
-/** 달력 날짜 차이(KST). 지났으면 null — Dart `daysUntil`. */
-export function daysUntil(at: Date, now: Date): number | null {
-  const a = kstParts(at);
-  const b = kstParts(now);
+/** 달력 날짜 차이(기기 시간대). 지났으면 null — Dart `daysUntil`. */
+export function daysUntil(at: Date, now: Date, offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): number | null {
+  const a = wallParts(at, offsetMinutes);
+  const b = wallParts(now, offsetMinutes);
   const d = Math.round(
     (Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(b.year, b.month - 1, b.day)) /
       86_400_000,

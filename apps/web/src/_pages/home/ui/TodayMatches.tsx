@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { isLiveMatchStatus, type MatchTeam, type ScheduleMatch } from 'warding-api';
 
+import { readUtcOffset } from '@/shared/lib/index.server';
 import { WebLink } from '@/shared/ui';
 
 import { formatMonthDay, kstDay } from '../lib/rules';
@@ -30,12 +31,13 @@ export async function TodayMatches({ matches, now }: { matches: ScheduleMatch[];
   if (matches.length === 0) return null;
   const t = await getTranslations('home');
   const locale = await getLocale();
+  const utcOffset = await readUtcOffset();
   return (
     <section className="hm-sec">
       <div className="hm-pad">
         <SectionHeader
           title={t('todayTitle')}
-          subtitle={formatMonthDay(kstDay(now), locale)}
+          subtitle={formatMonthDay(kstDay(now, utcOffset), locale)}
           trailing={t('seeAllSchedule')}
           tab="schedule"
         />

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Review } from 'warding-api';
 
-import { timeAgoLocalized } from '@/shared/lib';
+import { timeAgoLocalized, useUtcOffset } from '@/shared/lib';
 import { Avatar } from '@/widgets/review-card';
 import { ReviewSection, ReviewTile } from '@/widgets/review-list';
 
@@ -45,6 +45,7 @@ export function ReviewList({
   highlightId: number | null;
 }) {
   const t = useTranslations('playerRating');
+  const utcOffset = useUtcOffset();
   const [reviews, setReviews] = useState(initialReviews);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const page = useRef(0);
@@ -107,7 +108,7 @@ export function ReviewList({
           nickname={r.nickname}
           avatar={<Avatar url={r.profileImageUrl} size={32} />}
           teamImageUrl={r.teamImageUrl || null}
-          time={r.createdAt ? { iso: r.createdAt.toISOString(), label: timeAgoLocalized(r.createdAt, t) } : null}
+          time={r.createdAt ? { iso: r.createdAt.toISOString(), label: timeAgoLocalized(r.createdAt, t, undefined, utcOffset) } : null}
           rating={r.rating}
           starLabel={t('starLabel', { rating: r.rating })}
           text={r.comment}

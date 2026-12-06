@@ -29,11 +29,14 @@ export function SoloPanel({
   solo,
   host,
   now,
+  utcOffset,
 }: {
   detail: PlayerDetail;
   solo: PlayerSoloRank | null;
   host: string;
   now: Date;
+  /** 기기 UTC 오프셋(분) — 7일 넘은 날짜 표기용. 서버 컴포넌트 부모가 쿠키에서 읽어 넘긴다. 생략하면 KST. */
+  utcOffset?: number;
 }) {
   const t = useTranslations('player');
   const recent = solo?.recent;
@@ -106,6 +109,7 @@ export function SoloPanel({
                     }
                     host={host}
                     now={now}
+                    utcOffset={utcOffset}
                   />
                 ))}
               </div>
@@ -137,7 +141,7 @@ export function SoloPanel({
                         </p>
                       </div>
                       <div className="pl-row__side">
-                        <small>{agoLabel(g.endedAt, now, t)}</small>
+                        <small>{agoLabel(g.endedAt, now, t, utcOffset)}</small>
                         {g.cheerTotal > 0 ? (
                           <span className="pl-row__cheer">
                             <FireIcon />
@@ -228,11 +232,13 @@ function MetCard({
   nextOpponent,
   host,
   now,
+  utcOffset,
 }: {
   met: PlayerMet;
   nextOpponent: boolean;
   host: string;
   now: Date;
+  utcOffset?: number | undefined;
 }) {
   const t = useTranslations('player');
   const photo = resolveImageUrl(m.playerImageUrl, host);
@@ -257,7 +263,7 @@ function MetCard({
       </div>
       {m.sameTeamGames > 0 ? record(t('sameTeam'), m.sameTeamGames, m.sameTeamWins, m.sameTeamGames - m.sameTeamWins) : null}
       {m.opponentGames > 0 ? record(t('opponent'), m.opponentGames, m.opponentWins, m.opponentLosses) : null}
-      {m.lastMetAt !== null ? <p className="pl-met__last">{t('metLast', { ago: agoLabel(m.lastMetAt, now, t) })}</p> : null}
+      {m.lastMetAt !== null ? <p className="pl-met__last">{t('metLast', { ago: agoLabel(m.lastMetAt, now, t, utcOffset) })}</p> : null}
     </WebLink>
   );
 }

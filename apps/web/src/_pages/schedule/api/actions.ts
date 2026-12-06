@@ -8,6 +8,7 @@ import {
 } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { isValidDate, isValidMonth } from '../lib/calendar';
 import { resolveFilter } from '../lib/filter';
@@ -60,6 +61,8 @@ export async function loadMoreAction(input: unknown): Promise<ChunkResult> {
       anchor: i.anchor,
       today: i.today,
       leagueName: typeof i.leagueName === 'string' ? i.leagueName.slice(0, 80) : null,
+      // 오프셋은 클라이언트가 보낸 값이 아니라 **쿠키**에서 읽는다(검증된 값만 나온다).
+      utcOffset: await readUtcOffset(),
     },
     { dir, nextCursor, prevCursor },
   );
@@ -88,7 +91,7 @@ export async function loadCalendarChipsAction(
     ? i.teamIds.filter((n): n is number => Number.isSafeInteger(n) && n > 0).slice(0, 30)
     : [];
   const r = await fetchScheduleCalendar(
-    { month: i.month, leagues: [i.league], teamIds },
+    { month: i.month, leagues: [i.league], teamIds, utcOffset: await readUtcOffset() },
     { revalidate: 60 },
   );
   if (!r.ok) return null;

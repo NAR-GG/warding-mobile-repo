@@ -88,6 +88,17 @@
         "src/widgets/notification-card/lib/*.test.ts",
         "src/widgets/solo-cheer/lib/*.test.ts"
       ]
+    },
+    {
+      "name": "timezone",
+      "mutate": [
+        "src/shared/lib/time/utcOffset.ts",
+        "src/shared/lib/time/formatDate.ts",
+        "src/shared/lib/time/timeAgo.ts"
+      ],
+      "tests": [
+        "src/shared/lib/time/*.test.ts"
+      ]
     }
   ]
 }

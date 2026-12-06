@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Notice } from 'warding-api';
 
 import { formatDate } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 import { WebLink } from '@/shared/ui';
 
 /**
@@ -17,6 +18,7 @@ import { WebLink } from '@/shared/ui';
  */
 export async function NoticeCard({ notice }: { notice: Notice }) {
   const t = await getTranslations('notice');
+  const utcOffset = await readUtcOffset();
   // Dart 의 `isDraft` 와 같은 판단이다 — 임시저장은 ADMIN 검수용으로만
   // 내려오고, 발행일이 없다.
   const draft = notice.publishedAt === null;
@@ -40,7 +42,7 @@ export async function NoticeCard({ notice }: { notice: Notice }) {
             draft ? 'notice-card__date notice-card__date--draft' : 'notice-card__date'
           }
         >
-          {draft ? t('draft') : formatDate(notice.publishedAt!)}
+          {draft ? t('draft') : formatDate(notice.publishedAt!, utcOffset)}
         </p>
       </WebLink>
     </li>

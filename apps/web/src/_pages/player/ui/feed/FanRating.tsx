@@ -13,7 +13,7 @@ import { formatCount } from '../../lib/format';
  * (`widgets/review-list`). 두 UI 는 자기 좌우 20 거터를 가지므로 `.pl-bleed` 로 본문 거터를 걷어 평점 화면과
  * 같은 폭으로 그린다. 라이브면 한줄평 전체 보기가 평점 상세로 가고, 예시(`sample`)면 링크가 없다.
  */
-export function FanRating({ rating }: { rating: Rating }) {
+export function FanRating({ rating, utcOffset }: { rating: Rating; utcOffset?: number }) {
   const t = useTranslations('player');
   const tr = useTranslations('playerRating');
   const all = t('feedReviewsAll', { count: formatCount(rating.totalReviews) });
@@ -27,7 +27,7 @@ export function FanRating({ rating }: { rating: Rating }) {
             nickname={r.nickname}
             avatar={<Avatar url={r.profileImageUrl} size={32} />}
             teamImageUrl={r.teamImageUrl}
-            time={r.createdAt ? { iso: r.createdAt.toISOString(), label: timeAgoLocalized(r.createdAt, tr) } : null}
+            time={r.createdAt ? { iso: r.createdAt.toISOString(), label: timeAgoLocalized(r.createdAt, tr, undefined, utcOffset) } : null}
             rating={r.rating}
             starLabel={tr('starLabel', { rating: r.rating })}
             text={r.comment}
