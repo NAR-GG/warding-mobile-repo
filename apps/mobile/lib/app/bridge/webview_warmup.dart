@@ -353,6 +353,7 @@ class WebViewWarmup {
     if (c == null) return;
 
     _failed = false;
+    _painted = false;
     _notify();
     await c.loadRequest(Uri.parse(route.url()));
   }
