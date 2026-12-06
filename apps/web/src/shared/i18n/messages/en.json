@@ -169,7 +169,8 @@
     "close": "Close",
     "loading": "Loading...",
     "refresh": "Refresh",
-    "refreshDone": "Refreshed!"
+    "refreshDone": "Refreshed!",
+    "toTop": "Back to top"
   },
   "reportSheet": {
     "title": "Reason",
@@ -812,7 +813,8 @@
       "retry": "Retry",
       "writeCooldown": "Wait {seconds}s",
       "guestWrite": "Sign in and pick a team to start posting.",
-      "loginRequired": "Login required"
+      "loginRequired": "Login required",
+      "search": "Search"
     },
     "post": {
       "headerTitle": "Post",
@@ -832,7 +834,9 @@
       "commentCount": "Comments {count}",
       "scrap": "Save",
       "boardAll": "All board",
-      "boardTeam": "{team} board"
+      "boardTeam": "{team} board",
+      "notifyToggle": "Notifications for this post",
+      "moreMenu": "More"
     },
     "poll": {
       "voteFailed": "Couldn't vote. Please try again shortly",

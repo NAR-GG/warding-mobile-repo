@@ -1,16 +1,7 @@
-import { SkeletonBox } from '@/shared/ui';
+import { SkeletonBox, SkeletonLine } from '@/shared/ui';
 
 import { LanguageButton } from './LanguageButton';
 import { useTranslations } from 'next-intl';
-
-/** 글자 한 줄 자리 — 줄 높이(lh)만큼 자리를 잡고 박스는 세로 가운데에 둔다. */
-function Line({ w, h, lh }: { w: number; h: number; lh: number }) {
-  return (
-    <div style={{ height: `calc(${lh} * var(--scale))`, display: 'flex', alignItems: 'center' }}>
-      <SkeletonBox w={w} h={h} />
-    </div>
-  );
-}
 
 function Row({ w, icon = false, count = false }: { w: number; icon?: boolean; count?: boolean }) {
   return (
@@ -74,7 +65,7 @@ export function MypageSkeleton() {
               </div>
               <SkeletonBox w={23} h={23} r={11.5} />
             </div>
-            <Line w={150} h={14} lh={21.7} />
+            <SkeletonLine w={150} h={14} lh={21.7} />
           </div>
           <SkeletonBox w={58} h={14} />
         </section>
@@ -101,7 +92,7 @@ export function MypageSkeleton() {
               <SkeletonBox w={50} h={28} r={14} />
             </div>
             <div style={{ marginTop: 'calc(4 * var(--scale))' }}>
-              <Line w={300} h={14} lh={25 / 14 * 14} />
+              <SkeletonLine w={300} h={14} lh={25 / 14 * 14} />
             </div>
           </div>
         </Section>

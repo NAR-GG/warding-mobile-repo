@@ -70,8 +70,9 @@ test.describe('만료 토큰(401)', () => {
 
   test('마이페이지는 빈 프로필 대신 비회원처럼 가리고 로그인 버튼을 보인다', async ({ page }) => {
     await page.goto('/mypage');
-    await expect(page.getByText('마이 페이지')).toBeVisible();
+    // 스켈레톤(Suspense 폴백)과 본문이 바뀌는 순간엔 같은 h1 이 둘 있다 — 본문 쪽 버튼을 먼저 기다린 뒤 제목을 본다.
     await expect(page.getByRole('button', { name: '로그인 후 사용 가능' })).toBeVisible();
+    await expect(page.getByText('마이 페이지')).toBeVisible();
     await expect(page.locator('.mpg-body--guest')).toHaveCount(1);
   });
 });

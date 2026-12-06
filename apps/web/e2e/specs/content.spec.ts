@@ -6,6 +6,9 @@ test.describe('공지·광고', () => {
     const first = page.getByRole('link').first();
     await expect(first).toHaveAttribute('href', '/notice/8');
     await expect(first).toContainText('고정');
+    // 고정 표시 클래스(스타일 훅)가 고정 공지에만 붙는다 — 반전되면 일반 공지가 고정처럼 그려진다.
+    await expect(page.locator('.notice-card--pinned')).toHaveCount(1);
+    await expect(page.locator('.notice-card--pinned').first()).toContainText('고정');
   });
 
   test('공지 상세: 본문과 외부 링크, 뒤로', async ({ page, bridge }) => {
@@ -19,6 +22,7 @@ test.describe('공지·광고', () => {
   test('존재하지 않는 공지는 오류 안내(500 아님)', async ({ page }) => {
     const res = await page.goto('/notice/99999');
     expect(res?.status()).toBeLessThan(500);
+    await expect(page.getByText('삭제되었거나 없는 공지입니다.')).toBeVisible();
   });
 
   test('광고 안내: 가격표·신청 링크(외부)', async ({ page }) => {

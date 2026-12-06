@@ -19,6 +19,24 @@ test.describe('글 상세 - 브리지·메뉴', () => {
     expect(errors).toEqual([]);
   });
 
+  // 상대 단언("반대로 바뀐다")은 aria-pressed 를 통째로 반전한 변이도 통과시킨다 — 목이 주는 값으로 절대값을 단언한다.
+  test('글 알림 벨: 누르면 서버가 준 enabled(false) 가 aria-pressed 에 반영된다', async ({ page }) => {
+    await page.goto('/community/post/194');
+    const bell = page.locator('.post-head__icon:not(.post-head__icon--more)');
+    // 처음 값(기록본의 notificationEnabled)도 단언한다 — 안 그러면 반전된 초기값이 우연히 기대값과 같아 통과한다.
+    await expect(bell).toHaveAttribute('aria-pressed', 'true');
+    await bell.click();
+    await expect(bell).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('댓글 좋아요: 처음엔 꺼져 있고, 누르면 켜진다', async ({ page }) => {
+    await page.goto('/community/post/194');
+    const like = page.locator('.comment__like').first();
+    await expect(like).toHaveAttribute('aria-pressed', 'false');
+    await like.click();
+    await expect(like).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('머리 메뉴(⋯) 를 열면 신고 항목이 보이고, 배경으로 닫힌다', async ({ page }) => {
     await page.goto('/community/post/194');
     await page.locator('.post-head__icon').last().click();

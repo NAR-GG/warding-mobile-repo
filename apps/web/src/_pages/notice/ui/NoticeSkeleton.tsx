@@ -1,24 +1,8 @@
 import { useTranslations } from 'next-intl';
 
-import { SkeletonBox } from '@/shared/ui';
+import { SkeletonLine } from '@/shared/ui';
 
 import { NoticeHeader } from './NoticeHeader';
-
-/** 실제 줄 높이(`rowH`)만큼 자리를 잡고 막대를 가운데에 둔다. */
-function Row({ rowH, barH, w, mt = 0 }: { rowH: number; barH: number; w: number | 'full'; mt?: number }) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        height: `calc(${rowH} * var(--scale))`,
-        marginTop: mt === 0 ? undefined : `calc(${mt} * var(--scale))`,
-      }}
-    >
-      <SkeletonBox w={w} h={barH} />
-    </div>
-  );
-}
 
 /** 본문 14px × 1.6 줄 높이. */
 const P = 22.4;
@@ -27,7 +11,7 @@ function Para({ widths }: { widths: Array<number | 'full'> }) {
   return (
     <>
       {widths.map((w, i) => (
-        <Row key={i} rowH={P} barH={12} w={w} />
+        <SkeletonLine key={i} lh={P} h={12} w={w} />
       ))}
     </>
   );
@@ -54,22 +38,22 @@ export function NoticeSkeleton() {
       <NoticeHeader title={t('title')} />
 
       <article className="notice" aria-hidden="true">
-        <Row rowH={25.65} barH={19} w={300} />
-        <Row rowH={25.65} barH={19} w={190} />
-        <Row rowH={14.5} barH={11} w={70} mt={6} />
+        <SkeletonLine lh={25.65} h={19} w={300} />
+        <SkeletonLine lh={25.65} h={19} w={190} />
+        <SkeletonLine lh={14.5} h={11} w={70} mt={6} />
 
         <div className="notice__body">
           <Para widths={[190]} />
           <Spacer />
           <Para widths={['full', 'full', 'full', 140]} />
           <Spacer />
-          <Row rowH={22.5} barH={15} w={110} />
+          <SkeletonLine lh={22.5} h={15} w={110} />
           <Para widths={['full', 230]} />
           <Spacer />
-          <Row rowH={22.5} barH={15} w={90} />
+          <SkeletonLine lh={22.5} h={15} w={90} />
           <Para widths={['full', 'full', 100]} />
           <Spacer />
-          <Row rowH={22.5} barH={15} w={100} />
+          <SkeletonLine lh={22.5} h={15} w={100} />
           <Para widths={['full', 'full']} />
         </div>
       </article>

@@ -173,6 +173,28 @@ export async function handle({ method, path, query, body, loggedIn }) {
     }
   }
 
+  // 글 194 의 댓글 — 기록본은 비어 있어 댓글 좋아요·표시 경로를 e2e 가 한 번도 못 탔다. 한 건을 고정으로 준다.
+  if (method === 'GET' && /^\/mobile\/community\/posts\/194\/comments$/.test(p)) {
+    return ok({
+      comments: [
+        {
+          id: 7001,
+          parentId: null,
+          status: 'VISIBLE',
+          body: 'e2e 댓글입니다',
+          author: { memberId: 2, nickname: '댓글러', profileImageUrl: null, teamId: null, teamCode: null, teamImageUrl: null },
+          mentionNickname: null,
+          likeCount: 0,
+          liked: false,
+          mine: false,
+          edited: false,
+          createdAt: '2026-11-20T09:00:00',
+        },
+      ],
+      nextCursor: null,
+    });
+  }
+
   // 내 커뮤니티 활동
   if ((m = p.match(/^\/mobile\/me\/community\/(posts|scraps|likes|comments)$/))) {
     if (m[1] === 'comments') return ok({ comments: [], nextCursor: null });

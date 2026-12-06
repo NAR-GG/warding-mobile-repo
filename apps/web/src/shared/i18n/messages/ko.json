@@ -169,7 +169,8 @@
     "close": "닫기",
     "loading": "불러오는 중...",
     "refresh": "새로고침",
-    "refreshDone": "반영 완료!"
+    "refreshDone": "반영 완료!",
+    "toTop": "맨 위로"
   },
   "reportSheet": {
     "title": "신고 사유",
@@ -812,7 +813,8 @@
       "retry": "다시 시도",
       "writeCooldown": "{seconds}초 후 작성",
       "guestWrite": "로그인하고 응원팀을 정하면 글을 쓸 수 있어요.",
-      "loginRequired": "로그인 후 사용 가능"
+      "loginRequired": "로그인 후 사용 가능",
+      "search": "검색"
     },
     "post": {
       "headerTitle": "게시글",
@@ -832,7 +834,9 @@
       "commentCount": "댓글 {count}",
       "scrap": "스크랩",
       "boardAll": "전체 게시판",
-      "boardTeam": "{team} 게시판"
+      "boardTeam": "{team} 게시판",
+      "notifyToggle": "이 글 알림",
+      "moreMenu": "더보기"
     },
     "poll": {
       "voteFailed": "투표하지 못했어요. 잠시 후 다시 시도해 주세요",

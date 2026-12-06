@@ -107,10 +107,10 @@ export function PostHeader({
         onBack={goBack}
         trailing={
           <>
-            <button type="button" className="post-head__icon" onClick={() => void onBell()} aria-pressed={bell}>
+            <button type="button" className="post-head__icon" onClick={() => void onBell()} aria-pressed={bell} aria-label={t('notifyToggle')}>
               <BellIcon on={bell} />
             </button>
-            <button type="button" className="post-head__icon post-head__icon--more" onClick={() => setMenu(true)}>
+            <button type="button" className="post-head__icon post-head__icon--more" onClick={() => setMenu(true)} aria-label={t('moreMenu')}>
               <span className="post-head__dots" />
             </button>
           </>

@@ -4,16 +4,7 @@ import { useTranslations } from 'next-intl';
 import { DetailHeader } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
-import { SkeletonBox } from '@/shared/ui';
-
-/** 줄 높이(lh)만큼 자리를 잡고 박스는 세로 가운데에 둔다. */
-function Line({ w, h, lh }: { w: number; h: number; lh: number }) {
-  return (
-    <div style={{ height: `calc(${lh} * var(--scale))`, display: 'flex', alignItems: 'center' }}>
-      <SkeletonBox w={w} h={h} />
-    </div>
-  );
-}
+import { SkeletonBox, SkeletonLine } from '@/shared/ui';
 
 function ReviewTileSkeleton() {
   return (
@@ -57,13 +48,13 @@ export function PlayerRatingSkeleton() {
             <div className="champ-card__left">
               <SkeletonBox w={62} h={62} r={8} />
               <div className="champ-card__text">
-                <Line w={90} h={18} lh={26.1} />
-                <Line w={60} h={16} lh={23.2} />
+                <SkeletonLine w={90} h={18} lh={26.1} />
+                <SkeletonLine w={60} h={16} lh={23.2} />
               </div>
             </div>
             <div className="champ-card__kda">
-              <Line w={28} h={14} lh={20.3} />
-              <Line w={60} h={16} lh={23.2} />
+              <SkeletonLine w={28} h={14} lh={20.3} />
+              <SkeletonLine w={60} h={16} lh={23.2} />
             </div>
           </div>
         </section>
@@ -71,9 +62,9 @@ export function PlayerRatingSkeleton() {
         {/* 평균·별·참여 수 + 5줄 분포 */}
         <section className="rating-dist">
           <div className="rating-dist__summary">
-            <Line w={46} h={28} lh={46.4} />
+            <SkeletonLine w={46} h={28} lh={46.4} />
             <SkeletonBox w={115} h={20} />
-            <Line w={70} h={14} lh={19.6} />
+            <SkeletonLine w={70} h={14} lh={19.6} />
           </div>
           <ul className="rating-dist__rows">
             {[0, 1, 2, 3, 4].map((i) => (

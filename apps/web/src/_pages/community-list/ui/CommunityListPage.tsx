@@ -55,7 +55,7 @@ export async function CommunityListPage() {
       <h1 className="board-header__title">{t('title')}</h1>
 
       <div className="board-header__actions">
-        <WebLink className="board-header__action" href="/community/search">
+        <WebLink className="board-header__action" href="/community/search" aria-label={t('list.search')}>
           <SearchIcon />
         </WebLink>
 

@@ -1,24 +1,8 @@
 'use client';
 
-import { SkeletonBox } from '@/shared/ui';
+import { SkeletonBox, SkeletonLine } from '@/shared/ui';
 
 import { SubscriptionFeedHeader } from './SubscriptionFeedHeader';
-
-/** 줄 높이(lh)만큼 자리를 잡고 박스는 세로 가운데에 둔다. */
-function Line({ w, h, lh, mt = 0 }: { w: number | 'full'; h: number; lh: number; mt?: number }) {
-  return (
-    <div
-      style={{
-        height: `calc(${lh} * var(--scale))`,
-        marginTop: mt === 0 ? undefined : `calc(${mt} * var(--scale))`,
-        display: 'flex',
-        alignItems: 'center',
-      }}
-    >
-      <SkeletonBox w={w} h={h} />
-    </div>
-  );
-}
 
 function CardSkeleton({ titleW }: { titleW: number }) {
   return (
@@ -27,8 +11,8 @@ function CardSkeleton({ titleW }: { titleW: number }) {
         <SkeletonBox w={26} h={26} r={6} />
       </span>
       <div className="noti-card__text">
-        <Line w={titleW} h={15} lh={24} />
-        <Line w="full" h={13} lh={18.85} mt={4} />
+        <SkeletonLine w={titleW} h={15} lh={24} />
+        <SkeletonLine w="full" h={13} lh={18.85} mt={4} />
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'calc(4 * var(--scale))' }}>
           <div style={{ height: 'calc(17.4 * var(--scale))', display: 'flex', alignItems: 'center' }}>
             <SkeletonBox w={80} h={12} />
@@ -45,7 +29,7 @@ function CardSkeleton({ titleW }: { titleW: number }) {
 function DateHeader() {
   return (
     <li className="sf-date">
-      <Line w={56} h={14} lh={19.6} />
+      <SkeletonLine w={56} h={14} lh={19.6} />
     </li>
   );
 }

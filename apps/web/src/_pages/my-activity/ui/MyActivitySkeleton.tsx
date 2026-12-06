@@ -1,25 +1,16 @@
-import { SkeletonBox } from '@/shared/ui';
+import { SkeletonBox, SkeletonLine } from '@/shared/ui';
 
 import { MyActivityHeader } from './MyActivityHeader';
 
 /** 글 한 줄 — 실제 `PostCard` 와 같은 클래스(`post-item*`)에 텍스트·썸네일 자리만 박스로 채운다. */
-/** 글자 한 줄 자리 — 줄 높이(lh)만큼 자리를 잡고 박스는 그 안에서 가운데에 둔다. */
-function Line({ w, h, lh }: { w: number; h: number; lh: number }) {
-  return (
-    <div style={{ height: `calc(${lh} * var(--scale))`, display: 'flex', alignItems: 'center' }}>
-      <SkeletonBox w={w} h={h} />
-    </div>
-  );
-}
-
 function RowSkeleton({ wide }: { wide: boolean }) {
   return (
     <li className="post-item">
       <div className="post-item__link">
         <div className="post-item__main">
-          <Line w={wide ? 220 : 170} h={18} lh={22.4} />
+          <SkeletonLine w={wide ? 220 : 170} h={18} lh={22.4} />
           <div style={{ marginTop: 'calc(4 * var(--scale))' }}>
-            <Line w={wide ? 260 : 220} h={16} lh={21} />
+            <SkeletonLine w={wide ? 260 : 220} h={16} lh={21} />
           </div>
           <div className="post-item__meta" style={{ height: 'calc(18.1 * var(--scale))' }}>
             <SkeletonBox w={52} h={13} />

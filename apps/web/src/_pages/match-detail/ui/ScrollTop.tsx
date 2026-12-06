@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { animateScrollTo, easeInOut } from '../lib/scroll';
@@ -15,9 +16,12 @@ export function ScrollTop() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const t = useTranslations('common');
+
   return (
     <button
       type="button"
+      aria-label={t('toTop')}
       className={`md-top${show ? ' is-on' : ''}`}
       aria-hidden={!show}
       tabIndex={show ? 0 : -1}

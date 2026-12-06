@@ -3,14 +3,9 @@ import { useTranslations } from 'next-intl';
 import { Lines } from '@/shared/i18n';
 import { WebLink } from '@/shared/ui';
 
-import { CheerAdHeader } from './CheerAdHeader';
+import { discountedPrice, OPEN_DISCOUNT, SLOTS } from '../config/slots';
 
-/** 가격은 `CheerAdPage` 와 같다(정가 · 오픈 할인 50%) — 한쪽을 고치면 다른 쪽도 본다. */
-const SLOTS = [
-  { nameKey: 'slotSplash', price: 60000 },
-  { nameKey: 'slotPopup', price: 40000 },
-  { nameKey: 'slotBanner', price: 20000 },
-] as const;
+import { CheerAdHeader } from './CheerAdHeader';
 
 /**
  * 응원 광고 안내 로딩. 이 화면은 API 가 없는 정적 화면이라 문구·가격·'상세 보기' 는 실제와 똑같이
@@ -40,8 +35,8 @@ export function CheerAdSkeleton() {
               <p className="cheer-ad__name">{t(s.nameKey)}</p>
               <p className="cheer-ad__was">{won(s.price)}</p>
               <p className="cheer-ad__now">
-                <span className="cheer-ad__off">50%</span>
-                {won(Math.round(s.price * 0.5))}
+                <span className="cheer-ad__off">{Math.round(OPEN_DISCOUNT * 100)}%</span>
+                {won(discountedPrice(s.price))}
               </p>
               <span className="cheer-ad__badge">{t('openBadge')}</span>
             </li>

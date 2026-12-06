@@ -10,6 +10,7 @@ export { Sheet } from './Sheet';
 export { Switch } from './Switch';
 export { FadeImg } from './FadeImg';
 export { SkeletonBox } from './SkeletonBox';
+export { SkeletonLine } from './SkeletonLine';
 export { PrefCardSkeleton } from './PrefCardSkeleton';
 export { useSnackBar } from './SnackBar';
 export { useSnack } from './Toast';

@@ -63,6 +63,8 @@ test.describe('글 상세', () => {
 
   test('뒤로 버튼은 웹 깊이가 없으면 네이티브 back', async ({ page, bridge }) => {
     await page.goto('/community/post/194');
+    // 하이드레이션 전에 누르면 클릭이 핸들러 없이 사라진다 — 네트워크가 가라앉은 뒤 누른다.
+    await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: '뒤로' }).click();
     await expect.poll(async () => (await bridge.calls('back')).length).toBe(1);
   });

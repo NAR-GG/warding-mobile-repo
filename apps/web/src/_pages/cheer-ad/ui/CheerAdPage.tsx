@@ -3,16 +3,9 @@ import { useTranslations } from 'next-intl';
 import { Lines } from '@/shared/i18n';
 import { WebLink } from '@/shared/ui';
 
+import { discountedPrice, OPEN_DISCOUNT, SLOTS } from '../config/slots';
+
 import { CheerAdHeader } from './CheerAdHeader';
-
-/** 정가·할인율은 Dart `cheer_ad_screen.dart` 의 상수와 같다 — 한쪽을 고치면 다른 쪽도 본다. */
-const OPEN_DISCOUNT = 0.5;
-
-const SLOTS = [
-  { nameKey: 'slotSplash', image: '/images/cheer-ad/splash.png', price: 60000 },
-  { nameKey: 'slotPopup', image: '/images/cheer-ad/popup.png', price: 40000 },
-  { nameKey: 'slotBanner', image: '/images/cheer-ad/banner.png', price: 20000 },
-] as const;
 
 /**
  * 응원 광고 신청 안내 — 열일곱 번째 웹뷰 전환 화면.
@@ -46,7 +39,7 @@ export function CheerAdPage() {
               <p className="cheer-ad__was">{won(s.price)}</p>
               <p className="cheer-ad__now">
                 <span className="cheer-ad__off">{Math.round(OPEN_DISCOUNT * 100)}%</span>
-                {won(Math.round(s.price * (1 - OPEN_DISCOUNT)))}
+                {won(discountedPrice(s.price))}
               </p>
               <span className="cheer-ad__badge">{t('openBadge')}</span>
             </li>
