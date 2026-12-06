@@ -33,6 +33,13 @@ const String kAuthCookieName = 'warding_jwt';
 /// 웹은 이 쿠키를 읽기만 한다.
 const String kLangCookieName = 'warding_lang';
 
+/// 네이티브가 웹에 기기 시간대의 UTC 오프셋(분, 예: KST `540`, 미국 서부 겨울 `-480`)을 넘기는
+/// 쿠키 이름. 웹 `shared/lib/time/utcOffset.ts` 의 `UTC_OFFSET_COOKIE` 와 짝이다(코드 생성이 없다).
+/// 웹은 이 값으로 날짜 표기·일정 API 의 `utcOffset`·"오늘" 판정을 한다. 없거나 범위 밖이면
+/// 웹이 KST(540)로 본다. 오프셋 하나만 보내므로 서머타임 경계의 과거·미래 날짜는 1시간
+/// 어긋날 수 있다(네이티브 일정 API 의 `utcOffset` 와 같은 한계).
+const String kUtcOffsetCookieName = 'warding_utc_offset';
+
 /// Stage A 메시지 종류. 웹이 보내는 쪽이다.
 enum BridgeNotify {
   height,

@@ -320,7 +320,7 @@ class WebViewWarmup {
   String? _loadedKey;
 
   Future<String> _authKey() async =>
-      '${await AuthService.instance.jwt ?? ''}|${AppLanguage.instance.current.name}';
+      '${await AuthService.instance.jwt ?? ''}|${AppLanguage.instance.current.name}|${WebViewAuth.currentUtcOffsetMinutes}';
 
   /// 환경(능력 목록·로그인 여부)을 웹에 알린다.
   ///

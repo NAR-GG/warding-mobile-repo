@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warding/app/bridge/bridge_protocol.dart';
+import 'package:warding/app/bridge/webview_auth.dart';
 
 void main() {
   const base = BridgeEnv(
@@ -62,6 +63,22 @@ void main() {
     expect(BridgeNotify.parse(null), isNull);
     expect(BridgeCall.parse('refreshAuth'), BridgeCall.refreshAuth);
     expect(BridgeCall.parse(null), isNull);
+  });
+
+  test('쿠키 이름이 웹 규약(shared/i18n·shared/lib)과 같다', () {
+    expect(kAuthCookieName, 'warding_jwt');
+    expect(kLangCookieName, 'warding_lang');
+    expect(kUtcOffsetCookieName, 'warding_utc_offset');
+  });
+
+  test('WebViewAuth.currentUtcOffsetMinutes 는 주입한 오프셋을 따른다(시간대 변경 감지)', () {
+    final original = WebViewAuth.deviceOffsetMinutes;
+    addTearDown(() => WebViewAuth.deviceOffsetMinutes = original);
+
+    WebViewAuth.deviceOffsetMinutes = () => -480;
+    expect(WebViewAuth.currentUtcOffsetMinutes, -480);
+    WebViewAuth.deviceOffsetMinutes = () => 345;
+    expect(WebViewAuth.currentUtcOffsetMinutes, 345);
   });
 
   test('`share` 는 미선언이고 나머지 Stage C·A 는 선언돼 있다', () {

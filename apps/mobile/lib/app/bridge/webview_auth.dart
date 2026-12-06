@@ -41,6 +41,17 @@ class WebViewAuth {
   /// 마지막으로 심은 언어 쿠키 키(`host|lang`). [_lastApplied] 와 같은 이유로 둔다.
   static String? _lastLang;
 
+  /// 마지막으로 심은 UTC 오프셋 쿠키 키(`host|분`). [_lastLang] 과 같은 이유로 둔다.
+  static String? _lastOffset;
+
+  /// 기기 시간대의 UTC 오프셋(분). 테스트가 시간대를 바꿔 끼운다.
+  @visibleForTesting
+  static int Function() deviceOffsetMinutes = _deviceOffset;
+  static int _deviceOffset() => DateTime.now().timeZoneOffset.inMinutes;
+
+  /// 지금 쿠키에 담길 오프셋(분). 로드 때 값과 비교해 시간대가 바뀌었는지 보는 데 쓴다.
+  static int get currentUtcOffsetMinutes => deviceOffsetMinutes();
+
   /// 토큰을 심는다. `token` 이 null 이면 비로그인 상태로 둔다.
   ///
   /// [webHost] 는 웹이 떠 있는 오리진(`https://warding-web.vercel.app` 등)이고, 쿠키 도메인은
@@ -65,6 +76,7 @@ class WebViewAuth {
 
     // 언어 쿠키도 같이 심는다 — 첫 요청부터 서버가 앱 언어로 그리게 한다.
     await applyLanguage(webHost: webHost);
+    await applyUtcOffset(webHost: webHost);
 
     // 같은 값이면 건너뛴다 — 심는 데 314ms 가 든다(위 주석).
     final key = '$host|$value';
@@ -128,12 +140,32 @@ class WebViewAuth {
     _lastLang = key;
   }
 
+  /// 기기 시간대의 UTC 오프셋(분)을 쿠키로 심는다. 같은 값이면 건너뛴다.
+  ///
+  /// 웹은 SSR 이라 브라우저 시간대를 모른다(서버는 UTC). 쿠키면 **첫 요청부터** 서버가 기기
+  /// 시간대로 날짜·일정을 그린다. 시간대가 바뀌거나 서머타임이 넘어가면 다음 [apply] 때 값이
+  /// 달라져 다시 심긴다.
+  Future<void> applyUtcOffset({required String webHost}) async {
+    final host = Uri.tryParse(webHost)?.host;
+    if (host == null || host.isEmpty) return;
+
+    final minutes = deviceOffsetMinutes();
+    final key = '$host|$minutes';
+    if (_lastOffset == key) return;
+
+    await _cookies.setCookie(
+      WebViewCookie(name: kUtcOffsetCookieName, value: '$minutes', domain: host),
+    );
+    _lastOffset = key;
+  }
+
   /// 로그아웃 등으로 모든 쿠키를 지운다.
   Future<void> clear() async {
     // 캐시를 먼저 비운다 — 안 그러면 다음 `apply` 가 "이미 심었다" 로 보고
     // 건너뛰어, 지워진 쿠키가 되살아나지 않는다.
     _lastApplied = null;
     _lastLang = null;
+    _lastOffset = null;
     await _cookies.clearCookies();
   }
 }
