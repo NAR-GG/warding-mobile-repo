@@ -1,5 +1,13 @@
 # Bundle Update Log
 
+## 2026-12-07 (웹 로직 전수 점검 + 뮤테이션 테스트 도입)
+
+* **`pnpm typecheck` 가 깨져 있던 원인은 `packages/api` 에 `@types/node` 가 없던 것**(테스트의 `node:*`·`process`). 추가하자 그 뒤에 가려져 있던
+  `match-detail` 테스트의 `undefined` 접근 오류 11건이 드러나 고쳤다. CI(`ci-web-build.yml`)가 typecheck 를 돌리므로 그동안 빨간불이었을 것이다.
+* **뮤테이션 테스트(Stryker) 도입** — [playbooks/mutation-testing.md](/wiki/playbooks/mutation-testing.md). 변이 점수 api 49% → 95%, web 로직 52~92% → 92~97%.
+* 찾아서 고친 결함: 타임아웃이 `network` 가 아니라 `server` 로 분류됨(`AbortSignal.timeout` 은 `TimeoutError`), `youtube.com.evil.com` 이 영상으로 판별됨,
+  뉴스 제목의 범위 밖 숫자 엔티티가 목록 전체를 parse 실패로 만듦, `formatDate` 가 서버(UTC)에서 KST 새벽 글을 전날로 표기, 팀 코드가 `constructor` 면 내 선수 필터에서 빠짐.
+
 ## 2026-12-07 (웹뷰 로딩 스켈레톤 — 네이티브 가림막이 웹 스켈레톤을 덮고 있었다)
 
 * **앱에서 화면을 열 때 웹 `loading.tsx` 스켈레톤이 안 보이던 원인은 네이티브 가림막이다.** `WebViewScreen`·`WebViewTabScreen` 의 가림막이

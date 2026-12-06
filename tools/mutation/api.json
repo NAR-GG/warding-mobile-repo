@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-core.schema.json",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "./node_modules/.bin/tsx --conditions=react-server --test \"src/**/*.test.ts\""
+  },
+  "coverageAnalysis": "off",
+  "checkers": [
+    "typescript"
+  ],
+  "tsconfigFile": "tsconfig.json",
+  "mutate": [
+    "src/client.ts",
+    "src/json.ts",
+    "src/failure.ts",
+    "src/community/embed.ts",
+    "src/match/status.ts",
+    "src/match/leagues.ts",
+    "src/**/mappers.ts"
+  ],
+  "timeoutMS": 15000,
+  "concurrency": 2
+}

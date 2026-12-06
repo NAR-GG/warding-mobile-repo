@@ -91,3 +91,7 @@ apps/web/e2e/.report/
 # Vercel CLI 링크 정보
 .vercel
 .env*
+
+# Stryker 뮤테이션 테스트 산출물
+reports/mutation/
+.stryker-tmp*/

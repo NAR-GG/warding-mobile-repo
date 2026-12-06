@@ -10,6 +10,7 @@
     "e2e:web:record": "E2E_MODE=record pnpm --filter warding-web e2e",
     "lint:fsd": "turbo run lint:fsd",
     "test": "turbo run test",
+    "test:mutation": "node tools/mutation/run.mjs",
     "tokens:build": "turbo run build sync:dart --filter=warding-design-tokens",
     "typecheck": "turbo run typecheck",
     "web:build": "turbo run build --filter=warding-web",
@@ -17,6 +18,9 @@
     "web:prod": "tools/web-prod.sh"
   },
   "devDependencies": {
-    "turbo": "^2.11.11"
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
+    "turbo": "^2.11.11",
+    "typescript": "^5.7.0"
   }
 }
