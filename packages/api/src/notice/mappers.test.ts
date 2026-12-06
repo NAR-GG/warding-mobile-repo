@@ -67,8 +67,8 @@ test('목록이 배열이 아니면 빈 목록', () => {
   assert.deepEqual(toNoticePage({}).notices, []);
 });
 
-test('객체가 아니면 던진다', () => {
-  assert.throws(() => toNoticePage(null), TypeError);
+test('객체가 아니면 지정한 메시지로 던진다', () => {
+  assert.throws(() => toNoticePage(null), { name: 'TypeError', message: 'NoticePage: 객체가 아니다' });
   assert.throws(() => toNoticePage([]), TypeError);
 });
 

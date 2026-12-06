@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { decodeEntities, toNewsArticles } from './mappers';
+import { decodeEntities, toNewsArticle, toNewsArticles } from './mappers';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(readFileSync(join(here, 'fixtures', 'news.json'), 'utf8'));
@@ -25,4 +25,17 @@ test('HTML 엔티티를 푼다', () => {
 
 test('배열이 아니면 던진다', () => {
   assert.throws(() => toNewsArticles({}));
+});
+
+test('엔티티: 여러 자리 10진·대문자 16진·범위 경계(10진)', () => {
+  assert.equal(decodeEntities('&#128512;'), '😀');
+  assert.equal(decodeEntities('&#1114111;').codePointAt(0), 0x10ffff);
+  assert.equal(decodeEntities('&#1114112;'), '&#1114112;');
+  assert.equal(decodeEntities('&#xABC;&#xaBc;'), '઼઼');
+  assert.equal(decodeEntities('&#x0;'), '\u0000');
+  assert.equal(decodeEntities('&#12a;'), '&#12a;');
+  assert.equal(decodeEntities('&#xg1;'), '&#xg1;');
+  assert.equal(decodeEntities('a&amp;b&amp;c &lt;b&gt;'), 'a&b&c <b>');
+  assert.equal(decodeEntities('x&amp'), 'x&amp');
+  assert.equal(decodeEntities('plain'), 'plain');
 });

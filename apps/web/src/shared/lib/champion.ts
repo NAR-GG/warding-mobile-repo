@@ -9,6 +9,7 @@
  * 양쪽 다 갱신해야 하고, 빠뜨리면 그 챔피언만 배경이 비어 보인다
  * (매핑에 없으면 원본을 그대로 돌려주고, 그 키로는 이미지가 없다).
  */
+// Stryker disable all: 데이터 표(문자열 매핑)다 — 값 하나하나를 바꾼 변이는 표를 복붙한 테스트로만 죽어서 의미가 없다.
 export const CHAMPION_KO_TO_EN: Record<string, string> = {
   "가렌": "Garen",
   "갈리오": "Galio",
@@ -206,6 +207,7 @@ const KEY_EXCEPTIONS: Record<string, string> = {
 };
 
 /** 한국어·영어 어느 쪽이든 받아 영어명으로. 모르면 원본 그대로. */
+// Stryker restore all
 export function championToEn(name: string): string {
   return CHAMPION_KO_TO_EN[name] ?? name;
 }

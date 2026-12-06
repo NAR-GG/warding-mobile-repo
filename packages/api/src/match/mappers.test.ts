@@ -128,3 +128,127 @@ test('ALL 펼치기: ALL 하나뿐일 때만, 서버 목록 우선, 없으면 �
   assert.deepEqual(expandAllLeagues(['ALL']), [...FALLBACK_LEAGUE_CODES]);
   assert.deepEqual(expandAllLeagues(['ALL'], ['ALL']), [...FALLBACK_LEAGUE_CODES]);
 });
+
+test('dateOnly: 문자열 앞에서만 날짜를 꺼낸다(앵커)', () => {
+  assert.equal(dateOnly('2026-12-07T09:00:00'), '2026-12-07');
+  assert.equal(dateOnly('x2026-12-07'), null);
+  assert.equal(dateOnly(' 2026-12-07'), null);
+  assert.equal(dateOnly('26-12-07'), null);
+  assert.equal(dateOnly(null), null);
+});
+
+test('경기: 빈 객체는 전부 기본값', () => {
+  const empty = { teamName: '', teamCode: '', teamImageUrl: '', score: 0 };
+  assert.deepEqual(toScheduleMatch({}), {
+    matchId: '',
+    date: null,
+    scheduledTime: '',
+    leagueInfo: '',
+    matchTitle: '',
+    matchStatus: '',
+    isSynced: false,
+    teamA: empty,
+    teamB: empty,
+    liveStreamUrl: null,
+    streamLinks: [],
+    sets: [],
+    bestOf: null,
+  });
+});
+
+test('경기: 모든 필드를 채워 옮긴다(스트림·세트·bestOf 포함)', () => {
+  const m = toScheduleMatch({
+    matchId: 'm1',
+    date: '2026-12-07',
+    scheduledTime: '18:00',
+    leagueName: 'LCK',
+    matchTitle: 'T1 vs GEN',
+    matchStatus: 'live',
+    isSynced: true,
+    teamA: { teamName: 'T1', teamCode: 'T1', teamImageUrl: 'u', score: 1 },
+    redTeam: { teamName: 'GEN', score: 2 },
+    liveStreamUrl: 'live',
+    streamLinks: [{ provider: 'p', label: 'l', description: 'd', url: 'u' }, {}],
+    sets: [{ setNumber: 2, vodUrl: 'v' }, {}],
+    bestOf: 5,
+  });
+  assert.equal(m.leagueInfo, 'LCK');
+  assert.equal(m.isSynced, true);
+  assert.deepEqual(m.teamA, { teamName: 'T1', teamCode: 'T1', teamImageUrl: 'u', score: 1 });
+  assert.deepEqual(m.teamB, { teamName: 'GEN', teamCode: '', teamImageUrl: '', score: 2 });
+  assert.deepEqual(m.streamLinks, [
+    { provider: 'p', label: 'l', description: 'd', url: 'u' },
+    { provider: '', label: '', description: '', url: '' },
+  ]);
+  assert.deepEqual(m.sets, [
+    { setNumber: 2, vodUrl: 'v' },
+    { setNumber: 0, vodUrl: null },
+  ]);
+  assert.equal(m.bestOf, 5);
+  assert.equal(m.liveStreamUrl, 'live');
+  // leagueInfo 가 있으면 leagueName 보다 우선
+  assert.equal(toScheduleMatch({ leagueInfo: 'A', leagueName: 'B' }).leagueInfo, 'A');
+});
+
+test('캘린더: 브리핑 필드와 matchCount 기본값', () => {
+  const days = toCalendarDays({
+    dates: [
+      {
+        date: '2026-12-07',
+        matchCount: 2,
+        matches: [{ matchId: 'm', blueTeamCode: 'A', redTeamCode: 'B', blueTeamName: 'An', redTeamName: 'Bn', displayText: 'x' }, {}],
+      },
+      { date: '2026-12-08' },
+    ],
+  });
+  assert.deepEqual(days[0]?.matches, [
+    { matchId: 'm', blueTeamCode: 'A', redTeamCode: 'B', blueTeamName: 'An', redTeamName: 'Bn', displayText: 'x' },
+    { matchId: '', blueTeamCode: '', redTeamCode: '', blueTeamName: '', redTeamName: '', displayText: '' },
+  ]);
+  assert.deepEqual(days[1], { date: '2026-12-08', matchCount: 0, matches: [] });
+  assert.deepEqual(toCalendarDays({}), []);
+});
+
+test('경기 목록 페이지: 빈 객체는 기본값, 값은 그대로', () => {
+  assert.deepEqual(toMatchPage({}), { matches: [], nextCursor: null, hasNext: false, prevCursor: null, hasPrev: false });
+  const p = toMatchPage({ nextCursor: 'n', hasNext: true, prevCursor: 'p', hasPrev: true });
+  assert.deepEqual([p.nextCursor, p.hasNext, p.prevCursor, p.hasPrev], ['n', true, 'p', true]);
+});
+
+test('필터: 리그·팀 필드, 아이콘 빈 문자열/없음/값, 불린이 아니면 null, 시즌 연도 정렬·중복 제거', () => {
+  assert.deepEqual(toFilterOptions({}), { defaultLeague: '', leagues: [], teams: [], seasonYears: [] });
+  const f = toFilterOptions({
+    defaultLeague: 'LCK',
+    leagues: [
+      { code: 'LCK', name: 'LCK', standings: true, alarm: false, iconUrl: 'i' },
+      { code: 'X', name: 'x', standings: 'y', iconUrl: '' },
+      {},
+    ],
+    teams: [{ teamId: 3, teamName: 'T', teamCode: 'C', teamImageUrl: 'u' }, {}],
+    seasons: [{ year: 2026 }, { year: 2024 }, { year: 2026 }, { year: 'x' }, {}],
+  });
+  assert.equal(f.defaultLeague, 'LCK');
+  assert.deepEqual(f.leagues, [
+    { code: 'LCK', name: 'LCK', standings: true, alarm: false, iconUrl: 'i' },
+    { code: 'X', name: 'x', standings: null, alarm: null, iconUrl: null },
+    { code: '', name: '', standings: null, alarm: null, iconUrl: null },
+  ]);
+  assert.deepEqual(f.teams, [
+    { teamId: 3, teamName: 'T', teamCode: 'C', teamImageUrl: 'u' },
+    { teamId: 0, teamName: '', teamCode: '', teamImageUrl: '' },
+  ]);
+  assert.deepEqual(f.seasonYears, [2024, 2026]);
+});
+
+test('ALL 펼치기: 여러 코드는 그대로, 서버 목록의 빈 값·ALL·중복은 걸러낸다', () => {
+  assert.deepEqual(expandAllLeagues(['LCK', 'LPL'], ['X', 'Y']), ['LCK', 'LPL']);
+  assert.deepEqual(expandAllLeagues(['LCK'], ['X']), ['LCK']);
+  assert.deepEqual(expandAllLeagues([], ['X']), []);
+  assert.deepEqual(expandAllLeagues(['ALL', 'LCK'], ['X']), ['ALL', 'LCK']);
+  assert.deepEqual(expandAllLeagues(['ALL'], ['', 'ALL', 'LCK', 'LCK', 'LPL']), ['LCK', 'LPL']);
+  assert.deepEqual(expandAllLeagues(['ALL'], ['', 'ALL']), [...FALLBACK_LEAGUE_CODES]);
+  // 반환값은 상수의 복사본이라 호출부가 바꿔도 상수가 오염되지 않는다
+  const a = expandAllLeagues(['ALL']);
+  a.push('Z');
+  assert.equal(FALLBACK_LEAGUE_CODES.length, 13);
+});

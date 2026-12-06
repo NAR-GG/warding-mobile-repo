@@ -63,3 +63,35 @@ test('팀 목록은 배열이어야 한다', () => {
   ]);
   assert.throws(() => toTeams({}), TypeError);
 });
+
+test('프로필: 빈 객체는 전부 기본값', () => {
+  assert.deepEqual(toUserProfile({}), {
+    id: 0,
+    nickname: '',
+    name: '',
+    tag: '',
+    email: null,
+    favoriteTeamId: null,
+    profileImageUrl: null,
+    favoriteTeamChangeAvailableFrom: null,
+  });
+});
+
+test('프로필: nickname 의 # 위치별 분리 — 맨 앞·중간·없음', () => {
+  assert.deepEqual(
+    [toUserProfile({ nickname: '#tag' }).name, toUserProfile({ nickname: '#tag' }).tag],
+    ['', 'tag'],
+  );
+  const mid = toUserProfile({ nickname: 'a#b#c' });
+  assert.deepEqual([mid.name, mid.tag], ['a', 'b#c']);
+  const none = toUserProfile({ nickname: 'plain' });
+  assert.deepEqual([none.name, none.tag], ['plain', '']);
+  // 응답에 name·tag 가 있으면 그것이 이긴다(빈 문자열도)
+  const given = toUserProfile({ nickname: 'a#b', name: '', tag: 'T' });
+  assert.deepEqual([given.name, given.tag], ['', 'T']);
+});
+
+test('팀 목록: 지정한 메시지로 던지고 객체 아닌 항목은 건너뛴다', () => {
+  assert.throws(() => toTeams(null), { name: 'TypeError', message: 'teams: 배열이 아니다' });
+  assert.deepEqual(toTeams([1, null]), []);
+});

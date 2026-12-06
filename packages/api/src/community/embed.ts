@@ -40,7 +40,8 @@ export function youtubeVideoId(url: string): string | null {
   if (host === 'youtu.be' || host.endsWith('.youtu.be')) {
     return segs[0] ?? null;
   }
-  if (host.includes('youtube.com')) {
+  // `includes` 면 `notyoutube.com`·`youtube.com.evil.com` 도 통과한다 — embedProviderOf 와 같은 경계를 쓴다.
+  if (host === 'youtube.com' || host.endsWith('.youtube.com')) {
     const v = u.searchParams.get('v');
     if (v !== null && v !== '') return v;
     // /shorts/{id}, /embed/{id}, /live/{id}

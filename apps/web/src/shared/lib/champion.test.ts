@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CHAMPION_KO_TO_EN, championSplashUrl, championToEn } from './champion';
+import { CHAMPION_KO_TO_EN, championIconUrl, championSplashUrl, championToEn } from './champion';
 
 /**
  * 챔피언명 매핑 회귀 테스트.
@@ -52,4 +52,39 @@ test('공백이 든 이름은 공백을 뺀 키다', () => {
 
 test('빈 이름이면 null', () => {
   assert.equal(championSplashUrl(''), null);
+});
+
+// ── 뮤테이션 테스트에서 살아남은 분기: 함수부 경계(steiger shared/lib 모듈 수 상한 때문에 이 파일에 둔다) ──
+const SPLASH = 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/';
+
+test('championToEn: 한국어는 영어로, 모르는 이름은 원본 그대로', () => {
+  assert.equal(championToEn('아칼리'), 'Akali');
+  assert.equal(championToEn('Akali'), 'Akali');
+  assert.equal(championToEn('없는챔프'), '없는챔프');
+});
+
+test('championSplashUrl: 빈 이름은 null, 예외 표·공백/기호 제거 규칙', () => {
+  assert.equal(championSplashUrl(''), null);
+  assert.equal(championSplashUrl('아칼리'), `${SPLASH}Akali_0.jpg`);
+  assert.equal(championSplashUrl('카이사'), `${SPLASH}Kaisa_0.jpg`);
+  assert.equal(championSplashUrl('Wukong'), `${SPLASH}MonkeyKing_0.jpg`);
+  assert.equal(championSplashUrl('LeBlanc'), `${SPLASH}Leblanc_0.jpg`);
+  assert.equal(championSplashUrl('누누와 윌럼프'), `${SPLASH}Nunu_0.jpg`);
+  assert.equal(championSplashUrl("Dr. Mundo"), `${SPLASH}DrMundo_0.jpg`);
+  assert.equal(championSplashUrl("Foo’Bar & Baz"), `${SPLASH}FooBarBaz_0.jpg`);
+  assert.equal(championSplashUrl(' '), null); // 제거하면 빈 키
+  assert.equal(championSplashUrl("..'"), null);
+});
+
+test('championIconUrl: 서버 URL 우선(빈 문자열·null 은 건너뛴다), 이름이 없으면 null', () => {
+  assert.equal(championIconUrl('https://s/x.png', '아칼리'), 'https://s/x.png');
+  assert.equal(championIconUrl('https://s/x.png', ''), 'https://s/x.png');
+  assert.equal(championIconUrl(null, ''), null);
+  assert.equal(championIconUrl('', ''), null);
+  const v = '15.13.1';
+  assert.equal(championIconUrl(null, '아칼리'), `https://ddragon.leagueoflegends.com/cdn/${v}/img/champion/Akali.png`);
+  assert.equal(championIconUrl('', '카이사'), `https://ddragon.leagueoflegends.com/cdn/${v}/img/champion/Kaisa.png`);
+  assert.equal(championIconUrl(null, "Dr. Mundo"), `https://ddragon.leagueoflegends.com/cdn/${v}/img/champion/DrMundo.png`);
+  assert.equal(championIconUrl(null, ' '), null);
+  assert.equal(championIconUrl(null, "Foo’Bar"), `https://ddragon.leagueoflegends.com/cdn/${v}/img/champion/FooBar.png`);
 });

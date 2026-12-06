@@ -128,3 +128,70 @@ test('opggUrl·matchId 는 비어 있으면 null 이다', () => {
   assert.equal(matchId(n({ matchId: 'm-1' })), 'm-1');
   assert.equal(matchId(n({})), null);
 });
+
+test('종류: 모든 enum 값을 정확히 대응시키고 모르는 값은 unknown', () => {
+  const table: [unknown, string][] = [
+    ['SET_START', 'setStart'],
+    ['SET_END', 'setEnd'],
+    ['LIVE_EVENT', 'liveEvent'],
+    ['PLAYER_SOLO_RANK_STARTED', 'playerSoloRank'],
+    ['COMMUNITY_COMMENT', 'communityComment'],
+    ['COMMUNITY_REPLY', 'communityReply'],
+    ['COMMUNITY_LIKE', 'communityLike'],
+    ['COMMUNITY_REPORT_RESULT', 'communityReportResult'],
+    ['COMMUNITY_RESTRICTION', 'communityRestriction'],
+    ['', 'unknown'],
+    ['set_start', 'unknown'],
+    [null, 'unknown'],
+    [3, 'unknown'],
+  ];
+  for (const [raw, want] of table) assert.equal(toNotificationType(raw), want, String(raw));
+});
+
+test('알림: 빈 객체는 전부 기본값(createdAt 은 epoch)', () => {
+  assert.deepEqual(toMemberNotification({}), {
+    id: 0,
+    type: 'unknown',
+    title: '',
+    body: '',
+    data: {},
+    read: false,
+    createdAt: new Date(0),
+  });
+});
+
+test('알림: data 는 null·undefined 를 버리고 나머지는 문자열로 눕힌다', () => {
+  const n = toMemberNotification({
+    id: 4,
+    type: 'SET_END',
+    title: 't',
+    body: 'b',
+    read: true,
+    createdAt: '2026-12-07T09:00:00Z',
+    data: { a: 1, b: false, c: null, d: undefined, e: 'x', z: 0 },
+  });
+  assert.deepEqual(n.data, { a: '1', b: 'false', e: 'x', z: '0' });
+  assert.equal(n.title, 't');
+  assert.equal(n.body, 'b');
+  assert.equal(n.read, true);
+  assert.equal(n.type, 'setEnd');
+  assert.equal(n.createdAt.toISOString(), '2026-12-07T09:00:00.000Z');
+  // data 가 객체가 아니면 빈 객체
+  assert.deepEqual(toMemberNotification({ data: [1] }).data, {});
+  assert.deepEqual(toMemberNotification({ data: 'x' }).data, {});
+});
+
+test('페이지: 빈 객체는 기본값, 객체가 아니면 지정한 메시지로 던진다', () => {
+  assert.deepEqual(toNotificationPage({}), {
+    notifications: [],
+    unreadCount: 0,
+    page: 0,
+    size: 0,
+    totalElements: 0,
+    totalPages: 0,
+  });
+  assert.throws(() => toNotificationPage(null), { name: 'TypeError', message: 'NotificationPage: 객체가 아니다' });
+  assert.throws(() => toNotificationPage([]), TypeError);
+  const p = toNotificationPage({ unreadCount: 2, page: 1, size: 20, totalElements: 41, totalPages: 3, notifications: [{ id: 1 }, 'x'] });
+  assert.deepEqual([p.unreadCount, p.page, p.size, p.totalElements, p.totalPages, p.notifications.length], [2, 1, 20, 41, 3, 1]);
+});

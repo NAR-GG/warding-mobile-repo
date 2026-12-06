@@ -29,7 +29,7 @@ test('세트 목록: 오름차순·ENDED, 응답에 팀 정보가 없으면 경�
     [1, 2, 3, 4],
   );
   assert.ok(games.every((g) => g.status === 'ENDED' && g.gameId !== ''));
-  assert.equal(games[0].winnerTeamCode, 'HLE');
+  assert.equal(games[0]?.winnerTeamCode, 'HLE');
   assert.equal(match, null);
 });
 
@@ -54,11 +54,12 @@ test('챔피언 픽: 양 팀 5픽·5밴, 오브젝트, 룬·아이템', () => {
   const c = toMatchChampionPick(read('champions.json'));
   assert.equal(c.blueTeam.picks.length, 5);
   assert.equal(c.redTeam.bans.length, 5);
-  assert.equal(c.blueTeam.picks[0].position, 'top');
-  assert.ok(c.blueTeam.picks[0].championName !== '');
+  assert.equal(c.blueTeam.picks[0]?.position, 'top');
+  assert.ok(c.blueTeam.picks[0]?.championName !== '');
   assert.equal(c.objectives.redTeam.barons, 1);
   assert.deepEqual(c.objectives.blueTeam.dragonTypes, ['mountain', 'chemtech']);
   const p = c.blueTeam.picks[0];
+  assert.ok(p !== undefined);
   assert.ok(p.runes !== null && p.runes.primary.runes.length > 0);
   assert.ok(p.items !== null && p.items.core.length > 0);
   assert.equal(p.items?.questItem, null);
@@ -89,5 +90,5 @@ test('라이브 이벤트: 종류별로 읽는다', () => {
 
 test('라이브 이벤트: 모르는 종류는 unknown', () => {
   const e = toMatchLiveEvents({ events: [{ type: 'HERALD', gameTime: '5:00' }] });
-  assert.equal(e.events[0].type, 'unknown');
+  assert.equal(e.events[0]?.type, 'unknown');
 });

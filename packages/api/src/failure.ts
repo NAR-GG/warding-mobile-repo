@@ -56,9 +56,13 @@ export function failureFromStatus(statusCode: number, cause?: unknown): Failure 
  */
 export function toFailure(e: unknown): Failure {
   if (e instanceof SyntaxError) return parseFailure(e);
-  // AbortError 는 타임아웃·취소다. 둘 다 "연결 문제" 로 묶는 쪽이 화면 안내에
-  // 맞는다 — 사용자에게는 구분이 의미 없다.
-  if (e instanceof DOMException && e.name === 'AbortError') return networkFailure(e);
+  // 취소(`AbortError`)와 타임아웃(`TimeoutError`)은 둘 다 "연결 문제" 로 묶는 쪽이
+  // 화면 안내에 맞는다 — 사용자에게는 구분이 의미 없다. **`AbortSignal.timeout()` 은
+  // `AbortError` 가 아니라 `TimeoutError` 로 끊는다**(실측) — 전에는 이것을 빼먹어
+  // 15초 타임아웃이 `server`(상태 코드 없음) 로 분류됐다.
+  if (e instanceof DOMException && (e.name === 'AbortError' || e.name === 'TimeoutError')) {
+    return networkFailure(e);
+  }
   if (e instanceof TypeError) return networkFailure(e);
   return serverFailure(undefined, e);
 }

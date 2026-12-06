@@ -60,7 +60,8 @@ export function classify(
   const played: MyPlayerEntry[] = [];
   const quiet: MyPlayerEntry[] = [];
   const teamCodes: string[] = [];
-  const teamLogos: Record<string, string> = {};
+  // `Object.create(null)` — `__proto__` 같은 예약 키도 일반 키로 저장된다(`{}` 는 프로토타입 setter 가 먹는다).
+  const teamLogos: Record<string, string> = Object.create(null) as Record<string, string>;
 
   for (const player of players) {
     if (player.teamCode !== '' && !(player.teamCode in teamLogos)) {
@@ -125,9 +126,11 @@ export function liveElapsedSeconds(snapshot: number, startedAt: Date | null, now
 }
 
 /** `m:ss`, 한 시간 넘으면 `h:mm:ss`(Dart `formatElapsed`). */
-export function formatElapsed(seconds: number): string {
-  const h = Math.trunc(seconds / 3600);
-  const m = Math.trunc((seconds % 3600) / 60);
+export function formatElapsed(total: number): string {
+  // 음수·소수는 0 이상 정수로 접는다 — 안 그러면 "-1:-5"·"0:59.5" 같은 표기가 나온다.
+  const seconds = Math.max(0, Math.floor(total));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
   const s = String(seconds % 60).padStart(2, '0');
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }

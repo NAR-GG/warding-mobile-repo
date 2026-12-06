@@ -43,14 +43,8 @@ test('1일 ~ 6일은 일 단위', () => {
   assert.equal(timeAgo(ago(6 * DAY), now), '6일 전');
 });
 
-/* 날짜 표기는 **로컬 타임존** 기준이다 — Dart `DateTime.year/month/day` 도
- * 그렇고, 서버가 타임존 표기 없는 문자열(`2026-11-18T20:07:34.119`)을 주므로
- * 양쪽이 같은 날짜를 말한다. 그래서 기대값을 UTC 로 못박으면 기기 타임존에
- * 따라 하루가 밀린다(실측: TZ=Pacific/Honolulu 에서 깨졌다).
- *
- * 픽스처를 로컬 시각으로 만들어 그 흔들림을 없앤다. 검증 대상은 "경계를 넘으면
- * 날짜로 바뀌는가" 와 "0 을 채우는가" 지 타임존 변환이 아니다. */
-const localNoon = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
+/* 날짜 표기는 **KST 고정**(`formatDate` 참고)이다. 픽스처는 KST 정오를 UTC 로 만들어 어느 기기 타임존에서도 같은 결과가 나온다. */
+const localNoon = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d, 3)); // KST 정오
 
 test('7일부터는 날짜 표기', () => {
   const base = localNoon(2026, 11, 19);
@@ -95,4 +89,12 @@ test('번역 — 한국어 메시지가 번역 없는 경로와 같은 문자열
 
 test('번역 — 7일 이상 날짜는 언어와 무관하다', () => {
   assert.equal(timeAgo(ago(8 * DAY), now, tr('en')), timeAgo(ago(8 * DAY), now));
+});
+
+test('날짜 표기는 KST 로 고정 — 서버(UTC)에서도 KST 새벽 글이 전날로 보이지 않는다 (회귀)', () => {
+  const base = new Date('2026-12-20T00:00:00Z');
+  assert.equal(timeAgo(new Date('2026-12-01T18:00:00Z'), base), '2026.12.02'); // KST 12-02 03:00
+  assert.equal(timeAgo(new Date('2026-12-01T14:59:59Z'), base), '2026.12.01'); // KST 12-01 23:59:59
+  assert.equal(timeAgo(new Date('2026-12-01T15:00:00Z'), base), '2026.12.02'); // KST 자정 경계
+  assert.equal(timeAgo(new Date('2025-12-31T15:00:00Z'), base), '2026.01.01'); // 연 경계
 });
