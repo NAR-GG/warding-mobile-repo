@@ -103,6 +103,11 @@ class WebViewWarmup {
   bool _failed = false;
   bool get failed => _failed;
 
+  /// 서버가 보낸 첫 화면(웹 스켈레톤 포함)이 그려졌는가. [loaded] 는 데이터까지 기다려서, 웹이
+  /// 스켈레톤을 그려 놓고도 네이티브 가림막이 덮는다 — 이것으로 일찍 걷는다.
+  bool _painted = false;
+  bool get painted => _painted;
+
   /// 준비된 컨트롤러. 아직 데우지 않았으면 null.
   WebViewController? get controller => _controller;
 
@@ -149,8 +154,15 @@ class WebViewWarmup {
           }
           return NavigationDecision.prevent;
         },
+        onProgress: (p) {
+          if (p >= 30 && !_painted) {
+            _painted = true;
+            _notify();
+          }
+        },
         onPageFinished: (_) {
           _loaded = true;
+          _painted = true;
           _failed = false;
           _notify();
           // 능력 목록을 알린다 — 이게 없으면 웹이 `isSupported()` 에서 전부 false 를 받는다.
@@ -209,6 +221,7 @@ class WebViewWarmup {
     if (_loadedKey != null && key != _loadedKey) {
       _loadedKey = key;
       _loaded = false;
+      _painted = false;
       _failed = false;
       _notify();
       await WebViewAuth().applyFresh(
@@ -221,6 +234,7 @@ class WebViewWarmup {
 
     if (!reload || !_loaded) return;
     _loaded = false;
+    _painted = false;
     _notify();
     await c.reload();
   }

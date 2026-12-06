@@ -19,6 +19,9 @@ import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
 import 'package:warding/features/login/presentation/screens/login_screen.dart';
 
+/// 이 진행률(%)을 넘으면 첫 화면이 그려졌다고 보고 가림막을 걷는다.
+const int _kRevealProgress = 30;
+
 /// 웹으로 간 화면을 띄우는 네이티브 껍데기.
 ///
 /// **이 화면 하나가 모든 웹뷰 화면을 맡는다.** 어느 URL 을 열지는
@@ -219,6 +222,14 @@ class _WebViewScreenState extends State<WebViewScreen> {
                     webHost: ApiConfig.webViewHost,
                     onControllerCreated: _onControllerCreated,
                     onPageFinished: _onPageFinished,
+                    // 서버가 스트리밍한 첫 화면(웹 스켈레톤)이 그려지면 곧바로 가림막을 걷는다.
+                    // `onPageFinished` 는 데이터까지 다 받아야 와서, 웹이 스켈레톤을 그려 놓고도
+                    // 가림막이 그 위를 덮는다.
+                    onProgress: (p) {
+                      if (p >= _kRevealProgress && mounted && !_ready) {
+                        setState(() => _ready = true);
+                      }
+                    },
                   ),
                   // 가림막은 **첫 HTML 이 그려지기 전**에만 덮는다
                   // (`onPageFinished` 에서 걷는다). 웹뷰 배경색이 이미

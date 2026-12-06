@@ -199,21 +199,14 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   static Widget _realWebView(WebViewController c) => WebViewWidget(controller: c);
 
   /// 웹이 뜨기 전 가림막. **커뮤니티만 목록 스켈레톤**을 쓴다 — 다른 탭에 커뮤니티 모양이
-  /// 보이면 엉뚱한 화면이 뜬 것처럼 보인다. 나머지는 무늬 없는 배경과 진행 표시다.
+  /// 보이면 엉뚱한 화면이 뜬 것처럼 보인다. 나머지는 무늬 없는 배경이다.
   Widget _placeholder(BuildContext context) {
     if (widget.route.path.startsWith('/community')) return _skeleton(context);
+    // 스피너를 그리지 않는다 — 서버가 첫 화면을 스트리밍하면(웹 스켈레톤) 가림막이 곧바로
+    // 걷히므로, 그 전 짧은 구간은 같은 색의 빈 배경이 이어지는 편이 스피너 → 스켈레톤 전환보다 덜 튄다.
     return const ColoredBox(
       color: AppColors.narDark800,
-      child: Center(
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: AppColors.narDark200,
-          ),
-        ),
-      ),
+      child: SizedBox.expand(),
     );
   }
 
@@ -275,7 +268,7 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
           // 눈에 띈다.
           if (_warmup.failed)
             _loadError(context)
-          else if (!_warmup.loaded && !_webReady)
+          else if (!_warmup.loaded && !_warmup.painted && !_webReady)
             _placeholder(context),
         ],
       ),
