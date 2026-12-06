@@ -23,11 +23,13 @@ test.describe('선수 페이지 피드 탭 — 공용 UI', () => {
 
   test('하이라이트는 공용 쇼츠 카드(hm-shorts)이고 본문 거터와 겹치지 않는다', async ({ page }) => {
     await page.goto('/player/339');
-    const first = page.locator('.hm-shorts__card').first();
+    // 카드는 SSR 에서 `<a>` 로 그려지고, 마운트 뒤 앱 웹뷰로 판정되면(`ShortsRail` 의 `inApp`) `<button>` 으로 **노드가 교체된다**.
+    // 그 전에 잡은 요소는 detach 되어 `boundingBox` 가 null 이 된다 — 최종 형태(`button`)가 보일 때까지 기다린다.
+    const first = page.locator('button.hm-shorts__card').first();
     await expect(first).toBeVisible();
     const box = await first.boundingBox();
+    expect(box, '카드가 레이아웃에 있어야 한다').not.toBeNull();
     // 홈과 같은 좌우 20(= 402/375*20 ≈ 21.4px) — 거터가 이중으로 쌓이면 40 이상이 된다.
     expect(box!.x).toBeLessThan(30);
-    await page.screenshot({ path: '/private/tmp/claude-501/-Volumes-Extreme-SSD-Projects-teamProject-warding/92ef97cd-0ab0-4794-8ff9-0e23a3cc204f/scratchpad/feed/feed-after.png', fullPage: true });
   });
 });

@@ -22,7 +22,11 @@ const PNG = Buffer.from(
 
 export type WriteRecord = { method: string; path: string; query: Record<string, string>; body: any; auth: boolean };
 
+export type ReadRecord = { path: string; query: Record<string, string> };
+
 export type Api = {
+  /** 읽기(GET) 요청 기록 — 경로·쿼리만. 시간대처럼 쿼리로 가는 값을 단언한다. */
+  reads(): Promise<ReadRecord[]>;
   /** 쓰기 요청 기록(GET 제외). */
   requests(): Promise<WriteRecord[]>;
   /** 이 서버가 뜬 뒤 비어 있던 GET 엔드포인트. */
@@ -55,11 +59,18 @@ export const test = base.extend<Options & { api: Api; bridge: Bridge }>({
           ? r.fulfill({ status: 200, contentType: 'image/png', body: PNG })
           : r.abort(),
     );
+    // 스트레스 재현용(`E2E_CPU_THROTTLE=20` 등, 크로미움 전용 CDP) — 마운트 뒤 재렌더 구간을 늘려 요소가 교체되는 경쟁을 드러낸다.
+    const throttle = Number(process.env.E2E_CPU_THROTTLE ?? 0);
+    if (throttle > 1 && page.context().browser()?.browserType().name() === 'chromium') {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
+    }
     await use(page);
   },
 
   api: async ({}, use) => {
     await use({
+      reads: async () => (await fetch(`${MOCK}/__e2e/reads`)).json(),
       requests: async () => (await fetch(`${MOCK}/__e2e/requests`)).json(),
       misses: async () => (await fetch(`${MOCK}/__e2e/misses`)).json(),
     });

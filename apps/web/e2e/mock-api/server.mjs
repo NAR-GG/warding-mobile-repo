@@ -24,6 +24,8 @@ export const TOKEN = 'e2e-token';
 
 /** 요청 로그(쓰기만). */
 let writes = [];
+/** 읽기 요청 로그(경로·쿼리만, 상한 500) — 웹이 `utcOffset` 같은 쿼리를 올바르게 보내는지 보려고. */
+let reads = [];
 const misses = new Set();
 
 /** `GET /api/x?b=2&a=1` → 파일 이름. 쿼리는 정렬해 순서에 흔들리지 않게 한다. */
@@ -32,7 +34,9 @@ export function keyOf(method, pathname, search) {
   // 녹화한 날이 지나는 순간 전부 누락이 된다. 대신 목은 어느 날짜를 물어도 녹화한 응답을 준다.
   const norm = (t) => t.replace(/\d{4}[-_]\d{2}([-_]\d{2})?/g, 'DATE');
   const q = [...new URLSearchParams(search).entries()].sort(([a], [b]) => (a < b ? -1 : 1));
-  const raw = `${method} ${norm(pathname)}?${q.map(([k, v]) => `${k}=${norm(v)}`).join('&')}`;
+  // `utcOffset`(기기 UTC 오프셋, 분)은 녹화본이 KST(540)로 찍혀 있어 어느 값으로 와도 같은 파일을 준다 —
+  // 웹이 오프셋을 제대로 보내는지는 `/__e2e/reads` 로 따로 단언한다.
+  const raw = `${method} ${norm(pathname)}?${q.map(([k, v]) => `${k}=${k === 'utcOffset' ? '540' : norm(v)}`).join('&')}`;
   const slug = raw.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 80);
   return `${slug}__${createHash('sha1').update(raw).digest('hex').slice(0, 8)}.json`;
 }
@@ -72,9 +76,11 @@ const server = createServer(async (req, res) => {
   const method = req.method ?? 'GET';
 
   if (url.pathname === '/__e2e/requests') return send(res, 200, writes);
+  if (url.pathname === '/__e2e/reads') return send(res, 200, reads);
   if (url.pathname === '/__e2e/misses') return send(res, 200, [...misses]);
   if (url.pathname === '/__e2e/reset') {
     writes = [];
+    reads = [];
     resetState();
     return send(res, 200, { ok: true });
   }
@@ -92,6 +98,9 @@ const server = createServer(async (req, res) => {
   const auth = req.headers.authorization ?? '';
   const loggedIn = auth === `Bearer ${TOKEN}`;
   const hasBadToken = auth !== '' && !loggedIn;
+  if (method === 'GET' && reads.length < 500) {
+    reads.push({ path: url.pathname, query: Object.fromEntries(url.searchParams) });
+  }
   if (method !== 'GET') {
     writes.push({ method, path: url.pathname, query: Object.fromEntries(url.searchParams), body, auth: loggedIn });
   }

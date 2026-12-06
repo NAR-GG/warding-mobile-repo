@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { acquireSingleRun } from './e2e/support/single-run';
+
+// 같은 포트를 쓰는 e2e 가 둘 이상 도는 것을 막는다(이유는 single-run.ts).
+acquireSingleRun();
+
 /**
  * 웹앱 e2e 설정 — 근거와 구조는 `e2e/README.md`.
  *
