@@ -92,4 +92,25 @@ void main() {
       expect(ApiConfig.noticeViewUrl(7), endsWith('/notices/7/view'));
     });
   });
+
+  group('matchesUrl 쿼리 인코딩', () {
+    test('평범한 값은 그대로 나간다', () {
+      final url = ApiConfig.matchesUrl(league: 'LCK', split: 'Spring', size: 5);
+      expect(url, contains('league=LCK&size=5'));
+      expect(url, contains('&split=Spring'));
+    });
+
+    test('공백·예약 문자가 든 split 은 쿼리를 깨지 않게 인코딩한다', () {
+      final url = ApiConfig.matchesUrl(league: 'LCK', split: 'Road to MSI&x=1');
+      expect(url, contains('&split=Road+to+MSI%26x%3D1'));
+      expect(url, isNot(contains('&x=1')));
+    });
+
+    test('league 도 인코딩한다', () {
+      expect(
+        ApiConfig.matchesUrl(league: 'A&B'),
+        contains('league=A%26B&size=20'),
+      );
+    });
+  });
 }

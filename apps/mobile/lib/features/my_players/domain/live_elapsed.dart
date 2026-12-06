@@ -10,9 +10,16 @@ library;
 ///
 /// 스냅샷([snapshotSeconds])보다 작아지는 경우는 쓰지 않는다 — 기기 시계가
 /// 서버보다 뒤처져 있으면 시간이 거꾸로 가는 것처럼 보인다.
-int liveElapsedSeconds({required int snapshotSeconds, DateTime? startedAt}) {
+///
+/// [now] 는 테스트용 주입(미지정 시 `DateTime.now()`). 시각을 고정해야 테스트가
+/// 실행 시각·자정 경계에 흔들리지 않는다.
+int liveElapsedSeconds({
+  required int snapshotSeconds,
+  DateTime? startedAt,
+  DateTime? now,
+}) {
   if (startedAt == null) return snapshotSeconds;
-  final seconds = DateTime.now().difference(startedAt).inSeconds;
+  final seconds = (now ?? DateTime.now()).difference(startedAt).inSeconds;
   return seconds > snapshotSeconds ? seconds : snapshotSeconds;
 }
 

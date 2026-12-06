@@ -198,13 +198,17 @@ class ApiConfig {
     String? around,
     String? before,
   }) {
-    final query = StringBuffer('league=$league&size=$size');
+    final query = StringBuffer(
+      'league=${Uri.encodeQueryComponent(league)}&size=$size',
+    );
     if (cursor != null && cursor.isNotEmpty) {
       query.write('&cursor=${Uri.encodeQueryComponent(cursor)}');
     }
     if (teamId != null) query.write('&teamId=$teamId');
     if (seasonYear != null) query.write('&seasonYear=$seasonYear');
-    if (split != null && split.isNotEmpty) query.write('&split=$split');
+    if (split != null && split.isNotEmpty) {
+      query.write('&split=${Uri.encodeQueryComponent(split)}');
+    }
     if (from != null && from.isNotEmpty) query.write('&from=$from');
     if (around != null && around.isNotEmpty) query.write('&around=$around');
     if (before != null && before.isNotEmpty) {

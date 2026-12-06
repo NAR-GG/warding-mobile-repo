@@ -77,4 +77,21 @@ void main() {
       isFalse,
     );
   });
+
+
+  group('판정 경계', () {
+    test('파싱되지 않는 주소는 안에서 연다(웹뷰가 알아서 거절한다)', () {
+      // `Uri.tryParse` 가 null 을 주는 모양.
+      expect(Uri.tryParse('http://[::1'), isNull);
+      expect(shouldOpenInWebView('http://[::1', webHost: prod), isTrue);
+    });
+
+    test('호스트가 있는 http 가 아닌 스킴(ftp 등)은 바깥으로 보낸다', () {
+      expect(shouldOpenInWebView('ftp://m.nar.kr/file', webHost: prod), isFalse);
+    });
+
+    test('webHost 가 파싱되지 않으면 바깥으로 보낸다', () {
+      expect(shouldOpenInWebView('https://m.nar.kr/x', webHost: 'http://[::1'), isFalse);
+    });
+  });
 }

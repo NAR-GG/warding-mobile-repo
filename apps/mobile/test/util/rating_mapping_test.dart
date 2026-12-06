@@ -80,4 +80,30 @@ void main() {
       expect(ratingTimeAgo(null), '');
     });
   });
+
+
+  group('ratingTimeAgo 경계', () {
+    final now = DateTime(2026, 6, 16, 12, 0, 0);
+
+    testWidgets('정확히 60분은 시간 단위, 59분은 분 단위', (tester) async {
+      await pumpAppStringsHost(tester);
+      expect(ratingTimeAgo(DateTime(2026, 6, 16, 11, 1), now: now), '59분 전');
+      expect(ratingTimeAgo(DateTime(2026, 6, 16, 11, 0), now: now), '1시간 전');
+    });
+
+    testWidgets('정확히 24시간은 일 단위, 23시간은 시간 단위', (tester) async {
+      await pumpAppStringsHost(tester);
+      expect(ratingTimeAgo(DateTime(2026, 6, 15, 13, 0), now: now), '23시간 전');
+      expect(ratingTimeAgo(DateTime(2026, 6, 15, 12, 0), now: now), '1일 전');
+    });
+
+    testWidgets('6일은 일 단위', (tester) async {
+      await pumpAppStringsHost(tester);
+      expect(ratingTimeAgo(DateTime(2026, 6, 10, 12, 0), now: now), '6일 전');
+    });
+
+    test('정확히 7일부터는 날짜', () {
+      expect(ratingTimeAgo(DateTime(2026, 6, 9, 12, 0), now: now), '2026.06.09');
+    });
+  });
 }

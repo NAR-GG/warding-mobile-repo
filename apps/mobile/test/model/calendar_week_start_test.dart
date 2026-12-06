@@ -72,4 +72,24 @@ void main() {
       expect(CalendarWeekStart.fromStorageValue('garbage'), CalendarWeekStart.monday);
     });
   });
+
+
+  group('CalendarWeekStart.weekCount 실제 달력', () {
+    // 2026-02-01 일요일 / 2026-08-01 토요일 / 2026-12-01 화요일.
+    test('월요일 시작', () {
+      expect(CalendarWeekStart.monday.weekCount(DateTime(2026, 2)), 5);
+      expect(CalendarWeekStart.monday.weekCount(DateTime(2026, 8)), 6);
+      expect(CalendarWeekStart.monday.weekCount(DateTime(2026, 12)), 5);
+    });
+
+    test('일요일 시작 — 28일짜리 2월이 정확히 4주로 떨어진다', () {
+      expect(CalendarWeekStart.sunday.weekCount(DateTime(2026, 2)), 4);
+      expect(CalendarWeekStart.sunday.weekCount(DateTime(2026, 8)), 6);
+      expect(CalendarWeekStart.sunday.weekCount(DateTime(2026, 12)), 5);
+    });
+
+    test('월 중간 날짜를 줘도 그 달로 계산한다', () {
+      expect(CalendarWeekStart.sunday.weekCount(DateTime(2026, 2, 19)), 4);
+    });
+  });
 }

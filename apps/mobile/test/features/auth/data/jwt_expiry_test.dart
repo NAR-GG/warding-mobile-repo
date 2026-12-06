@@ -52,4 +52,23 @@ void main() {
     expect(jwtNeedsRefresh('not-a-jwt', now: now), isFalse);
     expect(jwtNeedsRefresh('', now: now), isFalse);
   });
+
+
+  group('기본 여유 시간(60초) 경계', () {
+    test('정확히 60초 남았으면 갱신이 필요하다(isAfter 가 아니다)', () {
+      final t = _fake({'exp': sec(now.add(const Duration(seconds: 60)))});
+      expect(jwtNeedsRefresh(t, now: now), isTrue);
+    });
+
+    test('61초 남았으면 아직 괜찮다', () {
+      final t = _fake({'exp': sec(now.add(const Duration(seconds: 61)))});
+      expect(jwtNeedsRefresh(t, now: now), isFalse);
+    });
+
+    test('지정한 margin 을 존중한다', () {
+      final t = _fake({'exp': sec(now.add(const Duration(seconds: 100)))});
+      expect(jwtNeedsRefresh(t, now: now, margin: const Duration(seconds: 120)), isTrue);
+      expect(jwtNeedsRefresh(t, now: now, margin: Duration.zero), isFalse);
+    });
+  });
 }
