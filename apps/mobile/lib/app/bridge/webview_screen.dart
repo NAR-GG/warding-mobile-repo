@@ -12,7 +12,6 @@ import 'package:warding/app/navigation/webview_navigate.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/theme/app_colors.dart';
-import 'package:warding/core/ui/web_loading_skeleton.dart';
 import 'package:warding/core/ui/webview/warding_webview.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/core/util/analytics.dart';
@@ -226,9 +225,10 @@ class _WebViewScreenState extends State<WebViewScreen> {
                   // 같은 토큰이라 흰 플래시는 그것만으로 막히지만, 직전
                   // 화면이 잠깐 비치는 것을 막으려고 남겨 둔다.
                   if (!_ready)
-                    // 웹 스켈레톤은 WKWebView 가 로드 완료 전에는 그리지 않아 보이지 않는다 —
-                    // 그 구간을 네이티브 범용 스켈레톤이 메운다(`web_loading_skeleton.dart`).
-                    const WebLoadingSkeleton(showBack: true),
+                    const ColoredBox(
+                      color: AppColors.narDark800,
+                      child: SizedBox.expand(),
+                    ),
                 ],
               ),
             ),
