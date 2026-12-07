@@ -18,11 +18,25 @@ for (const path of ROUTES) {
       document.body.appendChild(probe);
       const clear = probe.getBoundingClientRect().height;
       probe.remove();
-      // 스크롤 컨테이너 전부 바닥으로
+      // 스크롤 컨테이너 전부 바닥으로. 무한 스크롤 목록(`LoadMore`)은 바닥에 닿으면 다음 페이지를 붙여
+      // 문서가 길어진다 — 한 번만 내리고 재면 붙는 도중의 중간 상태를 잰다(느린 CI 웹킷에서 실제로 그랬다).
+      // 문서 높이가 두 번 연속 같을 때까지 다시 내린다.
+      const scrollToBottom = () => {
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>('*'))) {
+          if (el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY)) el.scrollTop = el.scrollHeight;
+        }
+        window.scrollTo(0, document.documentElement.scrollHeight);
+      };
+      let stable = 0;
+      let prevHeight = -1;
+      for (let i = 0; i < 30 && stable < 2; i++) {
+        scrollToBottom();
+        await new Promise((r) => setTimeout(r, 400));
+        const h = document.documentElement.scrollHeight;
+        stable = h === prevHeight ? stable + 1 : 0;
+        prevHeight = h;
+      }
       const all = Array.from(document.querySelectorAll<HTMLElement>('*'));
-      for (const el of all) if (el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY)) el.scrollTop = el.scrollHeight;
-      window.scrollTo(0, document.documentElement.scrollHeight);
-      await new Promise((r) => setTimeout(r, 400));
       const vh = window.innerHeight;
       const navTop = vh - clear;
       let worst: { bottom: number; desc: string } | null = null;
