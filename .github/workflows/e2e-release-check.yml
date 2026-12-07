@@ -110,7 +110,16 @@ jobs:
       - name: e2e 실행
         working-directory: apps/mobile
         shell: bash
-        run: flutter test integration_test/${{ inputs.file }} -v --no-pub -d "$DEVICE_ID" --dart-define=WEBVIEW_HOST=http://localhost:3199 --dart-define=API_HOST=http://localhost:3199 2>&1 | tee /tmp/e2e.log
+        run: perl -e 'alarm 1200; exec @ARGV' -- flutter test integration_test/${{ inputs.file }} -v --no-pub -d "$DEVICE_ID" --dart-define=WEBVIEW_HOST=http://localhost:3199 --dart-define=API_HOST=http://localhost:3199 2>&1 | tee /tmp/e2e.log
+
+      - name: 진단 수집
+        if: failure() || cancelled()
+        shell: bash
+        run: |
+          xcrun simctl list devices booted || true
+          ls -la ~/Library/Logs/DiagnosticReports 2>/dev/null | tail -20 || true
+          for f in ~/Library/Logs/DiagnosticReports/Runner*; do [ -f "$f" ] && { echo "== $f"; head -60 "$f"; }; done 2>/dev/null || true
+          xcrun simctl spawn booted log show --last 25m --predicate 'process == "Runner"' --style compact 2>/dev/null | tail -150 || true
 
       # 캐시 저장은 main 에서 도는 수동 실행일 때만 한다. 위 "캐시" 주석 참고.
       - name: pub 캐시 저장
