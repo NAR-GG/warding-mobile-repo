@@ -538,15 +538,12 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 Dart 코드 핫픽스가 하던 자리를 웹뷰 전환(웹 배포는 심사 없이 즉시)이 메우기 때문이다.
 **앱의 Dart 수정은 스토어 심사를 거친다.** 심사 없이 고치려면 그 화면을 웹으로 옮긴다.
 
-### 웹 배포 (main 머지 → EC2 블루/그린 자동)
+### 웹 배포 (main 머지 → Vercel 자동)
 
-**`main` 에 머지되면 `deploy-web.yml` 이 `Dockerfile.web` 으로 이미지를 빌드해 ECR 에 올리고, SSM 으로 EC2 에서
-`deploy/deploy-web.sh` 를 돌려 프로덕션에 배포한다.** 블루/그린 두 컨테이너를 옆 포트에 번갈아 띄우고
-`/api/health` 가 통과해야만 nginx upstream 을 바꾸므로 배포 중 끊기지 않고, 실패하면 구 컨테이너가 그대로 서빙한다.
-AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/README.md](./deploy/README.md) 에 있다.
-한계: 서버가 한 대라 **인스턴스 장애에는 무방비**다(가용성이 필요하면 ALB + 2대 또는 ECS Fargate).
-
-`tools/discord-bridge`(Discord 심사 제출 승인)는 이 경로가 아니라 **계속 Vercel 에서 돈다.**
+**`main` 에 머지되면 Vercel 프로젝트 `warding-web`(루트 디렉터리 `apps/web`, 빌드 `next build`)이 자동으로
+프로덕션 배포한다.** 별도 태그·워크플로우가 없다. 배포 설정(Git 연동·프로덕션 브랜치·변경 감지)은 레포가
+아니라 Vercel 대시보드에 있으므로, 바뀌었다면 거기서 확인한다. 업로드 대상은 `.vercelignore` 가
+`apps/web` 과 `packages/*` 로 좁힌다.
 
 웹은 머지 즉시 사용자에게 가므로 **배포 사고는 PR 단계에서 막아야 한다.**
 
@@ -556,7 +553,7 @@ AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/READ
 | `ci-web-e2e.yml` | Playwright(Chromium·WebKit)로 웹뷰 화면 전체 + 가짜 브리지 | 위와 같다 |
 | `ci-tokens.yml` | 토큰 생성물이 커밋된 것과 같은지 + turbo 캐시 회귀 | `packages/design-tokens/**` · 생성물 · turbo/워크스페이스 설정 |
 
-- **배포 이미지는 토큰을 생성하지 않는다.** `Dockerfile.web` 의 빌드가 `next build` 하나라서 `packages/design-tokens/build/tokens.css` 를
+- **Vercel 은 토큰을 생성하지 않는다.** 빌드가 `next build` 하나라서 `packages/design-tokens/build/tokens.css` 를
   **커밋된 그대로** 쓴다. 토큰을 고치고 생성물을 커밋하지 않으면 CI 에서는 `pnpm build` 가 재생성해 통과하지만
   배포는 옛 CSS 로 나간다 — 이걸 `ci-tokens.yml` 이 막으므로 **토큰 PR 에서 그 체크를 무시하지 않는다.**
 - 웹이 새 브리지 메시지를 쓰기 시작하면 구버전 앱은 그걸 모른다 — `kBridgeCapabilities` 와 `isSupported()` 폴백을
@@ -564,12 +561,10 @@ AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/READ
 - **레포 설정(사람이 한다)**: 브랜치 보호에서 `ci-web-build`·`ci-web-e2e` 를 required check 로 걸지는 레포
   설정이라 코드로 못 바꾼다. 건다면 paths 필터로 아예 안 도는 PR(웹·packages 를 안 건드린 PR)은 체크가
   생성되지 않아 "Expected" 로 머지가 막힌다는 점을 감안한다. 걸지 않으면 PR 의 빨간불은 사람이 보고 판단해야 한다.
-- 되돌리기는 `deploy-web` 을 `image_tag`(이전 커밋 SHA)로 수동 실행하거나 revert PR 이다.
-- **PR 프리뷰 배포는 없다.** 화면 확인은 `pnpm web:prod` 와 `ci-web-e2e` 로 한다.
-- 한계: PR 의 `pnpm build` 는 turbo 로 토큰을 다시 만들고 전체 레포에서 돈다. 배포 이미지의 실제 환경(`Dockerfile.web` 이
-  `turbo prune warding-web` 이 웹과 의존 패키지만 추려 복사, `next build` 단독, standalone 출력)과 정확히 같지는 않다. `Dockerfile.web.dockerignore`
-  를 고쳤다면 `docker build -f Dockerfile.web .` 로 따로 확인한다(패턴을 슬래시 없이 쓰면 어느 깊이든 같은 이름을 지운다 —
-  과거에 `wiki` 패턴이 `_pages/player/lib/wiki` 까지 지워 빌드가 깨진 적이 있다).
+- 되돌리기는 Vercel 의 이전 배포를 프로덕션으로 올리거나 revert PR 이다.
+- 한계: PR 의 `pnpm build` 는 turbo 로 토큰을 다시 만들고 전체 레포에서 돈다. Vercel 의 실제 환경(`.vercelignore`
+  로 줄어든 업로드, `next build` 단독)과 정확히 같지는 않다. `.vercelignore` 를 고쳤다면 Vercel 프리뷰
+  배포로 따로 확인한다(과거에 `wiki` 패턴이 `_pages/player/lib/wiki` 까지 지워 빌드가 깨진 적이 있다).
 
 ### 앱 배포 (태그 → 빌드 → 스토어 업로드)
 

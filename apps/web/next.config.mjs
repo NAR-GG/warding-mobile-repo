@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 // 로케일은 쿠키(`warding_lang`)에서 읽는다 — URL 접두어 없는 구성이다.
@@ -8,9 +7,6 @@ const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
 const nextConfig = {
   // dev 서버의 'N / 1 Issue' 배지가 웹뷰 화면(댓글 입력창·목록 하단)을 가린다 — 끈다.
   devIndicators: false,
-
-  output: 'standalone',
-  outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
 
   // 빌드 산출물 폴더. 기본은 `.next` 다. **dev 서버가 떠 있는 동안 같은 폴더로 `next build`
   // 를 돌리면 dev 캐시가 깨져** `__webpack_modules__[moduleId] is not a function` 500 이
