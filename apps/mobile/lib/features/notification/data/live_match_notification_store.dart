@@ -23,11 +23,9 @@ class LiveMatchNotificationStore {
   /// 피드에 보관하는 최대 개수(최신 우선).
   static const _maxItems = 50;
 
-  final _storage = secureStorage;
-
   /// 저장된 알림을 최신순으로 읽는다.
   Future<List<LiveMatchNotification>> loadAll() async {
-    final raw = await _storage.read(key: _key);
+    final raw = await readOrNull(_key);
     if (raw == null || raw.isEmpty) return const [];
     try {
       final list = jsonDecode(raw) as List<dynamic>;
@@ -68,6 +66,10 @@ class LiveMatchNotificationStore {
 
   Future<void> _save(List<LiveMatchNotification> items) async {
     final encoded = jsonEncode(items.map((e) => e.toJson()).toList());
-    await _storage.write(key: _key, value: encoded);
+    try {
+      await writeWithDuplicateRecovery(key: _key, value: encoded);
+    } catch (e) {
+      debugPrint('[LiveMatchStore] 저장 실패: $e');
+    }
   }
 }

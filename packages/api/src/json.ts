@@ -46,6 +46,19 @@ export function date(v: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/**
+ * 서버 시각 → Date. **offset 이 없으면 KST(+09:00)로 본다** — Dart
+ * `parseServerTime` 과 같다. `date()` 로 읽으면 offset 없는 문자열이 실행 환경의
+ * 시간대(서버는 UTC, 브라우저는 로컬)로 해석돼 9시간씩 어긋난다.
+ */
+export function serverDate(v: unknown): Date | null {
+  const s = str(v);
+  if (s === null || s === '') return null;
+  const hasOffset = /(Z|[+-]\d{2}:\d{2})$/.test(s);
+  const d = new Date(hasOffset ? s : `${s}+09:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 /** 배열을 매핑한다. 배열이 아니면 빈 배열 — 목록이 null 이어도 화면은 그려진다. */
 export function list<T>(v: unknown, map: (item: Json) => T): T[] {
   if (!Array.isArray(v)) return [];

@@ -106,9 +106,9 @@
       "$type": "color"
     },
     "narNavBg": {
-      "$value": "#25262B80",
+      "$value": "#25262BB3",
       "$type": "color",
-      "$description": "rgba(37,38,43,0.5)"
+      "$description": "rgba(37,38,43,0.7) — 0.5 에서 올렸다(배경 위에서 네비가 잘 안 보인다는 피드백)"
     },
     "narNavSelectedBg": {
       "$value": "#10111380",

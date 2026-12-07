@@ -1,9 +1,12 @@
+import { getTranslations } from 'next-intl/server';
 import { parseBlocks } from 'warding-api';
 // 서버 호출은 `/server` 서브경로다 — 클라이언트 번들로 새지 않게 갈라 뒀다.
 import { fetchComments, fetchPostDetail } from 'warding-api/server';
-import { BoardBadge } from 'warding-ui';
 
 import { readAuthToken } from '@/shared/auth/index.server';
+import { RouterPullRefresh } from '@/shared/ui';
+import { cloudinaryScaled, timeAgo } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { CommentSection } from './CommentSection';
 import { PollCard } from './PollCard';
@@ -28,10 +31,13 @@ export async function CommunityPostPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const t = await getTranslations('community');
+  const tRoot = await getTranslations();
+  const utcOffset = await readUtcOffset();
   const postId = Number(id);
 
   if (!Number.isFinite(postId)) {
-    return <main className="post-error">잘못된 주소입니다.</main>;
+    return <main className="post-error">{t('post.invalidUrl')}</main>;
   }
 
   const token = await readAuthToken();
@@ -55,10 +61,10 @@ export async function CommunityPostPage({
     // 소용없으니 다시 시도하라고 안내하지 않는다(실측: 없는 id 는 404).
     const message =
       kind === 'noData' || statusCode === 404
-        ? '삭제되었거나 없는 글입니다.'
+        ? t('post.notFound')
         : kind === 'network'
-          ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-          : '글을 불러오지 못했습니다.';
+          ? t('post.networkError')
+          : t('post.loadFailed');
     return <main className="post-error">{message}</main>;
   }
 
@@ -70,29 +76,49 @@ export async function CommunityPostPage({
   const blocks = isBlocks ? parseBlocks(post.body) : [];
 
   return (
-    <>
-      <PostHeader />
+    <RouterPullRefresh>
+      <PostHeader
+        postId={post.id}
+        boardTeamId={post.boardTeamId}
+        boardTeamCode={post.boardTeamCode}
+        mine={post.viewer.mine}
+        authorMemberId={post.author?.memberId ?? null}
+        notificationEnabled={post.viewer.notificationEnabled}
+        loggedIn={token !== null}
+      />
 
       <article className="post">
+        {/* 작성자 → 제목 → 본문 순(네이티브 `_body`): 아바타 34 · 닉네임 13/w600 + 팀 로고 14 ·
+            아래 시각 11 w400. 조회수·좋아요 수는 보여주지 않는다(좋아요·댓글은 아래 행). */}
         <div className="post__meta">
-          <BoardBadge
-            boardTeamId={post.boardTeamId}
-            boardTeamCode={post.boardTeamCode}
-            allLabel="전체"
+          <img
+            className="post__avatar"
+            src={
+              post.author?.profileImageUrl
+                ? cloudinaryScaled(post.author.profileImageUrl, 68)
+                : '/images/person.png'
+            }
+            alt=""
           />
-          <span className="post__author">{post.author?.nickname ?? '(탈퇴한 사용자)'}</span>
+          <div className="post__who">
+            <span className="post__author">
+              <span className="post__nickname">{post.author?.nickname ?? t('deletedAuthorParen')}</span>
+              {post.author?.teamImageUrl ? (
+                <img
+                  className="post__team"
+                  src={cloudinaryScaled(post.author.teamImageUrl, 28)}
+                  alt=""
+                />
+              ) : null}
+            </span>
+            <span className="post__ago">
+              {timeAgo(post.createdAt, undefined, tRoot, utcOffset)}
+              {post.edited ? ` · ${t('post.edited')}` : ''}
+            </span>
+          </div>
         </div>
 
         <h1 className="post__title">{post.title}</h1>
-
-        <div className="post__stats">
-          조회 {post.viewCount} · 좋아요 {post.likeCount} · 댓글 {post.commentCount}
-          {post.edited ? ' · 수정됨' : ''}
-          {/* 토큰이 있을 때만 내 상태를 보여준다. 비로그인은 서버가 전부
-              false 로 주므로 "안 누름" 과 구분이 안 된다. */}
-          {token !== null && post.viewer.liked ? ' · 내가 좋아요함' : ''}
-          {token !== null && post.viewer.scrapped ? ' · 스크랩함' : ''}
-        </div>
 
         {isBlocks ? (
           <PostBody blocks={blocks} />
@@ -113,12 +139,18 @@ export async function CommunityPostPage({
 
       {/* 댓글만 실패하면 글은 그대로 보여준다 — 본문을 못 읽을 이유가 없다. */}
       {commentResult.ok ? (
-        <CommentSection postId={post.id} comments={commentResult.value.comments} />
+        <CommentSection
+          postId={post.id}
+          comments={commentResult.value.comments}
+          nextCursor={commentResult.value.nextCursor}
+          commentCount={post.commentCount}
+          loggedIn={token !== null}
+        />
       ) : (
         <section className="comments-section">
-          <p className="comments__empty">댓글을 불러오지 못했습니다.</p>
+          <p className="comments__empty">{t('post.commentsLoadFailed')}</p>
         </section>
       )}
-    </>
+    </RouterPullRefresh>
   );
 }

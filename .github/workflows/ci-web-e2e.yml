@@ -1,0 +1,80 @@
+name: Web E2E
+
+# 웹뷰로 전환된 화면 전체를 Playwright 로 검증한다(구조·근거: apps/web/e2e/README.md).
+# 네이티브 e2e(`e2e-release-check.yml`, 시뮬레이터)와 별개다 — 이쪽은 Linux 러너 하나로 돌고,
+# 외부 네트워크 없이 목 API 서버 + 가짜 브리지로 끝난다.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'turbo.json'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/ci-web-e2e.yml'
+
+permissions:
+  contents: read
+
+# 같은 PR 에 연달아 푸시하면 이전 실행은 의미가 없다. 웹은 main 머지 시 바로 배포되므로(Vercel
+# `warding-web`) 마지막 커밋의 결과만 보면 된다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # 브라우저 바이너리 캐시. 키는 Playwright 버전(= 브라우저 빌드)이다.
+      - name: Playwright 버전
+        id: pw
+        working-directory: apps/web
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: 브라우저 설치 (캐시 적중 시 시스템 의존성만)
+        working-directory: apps/web
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            pnpm exec playwright install-deps chromium webkit
+          else
+            pnpm exec playwright install --with-deps chromium webkit
+          fi
+
+      # 토큰 CSS → 웹 프로덕션 빌드(`.next-e2e`). turbo 캐시 밖이다 — 목 API 주소는 런타임 환경변수라
+      # 빌드 산출물이 같아도 e2e 는 매번 새로 빌드해 실제 번들을 본다.
+      - run: pnpm tokens:build
+      - run: pnpm --filter warding-web e2e:build
+
+      - name: e2e 실행
+        run: pnpm --filter warding-web e2e
+        env:
+          CI: 'true'
+
+      # 실패했을 때만 — 트레이스·스크린샷·HTML 리포트.
+      - name: 실패 산출물 업로드
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-e2e-failure
+          path: |
+            apps/web/e2e/.results
+            apps/web/e2e/.report
+          retention-days: 7

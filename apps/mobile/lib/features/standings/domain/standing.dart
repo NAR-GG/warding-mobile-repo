@@ -103,8 +103,7 @@ class StandingRow {
 ///
 /// 월즈용으로 먼저 만든 [WorldsStandings] 와 같은 모양이라, 받은 뒤
 /// [toWorldsStandings] 로 바꿔 **이미 구현된 대진 UI를 그대로 재사용**한다
-/// (`_WorldsStandingsCard`). 월즈 전용 목업 모델과 서버 응답 모델을 하나로
-/// 합치지 않은 건, 목업 쪽은 `kHomeMocks` 게이트 뒤에 남겨 둬야 하기 때문이다.
+/// (`_WorldsStandingsCard`).
 class StandingsBracket {
   const StandingsBracket({required this.swiss, required this.rounds});
 

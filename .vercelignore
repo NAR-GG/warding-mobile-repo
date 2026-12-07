@@ -1,0 +1,20 @@
+# Vercel 업로드 제외 — 웹뷰 앱(apps/web)과 그것이 쓰는 워크스페이스 패키지(packages/*)만 올린다.
+# .vercelignore 가 있으면 .gitignore 는 적용되지 않으므로 빌드 산출물·의존성도 여기서 뺀다.
+# 패턴은 gitignore 규칙이라 슬래시 없이 쓰면 **어느 깊이든** 같은 이름을 지운다(`wiki` 가
+# `_pages/player/lib/wiki` 까지 지워 빌드가 깨졌다) — 루트 폴더는 `/` 로 고정한다.
+/.git
+/.claude
+/.vercel
+/.turbo
+node_modules
+**/node_modules
+**/.next
+**/.next-*
+/apps/mobile
+/apps/web/e2e/.results
+/apps/web/e2e/.report
+/tools
+/wiki
+/intent
+/distribution
+/g2-cheer.png

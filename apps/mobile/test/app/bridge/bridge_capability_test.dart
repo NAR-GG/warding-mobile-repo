@@ -17,14 +17,10 @@ void main() {
       expect(
         kNativeRoutes,
         isNotEmpty,
-        reason: 'navigate 를 선언했는데 kNativeRoutes 가 비었다 — 웹이 보내도 '
+        reason:
+            'navigate 를 선언했는데 kNativeRoutes 가 비었다 — 웹이 보내도 '
             '열 화면이 없다',
       );
-    });
-
-    test('share 는 네이티브 구현이 없으므로 선언하지 않는다', () {
-      // 구현이 생기면 이 테스트를 지우고 목록에 추가한다.
-      expect(kBridgeCapabilities, isNot(contains('share')));
     });
 
     test('Stage A 메시지는 전부 선언돼 있다', () {
@@ -39,7 +35,7 @@ void main() {
     });
 
     test('선언한 Stage C 는 BridgeCall 에 있어야 한다', () {
-      const stageA = {'height', 'ready', 'navigate', 'back'};
+      final stageA = BridgeNotify.values.map((v) => v.name).toSet();
       final callNames = BridgeCall.values.map((v) => v.name).toSet();
 
       for (final name in kBridgeCapabilities) {
@@ -47,7 +43,8 @@ void main() {
         expect(
           callNames,
           contains(name),
-          reason: '$name 을 선언했는데 BridgeCall 에 없다 — 웹이 불러도 '
+          reason:
+              '$name 을 선언했는데 BridgeCall 에 없다 — 웹이 불러도 '
               '"모르는 method" 로 실패한다',
         );
       }

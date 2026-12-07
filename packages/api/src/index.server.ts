@@ -9,6 +9,36 @@
 // 그때 `fetchPostDetail` 이 같이 끌려가지 않게 미리 갈라 둔다.
 
 export {
+  fetchMatchSubscriptionStatus,
+  fetchSubscribedMatchIds,
+  subscribeMatch,
+  unsubscribeMatch,
+  updateMatchAlarms,
+} from './match-alarm/index.server';
+export {
+  fetchPlayerDetail,
+  sendPlayerCheer,
+  subscribePlayer,
+  unsubscribePlayer,
+  updatePlayerAlarm,
+  fetchPlayerSoloRank,
+} from './player/index.server';
+export { fetchMySoloRank } from './solo-rank/index.server';
+export {
+  UTC_OFFSET_MINUTES,
+  fetchMatches,
+  fetchScheduleCalendar,
+  fetchScheduleFilters,
+  fetchSchedulesByDate,
+} from './match/index.server';
+export {
+  fetchMyProfile,
+  fetchOnboardingTeams,
+  fetchProfileImageSignature,
+  updateMyProfile,
+} from './auth/index.server';
+
+export {
   API_BASE_URL,
   API_HOST,
   DEFAULT_TIMEOUT_MS,
@@ -19,24 +49,73 @@ export type { RequestOptions } from './client';
 
 export {
   SEARCH_MIN_LENGTH,
+  blockMember,
   createComment,
   createPost,
+  deleteComment,
+  deletePost,
   fetchCommunityUnreadCount,
   fetchComments,
+  fetchLinkPreview,
   fetchPostDetail,
   fetchPosts,
   fetchUploadSignature,
+  reportTarget,
   searchPosts,
   toggleCommentLike,
   togglePostLike,
   togglePostNotification,
   togglePostScrap,
+  updateComment,
+  updatePost,
   votePoll,
 } from './community/index.server';
-export type { LikeResult } from './community/index.server';
-export { fetchNotices, fetchPromotedNotices } from './notice/index.server';
+export type { LikeResult, ReportReason, ReportTargetType } from './community/index.server';
+export {
+  fetchNoticeBySlug,
+  fetchNotices,
+  fetchPromotedNotices,
+} from './notice/index.server';
 export {
   fetchMyComments,
   fetchMyPosts,
   fetchScraps,
 } from './my-activity/index.server';
+export {
+  deleteMyRating,
+  fetchGameRatings,
+  fetchMyRatings,
+  fetchPlayerRatingDetail,
+  fetchRecentRatings,
+  saveMyRating,
+} from './rating/index.server';
+export { fetchHomeNews } from './news/index.server';
+export { fetchShortsPage } from './shorts/index.server';
+export { fetchStandings } from './standings/index.server';
+export {
+  deleteAllNotifications,
+  deleteNotification,
+  fetchNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from './notification/index.server';
+export {
+  addPlayerSubscription,
+  addTeamSubscription,
+  fetchAvailablePlayers,
+  fetchAvailableTeams,
+  fetchMyPlayerSubscriptions,
+  fetchMyTeamSubscriptions,
+  removePlayerSubscription,
+  removeTeamSubscription,
+  setPlayerSubscriptionAlarm,
+  setTeamSubscriptionAlarm,
+} from './subscription/index.server';
+export {
+  fetchChampionPick,
+  fetchLiveEvents,
+  fetchMatchGames,
+  fetchMatchInfo,
+} from './match-detail/index.server';
+export { fetchQuietHours, updateQuietHours } from './quiet-hours/index.server';
+export { fetchAds } from './ad/index.server';

@@ -168,6 +168,18 @@ test('목록 필드가 비어도 터지지 않는다', () => {
 
 test('posts 가 배열이 아니면 빈 목록', () => {
   assert.deepEqual(toPostList({ posts: 'nope' }).posts, []);
+  // boardViewer: 비로그인은 null, 작성 간격은 Date 로 읽는다.
+  assert.equal(toPostList({ posts: [] }).boardViewer, null);
+  const bv = toPostList({
+    posts: [],
+    boardViewer: { canWrite: true, nextWritableAt: '2026-11-24T10:00:00Z' },
+  }).boardViewer;
+  assert.equal(bv?.canWrite, true);
+  assert.equal(bv?.nextWritableAt?.toISOString(), '2026-11-24T10:00:00.000Z');
+  assert.equal(
+    toPostList({ posts: [], boardViewer: { canWrite: true } }).boardViewer?.nextWritableAt,
+    null,
+  );
   assert.throws(() => toPostList(null), TypeError);
 });
 

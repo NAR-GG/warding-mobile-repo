@@ -1,0 +1,35 @@
+{
+  "live": [
+    {
+      "playerId": 3784,
+      "playerName": "Deft",
+      "playerImageUrl": "https://res.cloudinary.com/dvvurdffw/image/upload/f_webp,q_auto,w_500,c_limit/v1787154526/players/3784.webp",
+      "teamCode": null,
+      "teamImageUrl": null,
+      "championName": "자야",
+      "championImageUrl": "https://res.cloudinary.com/dvvurdffw/image/fetch/f_webp,q_auto,w_128,c_limit/https://ddragon.leagueoflegends.com/cdn/16.13.1/img/champion/Xayah.png",
+      "startedAt": "2026-11-24T00:18:24+09:00",
+      "platform": "KR",
+      "cheerTotal": 18,
+      "cheerMine": 0
+    }
+  ],
+  "finished": [
+    {
+      "playerId": 3784,
+      "playerName": "Deft",
+      "playerImageUrl": "https://res.cloudinary.com/dvvurdffw/image/upload/f_webp,q_auto,w_500,c_limit/v1787154526/players/3784.webp",
+      "teamCode": null,
+      "teamImageUrl": null,
+      "championName": "자이라",
+      "championImageUrl": "https://res.cloudinary.com/dvvurdffw/image/fetch/f_webp,q_auto,w_128,c_limit/https://ddragon.leagueoflegends.com/cdn/16.13.1/img/champion/Zyra.png",
+      "win": false,
+      "kills": 1,
+      "deaths": 4,
+      "assists": 1,
+      "durationSeconds": 910,
+      "endedAt": "2026-11-24T00:09:57+09:00",
+      "cheerTotal": 21
+    }
+  ]
+}

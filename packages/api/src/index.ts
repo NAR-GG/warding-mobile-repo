@@ -28,6 +28,8 @@ export {
 export type { Failure, FailureKind, Result } from './failure';
 
 export {
+  embedProviderOf,
+  SEARCH_MIN_LENGTH,
   isHeading,
   parseBlocks,
   toAuthor,
@@ -41,22 +43,87 @@ export {
   toPostList,
   toPostSummary,
   toPostViewer,
+  youtubeVideoId,
 } from './community';
 export type {
   Author,
   Comment,
   CommentList,
   CommentStatus,
+  LinkPreview,
+  NewPoll,
   Poll,
   PollOption,
   PostBlock,
   PostDetail,
   PostImage,
+  BoardViewer,
   PostList,
   PostSummary,
   PostViewer,
+  ReportReason,
+  ReportTargetType,
   UploadSignature,
 } from './community';
+
+export { toMatchAlarmBody, toMatchIds, toMatchSubscriptionStatus } from './match-alarm';
+export type { MatchAlarmFlags, MatchSubscriptionStatus } from './match-alarm';
+
+export {
+  toPlayerDetail,
+  toPlayerSoloRank,
+} from './player';
+export type {
+  PlayerDetail,
+  PlayerLastGame,
+  PlayerLive,
+  PlayerMatchTeam,
+  PlayerMet,
+  PlayerNextMatch,
+  PlayerSoloAccount,
+  PlayerSoloChampion,
+  PlayerSoloGame,
+  PlayerSoloRank,
+  PlayerSoloRecent,
+  PlayerStats,
+} from './player';
+
+export {
+  overseasRegion,
+  toSoloRankSnapshot,
+} from './solo-rank';
+export type {
+  FinishedSoloPlayer,
+  LiveSoloPlayer,
+  SoloRankSnapshot,
+} from './solo-rank';
+export {
+  FALLBACK_LEAGUE_CODES,
+  dateOnly,
+  expandAllLeagues,
+  isLiveMatchStatus,
+  liveSetNumber,
+  toCalendarDays,
+  toFilterOptions,
+  toMatchPage,
+  toScheduleMatch,
+  toScheduleMatches,
+} from './match';
+export type {
+  CalendarMatchBrief,
+  FilterLeague,
+  FilterTeam,
+  MatchCalendarDay,
+  MatchPage,
+  MatchSet,
+  MatchTeam,
+  ScheduleFilterOptions,
+  ScheduleMatch,
+  StreamLink,
+} from './match';
+
+export { toTeam, toTeams, toUserProfile } from './auth';
+export type { ProfileUpdate, Team, UserProfile } from './auth';
 
 export { toNotice, toNoticePage } from './notice';
 export type { Notice, NoticePage } from './notice';
@@ -75,3 +142,115 @@ export type {
   ScrapItem,
   ScrapPage,
 } from './my-activity';
+export {
+  hasMore,
+  toGameRatings,
+  toMyRating,
+  toMyReviewItem,
+  toMyReviewPage,
+  toPlayerRatingDetail,
+  toRatedMatch,
+  toRatingDistribution,
+  toRatingPlayerDetail,
+  toRecentRating,
+  toRecentRatings,
+  toReview,
+} from './rating';
+export type {
+  GameRatings,
+  RatingPlayer,
+  TeamRatingSummary,
+  MyRating,
+  MyReviewItem,
+  MyReviewPage,
+  PlayerRatingDetail,
+  RatedMatch,
+  RatingDistribution,
+  RatingPlayerDetail,
+  RecentRating,
+  Review,
+} from './rating';
+export { decodeEntities, toNewsArticle, toNewsArticles } from './news';
+export type { NewsArticle } from './news';
+export { shortsUrl, toShortsPage, toShortsVideo, verticalThumbnailUrl } from './shorts';
+export type { ShortsPage, ShortsVideo } from './shorts';
+export { hasBracket, toStandingsResult } from './standings';
+export type {
+  BracketMatch,
+  BracketRound,
+  BracketSwissRow,
+  BracketTeam,
+  StandingGroup,
+  StandingRow,
+  StandingsBracket,
+  StandingsResult,
+} from './standings';
+export {
+  championName,
+  gameDurationSeconds,
+  isCommunityType,
+  isSoloRankEnd,
+  kda,
+  matchId,
+  opggUrl,
+  playerName,
+  postId,
+  queueType,
+  soloRankWin,
+  toMemberNotification,
+  toNotificationPage,
+  toNotificationType,
+} from './notification';
+export type {
+  MemberNotification,
+  NotificationPage,
+  NotificationType,
+} from './notification';
+export {
+  hasMorePlayers,
+  sortPlayers,
+  toPlayerSubscription,
+  toPlayerSubscriptionPage,
+  toPlayerSubscriptions,
+  toTeamSubscription,
+  toTeamSubscriptions,
+} from './subscription';
+export type {
+  PlayerAlarmUpdate,
+  PlayerSubscription,
+  PlayerSubscriptionPage,
+  TeamAlarmUpdate,
+  TeamSubscription,
+} from './subscription';
+export { toMatchChampionPick, toMatchGames, toMatchInfo, toMatchLiveEvents } from './match-detail';
+export type {
+  ChampionBan,
+  ChampionPick,
+  ChampionTeam,
+  ItemEntry,
+  LiveEventActor,
+  LiveEventType,
+  MatchChampionPick,
+  MatchGame,
+  MatchGameStatus,
+  MatchLiveEvent,
+  MatchLiveEvents,
+  PlayerItems,
+  PlayerRunes,
+  RuneEntry,
+  RuneShard,
+  RuneStyle,
+  TeamObjectives,
+  TeamSummary,
+} from './match-detail';
+export { QUIET_HOURS_INITIAL, isSameTime, toQuietHours } from './quiet-hours';
+export type { QuietHours } from './quiet-hours';
+export { adFor, toAds } from './ad';
+export type { Ad } from './ad';
+
+export {
+  DEFAULT_UTC_OFFSET_MINUTES,
+  MAX_UTC_OFFSET_MINUTES,
+  MIN_UTC_OFFSET_MINUTES,
+  normalizeUtcOffset,
+} from './utcOffset';

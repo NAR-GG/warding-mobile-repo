@@ -1,8 +1,13 @@
+import { getTranslations } from 'next-intl/server';
 import type { PostSummary } from 'warding-api';
 
 import { cloudinaryScaled, timeAgo } from '@/shared/lib';
+import { readUtcOffset } from '@/shared/lib/index.server';
 
+import { postCardClickPayload } from '@/shared/analytics';
 import { WebLink } from '@/shared/ui';
+
+import { PostPreview } from './PostPreview';
 
 /**
  * 글 한 줄 — Flutter `features/community/presentation/widgets/
@@ -27,21 +32,27 @@ import { WebLink } from '@/shared/ui';
  * 때문에 그대로 쓰면 62px 칸에 원본(141KB)을 받는다 — 변환하면 6.6KB 다
  * (실측 2026-11-20, 21배). Dart `cloudinaryScaled` 와 같은 규칙이다.
  */
-export function PostCard({ post }: { post: PostSummary }) {
+export async function PostCard({ post, position }: { post: PostSummary; position?: number }) {
+  const t = await getTranslations();
+  const utcOffset = await readUtcOffset();
   const thumb = post.thumbnailUrl;
 
   return (
     <li className="post-item">
-      <WebLink className="post-item__link" href={`/community/post/${post.id}`}>
+      <WebLink
+        className="post-item__link"
+        href={`/community/post/${post.id}`}
+        trackOnClick={position === undefined ? undefined : postCardClickPayload(post.id, position)}
+      >
         <div className="post-item__main">
           <h2 className="post-item__title">
             {/* 투표 글은 제목 앞에 배지 — 목록을 훑을 때 바로 걸린다.
                 썸네일 칸은 사진·영상용으로 남긴다. */}
-            {post.hasPoll ? <span className="post-item__poll">투표</span> : null}
+            {post.hasPoll ? <span className="post-item__poll">{t('community.pollBadge')}</span> : null}
             {post.title}
           </h2>
 
-          <p className="post-item__preview">{post.bodyPreview}</p>
+          <PostPreview text={post.bodyPreview} />
 
           <div className="post-item__meta">
             {/* 추천·댓글은 0 이면 그리지 않는다. 아무도 반응하지 않은 글에
@@ -59,14 +70,14 @@ export function PostCard({ post }: { post: PostSummary }) {
               </span>
             ) : null}
 
-            <span className="post-item__time">{timeAgo(post.createdAt)}</span>
+            <span className="post-item__time">{timeAgo(post.createdAt, undefined, t, utcOffset)}</span>
 
             <span className="post-item__author">
               {/* 닉네임을 따로 감싼다 — `text-overflow: ellipsis` 는 블록
                   컨테이너의 인라인 콘텐츠에만 걸려서, flex 부모의 텍스트
                   노드에 직접 주면 잘리기만 하고 말줄임표가 안 나온다. */}
               <span className="post-item__nickname">
-                {post.author?.nickname ?? '탈퇴한 사용자'}
+                {post.author?.nickname ?? t('community.deletedAuthor')}
               </span>
               {post.author?.teamImageUrl ? (
                 <img

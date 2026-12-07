@@ -33,8 +33,8 @@ class AppColors {
   static const Color narButton2Bg = Color(0xFF5C5F66);
   static const Color narButton2Line = Color(0xFF373A40);
   static const Color narButton2Text = Color(0xFFFCFDFE);
-  /// rgba(37,38,43,0.5)
-  static const Color narNavBg = Color(0x8025262B);
+  /// rgba(37,38,43,0.7) — 0.5 에서 올렸다(배경 위에서 네비가 잘 안 보인다는 피드백)
+  static const Color narNavBg = Color(0xB325262B);
   /// rgba(16,17,19,0.5)
   static const Color narNavSelectedBg = Color(0x80101113);
   /// 활성 아이콘·텍스트

@@ -19,8 +19,6 @@ import 'package:warding/features/onboarding/data/repositories/onboarding_reposit
 import 'package:warding/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:warding/features/player_rating/data/repositories/rating_repository_impl.dart';
 import 'package:warding/features/player_rating/domain/repositories/rating_repository.dart';
-import 'package:warding/features/profile_edit/data/repositories/profile_image_repository_impl.dart';
-import 'package:warding/features/profile_edit/domain/repositories/profile_image_repository.dart';
 import 'package:warding/features/schedule/data/repositories/schedule_repository_impl.dart';
 import 'package:warding/features/schedule/domain/repositories/schedule_repository.dart';
 import 'package:warding/features/shorts/data/repositories/shorts_repository_impl.dart';
@@ -89,11 +87,6 @@ void configureDependencies() {
 
   // ── player_rating ────────────────────────────────────────────
   di.registerLazySingleton<RatingRepository>(RatingRepositoryImpl.new);
-
-  // ── profile_edit ─────────────────────────────────────────────
-  di.registerLazySingleton<ProfileImageRepository>(
-    ProfileImageRepositoryImpl.new,
-  );
 }
 
 /// 테스트에서 등록을 비운다. 앱 코드는 부르지 않는다.

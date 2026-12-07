@@ -1,13 +1,23 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import type { Poll } from 'warding-api';
+import type { Comment, Poll } from 'warding-api';
 import {
+  blockMember,
   createComment,
+  deleteComment,
+  deletePost,
+  fetchComments,
+  reportTarget,
+  toggleCommentLike,
   togglePostLike,
+  togglePostNotification,
   togglePostScrap,
+  updateComment,
   votePoll,
   type LikeResult,
+  type ReportReason,
+  type ReportTargetType,
 } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
@@ -120,5 +130,101 @@ export async function voteAction(
       ? { kind: 'unauthorized' }
       : { kind: 'failed' };
   }
+  return { kind: 'ok', value: r.value };
+}
+
+/** 서버 결과를 화면이 쓰는 세 갈래로 접는다. */
+function fold<T>(r: { ok: true; value: T } | { ok: false; failure: { kind: string } }): ActionResult<T> {
+  if (r.ok) return { kind: 'ok', value: r.value };
+  return r.failure.kind === 'unauthorized' ? { kind: 'unauthorized' } : { kind: 'failed' };
+}
+
+/** 이 글 알림 켬/끔 — 토글 후 수신 여부를 돌려준다(Dart `toggleNotification`). */
+export async function notificationAction(postId: number): Promise<ActionResult<boolean>> {
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+  return fold(await togglePostNotification(postId, { token }));
+}
+
+/** 댓글 추천 토글 — 서버가 최종 상태와 개수를 준다. */
+export async function commentLikeAction(commentId: number): Promise<ActionResult<LikeResult>> {
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+  return fold(await toggleCommentLike(commentId, { token }));
+}
+
+/** 내 댓글 수정. 성공하면 상세를 다시 그린다. */
+export async function updateCommentAction(
+  postId: number,
+  commentId: number,
+  body: string,
+): Promise<ActionResult<true>> {
+  const text = body.trim();
+  if (text === '') return { kind: 'failed' };
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+  const r = await updateComment(commentId, text, { token });
+  if (r.ok) revalidatePath(`/community/post/${postId}`);
+  return r.ok ? { kind: 'ok', value: true } : fold(r);
+}
+
+/** 내 댓글 삭제(소프트). 성공하면 상세를 다시 그린다. */
+export async function deleteCommentAction(
+  postId: number,
+  commentId: number,
+): Promise<ActionResult<true>> {
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+  const r = await deleteComment(commentId, { token });
+  if (r.ok) revalidatePath(`/community/post/${postId}`);
+  return r.ok ? { kind: 'ok', value: true } : fold(r);
+}
+
+/** 내 글 삭제(소프트). 화면이 목록으로 되돌아간다. */
+export async function deletePostAction(postId: number): Promise<ActionResult<true>> {
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+  const r = await deletePost(postId, { token });
+  return r.ok ? { kind: 'ok', value: true } : fold(r);
+}
+
+/**
+ * 신고. **같은 대상 재신고(409)는 접수된 것으로 본다**(Dart `report` 가 그렇게 한다).
+ * 기타 사유는 상세(≤200자)가 필수다.
+ */
+export async function reportAction(input: {
+  targetType: ReportTargetType;
+  targetId: number;
+  reason: ReportReason;
+  detail: string | null;
+}): Promise<ActionResult<true>> {
+  const detail = input.detail === null ? null : input.detail.trim().slice(0, 200);
+  if (input.reason === 'ETC' && (detail === null || detail === '')) return { kind: 'failed' };
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+  const r = await reportTarget({ ...input, detail }, { token });
+  if (r.ok) return { kind: 'ok', value: true };
+  if (r.failure.statusCode === 409) return { kind: 'ok', value: true };
+  return fold(r);
+}
+
+/** 사용자 차단. 차단한 사람의 댓글은 서버가 BLOCKED 로 내려 준다. */
+export async function blockAction(postId: number, memberId: number): Promise<ActionResult<true>> {
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+  const r = await blockMember(memberId, { token });
+  if (r.ok) revalidatePath(`/community/post/${postId}`);
+  return r.ok ? { kind: 'ok', value: true } : fold(r);
+}
+
+/** 댓글 다음 페이지("댓글 더 보기"). 오래된 순이라 받은 순서를 그대로 이어 붙인다. */
+export async function moreCommentsAction(
+  postId: number,
+  cursor: number,
+): Promise<ActionResult<{ comments: Comment[]; nextCursor: number | null }>> {
+  const token = await readAuthToken();
+  const options = token === null ? { cache: 'no-store' as const } : { token, cache: 'no-store' as const };
+  const r = await fetchComments(postId, { cursor }, options);
+  if (!r.ok) return { kind: 'failed' };
   return { kind: 'ok', value: r.value };
 }

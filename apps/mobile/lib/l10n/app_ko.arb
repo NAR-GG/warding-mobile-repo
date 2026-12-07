@@ -161,32 +161,9 @@
   "myPlayersNoGameToday": "오늘 솔랭 없음",
   "myPlayersNoResult": "찾는 선수가 없어요",
   "myPlayersEmpty": "구독한 선수가 없어요",
-  "worldsSoloTitle": "월즈 솔랭",
-  "worldsSoloTabAll": "전체",
-  "worldsSoloTabSubscribed": "구독 선수",
-  "worldsSoloEmptyRoster": "아직 월즈 솔랭 명단이 없어요",
-  "worldsSoloLiveLabel": "월즈 솔랭 중인 선수",
-  "worldsSoloSeeAll": "월즈 솔랭 전체",
-  "worldsSoloAll": "전체",
-  "worldsSoloEntrySub": "{teams}팀 선수 {count}명 솔랭 중",
-  "@worldsSoloEntrySub": {"placeholders": {"teams": {"type": "int"}, "count": {"type": "int"}}},
-  "worldsSoloTeamAll": "전체 팀",
-  "worldsSoloLast": "마지막 {name} · {ago}",
-  "@worldsSoloLast": {"placeholders": {"name": {"type": "String"}, "ago": {"type": "String"}}},
-  "worldsSoloSubscribePrompt": "{name} 구독하면",
-  "@worldsSoloSubscribePrompt": {"placeholders": {"name": {"type": "String"}}},
-  "worldsSoloSubscribePromptSub": "솔랭 시작할 때 바로 알려드려요",
   "worldsSoloSubscribe": "구독하기",
   "worldsSoloUnsubscribe": "구독 해제",
-  "worldsSoloSubscribeSemantics": "{name} 구독",
-  "@worldsSoloSubscribeSemantics": {"placeholders": {"name": {"type": "String"}}},
-  "worldsSoloUnsubscribeSemantics": "{name} 구독 해제",
-  "@worldsSoloUnsubscribeSemantics": {"placeholders": {"name": {"type": "String"}}},
   "worldsSoloSheetLive": "솔로 랭크 진행 중",
-  "worldsSoloTodayGames": "오늘 솔랭",
-  "worldsSoloTodayGamesCount": "{count}판",
-  "@worldsSoloTodayGamesCount": {"placeholders": {"count": {"type": "int"}}},
-  "worldsSoloTodayRecord": "오늘 전적",
   "worldsSoloSheetHint": "마이페이지에서 언제든 끌 수 있어요",
 
   "matchList": "경기리스트",
@@ -662,6 +639,7 @@
   "navHome": "홈",
   "navSchedule": "경기일정",
   "navMatchList": "경기리스트",
+  "navMyPlayer": "내 선수",
   "navCommunity": "커뮤니티",
   "navSubscription": "마이 구독",
   "navMyPage": "마이페이지",
@@ -986,50 +964,8 @@
   "playerMatchAlarmOn": "알림 켜짐",
   "playerStatSubscribers": "구독자",
   "playerStatCheers7d": "최근 7일 응원",
-  "playerStatWorldsRating": "월즈 팬 평점",
-  "playerTabWorlds": "월즈",
-  "playerTabSolo": "솔랭",
-  "playerWorldsRecord": "월즈 성적",
-  "playerWorldsRecordSub": "{games}경기 · {wins}승 {losses}패",
-  "@playerWorldsRecordSub": {
-    "placeholders": { "games": { "type": "int" }, "wins": { "type": "int" }, "losses": { "type": "int" } }
-  },
-  "playerWorldsPending": "경기 기록 집계 중",
-  "playerStatKda": "KDA",
-  "playerStatKp": "킬 관여",
-  "playerStatDpm": "분당 딜",
-  "playerStatCspm": "분당 CS",
-  "playerStatGd15": "15분 골드 차",
-  "playerStatVspm": "분당 시야 점수",
-  "playerStatRank": "{position} {rank}위",
-  "@playerStatRank": {
-    "placeholders": { "position": { "type": "String" }, "rank": { "type": "int" } }
-  },
-  "playerStatAvg": "대회 평균 {avg}",
-  "@playerStatAvg": {
-    "placeholders": { "avg": { "type": "String" } }
-  },
-  "playerWorldsGames": "경기별 기록",
   "playerWin": "승리",
   "playerLoss": "패배",
-  "playerGameCsDamage": "CS {cs} · 딜 {damage}",
-  "@playerGameCsDamage": {
-    "placeholders": { "cs": { "type": "int" }, "damage": { "type": "String" } }
-  },
-  "playerFanRating": "팬 평점",
-  "playerWorldsRating": "월즈 평점",
-  "playerChampions": "솔랭 vs 월즈 챔피언",
-  "playerSortSolo": "솔랭순",
-  "playerSortWorlds": "월즈순",
-  "playerChampionHeader": "챔피언",
-  "playerSeeAllCount": "전체 {count}개 보기",
-  "@playerSeeAllCount": {
-    "placeholders": { "count": { "type": "int" } }
-  },
-  "playerRatingSub": "월즈 {games}경기 · {count}명",
-  "@playerRatingSub": {
-    "placeholders": { "games": { "type": "int" }, "count": { "type": "String" } }
-  },
   "playerRatingScore": "{score}점",
   "@playerRatingScore": {
     "placeholders": { "score": { "type": "int" } }
@@ -1081,7 +1017,6 @@
   "@playerUnsubscribeSemantics": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "worldsSoloOpenPlayer": "선수 페이지",
   "playerMetTitle": "솔랭에서 만난 선수",
   "playerMetNextOpponent": "다음 상대",
   "playerMetSameTeam": "같은 편",

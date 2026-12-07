@@ -1,12 +1,16 @@
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { fetchMyComments, fetchMyPosts, fetchScraps } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
+import { RetryButton, RouterPullRefresh } from '@/shared/ui';
 
-import { TAB_EMPTY, isMyActivityTab, type MyActivityTab } from '../model/tabs';
+import { isMyActivityTab, type MyActivityTab } from '../model/tabs';
 import { LoadMoreActivity } from './LoadMoreActivity';
 import { MyActivityHeader } from './MyActivityHeader';
 import { normalizeActivity } from './normalizeActivity';
+import { TabSlide } from './TabSlide';
 
 /**
  * 마이페이지 "내 활동" — 내가 쓴 글 · 내가 쓴 댓글 · 스크랩.
@@ -31,6 +35,7 @@ export async function MyActivityPage({
   // 읽는다.
   if (!isMyActivityTab(raw)) notFound();
   const tab: MyActivityTab = raw;
+  const t = await getTranslations('myActivity');
 
   const token = await readAuthToken();
 
@@ -38,7 +43,11 @@ export async function MyActivityPage({
     return (
       <main>
         <MyActivityHeader />
-        <p className="activity-empty">로그인이 필요합니다</p>
+        <TabSlide key={tab}>
+          <AuthRecover reason="missing">
+            <p className="activity-empty">{t('loginRequired')}</p>
+          </AuthRecover>
+        </TabSlide>
       </main>
     );
   }
@@ -57,14 +66,26 @@ export async function MyActivityPage({
     // 들어오는 경우가 실제로 있어 그것만 구분해 준다.
     const message =
       kind === 'unauthorized'
-        ? '로그인이 필요합니다'
+        ? t('loginRequired')
         : kind === 'network'
-          ? '연결이 불안정합니다. 잠시 후 다시 시도해 주세요.'
-          : '글을 불러오지 못했어요.';
+          ? t('networkError')
+          : t('loadFailed');
+    // 못 받았을 때는 문구 + 다시 시도(Dart `_Retry`). 만료 토큰이면 재시도가 소용없어 문구만 둔다.
     return (
       <main>
         <MyActivityHeader />
-        <p className="activity-empty">{message}</p>
+        <TabSlide key={tab}>
+          {kind === 'unauthorized' ? (
+            <AuthRecover reason="rejected">
+              <p className="activity-empty">{message}</p>
+            </AuthRecover>
+          ) : (
+            <div className="post-error">
+              <p>{message}</p>
+              <RetryButton label={t('retry')} />
+            </div>
+          )}
+        </TabSlide>
       </main>
     );
   }
@@ -72,19 +93,23 @@ export async function MyActivityPage({
   const { items, nextCursor } = normalizeActivity(result.value);
 
   return (
+    <RouterPullRefresh>
     <main>
       <MyActivityHeader />
 
-      {items.length === 0 ? (
-        <p className="activity-empty">{TAB_EMPTY[tab]}</p>
-      ) : (
-        <ul className="post-list">
-          {items}
-          {nextCursor === null ? null : (
-            <LoadMoreActivity tab={tab} cursor={nextCursor} />
-          )}
-        </ul>
-      )}
+      <TabSlide key={tab}>
+        {items.length === 0 ? (
+          <p className="activity-empty">{t(`empty.${tab}`)}</p>
+        ) : (
+          <ul className="post-list">
+            {items}
+            {nextCursor === null ? null : (
+              <LoadMoreActivity tab={tab} cursor={nextCursor} />
+            )}
+          </ul>
+        )}
+      </TabSlide>
     </main>
+    </RouterPullRefresh>
   );
 }

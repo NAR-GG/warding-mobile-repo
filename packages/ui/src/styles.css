@@ -177,12 +177,7 @@
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  /* 눌림 전환은 토큰의 모션 값을 쓴다 */
-  transition: opacity var(--motion-fast) ease-out;
-}
-
-.wd-button:active:not(:disabled) {
-  opacity: 0.7;
+  /* 눌림 효과는 없다 — Flutter `NarButton` 은 `GestureDetector` 라 눌러도 모양이 변하지 않는다. */
 }
 
 .wd-button:disabled {
@@ -414,4 +409,231 @@
   flex: 0 0 auto;
   width: calc(24 * var(--scale));
   height: calc(24 * var(--scale));
+}
+
+/* ── 별점 ─────────────────────────────────────────────────
+ * Flutter `core/ui/nar_star_rating.dart` 와 맞춘다. 별 크기·간격은
+ * 호출부가 375 기준 원시값으로 넘기고, 여기서 `--scale` 을 곱한다.
+ *
+ * 색은 `star.svg` 의 `#FAB005`(= nar-yellow6)와 빈 별 `nar-line2` 다.
+ * 채움은 fill·stroke 를 **둘 다** 칠한다 — Dart 가 쓰는 svg 가 stroke 로
+ * 모서리를 둥글리고 있어서, fill 만 칠하면 별이 한 겹 작아 보인다. */
+
+.wd-stars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wd-star {
+  flex: 0 0 auto;
+}
+
+.wd-star__empty {
+  fill: var(--color-nar-line2);
+  stroke: var(--color-nar-line2);
+}
+
+.wd-star__full {
+  fill: var(--color-nar-yellow6);
+  stroke: var(--color-nar-yellow6);
+}
+
+/* ── 확인 알럿 ─────────────────────────────────────────────
+ * Flutter `core/ui/nar_alert_dialog.dart` 와 맞춘다 —
+ * 카드 285 · radius 16 · padding 24, 타이틀 18/w500, 설명 12/w500. */
+
+.wd-dialog {
+  /* 브라우저 기본 테두리·패딩·배경을 지운다. 카드는 안쪽 div 가 그린다. */
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.wd-dialog::backdrop {
+  /* Flutter `showDialog` 기본 스크림(`Colors.black54`). */
+  background: rgba(0, 0, 0, 0.54);
+}
+
+/* 열고 닫을 때 페이드 — Flutter `showDialog` 기본(`DialogRoute`: 150ms, 카드와 스크림이 같이 `FadeTransition`,
+ * 들어올 땐 `Curves.easeOut`, 나갈 땐 같은 곡선의 역방향이라 시간축으로 `ease-in`). 이동·확대는 없다. */
+.wd-dialog[open],
+.wd-dialog[open]::backdrop {
+  animation: wd-dialog-fade-in 150ms cubic-bezier(0, 0, 0.58, 1);
+}
+
+.wd-dialog[open][data-closing],
+.wd-dialog[open][data-closing]::backdrop {
+  animation: wd-dialog-fade-out 150ms cubic-bezier(0.42, 0, 1, 1) forwards;
+}
+
+@keyframes wd-dialog-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes wd-dialog-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-dialog[open],
+  .wd-dialog[open]::backdrop {
+    animation: none;
+  }
+}
+
+.wd-dialog__card {
+  box-sizing: border-box;
+  width: calc(285 * var(--scale));
+  padding: calc(24 * var(--scale));
+  border-radius: calc(16 * var(--scale));
+  background: var(--color-nar-dark600);
+}
+
+.wd-dialog__title {
+  margin: 0;
+  color: var(--color-nar-text);
+  font-size: calc(18 * var(--scale));
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: calc(0.21 * var(--scale));
+  text-align: center;
+}
+
+.wd-dialog__message {
+  margin: calc(8 * var(--scale)) 0 0;
+  color: var(--color-nar-text-tertiary);
+  font-size: calc(12 * var(--scale));
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: calc(0.21 * var(--scale));
+  text-align: center;
+}
+
+.wd-dialog__actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(16 * var(--scale));
+}
+
+/* ── 설정 헤더 — Flutter `core/ui/nar_setting_header.dart` ─────────────
+ * 패딩 10 · 내용 높이 26(전체 46) · chevron 24 + 간격 16 · 제목 w700 18 행간 1.45.
+ * SF Pro Display 는 웹뷰에서 이름으로 못 찾을 수 있어 시스템 폰트(-apple-system)를 앞에
+ * 둔다 — iOS 에서 Flutter 의 미등록 'SF Pro Display' 폴백과 같은 글꼴이다. */
+.wd-setting-header {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--scale));
+  box-sizing: content-box;
+  height: calc(26 * var(--scale));
+  padding: calc(10 * var(--scale));
+  background: var(--color-nar-dark800);
+}
+
+.wd-setting-header__back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wd-setting-header__back svg {
+  display: block;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+}
+
+.wd-setting-header__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-nar-text);
+  font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(18 * var(--scale));
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 선택 칩 ──────────────────────────────────────────────
+ * Flutter: core/ui/nar_chip.dart — 높이 34 · 좌우 16 · 14px w500 · pill
+ * 선택되면 테두리를 투명으로 두고 narChipSelectedBg.
+ */
+.wd-chip-row {
+  display: flex;
+  gap: calc(8 * var(--scale));
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* 가로 스크롤 행은 세로도 잘린다 — 칩이 소수 픽셀(34*scale)에 걸치면 아래 테두리가 한 줄 잘려 보인다.
+   * 위아래로 2px 여유를 주고 같은 만큼 마진을 당겨 배치는 그대로 둔다. */
+  padding-block: 2px;
+  margin-block: -2px;
+}
+
+.wd-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.wd-chip-row--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-block: 0;
+  margin-block: 0;
+}
+
+.wd-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(34 * var(--scale));
+  padding: 0 calc(16 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: 999px;
+  background: var(--color-nar-bg-tertiary);
+  color: var(--color-nar-text2);
+  font: 500 calc(14 * var(--scale)) / 1 Pretendard, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wd-chip--on {
+  border-color: transparent;
+  background: var(--color-nar-chip-selected-bg);
+  color: var(--color-nar-text);
+}
+
+/* 선택할 수 없는 칩(이미 검토 중인 항목 등) — 눌려도 반응하지 않는다는 것이 보여야 한다. */
+.wd-chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── 카드 틀 ──────────────────────────────────────────────
+ * Flutter: core/ui/nar_card.dart — narBgTertiary + narLine + radius 12
+ */
+.wd-card {
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+}
+
+.wd-card--dashed {
+  border-style: dashed;
+  background: transparent;
 }

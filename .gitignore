@@ -77,3 +77,23 @@ apps/web/next-env.d.ts
 
 # 웹뷰 확인용 임시 진입점 (run-webview 스킬)
 apps/mobile/lib/webview_probe.dart
+
+# hlens 산출물 (intent·코드 흐름·녹화)
+.features/
+apps/web/.next-check/
+apps/mobile/lib/gallery_main.dart
+apps/web/.next-*/
+
+# 웹앱 e2e 산출물
+apps/web/e2e/.results/
+apps/web/e2e/.report/
+
+.env*
+
+# Stryker 뮤테이션 테스트 산출물
+reports/mutation/
+apps/mobile/mutation-result.json
+.stryker-tmp*/
+
+# Vercel CLI 링크 정보
+.vercel

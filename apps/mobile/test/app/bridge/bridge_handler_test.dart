@@ -40,7 +40,8 @@ void main() {
       onNavigate: (r) => log.add('navigate:$r'),
       openPhotoViewer: (urls, index) async =>
           log.add('photo:${urls.length}@$index'),
-      share: (url, title) async => log.add('share:$url'),
+      signOut: () async => log.add('signOut'),
+      withdraw: () async => log.add('withdraw'),
     );
   });
 
@@ -91,6 +92,167 @@ void main() {
     });
   });
 
+  group('Stage A — 스크롤·네비 표시', () {
+    test('scroll 의 y 를 전달한다(음수는 0)', () async {
+      final ys = <double>[];
+      final b = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        onScroll: ys.add,
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'scroll', 'y': 120.5}),
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'scroll', 'y': -30}),
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'scroll', 'y': 'x'}),
+      );
+      expect(ys, [120.5, 0]);
+    });
+
+    test('navVisible 는 bool 만 받는다', () async {
+      final seen = <bool>[];
+      final b = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        onNavVisible: seen.add,
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'navVisible', 'visible': false}),
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'navVisible', 'visible': true}),
+      );
+      await b.handleForTest(
+        jsonEncode({'stage': 'a', 'type': 'navVisible', 'visible': 'no'}),
+      );
+      expect(seen, [false, true]);
+    });
+
+    test(
+      '네비 없는 화면(핸들러 없음)은 scroll·navVisible 을 조용히 무시한다(unsupported 아님)',
+      () async {
+        await bridge.handleForTest(
+          jsonEncode({'stage': 'a', 'type': 'scroll', 'y': 10}),
+        );
+        await bridge.handleForTest(
+          jsonEncode({'stage': 'a', 'type': 'navVisible', 'visible': false}),
+        );
+        expect(controller.scripts, isEmpty);
+      },
+    );
+  });
+
+  group('Stage C — 알림 권한', () {
+    BridgeHandler make({bool granted = true}) => BridgeHandler(
+      controller: controller,
+      onHeight: (_) {},
+      onReady: (_) {},
+      onBack: () {},
+      onNavigate: (_) {},
+      openPhotoViewer: (_, _) async {},
+      getNotificationPermission: () async => granted,
+      requestNotificationPermission: () async => !granted,
+    );
+
+    test('조회는 granted/denied 를 돌려준다', () async {
+      await make().handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'p1',
+          'method': 'getNotificationPermission',
+        }),
+      );
+      await make(granted: false).handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'p2',
+          'method': 'getNotificationPermission',
+        }),
+      );
+      expect(controller.scripts[0], contains('granted'));
+      expect(controller.scripts[1], contains('denied'));
+    });
+
+    test('요청은 결과 상태를 돌려준다', () async {
+      await make(granted: false).handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'p3',
+          'method': 'requestNotificationPermission',
+        }),
+      );
+      expect(controller.scripts.single, contains('granted'));
+    });
+
+    test('핸들러가 없으면 실패를 돌려준다', () async {
+      await bridge.handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'p4',
+          'method': 'getNotificationPermission',
+        }),
+      );
+      expect(controller.scripts.single, contains('\\"ok\\":false'));
+    });
+  });
+
+  group('Stage C — 인증 복구(refreshAuth)', () {
+    BridgeHandler make(Future<String> Function(bool) fn) => BridgeHandler(
+      controller: controller,
+      onHeight: (_) {},
+      onReady: (_) {},
+      onBack: () {},
+      onNavigate: (_) {},
+      openPhotoViewer: (_, _) async {},
+      refreshAuth: fn,
+    );
+
+    test('serverRejected 를 전달하고 결과를 돌려준다', () async {
+      bool? seen;
+      await make((rejected) async {
+        seen = rejected;
+        return 'ok';
+      }).handleForTest(
+        jsonEncode({
+          'stage': 'c',
+          'id': 'r1',
+          'method': 'refreshAuth',
+          'serverRejected': true,
+        }),
+      );
+      expect(seen, isTrue);
+      expect(controller.scripts.single, contains(r'\"value\":\"ok\"'));
+    });
+
+    test('필드가 없으면 쿠키 유실(false)로 본다', () async {
+      bool? seen;
+      await make((rejected) async {
+        seen = rejected;
+        return 'signedOut';
+      }).handleForTest(
+        jsonEncode({'stage': 'c', 'id': 'r2', 'method': 'refreshAuth'}),
+      );
+      expect(seen, isFalse);
+      expect(controller.scripts.single, contains('signedOut'));
+    });
+
+    test('핸들러가 없으면 실패를 돌려준다', () async {
+      await send({'stage': 'c', 'id': 'r3', 'method': 'refreshAuth'});
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+  });
+
   group('Stage C', () {
     test('사진 뷰어를 열고 성공을 돌려준다', () async {
       await send({
@@ -117,9 +279,112 @@ void main() {
       expect(controller.scripts.single, contains(r'\"ok\":false'));
     });
 
+    test('signOut·withdraw 를 부르고 성공을 돌려준다', () async {
+      await send({'stage': 'c', 'id': 'c4', 'method': 'signOut'});
+      await send({'stage': 'c', 'id': 'c5', 'method': 'withdraw'});
+      expect(log, ['signOut', 'withdraw']);
+      expect(controller.scripts, hasLength(2));
+      expect(
+        controller.scripts.every((s) => s.contains(r'\"ok\":true')),
+        isTrue,
+      );
+    });
+
+    test('withdraw 가 던지면 실패를 돌려준다 (웹이 안내를 띄운다)', () async {
+      bridge = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        withdraw: () async => throw StateError('탈퇴 실패'),
+      );
+      await send({'stage': 'c', 'id': 'c6', 'method': 'withdraw'});
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+
+    test('핸들러를 안 넘긴 화면은 signOut 에 실패를 돌려준다', () async {
+      bridge = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+      );
+      await send({'stage': 'c', 'id': 'c7', 'method': 'signOut'});
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+
+    test('getPref 는 값을 돌려주고 setPref 는 저장한다', () async {
+      final store = <String, String>{'k': 'v'};
+      bridge = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        getPref: (key) async => store[key] ?? (throw ArgumentError(key)),
+        setPref: (key, value) async => store[key] = value,
+      );
+      await send({'stage': 'c', 'id': 'p1', 'method': 'getPref', 'key': 'k'});
+      expect(controller.scripts.last, contains(r'\"value\":\"v\"'));
+
+      await send({
+        'stage': 'c',
+        'id': 'p2',
+        'method': 'setPref',
+        'key': 'k',
+        'value': 'w',
+      });
+      expect(store['k'], 'w');
+      expect(controller.scripts.last, contains(r'\"ok\":true'));
+
+      // 모르는 키는 실패로 돌아온다.
+      await send({'stage': 'c', 'id': 'p3', 'method': 'getPref', 'key': 'zz'});
+      expect(controller.scripts.last, contains(r'\"ok\":false'));
+    });
+
+    test('setPref 는 문자열이 아닌 값을 거절한다', () async {
+      var called = false;
+      bridge = BridgeHandler(
+        controller: controller,
+        onHeight: (_) {},
+        onReady: (_) {},
+        onBack: () {},
+        onNavigate: (_) {},
+        openPhotoViewer: (_, _) async {},
+        setPref: (_, _) async => called = true,
+      );
+      await send({
+        'stage': 'c',
+        'id': 'p4',
+        'method': 'setPref',
+        'key': 'k',
+        'value': true,
+      });
+      expect(called, isFalse);
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+
     test('모르는 method 는 실패를 돌려준다', () async {
       await send({'stage': 'c', 'id': 'c3', 'method': 'nope'});
       expect(controller.scripts.single, contains(r'\"ok\":false'));
+    });
+
+    test('제거된 share 는 모르는 method 로 실패를 돌려주고 아무것도 부르지 않는다', () async {
+      await send({
+        'stage': 'c',
+        'id': 'c-share',
+        'method': 'share',
+        'url': 'https://example.com',
+      });
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+      expect(controller.scripts.single, contains('c-share'));
+      expect(log, isEmpty);
+      expect(kBridgeCapabilities, isNot(contains('share')));
     });
 
     test('핸들러가 던지면 에러를 전달한다', () async {
@@ -130,7 +395,6 @@ void main() {
         onBack: () {},
         onNavigate: (_) {},
         openPhotoViewer: (_, _) async => throw StateError('실패'),
-        share: (_, _) async {},
       );
       await send({
         'stage': 'c',
@@ -142,7 +406,11 @@ void main() {
     });
 
     test('id 가 없으면 아무것도 하지 않는다', () async {
-      await send({'stage': 'c', 'method': 'openPhotoViewer', 'urls': ['a']});
+      await send({
+        'stage': 'c',
+        'method': 'openPhotoViewer',
+        'urls': ['a'],
+      });
       expect(log, isEmpty);
       expect(controller.scripts, isEmpty);
     });
@@ -179,16 +447,6 @@ void main() {
       expect(script, contains('openPhotoViewer'));
     });
 
-    test('share 는 아직 선언하지 않는다', () async {
-      // 네이티브에 구현이 없다(UnimplementedError). 선언하면 웹이 브리지를
-      // 믿고 호출했다가 실패한다 — 선언이 곧 계약이다.
-      expect(kBridgeCapabilities, isNot(contains('share')));
-    });
-
-    test('auth-changed 를 뿌린다', () async {
-      await bridge.broadcastAuthChanged();
-      expect(controller.scripts.single, contains('auth-changed'));
-    });
   });
 
   test('깨진 JSON 은 조용히 무시한다', () async {

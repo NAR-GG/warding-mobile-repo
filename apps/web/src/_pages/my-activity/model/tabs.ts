@@ -17,16 +17,7 @@ export function isMyActivityTab(v: string): v is MyActivityTab {
   return (MY_ACTIVITY_TABS as readonly string[]).includes(v);
 }
 
-/** 탭 라벨. Dart 의 `app_ko.arb` 값과 같은 문자열이다. */
-export const TAB_LABELS: Record<MyActivityTab, string> = {
-  posts: '내가 쓴 글',
-  comments: '내가 쓴 댓글',
-  scraps: '스크랩',
-};
-
-/** 비었을 때의 안내. 역시 Dart arb 와 같다. */
-export const TAB_EMPTY: Record<MyActivityTab, string> = {
-  posts: '아직 쓴 글이 없어요',
-  comments: '아직 쓴 댓글이 없어요',
-  scraps: '스크랩한 글이 없어요',
-};
+/*
+ * 탭 라벨과 빈 목록 안내는 메시지(`myActivity.tabs.*`·`myActivity.empty.*`)로 옮겼다 —
+ * 한국어는 Dart `app_ko.arb`, 영어는 `app_en.arb` 값이다.
+ */

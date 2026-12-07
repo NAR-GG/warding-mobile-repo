@@ -1,0 +1,46 @@
+import { expect, test } from '../support/test';
+
+/**
+ * 하단 네비가 떠 있을 때(`hasBottomNav`) 바닥까지 스크롤한 마지막 콘텐츠가 네비에 가려지지 않는지.
+ * 세로 가운데 정렬 안내문(`.search-message`)은 화면 전체 높이를 차지하므로 제외한다.
+ */
+import { ROUTES } from '../support/routes';
+
+test.use({ bridgeOptions: { hasBottomNav: true } });
+
+for (const path of ROUTES) {
+  test(`nav-audit ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForTimeout(1200);
+    const r = await page.evaluate(async () => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:var(--nav-clear)';
+      document.body.appendChild(probe);
+      const clear = probe.getBoundingClientRect().height;
+      probe.remove();
+      // 스크롤 컨테이너 전부 바닥으로
+      const all = Array.from(document.querySelectorAll<HTMLElement>('*'));
+      for (const el of all) if (el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY)) el.scrollTop = el.scrollHeight;
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((r) => setTimeout(r, 400));
+      const vh = window.innerHeight;
+      const navTop = vh - clear;
+      let worst: { bottom: number; desc: string } | null = null;
+      for (const el of all) {
+        const cs = getComputedStyle(el);
+        if (cs.position === 'fixed' || cs.position === 'sticky' || cs.visibility === 'hidden' || cs.display === 'none') continue;
+        if (el.closest('dialog,[hidden],[aria-hidden="true"]')) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.height === 0 || rect.width === 0) continue;
+        const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== '') || el.tagName === 'IMG' || el.tagName === 'BUTTON' || el.tagName === 'A';
+        if (!own) continue;
+        if (rect.top > vh) continue;
+        if (!worst || rect.bottom > worst.bottom) worst = { bottom: rect.bottom, desc: `${el.tagName}.${(el.className || '').toString().slice(0, 40)} "${(el.textContent || '').trim().slice(0, 20)}"` };
+      }
+      return { clear, navTop, vh, worst };
+    });
+    const covered = r.worst && r.worst.bottom > r.navTop + 1 && r.worst.bottom <= r.vh + 1;
+    const centered = r.worst?.desc.includes('search-message') ?? false;
+    expect(covered && !centered, `${path} 마지막 콘텐츠(${r.worst?.desc})가 네비에 가려짐 — bottom ${r.worst?.bottom} > ${r.navTop}`).toBeFalsy();
+  });
+}

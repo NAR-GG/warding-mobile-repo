@@ -15,15 +15,43 @@ export type {
 
 export {
   call,
+  getNativeEnv,
+  getNotificationPermission,
+  getPref,
   goBack,
+  hasWebDepth,
   installBridgeReceiver,
   isInWebView,
   isSupported,
   notifyHeight,
   notifyReady,
+  notifyScroll,
   onBroadcast,
   openPhotoViewer,
   pushWebDepth,
+  refreshAuth,
   requestNavigate,
-  share,
+  requestNotificationPermission,
+  setNavVisible,
+  setPref,
+  signOut,
+  track,
+  withdraw,
 } from './client';
+
+export { RECOVER_WINDOW_MS, claimRecoverAttempt } from './recoverGate';
+export { usePref } from './usePref';
+
+export { ROUTE_EVENT, canAnimatePageTransition, runPageTransition } from './pageTransition';
+export type { PageDirection } from './pageTransition';
+export { useNotificationPermission } from './useNotificationPermission';
+export { installTabActive } from './tabActive';
+export { installSoftRefresh } from './softRefresh';
+export { ANALYTICS_EVENT, ANALYTICS_PAGE, ANALYTICS_PROP } from './analyticsNames';
+export type {
+  AnalyticsEventName,
+  AnalyticsPageName,
+  AnalyticsPropName,
+  TrackProps,
+  TrackValue,
+} from './analyticsNames';

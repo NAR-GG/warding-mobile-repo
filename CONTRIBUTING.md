@@ -211,12 +211,16 @@ Swagger 계정 정보는 팀 채널이나 노션 등에서 확인해 주세요.
 표시되는 버전이고, `+N`은 versionCode이므로 스토어에 제출할 때마다 반드시 1씩
 증가시켜 주세요.
 
-스토어 제출은 **반드시 `shorebird release`로 빌드해 주세요** (`flutter build ipa` /
-`flutter build appbundle`은 금지입니다. 일반 빌드는 Shorebird 코드 푸시를 받을 수
-없기 때문입니다). 빌드 직전에는 `release/<버전>` 형식의 annotated 태그를 찍어 어느
-커밋이 릴리즈되었는지 남겨 주세요. 전체 절차와 태그 규칙, 릴리즈 이후 핫픽스
-(Shorebird patch) 정책은 `CLAUDE.md`의 "릴리즈 / 배포 (Shorebird)" 섹션을
-참고해 주세요.
+릴리즈 경로는 웹과 앱이 다릅니다.
+
+- **웹(`apps/web`)**: `main` 에 머지되면 Vercel(`warding-web`)이 자동으로 배포합니다. 머지 즉시 사용자에게
+  나가므로, PR 에서 `ci-web-build`·`ci-web-e2e` 가 빨간불이면 머지하지 마세요.
+- **앱(스토어)**: 빌드 직전에 `release/<버전>` 형식의 annotated 태그를 찍어 어느 커밋이
+  릴리즈되었는지 남겨 주세요. 태그를 push 하면 빌드 → TestFlight·Play 내부 테스트까지 자동으로
+  진행되고, 심사 제출은 Discord 버튼으로 합니다. 빌드는 일반 `flutter build ipa` /
+  `flutter build appbundle` 입니다(Shorebird 는 2026-11-30 에 폐기했습니다).
+
+전체 절차와 태그 규칙은 `CLAUDE.md` 의 "릴리즈 / 배포" 섹션을 참고해 주세요.
 
 ## Pull Request 체크리스트
 

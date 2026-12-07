@@ -348,82 +348,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myPlayersEmpty => 'No subscribed players';
 
   @override
-  String get worldsSoloTitle => 'Worlds SoloQ';
-
-  @override
-  String get worldsSoloTabAll => 'All';
-
-  @override
-  String get worldsSoloTabSubscribed => 'Subscribed';
-
-  @override
-  String get worldsSoloEmptyRoster => 'No Worlds players yet';
-
-  @override
-  String get worldsSoloLiveLabel => 'Players in Worlds SoloQ';
-
-  @override
-  String get worldsSoloSeeAll => 'All Worlds SoloQ';
-
-  @override
-  String get worldsSoloAll => 'All';
-
-  @override
-  String worldsSoloEntrySub(int teams, int count) {
-    return '$count players from $teams teams in SoloQ';
-  }
-
-  @override
-  String get worldsSoloTeamAll => 'All teams';
-
-  @override
-  String worldsSoloLast(String name, String ago) {
-    return 'Last $name · $ago';
-  }
-
-  @override
-  String worldsSoloSubscribePrompt(String name) {
-    return 'Subscribe to $name';
-  }
-
-  @override
-  String get worldsSoloSubscribePromptSub => 'Get notified when they queue up';
-
-  @override
   String get worldsSoloSubscribe => 'Subscribe';
 
   @override
   String get worldsSoloUnsubscribe => 'Unsubscribe';
 
   @override
-  String worldsSoloSubscribeSemantics(String name) {
-    return 'Subscribe to $name';
-  }
-
-  @override
-  String worldsSoloUnsubscribeSemantics(String name) {
-    return 'Unsubscribe from $name';
-  }
-
-  @override
   String get worldsSoloSheetLive => 'Solo queue in progress';
-
-  @override
-  String get worldsSoloTodayGames => 'Solo games today';
-
-  @override
-  String worldsSoloTodayGamesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count games',
-      one: '1 game',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get worldsSoloTodayRecord => 'Today\'s record';
 
   @override
   String get worldsSoloSheetHint => 'You can turn this off anytime in My Page';
@@ -1332,6 +1263,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMatchList => 'Matches';
 
   @override
+  String get navMyPlayer => 'My Players';
+
+  @override
   String get navCommunity => 'Community';
 
   @override
@@ -2116,94 +2050,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerStatCheers7d => 'Cheers (7d)';
 
   @override
-  String get playerStatWorldsRating => 'Worlds fan rating';
-
-  @override
-  String get playerTabWorlds => 'Worlds';
-
-  @override
-  String get playerTabSolo => 'Solo queue';
-
-  @override
-  String get playerWorldsRecord => 'Worlds record';
-
-  @override
-  String playerWorldsRecordSub(int games, int wins, int losses) {
-    return '$games games · ${wins}W ${losses}L';
-  }
-
-  @override
-  String get playerWorldsPending => 'Match stats are being compiled';
-
-  @override
-  String get playerStatKda => 'KDA';
-
-  @override
-  String get playerStatKp => 'Kill participation';
-
-  @override
-  String get playerStatDpm => 'Damage / min';
-
-  @override
-  String get playerStatCspm => 'CS / min';
-
-  @override
-  String get playerStatGd15 => 'Gold diff @15';
-
-  @override
-  String get playerStatVspm => 'Vision / min';
-
-  @override
-  String playerStatRank(String position, int rank) {
-    return '#$rank $position';
-  }
-
-  @override
-  String playerStatAvg(String avg) {
-    return 'Event avg $avg';
-  }
-
-  @override
-  String get playerWorldsGames => 'Games';
-
-  @override
   String get playerWin => 'Win';
 
   @override
   String get playerLoss => 'Loss';
-
-  @override
-  String playerGameCsDamage(int cs, String damage) {
-    return 'CS $cs · DMG $damage';
-  }
-
-  @override
-  String get playerFanRating => 'Fan rating';
-
-  @override
-  String get playerWorldsRating => 'Worlds rating';
-
-  @override
-  String get playerChampions => 'Solo queue vs Worlds champions';
-
-  @override
-  String get playerSortSolo => 'By solo queue';
-
-  @override
-  String get playerSortWorlds => 'By Worlds';
-
-  @override
-  String get playerChampionHeader => 'Champion';
-
-  @override
-  String playerSeeAllCount(int count) {
-    return 'See all $count';
-  }
-
-  @override
-  String playerRatingSub(int games, String count) {
-    return '$games Worlds games · $count votes';
-  }
 
   @override
   String playerRatingScore(int score) {
@@ -2284,9 +2134,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String playerUnsubscribeSemantics(String name) {
     return 'Unsubscribe from $name';
   }
-
-  @override
-  String get worldsSoloOpenPlayer => 'Player page';
 
   @override
   String get playerMetTitle => 'Met in solo queue';

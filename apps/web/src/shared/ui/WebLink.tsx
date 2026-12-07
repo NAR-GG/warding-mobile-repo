@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { pushWebDepth } from '@/shared/bridge';
+import type { TrackPayload } from '@/shared/analytics';
+import { canAnimatePageTransition, pushWebDepth, runPageTransition, track } from '@/shared/bridge';
 
 /**
  * 웹 내부 이동 링크.
@@ -25,13 +27,57 @@ export function WebLink({
   href,
   className,
   children,
+  'aria-label': ariaLabel,
+  replace = false,
+  trackOnClick,
 }: {
   href: string;
   className?: string;
   children: ReactNode;
+  /** 아이콘만 있는 링크(알림 벨 등)는 라벨이 있어야 읽힌다. */
+  'aria-label'?: string;
+  /**
+   * 히스토리를 쌓지 않고 현재 항목을 바꾼다. **같은 탭 루트 안에서 보는 대상만 바꿀 때** 쓴다
+   * (`/my-player?id=` 선수 칩) — 깊이를 올리지 않으므로 뒤로가기 기준이 바뀌지 않고, 슬라이드
+   * 전환도 하지 않는다(화면이 들어오는 것이 아니라 같은 화면의 내용이 바뀐다).
+   */
+  replace?: boolean;
+  trackOnClick?: TrackPayload;
 }) {
+  const router = useRouter();
+  if (replace) {
+    return (
+      <Link className={className} href={href} replace scroll={false} aria-label={ariaLabel}>
+        {children}
+      </Link>
+    );
+  }
   return (
-    <Link className={className} href={href} onClick={pushWebDepth}>
+    <Link
+      className={className}
+      href={href}
+      onClick={(e) => {
+        if (trackOnClick) track(trackOnClick.event, trackOnClick.props);
+        pushWebDepth();
+        // 네이티브 push 와 같은 슬라이드 전환(`shared/bridge/pageTransition.ts`). 새 탭·보조키·내부 경로가
+        // 아닌 링크·지원하지 않는 웹뷰는 `<Link>` 기본 동작에 맡긴다.
+        if (
+          e.defaultPrevented ||
+          e.button !== 0 ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey ||
+          !href.startsWith('/') ||
+          !canAnimatePageTransition()
+        ) {
+          return;
+        }
+        e.preventDefault();
+        runPageTransition('forward', () => router.push(href));
+      }}
+      aria-label={ariaLabel}
+    >
       {children}
     </Link>
   );

@@ -3,7 +3,13 @@ import 'package:flutter/foundation.dart';
 class ApiConfig {
   ApiConfig._();
 
-  static const String host = 'https://api.nar.kr';
+  /// e2e 만 `--dart-define=API_HOST=http://localhost:3199` 로 돌린다 — 가짜 토큰으로
+  /// 운영 API 를 부르면 401 → 자동 로그아웃으로 흐름이 끊긴다. 미지정이면 운영이라
+  /// 플래그를 빼먹어도 안전하다(`WEBVIEW_HOST` 와 같은 방식).
+  static const String host = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: 'https://api.nar.kr',
+  );
   static const String apiBaseUrl = '$host/api';
 
   static const String kakaoNativeAppKey = '838b3def5acdd1dfbbe6b14e301ba05a';
@@ -68,7 +74,8 @@ class ApiConfig {
     List<String> leagues = const ['LCK'],
     List<int>? teamIds,
   }) {
-    final query = StringBuffer('month=$month')..write(_repeatedParam('league', leagues));
+    final query = StringBuffer('month=$month')
+      ..write(_repeatedParam('league', leagues));
     if (teamIds != null && teamIds.isNotEmpty) {
       query.write(_repeatedParam('teamId', teamIds));
     }
@@ -87,8 +94,18 @@ class ApiConfig {
   /// 맞추다 ASIAN_GAMES·DEMACIA_CUP 을 빠뜨려 "그 리그만 있는 날 경기가 통째로
   /// 사라지는" 버그가 반복됐다).
   static const List<String> fallbackLeagueCodes = [
-    'LCK', 'LPL', 'LEC', 'LCS', 'MSI', 'WORLDS',
-    'EWC', 'FIRST_STAND', 'KESPA', 'CBLOL', 'LCP', 'ASIAN_GAMES',
+    'LCK',
+    'LPL',
+    'LEC',
+    'LCS',
+    'MSI',
+    'WORLDS',
+    'EWC',
+    'FIRST_STAND',
+    'KESPA',
+    'CBLOL',
+    'LCP',
+    'ASIAN_GAMES',
     'DEMACIA_CUP',
   ];
 
@@ -127,8 +144,9 @@ class ApiConfig {
     List<String> leagues = const ['LCK'],
     List<int>? teamIds,
   }) {
-    final effectiveLeagues =
-        leagues.length == 1 && leagues.first == 'ALL' ? allRealLeagueCodes : leagues;
+    final effectiveLeagues = leagues.length == 1 && leagues.first == 'ALL'
+        ? allRealLeagueCodes
+        : leagues;
     final query = StringBuffer('date=$date')
       ..write(_repeatedParam('league', effectiveLeagues));
     if (teamIds != null && teamIds.isNotEmpty) {
@@ -180,13 +198,17 @@ class ApiConfig {
     String? around,
     String? before,
   }) {
-    final query = StringBuffer('league=$league&size=$size');
+    final query = StringBuffer(
+      'league=${Uri.encodeQueryComponent(league)}&size=$size',
+    );
     if (cursor != null && cursor.isNotEmpty) {
       query.write('&cursor=${Uri.encodeQueryComponent(cursor)}');
     }
     if (teamId != null) query.write('&teamId=$teamId');
     if (seasonYear != null) query.write('&seasonYear=$seasonYear');
-    if (split != null && split.isNotEmpty) query.write('&split=$split');
+    if (split != null && split.isNotEmpty) {
+      query.write('&split=${Uri.encodeQueryComponent(split)}');
+    }
     if (from != null && from.isNotEmpty) query.write('&from=$from');
     if (around != null && around.isNotEmpty) query.write('&around=$around');
     if (before != null && before.isNotEmpty) {
@@ -281,7 +303,7 @@ class ApiConfig {
   /// 알림 전체 읽음 처리(POST). group 이 있으면 그 묶음만.
   static String notificationsReadAllUrl({String? group}) =>
       '$apiBaseUrl/mobile/me/notifications/read'
-      '${group != null ? '?group=$group' : ''}';
+      '${group != null ? '?group=${Uri.encodeQueryComponent(group)}' : ''}';
 
   /// 알림 단건 읽음 처리(POST).
   static String notificationReadUrl(int id) =>
@@ -444,11 +466,7 @@ class ApiConfig {
       '$apiBaseUrl/mobile/community/posts/$postId/notification';
 
   /// 댓글 목록(GET, 오래된 순). [size] 기본 50, 최대 100.
-  static String communityCommentsUrl(
-    int postId, {
-    int? cursor,
-    int size = 50,
-  }) {
+  static String communityCommentsUrl(int postId, {int? cursor, int size = 50}) {
     final query = StringBuffer('size=$size');
     if (cursor != null) query.write('&cursor=$cursor');
     return '$apiBaseUrl/mobile/community/posts/$postId/comments?$query';
@@ -471,18 +489,13 @@ class ApiConfig {
       '$apiBaseUrl/mobile/community/reports';
 
   /// 차단(POST).
-  static String get communityBlocksUrl =>
-      '$apiBaseUrl/mobile/community/blocks';
+  static String get communityBlocksUrl => '$apiBaseUrl/mobile/community/blocks';
 
   /// 차단 해제(DELETE).
   static String communityBlockUrl(int memberId) =>
       '$apiBaseUrl/mobile/community/blocks/$memberId';
 
-  static String _meCommunityUrl(
-    String path, {
-    int? cursor,
-    int size = 20,
-  }) {
+  static String _meCommunityUrl(String path, {int? cursor, int size = 20}) {
     final query = StringBuffer('size=$size');
     if (cursor != null) query.write('&cursor=$cursor');
     return '$apiBaseUrl/mobile/me/community/$path?$query';
@@ -519,13 +532,19 @@ class ApiConfig {
   /// 가리킨다.** 앱에 외부 서비스 URL 을 직접 박으면 그쪽 주소가 바뀔 때
   /// 링크가 죽고, 고치려면 앱을 다시 심사받아야 한다. 도메인을 앞에 두면
   /// 리다이렉트 대상만 갈아끼우면 된다.
-  /// 웹뷰가 여는 웹앱의 오리진.
+  /// 웹뷰 전환 화면(`apps/web`, Next.js)이 배포된 오리진.
   ///
-  /// 호스팅이 아직 안 정해져 빌드 때 넘긴다(미지정이면 [webHost]).
-  /// 로컬 개발은 `--dart-define=WEBVIEW_HOST=http://localhost:3000`.
+  /// [webHost](`nar.kr`)와 **다른 곳이다** — 그 도메인은 공개 사이트(nar-front-repo)가 쓰고
+  /// 웹뷰 라우트(`/home`·`/community`…)가 없어 404 가 난다. 웹뷰 앱은 별도 Vercel 프로젝트
+  /// (`warding-web`)로 배포한다. 커스텀 도메인이 정해지면 **이 상수 한 곳**만 바꾼다 —
+  /// 앱에 박힌 주소라 바꾸려면 앱 업데이트가 필요하니 운영 도메인이 정해지면 서둘러 교체할 것.
+  static const String webViewDefaultHost = 'https://warding-web.vercel.app';
+
+  /// 웹뷰가 여는 웹앱의 오리진. 미지정이면 [webViewDefaultHost](릴리즈 빌드는 지정하지 않는다).
+  /// 로컬 개발은 `--dart-define=WEBVIEW_HOST=http://localhost:3100`.
   static const String webViewHost = String.fromEnvironment(
     'WEBVIEW_HOST',
-    defaultValue: webHost,
+    defaultValue: webViewDefaultHost,
   );
 
   static const String termsUrl = '$webHost/terms';
@@ -568,11 +587,6 @@ class ApiConfig {
   /// 구독 선수 솔랭 상태 (로그인 필수). `live`·`finished` 두 목록을 준다.
   static String get soloRankUrl => '$apiBaseUrl/mobile/me/solo-rank';
 
-  /// 월즈 솔랭 (로그인 필수). 월즈 부트캠프 계정이 등록된 선수 전체의
-  /// `players`(구독 여부 포함)·`live`·`finished`.
-  static String get worldsSoloRankUrl =>
-      '$apiBaseUrl/mobile/me/solo-rank/worlds';
-
   /// 솔랭 응원 전송 (POST, 로그인 필수). body `{"count": 1..30}`.
   static String soloRankCheerUrl(int playerId) =>
       '$apiBaseUrl/mobile/solo-rank/players/$playerId/cheers';
@@ -580,17 +594,6 @@ class ApiConfig {
   /// 선수 페이지 헤더·다음 경기·지표 (비로그인 가능, 로그인 시 개인화 필드).
   static String playerUrl(int playerId) =>
       '$apiBaseUrl/mobile/players/$playerId';
-
-  /// 선수 페이지 월즈 탭.
-  static String playerWorldsUrl(int playerId) =>
-      '$apiBaseUrl/mobile/players/$playerId/worlds';
-
-  /// 선수 페이지 월즈 한줄평 전체(최신순, 페이지).
-  static String playerWorldsReviewsUrl(
-    int playerId, {
-    required int page,
-    int size = 20,
-  }) => '$apiBaseUrl/mobile/players/$playerId/worlds/reviews?page=$page&size=$size';
 
   /// 선수 페이지 솔랭 탭.
   static String playerSoloRankUrl(int playerId) =>

@@ -13,8 +13,13 @@ import {
   toFailure,
 } from './failure';
 
-/** 운영 백엔드. Flutter `ApiConfig.host` 와 같은 값이다. */
-export const API_HOST = 'https://api.nar.kr';
+/**
+ * 운영 백엔드. Flutter `ApiConfig.host` 와 같은 값이다.
+ *
+ * **기본값이 운영이라 환경변수를 빼먹어도 안전하다**(앱의 `--dart-define` 규칙과 같다).
+ * `WARDING_API_HOST` 는 e2e 가 목 API 서버(`apps/web/e2e/mock-api`)를 가리킬 때만 쓴다.
+ */
+export const API_HOST = process.env.WARDING_API_HOST ?? 'https://api.nar.kr';
 export const API_BASE_URL = `${API_HOST}/api`;
 
 /**
@@ -80,8 +85,54 @@ export async function postJson<T>(
   return request('POST', url, parse, options);
 }
 
+/**
+ * 본문을 안 돌려주는 POST (읽음 처리 등).
+ *
+ * **204·빈 본문이 정상 응답이다.** `request` 는 그것을 `noData` 실패로
+ * 분류하므로(본문을 기대하는 GET 기준) 여기서 성공으로 되돌린다 —
+ * 안 그러면 성공한 요청이 실패로 보인다.
+ */
+export async function postVoid(
+  url: string,
+  options: RequestOptions & { body?: unknown } = {},
+): Promise<Result<void>> {
+  const res = await request<void>('POST', url, () => undefined, options);
+  if (!res.ok && res.failure.kind === 'noData') return ok(undefined);
+  return res;
+}
+
+/**
+ * PUT 요청 하나. [postJson] 과 같은 계약이고 메서드만 다르다.
+ *
+ * 평점 작성·수정이 **하나의 PUT** 이다(Dart 쪽도 같다 — 신규·수정을 구분하지
+ * 않는다). 쓰기라 캐시하지 않는다.
+ */
+export async function putJson<T>(
+  url: string,
+  parse: (json: unknown) => T,
+  options: RequestOptions & { body?: unknown } = {},
+): Promise<Result<T>> {
+  return request('PUT', url, parse, options);
+}
+
+/**
+ * DELETE 요청 하나.
+ *
+ * **본문 없는 204 가 정상 응답이다.** `request` 는 204 를 `noData` 실패로
+ * 분류하므로(본문을 기대하는 GET 기준), 삭제는 그것을 성공으로 되돌린다 —
+ * 호출부가 "지웠는데 실패로 보이는" 분기를 쓰지 않게 한다.
+ */
+export async function deleteJson(
+  url: string,
+  options: RequestOptions = {},
+): Promise<Result<void>> {
+  const res = await request<void>('DELETE', url, () => undefined, options);
+  if (!res.ok && res.failure.kind === 'noData') return ok(undefined);
+  return res;
+}
+
 async function request<T>(
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   url: string,
   parse: (json: unknown) => T,
   options: RequestOptions & { body?: unknown } = {},
@@ -89,11 +140,12 @@ async function request<T>(
   const {
     token,
     timeoutMs = DEFAULT_TIMEOUT_MS,
-    cache,
-    revalidate,
     signal,
     body,
   } = options;
+  const withToken = method === 'GET' && Boolean(token);
+  const cache = withToken ? (options.cache ?? 'no-store') : options.cache;
+  const revalidate = withToken ? undefined : options.revalidate;
 
   // 외부에서 준 signal 과 타임아웃을 함께 건다. 둘 중 먼저 끊기는 쪽이 이긴다.
   const timer = AbortSignal.timeout(timeoutMs);

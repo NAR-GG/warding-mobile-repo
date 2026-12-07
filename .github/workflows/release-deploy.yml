@@ -9,9 +9,9 @@ name: 릴리즈 빌드·스토어 제출
 # 제출을 거부한다(fastlane#12551). 여기 묶으면 빌드·업로드는 멀쩡히 끝났는데 파이프라인
 # 전체가 빨간불이 된다. TestFlight 에서 확인한 뒤 그 워크플로우를 버튼으로 실행한다.
 #
-# 빌드는 반드시 shorebird release 로 한다. flutter build ipa / appbundle 은 Shorebird
-# 업데이터가 안 들어가서, 그 빌드를 설치한 유저가 코드 푸시 패치를 영원히 못 받는다
-# (1.0.3 iOS 가 이 실수로 나갔다). 이 워크플로우에 그 명령을 넣지 않는 것으로 막는다.
+# 빌드는 일반 flutter build ipa / appbundle 이다. 2026-11-30 에 Shorebird 를 걷어냈다 —
+# 코드푸시(패치)는 쓰지 않고, Dart 만 바뀐 수정은 웹뷰(apps/web, main 머지 시 자동 배포)로
+# 내보내거나 스토어 릴리즈로 나간다.
 on:
   push:
     tags: ['release/*']
@@ -35,14 +35,19 @@ env:
   # PR 에서 통과한 테스트가 릴리즈 때도 같은 조건에서 돌게 한다.
   FLUTTER_VERSION: '3.44.0'
 
-  # 빌드 잡이 shorebird 에 넘기는 Flutter 버전. 위 값과 **다르다** —
-  # shorebird 는 자기가 관리하는 Flutter 리비전으로 빌드하고, 그 목록에 있는
-  # 버전만 받는다.
+  # 빌드 잡(build-ios·build-android)이 쓰는 Flutter 버전. 위 값과 **다르다.**
   #
-  # 'latest' 로 두지 않는 이유: Shorebird 가 기본 버전을 올리면 빌드가 조용히
-  # 다른 Flutter 로 넘어간다. 지금까지 나간 릴리즈(+74 ~ +80)가 전부 3.44.6 이라
-  # 같은 값으로 고정한다. 올릴 때는 로컬에서 먼저 빌드해 보고 바꾼다.
-  SHOREBIRD_FLUTTER_VERSION: '3.44.6'
+  # 3.44.6 으로 고정하는 이유: Shorebird 시절 빌드가 shorebird 의 Flutter 리비전
+  # 3.44.6 으로 돌았고, 지금까지 스토어에 나간 릴리즈(+74 이후)가 전부 그 버전이다.
+  # 빌드 툴체인을 바꾸는 일(Flutter 업그레이드)과 파이프라인을 바꾸는 일을 한 번에
+  # 하면 문제가 났을 때 원인을 가를 수 없어서, 이번 전환에서는 바이너리를 만드는
+  # Flutter 를 그대로 둔다. subosito/flutter-action 이 받는 릴리즈 목록
+  # (releases_linux.json·releases_macos.json)에 3.44.6 이 있음을 확인했다(2026-07-09 stable).
+  # 'stable'·'latest' 로 두지 않는 이유는 기본 버전이 올라가면 빌드가 조용히 다른
+  # Flutter 로 넘어가기 때문이다. 올릴 때는 로컬에서 먼저 빌드해 보고 바꾼다.
+  # 테스트(3.44.0)와 빌드(3.44.6)의 차이는 패치 릴리즈 하나라 허용하고, 통일은
+  # ci-flutter-test.yml·.fvmrc 와 함께 따로 올릴 때 한다.
+  BUILD_FLUTTER_VERSION: '3.44.6'
 
 jobs:
   # ── [1] 태그 ↔ pubspec 버전 일치 + 단위/위젯 테스트 ────────────────────────
@@ -72,8 +77,8 @@ jobs:
         run: |
           set -euo pipefail
           # lightweight 태그는 자기 날짜가 없어 커밋 날짜로 대체되는데, 알고 싶은 건
-          # 빌드 시각이다 (CLAUDE.md: -a 필수). shorebird 의 created_at 과 대조하려면
-          # annotated 여야 한다.
+          # 빌드 시각이다 (CLAUDE.md: -a 필수). 어느 코드가 언제 스토어로 갔는지
+          # 역추적하려면 annotated 여야 한다.
           git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
           TYPE=$(git cat-file -t "refs/tags/${GITHUB_REF_NAME}")
           if [ "$TYPE" != "tag" ]; then
@@ -105,10 +110,10 @@ jobs:
   # 스토어로 가는 것은 **업로드 스텝 앞의 게이트**가 막는다 — 빌드가 먼저
   # 끝나면 거기서 e2e 를 기다리고, 실패했으면 업로드하지 않고 죽는다.
   #
-  # 대신 받아들인 것: e2e 가 실패해도 `shorebird release` 는 이미 돌아서
-  # Shorebird 서버에 그 버전의 릴리즈가 등록돼 있다. 스토어로는 안 가지만
-  # 같은 버전으로 다시 돌리면 충돌하므로, **e2e 실패 뒤 재시도는 빌드 번호를
-  # 올려서** 한다. 과금은 패치 설치 수 기준이라 등록 자체는 비용이 없다.
+  # 대신 받아들인 것: e2e 가 실패해도 빌드는 이미 돌았다(버려지는 것은 러너 시간뿐).
+  # 스토어에는 아무것도 올라가지 않으므로 같은 번호를 다시 쓰는 것이 기술적으로는
+  # 가능하지만, 옛 태그를 지우지 않는 규칙(CLAUDE.md) 때문에 **e2e 실패 뒤 재시도는
+  # 빌드 번호를 올려서** 한다.
   e2e:
     needs: verify
     uses: ./.github/workflows/e2e-release-check.yml
@@ -117,12 +122,12 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
 
-  # ── [3-a] iOS: shorebird release → TestFlight ─────────────────────────────
+  # ── [3-a] iOS: flutter build ipa → TestFlight ─────────────────────────────
   build-ios:
     needs: verify
     # 러너 이미지를 고정한다. 바뀌면서 .p12 import 가 깨져 "No valid code signing
     # certificates were found" 가 나는 사례가 보고됐는데(actions/runner-images#13884),
-    # 하필 Flutter + shorebird release ios 환경이었다.
+    # 하필 Flutter 의 iOS 릴리즈 빌드 환경이었다.
     #
     # macos-26 을 쓰는 이유: macos-15 는 Xcode 16 이고, 그 셰이더 컴파일러가
     # liquid_glass_renderer 패키지의 .frag 를 거부한다
@@ -134,13 +139,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Flutter 를 따로 설치하지 않는다. shorebird 가 자기 Flutter 리비전을 들고
-      # 와서 빌드하기 때문이다 — 실제로 1.0.33+79 는 shorebird 의 3.44.6 으로
-      # 빌드됐다. 여기서 3.44.0 을 깔아 두면 '깔려는 있지만 빌드에는 안 쓰이는'
-      # 버전이 생겨 혼란스럽다. 테스트를 도는 verify 잡은 그대로 flutter-action 을 쓴다.
-      - uses: shorebirdtech/setup-shorebird@v1
+      # 빌드용 Flutter 는 BUILD_FLUTTER_VERSION(3.44.6)이다. 이유는 위 env 주석 참고.
+      - uses: subosito/flutter-action@v2
         with:
+          flutter-version: ${{ env.BUILD_FLUTTER_VERSION }}
+          channel: 'stable'
+          # SDK 를 매번 내려받지 않는다.
           cache: true
+
+      # flutter build ipa 가 pub get 을 하지만, 아래 Sentry 심볼 업로드 스텝의
+      # `dart run sentry_dart_plugin` 이 의존성 해석을 전제하므로 명시적으로 둔다.
+      - run: flutter pub get
+        working-directory: apps/mobile
 
       - name: 배포 인증서 키체인에 설치
         env:
@@ -280,18 +290,30 @@ jobs:
           fi
           printf 'NAVER_CLIENT_SECRET = %s\n' "$NAVER_CLIENT_SECRET" > apps/mobile/ios/Flutter/Secrets.xcconfig
 
-      # Shorebird 공식 액션을 쓴다 (직접 'run: shorebird release' 하지 않는다).
-      # --export-options-plist 로 Manual 서명 설정을 넘기는 건 Shorebird 문서가
-      # 권하는 CI 방식이다 — 자동 서명은 "CI 환경에서 잘 동작하지 않는다"고
-      # 명시돼 있다. 이 플래그는 shorebird 가 직접 받으므로 '--' 앞에 온다.
-      - name: shorebird release ios
-        uses: shorebirdtech/shorebird-release@v1
-        env:
-          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
-        with:
-          platform: ios
-          flutter-version: ${{ env.SHOREBIRD_FLUTTER_VERSION }}
-          args: '--export-options-plist=apps/mobile/ios/ExportOptions-ci.plist'
+      # --export-options-plist 로 Manual 서명 설정을 넘긴다 — 자동 서명은 Xcode 계정이
+      # 없는 CI 에서 동작하지 않는다(위 "Release 구성을 수동 서명으로 전환" 참고).
+      # 이 플래그는 export 단계에만 적용되고, archive 는 앞 스텝이 고친 pbxproj 를 따른다.
+      #
+      # 전환 직전(ece98bb5)의 `shorebird release ios` 인자는 `--export-options-plist=
+      # ios/ExportOptions-ci.plist` 하나뿐이었고, 그대로 옮겼다. 그 커밋의 워크플로우·
+      # apps/mobile/tool·pubspec 어디에도 --obfuscate·--split-debug-info 는 없었다
+      # (git grep 으로 확인). 그래서 Dart 코드는 난독화되지 않은 채 나갔고, Sentry 심볼
+      # 업로드 스텝(sentry_dart_plugin, pubspec 의 sentry: 설정)이 올리는 것은 네이티브
+      # 심볼(iOS dSYM·Android 매핑)이다. 난독화를 켜면 릴리즈 바이너리와 크래시 해석
+      # 방식이 바뀌므로 파이프라인 전환과 섞지 않는다 — 켤 때는 두 플랫폼 빌드에
+      # `--obfuscate --split-debug-info=build/debug-info` 를 같이 주고, 심볼 스텝이
+      # 그 디렉터리를 올리는지 로컬로 확인한 뒤 따로 바꾼다.
+      #
+      # 산출물은 apps/mobile/build/ios/ipa/*.ipa 다(working-directory 기준 build/ios/ipa).
+      # ExportOptions-ci.plist 의 destination 이 export 라 ipa 가 로컬에 남고,
+      # 업로드는 아래 altool 스텝이 한다.
+      - name: flutter build ipa
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          flutter build ipa --release \
+            --export-options-plist=ios/ExportOptions-ci.plist \
+            2>&1 | tee /tmp/ios-build.log
 
       # Sentry 에 디버그 심볼을 올린다. 안 올리면 크래시 스택이 난독화된 채로
       # 쌓여서 어느 코드인지 알 수 없다(지금 그 상태다).
@@ -362,6 +384,7 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        working-directory: apps/mobile
         run: |
           set -euo pipefail
           IPA=$(find build/ios/ipa -name '*.ipa' -maxdepth 1 | head -1)
@@ -375,20 +398,20 @@ jobs:
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
             2>&1 | tee /tmp/ios-upload.log
 
-      # 빌드 단계에서 실패하면 ios-upload.log 가 아예 없다. shorebird 로그를
-      # 같이 올려 둬야 원인을 볼 수 있다.
+      # 빌드 단계에서 실패하면 ios-upload.log 가 아예 없다. 빌드 로그를 같이 올려
+      # 둬야 원인을 볼 수 있다.
       - name: 실패 로그 업로드
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: ios-release-log
           path: |
+            /tmp/ios-build.log
             /tmp/ios-upload.log
-            ~/Library/Application Support/shorebird/logs/
           retention-days: 14
           if-no-files-found: ignore
 
-  # ── [3-b] Android: shorebird release → Play 내부테스트 ────────────────────
+  # ── [3-b] Android: flutter build appbundle → Play 내부테스트 ──────────────
   build-android:
     needs: verify
     runs-on: ubuntu-latest
@@ -401,10 +424,15 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      # Flutter 를 따로 설치하지 않는 이유는 build-ios 쪽 주석 참고.
-      - uses: shorebirdtech/setup-shorebird@v1
+      # 빌드용 Flutter 버전은 build-ios 쪽 주석·위 env 주석 참고.
+      - uses: subosito/flutter-action@v2
         with:
+          flutter-version: ${{ env.BUILD_FLUTTER_VERSION }}
+          channel: 'stable'
           cache: true
+
+      - run: flutter pub get
+        working-directory: apps/mobile
 
       - name: 릴리즈 서명 키 복원
         env:
@@ -455,13 +483,13 @@ jobs:
             '<?xml version="1.0" encoding="utf-8"?>' "$NAVER_CLIENT_SECRET" \
             > apps/mobile/android/app/src/main/res/values/naver_secrets.xml
 
-      - name: shorebird release android
-        uses: shorebirdtech/shorebird-release@v1
-        env:
-          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
-        with:
-          platform: android
-          flutter-version: ${{ env.SHOREBIRD_FLUTTER_VERSION }}
+      # 산출물은 apps/mobile/build/app/outputs/bundle/release/app-release.aab 다.
+      # 아래 "aab 가 release 서명인지 확인" 스텝이 이 디렉터리에서 *.aab 를 찾는다.
+      - name: flutter build appbundle
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          flutter build appbundle --release 2>&1 | tee /tmp/android-build.log
 
       # 심볼 업로드 이유는 build-ios 쪽 주석 참고.
       # secrets 컨텍스트는 step 의 if 에서 못 쓴다(문서상 github/env/inputs 등만
@@ -482,6 +510,7 @@ jobs:
           rm -f sentry.properties
 
       - name: aab 가 release 서명인지 확인
+        working-directory: apps/mobile
         run: |
           set -euo pipefail
           AAB=$(find build/app/outputs/bundle/release -name '*.aab' | head -1)
@@ -494,7 +523,8 @@ jobs:
             echo "::error::aab 가 debug 키로 서명됐다. key.properties 복원을 확인하라."
             exit 1
           fi
-          echo "AAB_PATH=$AAB" >> "$GITHUB_ENV"
+          # Play 업로드 스텝은 저장소 루트 기준이라 절대경로로 넘긴다.
+          echo "AAB_PATH=$PWD/$AAB" >> "$GITHUB_ENV"
 
       # 내부테스트 트랙까지만 올린다. production 승격은 Play Console 에서 사람이
       # 한다 — 단계적 출시 비율을 보고 올리는 판단이 자동화보다 안전하다.
@@ -575,14 +605,14 @@ jobs:
           # 없으면 Play 에 "변경사항 없음" 으로 올라가 콘솔에서 손으로 적어야 한다.
           whatsNewDirectory: distribution/whatsnew
 
-      # 실패 원인은 shorebird 로그에 있다. build/app/outputs/ 를 통째로 올리면
+      # 실패 원인은 빌드 로그에 있다. build/app/outputs/ 를 통째로 올리면
       # aab 까지 딸려가 77MB 가 된다(실제로 그랬다) — 디버깅에 쓸모도 없다.
       - name: 빌드 로그 업로드
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: android-release-log
-          path: ~/Library/Application Support/shorebird/logs/
+          path: /tmp/android-build.log
           retention-days: 14
           if-no-files-found: ignore
 

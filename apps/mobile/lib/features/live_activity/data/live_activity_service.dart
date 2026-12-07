@@ -35,8 +35,8 @@ class LiveActivityService {
   ///
   /// false 면 [_supportedPlatform] 이 항상 false 라 카드 표시·push-to-start
   /// 토큰 등록·로고 프리페치 경로가 전부 즉시 빠져나간다. 내부 테스트를 위해
-  /// true 로 켠 상태 — 문제가 생기면 false 로 되돌리는 shorebird patch 한 번으로
-  /// 다시 끌 수 있다.
+  /// true 로 켠 상태 — 문제가 생기면 false 로 되돌려 다음 릴리즈로
+  /// 다시 끌 수 있다(코드푸시를 쓰지 않아 스토어 심사를 거친다).
   ///
   /// ponytail: 서버 푸시 갱신이 안정화되면 이 상수를 지운다.
   static final bool _enabled = true;

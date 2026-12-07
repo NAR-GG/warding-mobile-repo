@@ -8,7 +8,7 @@ timestamp: 2026-10-01T00:00:00Z
 
 # 개요
 
-홈은 앱의 진입 화면이다. 스플래시(로그인 상태)·로그인(온보딩 완료 계정)·온보딩 완료 후 모두 `HomeScreen`으로 들어오며, 하단 네비에 '홈' 탭이 있다. 상태와 로직은 `HomeViewModel`이 갖고, 화면은 섹션별 위젯으로 나눠 렌더링만 한다. 기준 spec은 v29다.
+홈은 앱의 진입 화면이다. 스플래시(로그인 상태)·로그인(온보딩 완료 계정)·온보딩 완료 후 모두 탭 셸(`buildHomeScreen()` → `MainTabShell`, 초기 탭 홈)로 들어오며 본문은 웹 `/home` 이 그린다. **네이티브 `HomeScreen` 과 `features/home/presentation/widgets/` 전부, `kHomeUseWeb` 되돌리기 플래그는 2026-12-07 에 지웠다.** `HomeViewModel`·`home_models`·`GetPreferredTeam` 과 각 기능의 홈 소스는 웹에 대응 규칙이 확인되지 않아 남겨 뒀다. 홈 팝업(가이드·응원 광고)은 웹 `_pages/home/ui/HomePopups.tsx` 가 그리고, 네이티브 `guide_popup`·`cheer_ad_popup` 위젯은 2026-12-07 에 지웠다(노출 상태는 `web_prefs.dart` 의 `guidePopupSeen`·`cheerAdPopupDismissedToday` 가 네이티브 preference repository 를 부른다). 아래 섹션별 서술의 네이티브 클래스·위젯 이름은 지워진 구현의 기록이고, 현재 화면은 `apps/web/src/_pages/home` 이다. 기준 spec은 v29다.
 
 솔랭 상태·평점 한줄평·뉴스는 `SoloRankSource`·`ReviewSource`·`NewsSource` 인터페이스 뒤에
 있다. 2026-11-16 리팩터링에서 **홈이 모아 들고 있던 소스를 각 기능으로 내렸다** — 홈은
@@ -43,7 +43,7 @@ timestamp: 2026-10-01T00:00:00Z
 
 **읽음 처리는 진입이 아니라 이탈 시점이다** — 진입 즉시 넘기면 머무는 동안 미읽음 강조(보라색 오버레이+점)가 사라져 "무엇이 새로 왔는지"를 볼 수 없다. 그래서 `markAllReadOnExit`는 목록 상태를 낙관적으로 고치지 않고 서버만 호출한다.
 
-**이탈 처리는 `dispose`가 아니라 화면 전환 직전(`SubscriptionScreen._leaveTo`)에 `await`로 끝낸다.** 홈은 진입하면서 `HomeViewModel` 생성자가 미읽음 수를 조회하는데(`refreshAll`), 읽음 처리(POST)를 기다리지 않고 전환하면 그 조회(GET)가 먼저 끝나 **옛 미읽음 수**를 받아 배지가 그대로 남는다. `dispose`는 `pushReplacement`가 새 화면을 만든 **뒤에** 불리므로 거기서 띄우면 이미 늦다(CodeRabbit 지적, 2026-10-07). `dispose` 쪽 호출은 그 전환을 거치지 않는 이탈(안드로이드 뒤로가기 등)을 받는 보완책으로 남겨 뒀다. 응답이 느릴 때 탭이 먹통으로 느껴지지 않게 2초에서 끊고 전환한다.
+**이탈 처리는 `dispose`가 아니라 화면 전환 직전(네이티브 구독 화면의 `_leaveTo`(화면은 2026-12-07 에 지워졌고 웹 `subscription-feed` 가 대체한다))에 `await`로 끝낸다.** 홈은 진입하면서 `HomeViewModel` 생성자가 미읽음 수를 조회하는데(`refreshAll`), 읽음 처리(POST)를 기다리지 않고 전환하면 그 조회(GET)가 먼저 끝나 **옛 미읽음 수**를 받아 배지가 그대로 남는다. `dispose`는 `pushReplacement`가 새 화면을 만든 **뒤에** 불리므로 거기서 띄우면 이미 늦다(CodeRabbit 지적, 2026-10-07). `dispose` 쪽 호출은 그 전환을 거치지 않는 이탈(안드로이드 뒤로가기 등)을 받는 보완책으로 남겨 뒀다. 응답이 느릴 때 탭이 먹통으로 느껴지지 않게 2초에서 끊고 전환한다.
 
 **건너뛰는 조건은 "첫 조회가 끝났고 그 결과가 0건"일 때뿐이다.** `_unreadCount`는 0에서 시작하고 생성자의 `load()`는 `await`되지 않으므로, 그 값만 보면 아직 응답이 안 온 초기값 0까지 "읽을 게 없다"로 오해해 목록이 뜨기 전에 나간 사용자의 알림이 미읽음으로 남는다(`_loadedOnce` 플래그로 구분).
 
@@ -51,9 +51,9 @@ timestamp: 2026-10-01T00:00:00Z
 
 앱이 포그라운드로 돌아오면 마지막 새로고침에서 30초 넘게 지났을 때만 전 섹션을 다시 불러온다(`HomeViewModel.refreshOnResume`). 섹션 로더마다 세대 번호가 있어 겹친 요청 중 늦게 도착한 옛 응답은 버린다. "커뮤니티 전체"는 다른 탭 전환처럼 `pushReplacement`로 커뮤니티 탭을 연다.
 
-하단 네비는 홈을 포함한 모든 탭 화면에서 스크롤하면 `BottomNavShrinkController`로 축소된다(다른 탭과 동일한 동작으로 홈에도 연결). 활성 탭 칩은 최소 폭 없이 아이콘·라벨·패딩(수직 12·수평 16)만큼만 차지한다.
+하단 네비는 홈을 포함한 모든 탭 화면에서 스크롤하면 `BottomNavShrinkController`로 축소된다(다른 탭과 동일한 동작으로 홈에도 연결). 활성 탭 칩은 최소 폭 없이 아이콘·라벨·패딩(수직 12·수평 16)만큼만 차지하고, 웹뷰 탭에서는 바가 탭 셸에 하나만 있어 탭을 바꾸면 활성 pill 이 새 위치로 이동한다([탭 셸](/architecture/tab-shell.md)).
 
-**내 선수** 화면(`apps/mobile/lib/features/my_players/presentation/screens/`)은 구독 전체를 보여주는 조회 전용 화면이다. 홈의 "구독 N명 전체"에서 push하며, 뒤로 가면 홈으로 돌아온다.
+**내 선수** 화면은 구독 전체를 보여주는 조회 전용 화면이다(네이티브 `features/my_players/` 는 2026-12-07 에 지웠고 웹 `/my-players` 가 대체한다). 홈의 "구독 N명 전체"에서 push하며, 뒤로 가면 홈으로 돌아온다.
 
 # 데이터 출처
 
@@ -81,11 +81,11 @@ timestamp: 2026-10-01T00:00:00Z
 - 오프셋 없는 시각(뉴스 `createdAt`)은 KST로 해석한다(`parseServerTime`).
 - 큰 카드 배경 챔피언 이미지는 응답의 `championImageUrl`을 먼저 쓰고, 없을 때만 `championName`으로 Data Dragon 스플래시 URL을 만든다(`championSplashUrl`). 이름으로 URL을 만들 때는 표시명이 아니라 Data Dragon **키**를 넣어야 한다 — `champion_image.dart`의 `ChampionImage.ddragonKeyOf`가 그 변환(공백·아포스트로피·`.`·`&` 제거 + `오공`→`MonkeyKing` 같은 예외표)을 한 곳에서 담당하고, 아이콘·스플래시가 같은 키를 공유한다.
 
-**팀 배지:** 팀 표시 원형(`TeamCodeBadge`)은 로고 이미지를 그린다. 오늘 경기(`teamImageUrl`)는 응답의 로고를 바로 쓰고, 팀 코드만 오는 솔랭·한줄평·내 선수는 `TeamLogoDirectory`(온보딩 팀 목록 캐시 기반 코드→로고 사전)에서 찾는다. 로고를 못 구했거나 불러오는 중이면 팀 코드 텍스트로 대신한다.
+**팀 배지:** 팀 표시 원형(`TeamCodeBadge`, 네이티브 위젯은 2026-12-07 에 지웠고 웹은 `TeamBadge`)은 로고 이미지를 그린다. 오늘 경기(`teamImageUrl`)는 응답의 로고를 바로 쓰고, 팀 코드만 오는 솔랭·한줄평·내 선수는 `TeamLogoDirectory`(온보딩 팀 목록 캐시 기반 코드→로고 사전)에서 찾는다. 로고를 못 구했거나 불러오는 중이면 팀 코드 텍스트로 대신한다.
 
 순위표·커뮤니티는 **사전을 먼저 보고, 사전에 코드가 없을 때만** 응답 이미지로 받친다(`TeamCodeBadge.fallbackImageUrl`, `TeamLogo` 도 같은 파라미터, 2026-10-06). 두 소스가 서로 다른 원본(여백·비율)을 줘서 프로팀은 사전 값으로 통일해야 로고 크기가 들쭉날쭉해지지 않는데(기존 결정), 사전은 온보딩 **팀** 목록이라 **국가대표가 없다** — ASIAN_GAMES 는 국기(`/images/flags/kor.png`)가 순위표 응답에만 있어서 사전만 보면 배지가 전부 빈 원이었다. 폴백 순서를 이렇게 두면 프로팀 통일성은 그대로 두면서 사전에 없는 팀(국가대표·신규 팀)은 백엔드가 준 이미지로 뜬다. 커뮤니티 작성자 배지도 같은 규칙으로 `CommunityAuthor.teamImageUrl`(작성 시점 스냅샷)을 받친다.
 
-비회원(JWT 없음)은 어느 쪽이든 구독 0명으로 취급해 점선 빈 카드를 보인다.
+비회원(JWT 없음)은 어느 쪽이든 구독 0명으로 취급하되, 점선 빈 카드 대신 **구독했을 때 나오는 솔랭 큰 카드(`HeroCard`+`CheerCard`)를 더미 데이터로 그려 블러 처리**하고, 그 위에 "로그인해 응원하는 선수의 솔랭 현황을 확인해보세요" 문구와 "로그인하기" 버튼을 얹어 네이티브 로그인 화면으로 보낸다(2026-12-07, 웹 `GuestSoloPreview`·`LoginLock`). 콘텐츠의 쇼츠 "응원 팀" 탭도 같다 — 비회원이면 "전체" 쇼츠 카드를 블러 배경으로 깔고 같은 버튼을 보인다. 로그인한 사용자의 빈 카드("선수 구독하기")와 응원팀 미설정 안내는 그대로다.
 
 쇼츠 참고:
 
@@ -95,10 +95,10 @@ timestamp: 2026-10-01T00:00:00Z
 
 # 진입·내비게이션
 
-- 스플래시: JWT가 있으면 `HomeScreen`, 없으면 로그인.
-- 로그인: 온보딩을 마친 계정은 `HomeScreen`, 아니면 온보딩.
-- 온보딩 완료: `HomeScreen`.
-- 다른 탭(경기·일정·구독·커뮤니티·마이페이지)의 '홈' 탭은 `pushReplacement`로 `HomeScreen`을 연다. 홈에서는 '홈'을 뺀 탭을 누르면 해당 화면으로 전환한다.
+- 스플래시: JWT가 있으면 홈 탭 셸(`buildHomeScreen()`), 없으면 로그인.
+- 로그인: 온보딩을 마친 계정은 홈 탭 셸, 아니면 온보딩.
+- 온보딩 완료: 홈 탭 셸.
+- 다른 탭의 '홈' 탭은 셸의 탭 전환(`showTab`)이다([탭 셸](/architecture/tab-shell.md)). 홈에서는 '홈'을 뺀 탭을 누르면 해당 화면으로 전환한다.
 
 # 미결·후속
 
@@ -115,7 +115,7 @@ timestamp: 2026-10-01T00:00:00Z
 
 - 기준 spec: `warding-docs/features/home/spec.md` (별도 레포)
 - 계획: `docs/superpowers/plans/2026-09-24-home-screen-v29.md`
-- 코드: `apps/mobile/lib/features/home/presentation/screens/`, `apps/mobile/lib/features/my_players/presentation/screens/`, `apps/mobile/lib/features/home/presentation/viewmodels/home_viewmodel.dart`, `apps/mobile/lib/features/my_players/presentation/viewmodels/`, `apps/mobile/lib/features/standings/data/`, `apps/mobile/lib/features/shorts/data/`
+- 코드: `apps/mobile/lib/features/home/presentation/screens/`, `apps/web/src/_pages/my-players`(네이티브 `features/my_players/` 는 삭제), `apps/mobile/lib/features/home/presentation/viewmodels/home_viewmodel.dart`, `apps/mobile/lib/features/standings/data/`, `apps/mobile/lib/features/shorts/data/`
 - 일정은 [경기](/features/matches.md), 솔랭 알림은 [솔랭 알림](/features/solo-rank-alarm.md).
 
 # Citations

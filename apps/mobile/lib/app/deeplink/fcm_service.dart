@@ -8,7 +8,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/features/community/presentation/screens/post_detail_screen.dart';
-import 'package:warding/features/subscription/presentation/screens/subscription_screen.dart';
+import 'package:warding/app/navigation/tab_navigation.dart';
+import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/app/navigation/match_detail_router.dart';
 import 'package:warding/core/util/sentry_logger.dart';
 import 'package:warding/features/auth/data/device_repository.dart';
@@ -90,11 +91,10 @@ class FcmService {
         _handlePayload(response.payload);
       },
     );
-    final android =
-        _localNotifications
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >();
+    final android = _localNotifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await android?.createNotificationChannel(_channel);
     await android?.createNotificationChannel(_quietChannel);
 
@@ -134,7 +134,9 @@ class FcmService {
       final payload = launch?.notificationResponse?.payload;
       if (payload != null && payload.isNotEmpty) {
         try {
-          _deliverColdStartDeepLink(jsonDecode(payload) as Map<String, dynamic>);
+          _deliverColdStartDeepLink(
+            jsonDecode(payload) as Map<String, dynamic>,
+          );
         } catch (e) {
           debugPrint('[FCM] 로컬 알림 payload 파싱 실패: $e');
         }
@@ -330,7 +332,7 @@ class FcmService {
   /// 푸시 데이터로 화면을 이동한다(알림 탭 딥링크).
   ///
   /// 백엔드 페이로드 type 별 라우팅:
-  /// - PLAYER_SOLO_RANK_STARTED (playerId, gameId) → 마이구독([SubscriptionScreen]).
+  /// - PLAYER_SOLO_RANK_STARTED (playerId, gameId) → 마이구독 탭([AppNavTab.subscription]).
   /// - SET_START / SET_END / LIVE_EVENT (matchId, setNumber?) → 경기 상세의
   ///   '라이브 이벤트' 탭(index 1)을 matchId 로 연다.
   ///
@@ -354,12 +356,10 @@ class FcmService {
         );
 
     if (type == FcmNotificationType.playerSoloRankStarted) {
-      navigatorKey.currentState?.push(
-        MaterialPageRoute<void>(
-          settings: const RouteSettings(name: AnalyticsPage.subscription),
-          builder: (_) => const SubscriptionScreen(),
-        ),
-      );
+      // 탭 화면이라 스택을 비우고 연다 — push 하면 스택 아래의 같은 탭 화면과 한 웹뷰를
+      // 동시에 그리게 된다.
+      final nav = navigatorKey.currentState;
+      if (nav != null) showTabClearingStack(nav, AppNavTab.subscription);
       return;
     }
 

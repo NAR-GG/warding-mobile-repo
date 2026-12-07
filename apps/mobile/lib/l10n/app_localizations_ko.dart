@@ -343,76 +343,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get myPlayersEmpty => '구독한 선수가 없어요';
 
   @override
-  String get worldsSoloTitle => '월즈 솔랭';
-
-  @override
-  String get worldsSoloTabAll => '전체';
-
-  @override
-  String get worldsSoloTabSubscribed => '구독 선수';
-
-  @override
-  String get worldsSoloEmptyRoster => '아직 월즈 솔랭 명단이 없어요';
-
-  @override
-  String get worldsSoloLiveLabel => '월즈 솔랭 중인 선수';
-
-  @override
-  String get worldsSoloSeeAll => '월즈 솔랭 전체';
-
-  @override
-  String get worldsSoloAll => '전체';
-
-  @override
-  String worldsSoloEntrySub(int teams, int count) {
-    return '$teams팀 선수 $count명 솔랭 중';
-  }
-
-  @override
-  String get worldsSoloTeamAll => '전체 팀';
-
-  @override
-  String worldsSoloLast(String name, String ago) {
-    return '마지막 $name · $ago';
-  }
-
-  @override
-  String worldsSoloSubscribePrompt(String name) {
-    return '$name 구독하면';
-  }
-
-  @override
-  String get worldsSoloSubscribePromptSub => '솔랭 시작할 때 바로 알려드려요';
-
-  @override
   String get worldsSoloSubscribe => '구독하기';
 
   @override
   String get worldsSoloUnsubscribe => '구독 해제';
 
   @override
-  String worldsSoloSubscribeSemantics(String name) {
-    return '$name 구독';
-  }
-
-  @override
-  String worldsSoloUnsubscribeSemantics(String name) {
-    return '$name 구독 해제';
-  }
-
-  @override
   String get worldsSoloSheetLive => '솔로 랭크 진행 중';
-
-  @override
-  String get worldsSoloTodayGames => '오늘 솔랭';
-
-  @override
-  String worldsSoloTodayGamesCount(int count) {
-    return '$count판';
-  }
-
-  @override
-  String get worldsSoloTodayRecord => '오늘 전적';
 
   @override
   String get worldsSoloSheetHint => '마이페이지에서 언제든 끌 수 있어요';
@@ -1292,6 +1229,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navMatchList => '경기리스트';
 
   @override
+  String get navMyPlayer => '내 선수';
+
+  @override
   String get navCommunity => '커뮤니티';
 
   @override
@@ -2063,94 +2003,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playerStatCheers7d => '최근 7일 응원';
 
   @override
-  String get playerStatWorldsRating => '월즈 팬 평점';
-
-  @override
-  String get playerTabWorlds => '월즈';
-
-  @override
-  String get playerTabSolo => '솔랭';
-
-  @override
-  String get playerWorldsRecord => '월즈 성적';
-
-  @override
-  String playerWorldsRecordSub(int games, int wins, int losses) {
-    return '$games경기 · $wins승 $losses패';
-  }
-
-  @override
-  String get playerWorldsPending => '경기 기록 집계 중';
-
-  @override
-  String get playerStatKda => 'KDA';
-
-  @override
-  String get playerStatKp => '킬 관여';
-
-  @override
-  String get playerStatDpm => '분당 딜';
-
-  @override
-  String get playerStatCspm => '분당 CS';
-
-  @override
-  String get playerStatGd15 => '15분 골드 차';
-
-  @override
-  String get playerStatVspm => '분당 시야 점수';
-
-  @override
-  String playerStatRank(String position, int rank) {
-    return '$position $rank위';
-  }
-
-  @override
-  String playerStatAvg(String avg) {
-    return '대회 평균 $avg';
-  }
-
-  @override
-  String get playerWorldsGames => '경기별 기록';
-
-  @override
   String get playerWin => '승리';
 
   @override
   String get playerLoss => '패배';
-
-  @override
-  String playerGameCsDamage(int cs, String damage) {
-    return 'CS $cs · 딜 $damage';
-  }
-
-  @override
-  String get playerFanRating => '팬 평점';
-
-  @override
-  String get playerWorldsRating => '월즈 평점';
-
-  @override
-  String get playerChampions => '솔랭 vs 월즈 챔피언';
-
-  @override
-  String get playerSortSolo => '솔랭순';
-
-  @override
-  String get playerSortWorlds => '월즈순';
-
-  @override
-  String get playerChampionHeader => '챔피언';
-
-  @override
-  String playerSeeAllCount(int count) {
-    return '전체 $count개 보기';
-  }
-
-  @override
-  String playerRatingSub(int games, String count) {
-    return '월즈 $games경기 · $count명';
-  }
 
   @override
   String playerRatingScore(int score) {
@@ -2231,9 +2087,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String playerUnsubscribeSemantics(String name) {
     return '$name 구독 해제';
   }
-
-  @override
-  String get worldsSoloOpenPlayer => '선수 페이지';
 
   @override
   String get playerMetTitle => '솔랭에서 만난 선수';

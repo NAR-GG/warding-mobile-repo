@@ -1,5 +1,344 @@
 # Bundle Update Log
 
+## 2026-12-07 (3차 정리: 브리지 감소·분석 `track`·네이티브 화면 추가 삭제·웹 규칙 이식)
+
+* **브리지**: 웹이 쓰지 않던 `share`(Stage C)와 `auth-changed` 브로드캐스트를 프로토콜에서 지웠다. 능력 목록(`kBridgeCapabilities`)은 지금 15개다(실측). 구앱이 모르는 Stage C method 는 "모르는 method" 에러 응답이 간다.
+* **분석 `track`(Stage A)**: 웹이 이벤트·`page_view` 를 네이티브로 넘긴다. 네이티브 `app/bridge/web_track.dart` 가 허용 목록으로 검증하고 `AnalyticsRouteObserver.reportWebPage` 로 `page_view` 를 받는다. 웹은 `shared/analytics/`(`events`·`pages`, 라우트 매핑표 `PAGE_ROUTES`)·`PageViewTracker`·`WebLink` 의 `trackOnClick` 을 쓴다. 새 웹 라우트는 `PAGE_ROUTES` 에 넣어야 하며 `pages.test.ts` 가 Dart `webview_routes.dart` 와 대조한다.
+* **네이티브 추가 삭제**: `MatchDetailScreen`·`match_detail/presentation/widgets/` 20개·`gold_format`·`MatchDetailRouter.useWeb` 분기, `guide_popup`·`cheer_ad_popup`, `PlayerRatingScreen`, `features/profile_edit/`(+`di_container` 등록), `core/ui` 의 `nar_banner`·`scroll_to_top_button`. 결과 실측: features 25개, `core/ui` 27개(webview 2 포함), core 54파일.
+* **웹 규칙 이식·보강(parity 테스트로 Dart 와 같은 결과 확인)**: 커뮤니티 글쓰기 권한(`community-list/lib/writePermission.ts`, [커뮤니티](/features/community.md)), 경기 상세 넥서스 합성·사라진 세트 복귀·딥링크 재적용·골드 표기, 방해금지 저장 실패 처리(`attemptQuietSave`). `packages/api/src/client.ts` 가 토큰 GET 을 기본 `no-store` 로 강제한다. 경기 상세 지연 탭 로딩은 의도된 차이로 결정([경기](/features/matches.md)).
+* **버그 수정(의심 버그 점검)**: `LiveMatchNotificationStore` 의 읽기·쓰기 예외를 솔랭 저장소와 대칭으로 접음, `notificationsReadAllUrl` 의 group 인코딩, `WebRoute.url` 의 접두사 파라미터 치환.
+* **뮤테이션 러너(Windows)**: `.fvmrc` 복사·UTF-8 디코딩·대상별 표본 추출로 Windows 에서 돌게 했다(`apps/mobile/tool/mutation/README.md`). 표본 방식이 바뀌어 이전 점수와 직접 비교되지 않는다.
+* 남은 일: 테스트 폴더 재배치·네이티브 VM 삭제는 arch-flutter 작업이 끝난 뒤 문서에 반영한다.
+
+
+## 2026-12-07 (탭 재진입 소프트 새로고침)
+
+* 탭 재진입 때 `controller.reload()` 로 문서를 교체하면 웹 스켈레톤이 다시 그려졌다(일정 탭 "화면 → 스켈레톤 → 화면"). 웹이 `window.__wardingRefresh`(`router.refresh()`)를 등록하고 `WebViewWarmup.enter` 가 먼저 그것을 부르게 했다. 구버전 웹은 `reload()` 로 폴백한다.
+* 마이페이지 탭 안에서 계정 설정이 열려 로그아웃·탈퇴가 거절되던 문제를 고쳤다(`app/bridge/bridge_account.dart`, 탭 핸들러에 `signOut`·`withdraw` 연결).
+
+## 2026-12-07 (웹으로 이관된 네이티브 화면 삭제)
+
+* **도달 불가 Dart 86개 중 81개와 그 테스트 21개를 지웠다.** 커뮤니티 목록 화면, 내 활동·내 리뷰, 선수·내 선수, 구독·마이페이지·마이구독설정, 계정설정·탈퇴, 프로필 수정, 캘린더·경기리스트 설정, 광고 안내 화면과 그 ViewModel·위젯이다. 지우기 전에 Dart 테스트의 입력값을 웹 테스트(`*.parity.test.ts`)로 옮겨 같은 결과인지 확인했다. 의도된 차이(저장 후 화면 닫기, 서버 렌더로 대체된 로딩 상태 등)는 허용했다.
+* **남긴 것**: `community_permission.dart`·`community_list_viewmodel.dart`·`write_permission_test.dart`(웹에 팀 게시판 쓰기 규칙이 없다), 살아 있는 repository·도메인 모델·설정 저장소와 그 테스트.
+* `CLAUDE.md` 의 "웹으로 간 화면의 네이티브 코드는 지우지 않는다" 를 뒤집었다. `flutter analyze` 이슈 0건, `flutter test` 1225개 통과.
+
+## 2026-12-07 (페이지 전환 깜빡임·잘못된 스켈레톤 수정, 비회원 로그인 유도 확대)
+
+* **웹: 루트 `app/loading.tsx`(홈 스켈레톤)가 모든 하위 라우트의 바깥 로딩 경계라서 `/schedule`·`/my-player` 가 홈 스켈레톤을 먼저 그렸다.**
+  `app/page.tsx`·`app/loading.tsx` 를 라우트 그룹 `app/(index)/` 로 옮겨 `/` 에서만 쓰이게 했다. 모든 라우트가 자기 `loading.tsx` 를 갖고 있다.
+* **네이티브: 탭 재진입(`reloadOnEnter`) 때 `WebViewWarmup.enter()` 가 `_painted` 를 되돌려 이미 그려진 화면을 빈 가림막으로 덮던 것을 없앴다.**
+  로그인·언어 변경으로 화면 내용이 틀린 경우의 가림막은 그대로다.
+* **네이티브: 탭 전환 때 웹뷰를 떼었다 붙여 검은 화면 → 스켈레톤이 반복되던 것을 고쳤다.** 방문한 탭을 `Offstage` 로 살려 두고(탭별 `ValueKey`), 재진입 reload 는 30초 유예(`staleAfter`)를 둔다. 안드로이드 에뮬레이터에서 홈↔일정 전환을 10fps 로 녹화해 검은·스켈레톤 프레임이 없음을 확인했다. iOS 는 미확인.
+* **탭을 살려 두면서 생긴 문제 둘을 고쳤다.** (1) `Offstage` 로 숨긴 탭의 웹뷰도 `document.visibilityState` 가 `visible` 이라 홈의 5초 솔랭 폴링이 다른 탭에서도 돌았다(30초에 요청 7개, 실측). 네이티브가 탭 전환 때 `WebViewWarmup.setActive` 로 `window.__wardingSetTabActive` 를 불러 알리고, 웹 `shared/bridge/tabActive.ts` 가 `document.hidden`·`visibilityState` 를 그 값에 맞춰 `visibilitychange` 를 쏜다 — 기존 폴링·`ResumeRefresh` 가 코드 수정 없이 멈추고 재개된다. 숨긴 탭의 1초 타이머 4곳(`SoloSection`·`my-players/parts`·`PlayerStage`·`WriteFab`)도 숨김일 때 렌더를 건너뛴다. (2) 페이지 전환 애니메이션이 늦어 `skipTransition()` 을 부를 때 `ready`·`updateCallbackDone` 이 `AbortError` 로 거부돼 dev 에서 에러 오버레이가 뜨던 것을 삼킨다.
+* **홈 복귀 때 스켈레톤이 다시 뜨던 것을 없앴다.** 앱이 홈·내 선수에 30초 넘어 돌아올 때 문서를 통째로 다시 받던(`reloadOnEnter`) 것을 끄고(일정·경기·마이 구독만 유지), 웹이 가시성 변화로 스스로 갱신하게 맡겼다. 정책은 `tab_reload_policy.dart` 로 분리했다. `ResumeRefresh` 는 복귀 후 800ms 뒤에 `router.refresh()` 를 불러 복귀 직후의 긴 작업(실측 최대 165ms, dev 빌드)과 겹치지 않게 했다.
+* **광고 자리 빈 박스**: 배너 이미지를 `react-dom` `preload`(high)로 먼저 받고, 이미지가 올 때까지 프레임에 홈 스켈레톤과 같은 펄스를 깐다. 이전 광고를 저장해 먼저 보여 주지는 않는다(서버가 바꾼 광고가 낡은 광고로 뜨면 안 된다).
+* **뮤테이션 테스트**: `tabActive.ts` 를 대상 주입형으로 바꿔 테스트 9개를 추가하고 `web.json` 에 `bridge` 그룹을 넣었다(변이 27 전부 사망). 러너가 윈도우에서 안 돌던 것(`.bin/stryker`·`.bin/tsx` 경로)을 `node` 로 직접 부르게 고쳤고, `mutate.py` 는 `FLUTTER_CMD` 로 Flutter 명령을 받는다.
+* 비회원 안내를 내 선수 탭(`PlayerLock`)과 마이 구독 문구로 넓혔다. 한줄평의 프로필이 없으면 기본 헤드셋 프로필(`person.png`)을 쓴다.
+* **문서 정정**: 웹으로 옮겨 네이티브 화면·위젯을 지운 것(features 32→26개, `core/ui` 48→37개)과 `app/bridge`·`app/di_container` 위치·`lib/domain/` 부재·`working-directory` 16곳·`packages/ui` 컴포넌트 10개를 CLAUDE.md·wiki·INDEX 에 실측으로 맞췄다. `tab-shell.md` 의 "탭 하나만 마운트" 서술도 `Offstage` 방식으로 고쳤다.
+* **웹 대체로 죽은 네이티브 UI 추가 삭제(홈·경기 일자·공지)**: `HomeScreen` 과 `features/home/presentation/widgets/` 전부, `MatchDayScreen`·`MatchDayView`, `NoticeScreen`·`NoticeDetailScreen`, solo_cheer·solo_hero_card 위젯, `core/ui` 의 `bottom_action_bar`·`dashed_border`·`nar_chip`·`nar_chip_multi_select`·`nar_skeleton`·`solo_face`·`team_code_badge`·`team_logo` 를 지우고, `kHomeUseWeb` 되돌리기 플래그와 `tab_navigation` 의 `_shellCanShow` 분기를 걷었다(`buildHomeScreen()` 은 항상 `MainTabShell`). 남긴 것: 홈 ViewModel·domain·data 소스, `MatchDetailScreen`·`MatchDetailRouter.useWeb`, `ScheduleScreen`(홈 위젯 딥링크), `NotificationScreen`·`PostDetail`/`PostWrite`(푸시·레거시 라우트). 문서 숫자를 실측으로 맞췄다(`core/ui` 29개·core 56파일, features 26개 그대로). 탭 재진입 서술(`tab_reload_policy`)도 코드대로 고쳤다.
+
+## 2026-12-07 (홈 비회원 로그인 유도)
+
+* **홈에서 비회원에게 "선수 구독하기" 빈 카드와 쇼츠 "응원 팀" 탭 대신 블러 배경 + "로그인하기" 버튼을 보인다.** 버튼은 `requestNavigate('login')` 으로
+  네이티브 로그인 화면을 연다. 웹 `_pages/home/ui/LoginLock.tsx` 를 솔랭 카드(`SoloSection`)와 콘텐츠(`ContentSection`)가 함께 쓴다.
+  솔랭 쪽 배경은 빈 카드가 아니라 더미 데이터로 그린 실제 솔랭 카드(`GuestSoloPreview`)이고, "로그인해 응원하는 선수의 솔랭 현황을 확인해보세요" 문구를 함께 보인다. 자세한 내용은 [홈](/features/home.md).
+
+## 2026-12-07 (웹 기기 시간대 지원 — KST 고정 → 쿠키 `warding_utc_offset`)
+
+* **웹의 날짜·시각 표기와 "오늘"·일정 API `utcOffset` 을 KST 고정에서 기기 시간대로 바꿨다.** 네이티브가 기기 UTC 오프셋(분)을 쿠키로 심고,
+  서버가 읽어(`readUtcOffset`) 쓰며, 클라이언트 컴포넌트는 `UtcOffsetProvider` 로 같은 값을 받는다 — SSR 과 하이드레이션이 같은 문자열을 낸다.
+  쿠키가 없거나 정수·`[-720, 840]` 이 아니면 KST(540). 모듈은 `shared/lib/time/`(steiger 의 `shared/lib` 모듈 수 상한 때문에 폴더로 묶었다).
+* 바꾸지 않은 것: 응원 광고 '오늘 하루 보지 않기'(네이티브가 KST 날짜로 저장하는 비즈니스 규칙), 서버가 오프셋 없이 준 시각의 KST 해석(`serverDate`).
+* **한계**: 오프셋 하나라 서머타임 경계의 과거·미래 날짜는 1시간 어긋날 수 있다. 자세한 내용은 [경기](/features/matches.md).
+
+## 2026-12-07 (웹 로직 전수 점검 + 뮤테이션 테스트 도입)
+
+* **`pnpm typecheck` 가 깨져 있던 원인은 `packages/api` 에 `@types/node` 가 없던 것**(테스트의 `node:*`·`process`). 추가하자 그 뒤에 가려져 있던
+  `match-detail` 테스트의 `undefined` 접근 오류 11건이 드러나 고쳤다. CI(`ci-web-build.yml`)가 typecheck 를 돌리므로 그동안 빨간불이었을 것이다.
+* **뮤테이션 테스트(Stryker) 도입** — [playbooks/mutation-testing.md](/wiki/playbooks/mutation-testing.md). 변이 점수 api 49% → 95%, web 로직 52~92% → 92~97%.
+* 찾아서 고친 결함: 타임아웃이 `network` 가 아니라 `server` 로 분류됨(`AbortSignal.timeout` 은 `TimeoutError`), `youtube.com.evil.com` 이 영상으로 판별됨,
+  뉴스 제목의 범위 밖 숫자 엔티티가 목록 전체를 parse 실패로 만듦, `formatDate` 가 서버(UTC)에서 KST 새벽 글을 전날로 표기, 팀 코드가 `constructor` 면 내 선수 필터에서 빠짐.
+
+## 2026-12-07 (웹뷰 로딩 스켈레톤 — 네이티브 가림막이 웹 스켈레톤을 덮고 있었다)
+
+* **앱에서 화면을 열 때 웹 `loading.tsx` 스켈레톤이 안 보이던 원인은 네이티브 가림막이다.** `WebViewScreen`·`WebViewTabScreen` 의 가림막이
+  `onPageFinished`(데이터까지 다 받은 뒤)까지 덮고 있어서, 웹이 스트리밍한 스켈레톤이 그려져도 보이지 않았다(탭 첫 진입은 스피너).
+  iOS 시뮬레이터에서 실제 웹 프로덕션 빌드(API 4초 지연)를 push 로 열어 측정했다 — WKWebView 는 스켈레톤을 로드 중에 정상으로
+  그린다. 진행률은 첫 화면이 올 때 30 → 데이터 도착 시 47 → 완료 100 이라, **진행률 30% 에서 가림막을 걷는다**(`onProgress`,
+  `WebViewWarmup.painted`). 탭의 스피너는 뺐다. **스타일시트 없는 단순 HTML 목 서버로는 WKWebView 가 스트리밍 청크를 안 그리는
+  것처럼 보였다 — 범용 네이티브 스켈레톤을 만들었다가 측정 오류임을 알고 되돌렸다. 스켈레톤 검증은 실제 웹 빌드로 한다.**
+  **한계:** 30% 는 시뮬레이터에서 실제 웹 빌드 한 번으로 잰 값이고 Android 웹뷰의 `onProgress` 의미는 확인하지 못했다(코덱스 리뷰 지적).
+  일정 캘린더 접힘은 월간↔주간↔숨김을 하나의 height 전환으로 이어 목록이 튀던 것을 고쳤다.
+
+## 2026-11-30 (배포 파이프라인 정비 — Shorebird 폐기)
+
+* **Shorebird 를 전부 걷어내고 배포 경로를 웹/앱으로 분리해 문서화했다.** 워크플로우가 웹앱 이전, Flutter 가 레포 루트에 있던
+  시절 기준이라 전수 점검했다. 패치 과금(설치 수 기준 Free 5,000/월, MAU 9,000)으로 이미 쓰지 못하고 있었고 웹뷰 전환이
+  코드 푸시 자리를 대신하므로 `patch-deploy.yml`·`shorebird.yaml`·`SHOREBIRD_TOKEN` 과 `patch/` 태그 규칙을 없앴다.
+  앱 빌드는 일반 `flutter build ipa`/`appbundle`(빌드 Flutter 3.44.6 고정, 테스트는 `.fvmrc` 3.44.0)이다.
+  **웹은 `main` 머지 시 Vercel `warding-web` 이 자동 배포**하고, 앱은 `release/<version>` 태그 → TestFlight·Play 내부 테스트 →
+  Discord 버튼 심사 제출로 유지했다. PR 검증은 모노레포 기준으로 맞췄다 — Flutter CI 가 TS 전용 경로(`packages/ui`·`api`)에서
+  안 돌고, 토큰 CI 가 turbo 설정 변경에도 돌며, 웹 CI 는 pnpm 캐시와 중복 실행 취소를 쓴다. 구조·근거는 루트
+  `CLAUDE.md` "릴리즈 / 배포". `intent/` 의 Shorebird 서술은 역사라 본문 대신 맨 위에 무효 표시만 달았다.
+
+## 2026-11-30 (하단 네비 '내 선수' 탭)
+
+* **하단 네비에 '내 선수' 탭을 추가했다(5탭: 홈·경기·내 선수·커뮤니티·마이페이지).** 선수 페이지를 웹앱으로 옮겼는데
+  네비에 진입 메뉴가 없었다. 탭은 웹 `/my-player` — 구독 선수 중 `?id=`(없으면 첫 선수)의 선수 페이지를 탭
+  루트로 그린다(뒤로가기 없음, 칩은 replace 이동). `AppNavTab.myPlayer`·분석 값 `my_player`·l10n `navMyPlayer`·
+  `kBridgeCapabilities` 변경 없음(새 브리지 메시지 없음). 홈 '구독 N명 전체'(`/my-players` 목록)는 유지.
+  구조·근거는 [탭 셸](/architecture/tab-shell.md), [선수 페이지](/features/player-page.md).
+
+## 2026-11-29 (하단 네비 탭 셸)
+
+* **하단 네비를 탭 화면 밖 공통 셸(`MainTabShell`)로 올렸다.** 탭마다 화면을 교체하며 바를 새로 그리던 구조를
+  바 하나 + 본문 교체로 바꿔, 활성 pill 이 이전 위치에서 새 위치로 이동한다(280ms). 탭 전환 시
+  `bottom_nav_tab_click`·`page_view` 는 같은 값으로 유지. 구조·대안·한계는 [탭 셸](/architecture/tab-shell.md).
+
+## 2026-11-25 (웹앱 e2e)
+
+* **웹앱 e2e 스위트를 만들었다(Playwright, `apps/web/e2e/`).** 전 라우트 27개를 Chromium·WebKit 두
+  프로젝트(402×874)로 검증한다 — 총 286건 통과. 서버가 API 를 부르므로 `WARDING_API_HOST` 로 목 API
+  서버를 가리키고(기본값은 운영), 네이티브는 가짜 `WardingBridge` 하네스가 대신한다. `pnpm e2e:web`,
+  CI 는 `ci-web-e2e.yml`. 구조·근거는 `apps/web/e2e/README.md`.
+* **e2e 가 잡은 것**: 브리지 `env` 를 늦게 마운트한 구독자가 못 받던 문제(구독 즉시 마지막 값 재전달),
+  영어 메시지 98개가 한국어로 남아 있던 문제(번역 + 잔존 방지 테스트).
+* 만료 토큰(401) 시 보호 화면이 '로그인 필요' 로 떨어지는 동작은 현재 계약으로 고정만 했다(복구는 별도 작업).
+
+## 2026-11-25
+
+* **웹뷰 화면에서 로그인돼 있는데 "로그인이 필요해요" 가 뜨던 버그를 고쳤다(프로필 수정 등).**
+  원인은 셋이었다 — 네이티브가 만료된 access token 을 만료 확인 없이 쿠키(`warding_jwt`)로
+  심었고(서버 401), `WebViewAuth._lastApplied`·`WebViewWarmup` 의 `jwt|lang` 키가 낡은 값을
+  계속 "같음" 으로 봤고, 이미 열린 화면에서 중간 만료·쿠키 유실을 복구할 길이 없었다.
+  쿠키를 심는 모든 곳이 `WebViewAuth.applyFresh`(`AuthService.freshJwt`, `jwt_expiry.dart`)로
+  만료를 확인해 갱신한 토큰을 심고, Stage C `refreshAuth`(능력 선언, 웹은 `isSupported` 로
+  물음)와 웹 `AuthRecover`·`requestNavigate('login')` 선복구로 사후 복구한다. 로그인 필요
+  페이지(프로필 수정·계정 설정·탈퇴·내 리뷰·내 활동·구독 설정·마이 구독·구독 피드·마이페이지
+  잠금·커뮤니티 쓰기 바)에 적용했다.
+
+* **보류했던 브리지를 전부 연결했다.** Stage A `scroll`(웹 스크롤 → 하단 네비 축소·복귀)·
+  `navVisible`(웹 시트·다이얼로그가 열린 동안 네비 숨김), Stage C
+  `getNotificationPermission`·`requestNotificationPermission`(마이 구독 알림 권한 안내 배너),
+  Stage B `env.hasBottomNav`(탭 웹뷰 여부). 전부 `kBridgeCapabilities` 로 선언하고 웹은
+  `isSupported()` 로 물어 구앱은 기존 폴백(네비 여백 유지·배너 없음)으로 동작한다. 웹은
+  `NavBridge`·`useNotificationPermission`, 네이티브는 `BottomNavShrinkController.handleScrollY`·
+  `webview_tab_screen.dart`·`web_permissions.dart`.
+* **`ready` 에 `env` 를 다시 보낸다.** 로드 직후 보낸 `env` 를 하이드레이션 전의 웹이 놓쳐
+  능력 목록이 비던 경쟁을 막는다(탭 기본 핸들러·탭 화면·`WebViewScreen` 모두).
+* **캘린더 설정의 홈 위젯 갱신은 이미 `setPref('calendarWeekStart')` 후처리로 돼 있어
+  별도 메시지를 만들지 않았다.**
+
+## 2026-11-24 (4)
+
+* **웹뷰 화면 UI 를 네이티브와 맞추는 패리티 작업을 3차까지 돌렸다.** 시뮬레이터에서 같은 화면을
+  네이티브·웹으로 캡처해 나란히 비교하고(디버그 갤러리 진입점, 커밋 안 함) 차이를 고쳤다.
+  일정 목록 시작 앵커(오늘 이하 가장 늦은 날), 커뮤니티 글쓰기 링크·투표 도구와 임시저장 건수,
+  하단 고정 버튼의 안전영역(`--safe-bottom`), 알림 빈 상태 위치, 공지 핀 색, 경기 챔피언 카드
+  두 줄 라벨 등.
+* **브리지 채널 등록·해제는 컨트롤러별로 줄 세운다.** `removeJavaScriptChannel` 이 비동기라
+  기본 핸들러와 화면 핸들러가 겹치면 `already exists` 로 던지고, 그러면 `getPref` 가 안 닿아
+  스포방지 토글이 ON 으로 남았다(`BridgeHandler.attach`/`detach`).
+* **남은 차이:** 홈 진입 광고 팝업 비교, 알림 권한 안내 배너(새 Stage A 메시지 필요 — 승인 대기),
+  글 상세 헤더의 알림 벨·더보기, 네비 반투명(웹뷰는 블러 불가).
+
+## 2026-11-24 (3)
+
+* **일정을 네이티브와 같은 기능으로 채우고 탭을 웹으로 연결했다.** 캘린더 아래에 위·아래로
+  이어지는 경기 목록(커서 페이지·`around`/`from`/`before`), 필터 시트(시즌·리그·팀 다중·
+  정렬), 경기 알림 벨(`useMatchAlarm` 재사용, 구독 id 는 목록이 한 번만 받는다), 카드 →
+  `/match/:id`, 날짜 칸 팀 코드 칩, 월 선택 시트, 캘린더 접기(주간)를 넣었다. 문자열은
+  next-intl `schedule` 네임스페이스(영어는 `app_en.arb` 재사용).
+* **필터 저장은 네이티브와 같은 키를 쓴다.** `getPref`/`setPref('matchListFilter')` 가
+  `match_list_filter`(`{season, league(이름), teams(이름), sortOrder}`)를 읽고 쓴다 —
+  화이트리스트가 다섯 키가 됐고 `parseMatchListFilter` 가 모양을 검증한다. 필터는 SSR 이
+  모르므로 URL 에 없으면 마운트 뒤에 되살려 `router.replace` 한다.
+* **네이티브와 다른 점**: 캘린더와 목록이 같은 필터를 쓴다(네이티브는 캘린더 필터가 따로 있고
+  위젯 딥링크로만 열린다). 일정 탭은 들어올 때마다 다시 받는다(`reloadOnEnter`).
+  위젯 딥링크는 위젯과 달을 맞추는 네이티브 코드라 계속 `ScheduleScreen` 을 연다.
+* **옮기지 않은 것**: 리그별 소제목·아이콘, 캘린더 월간 스와이프 애니메이션, 목록 스크롤을
+  따라 캘린더 월이 바뀌는 동기화, 앱→홈 위젯 캘린더 푸시(`updateCalendar`), 분석 이벤트.
+* **홈의 빠진 기능을 웹에 채우고 홈 진입을 웹으로 연결했다.** 솔랭 카드(5초 폴링·큰 카드와
+  응원 줄·월즈 큰 카드/작은 카드/진입 줄), 응원 광고 배너, 진입 팝업(사용 가이드 → 응원 광고),
+  경기 카드→`/match/:id`, 쇼츠 카드→네이티브 쇼츠 피드. 홈으로 들어가는 모든 곳(탭·스플래시·
+  로그인·온보딩·마이구독 뒤로)이 `home_entry.dart` 의 `buildHomeScreen` 하나를 거치고,
+  되돌리려면 `kHomeUseWeb` 를 false 로 둔다(네이티브 `HomeScreen` 은 남아 있다).
+* **새 브리지 메시지 없이** 기존 `navigate` 의 `route` 문자열로 확장했다: `tab-<탭>`(탭 갈아끼우기,
+  `replaceWithTabScreen`)·`guide`·`shorts?data=…&start=…`(`?` 뒤 값). 이 표는 `webview_navigate.dart`
+  가 단일 출처다 — 마이페이지의 '사용 가이드' 행이 보내던 `guide` 도 여기서 처음 구현됐다(그 전엔
+  네이티브가 모르는 이름이라 눌러도 열리지 않았다). 기기 설정 화이트리스트는 6개
+  (`guidePopupSeen`·`cheerAdPopupDismissedToday` 추가).
+* 솔랭 응원 규칙·전송을 `widgets/solo-cheer` 로 올렸다(선수 페이지·홈 공용). 홈 문자열은 next-intl
+  `home` 네임스페이스(영어는 `app_en.arb` 재사용, 없는 4개는 한국어 폴백).
+* **알려진 차이·미검증**: 월즈 구독 시트는 홈이 아니라 선수 페이지(`/player/:id`)에서 열린다.
+  광고 이미지 링크의 새 창이 웹뷰에서 열리는지, 응원 POST, 쇼츠 피드에 목록을 싣는 경로,
+  진행 중 카드의 실제 모양(검증 시점에 솔랭 중인 선수가 없었다)은 확인하지 못했다.
+
+## 2026-11-24 (2)
+
+* **경기 상세·마이 구독 피드·마이페이지·홈을 웹으로 옮겼다**(스물세~스물여섯 번째).
+  경기 상세 진입은 `MatchDetailRouter` 한 곳이라 웹으로 돌렸고(`useWeb=false` 로
+  복귀), 마이 구독 탭도 웹 피드로 연결했다(푸시·홈 벨 진입 포함).
+* **탭 연결을 하지 않은 것**: 마이페이지(언어 설정 시트가 웹에 없다 — 앱 전역
+  `AppLanguage` 라 `getPref`/`setPref` 화이트리스트 확장이 필요), 홈(응원 광고 배너·
+  가이드 팝업·솔랭 폴링 누락), 일정(팀 필터·시즌 목록·경기 알림 누락). 기능이
+  줄어드는 연결은 하지 않는다 — 시뮬레이터 확인 뒤 결정한다.
+* `WebViewTabScreen.reloadOnEnter` — 문서가 살아 있어 재진입을 모르는 화면(피드)만
+  같은 주소여도 다시 받는다. 다른 탭은 재로드하지 않는다.
+* Codex 가 잡은 것: 피드 재진입 미갱신, 전체 삭제와 페이지 로드 경합, 경기 알림
+  조회가 쓰기 결과를 덮는 경합.
+* **미검증**: 모든 쓰기 요청(삭제·읽음·잠자기·경기 알림), 시뮬레이터 화면·CSS.
+
+## 2026-11-24
+
+* **경기 상세를 웹으로 옮겼다**(`/match/:id?tab&set`). 세트 전환·챔피언 픽(밴·픽·오브젝트·
+  팀 요약)·라이브 이벤트·선수 평점·경기 알림 벨·LIVE 5초 폴링. 경기 알림 시트·흐름은
+  선수 페이지와 같아 `widgets/match-alarm` 으로 올렸다. **진입은 `MatchDetailRouter` 한 곳**이라
+  거기서 웹으로 돌렸고(`useWeb`, false 면 네이티브), 웹 상세가 이미 떠 있으면 걷어내고 새로 연다.
+  **옮기지 않은 것**: 선수별 룬·아이템 빌드 상세, 목차(TOC)·스크롤 스냅, 스와이프 탭 전환,
+  응원 광고 배너. 쓰기(경기 알림)는 서버에 쏴 보지 않았다.
+* **선수 페이지·내 선수·월즈 솔랭·구독 설정·일정을 웹으로 옮겼다**(열여덟~스물두 번째
+  화면). 선수 페이지는 구독 시트·응원·경기 알림·실시간 갱신까지 웹에 있고, 쓰기는
+  전부 서버 액션이다. 일정은 화면과 경로(`scheduleRoute`)만 있고 **탭 진입은 아직
+  네이티브**다(팀 필터·시즌 목록·경기 알림·상세 이동이 빠져 있다).
+* 두 작업 트리(`feat/player-webview`·`feat/match-webview`)를 합치며 `globals.css` 가
+  깨졌다 — 양쪽이 같은 파일 끝에 덧붙이는 충돌이라 공통 조상 기준으로 한쪽 꼬리만
+  이어 붙여 풀었다. 구독 매퍼가 `solo-rank` 와 `subscription` 에 중복돼 있어
+  `subscription` 쪽만 공개한다.
+* steiger `excessive-slicing`(20)을 껐다 — 화면 하나가 슬라이스 하나다.
+* **홈을 웹으로 옮겼다**(`/home`, `homeRoute`). 솔랭·오늘 경기·순위표(표·스위스·토너먼트)·
+  커뮤니티·평점 한줄평·콘텐츠(뉴스·쇼츠)를 섹션별로 받고 한 섹션이 실패해도 나머지는
+  그린다. API 계층(`standings`·`shorts`·`news`, `rating` 의 최근 한줄평)은 실제 응답
+  fixture 로 매퍼를 테스트한다. **진입은 아직 네이티브 `HomeScreen`** 이다 — 응원 광고
+  배너·사용 가이드 팝업·응원 막대·쇼츠 피드·경기 카드 이동(경기 상세 웹 전환 대기)이
+  빠져 있다. 벨은 웹 알림함으로 가고(네이티브는 마이구독 탭), 순위표 칩의 "고를 수 있음"은
+  서버 메타만 본다. 홈 목업(`HOME_MOCKS`)은 옮기지 않았다.
+* **POST/PUT/DELETE 요청 모양은 Dart 에서 옮기기만 했고 서버에 쏴 보지 않았다**
+  (구독·응원·경기 알림·팀 알림). 실기기 확인이 필요하다.
+
+## 2026-11-23 (5)
+
+* **프로필 수정·캘린더 설정·경기리스트 설정을 웹으로 옮겼다**(열네~열여섯 번째).
+  프로필 수정은 사진을 브라우저가 Cloudinary 로 직접 올린다(커뮤니티 글쓰기와
+  같다, 512px). 응원팀 30일 잠금·팀 변경 확인·닉네임 중복(409)은 Dart 규칙 그대로다.
+  웹은 pop 결과를 못 돌려줘서 마이페이지가 돌아올 때마다 회원 정보와 홈 위젯을
+  새로고침한다.
+* **기기 설정 브리지(Stage C `getPref`·`setPref`)를 추가했다.** 두 설정이 secure
+  storage 에 있어 웹이 못 읽는다. **같은 저장소에 JWT 가 있으므로 키를 통째로
+  열지 않고** `app/bridge/web_prefs.dart` 의 화이트리스트(`calendarWeekStart`·
+  `spoilerPrevention`)만 지난다 — 쓰기는 각 저장소의 `save()` 를 거쳐 메모리
+  캐시가 같이 갱신된다. 키가 늘면 `web_prefs_test` 가 깨져 눈에 띈다.
+* **Codex 가 잡은 것**: 웹 저장 경로가 홈 위젯의 시작 요일을 갱신하지 않았다
+  (네이티브는 저장 뒤 `ScheduleWidgetWriter.updateWeekStart` 를 부른다).
+* **응원 광고 신청을 웹으로 옮겼다**(열일곱 번째). API·브리지가 없는 정적 화면이고
+  '상세 보기' 는 같은 웹의 `/ad-guide` 로 이어진다. 응원 광고 팝업·배너가 연다.
+* **선수 페이지 API 계층을 먼저 만들었다**(`packages/api/src/player`). 세 엔드포인트가
+  배포돼 있고 비회원 조회가 열려 있어(실측 2026-11-23, HTTP 200) 매퍼를 **실제 응답
+  fixture** 로 검증한다. 서버 시각이 offset 없이 올 수 있어 `serverDate`(KST 가정)를
+  추가했다 — `date()` 로 읽으면 실행 환경 시간대로 해석돼 9시간 어긋난다.
+* **한국어 고정 문구**는 웹 전환 화면 공통의 미해결이다(Codex 가 두 번 지적).
+  영어 로케일 대응은 웹 전체 과제로 따로 푼다.
+
+## 2026-11-23 (4)
+
+* **계정 설정·회원탈퇴를 웹으로 옮겼다**(열두·열세 번째). 마이페이지 '계정' 행이
+  `/account-setting` 을 열고, 닉네임·이메일은 `GET /api/auth/me` 를 SSR 로 그린다
+  (`packages/api/src/auth`). 네이티브 화면(`AccountSettingScreen`·`WithdrawScreen`)은
+  웹 배포가 막혔을 때 되돌릴 수 있게 남겼다.
+* **로그아웃·회원탈퇴는 Stage C 호출 `signOut`·`withdraw` 로 네이티브에 맡긴다.**
+  토큰·소셜 SDK·분석 식별이 네이티브에 있어 웹이 못 한다. 성공하면 네이티브가
+  로그인 화면으로 스택을 비우므로 웹은 성공 후 처리를 두지 않는다. 탈퇴 분석
+  이벤트는 `withdraw()` 가 `Analytics.reset()` 을 부르기 전에 찍는다(기존과 같다).
+  `kBridgeCapabilities` 에 두 이름을 추가했고, `BridgeHandler` 의 두 콜백은 선택이라
+  탭 화면은 넘기지 않는다(없으면 실패 응답).
+* **Codex 리뷰가 잡은 것**: 계정 설정 → 탈퇴 링크를 `Link` 로 뒀더니 웹 깊이가 안
+  쌓여, 탈퇴 화면 뒤로가기가 웹뷰 전체를 닫을 수 있었다. `WebLink` 로 고쳤다.
+* **`/auth/me` 매퍼 테스트의 fixture 는 합성이다** — 로그인이 필요해 실측하지 못했다.
+  토큰이 있을 때 실제 응답으로 바꾼다.
+* 시뮬레이터 실기기 확인은 아직 못 했다(Dart 브리지 테스트·`flutter analyze`·웹
+  `tsc`·`lint:fsd` 까지).
+
+## 2026-11-23 (3)
+
+* **커뮤니티 알림함을 웹으로 옮겼다**(열한 번째). **브리지가 하나 줄었다** —
+  커뮤니티 헤더의 벨이 `requestNavigate('notification')` 로 네이티브를
+  부르던 것이 웹 안의 이동(`<Link>`)이 됐다. `NotificationBell` 주석이
+  "그 화면이 웹으로 오면 `WebLink` 로 바뀐다" 고 예고한 그대로다.
+* **이번엔 네이티브 스크린샷을 먼저 찍고 만들었다.** 지난 평점 화면에서
+  Dart 코드만 보고 옮겼다가 챔프 카드를 통째로 빠뜨린 것을 되풀이하지
+  않으려는 것이다. 알림 카드는 이 계정에 커뮤니티 알림이 0건이라 **같은
+  카드를 쓰는 마이구독 피드**를 띄워 대조했다.
+* **솔랭 문구를 서버 title/body 대신 다시 조립한다**(Dart 와 같은 이유 —
+  서버 문구가 한국어 고정이라 로케일을 못 맞춘다). 옮기면서 세 가지를
+  틀렸다가 테스트로 잡았다.
+  - **`로`/`으로` 를 하드코딩**했다. 받침에 따라 갈려야 해서
+    (`자야로`·`갈리온으로`) `particleEuro` 를 같이 옮겼다.
+  - **1분 미만 경기 시간을 생략하지 않았다.** `0분` 은 정보가 아니라
+    오해를 만든다는 Dart 주석이 있다.
+  - **승패 없음 판정을 `win === null && kda === null` 로 했다.** Dart 는
+    `win` 하나로만 가른다.
+* **아이콘을 `<img>` 가 아니라 CSS 마스크로 칠한다.** 네이티브는
+  `ColorFilter` 로 전부 `narText` 한 색으로 칠하는데, svg 원본의 stroke 가
+  파일마다 다르다(`white`·`#373A40`·`#CED4DA`) — `<img>` 로는 그 색을 못
+  바꿔 3개가 다른 색으로 나온다.
+* **좌스와이프 삭제를 포인터 이벤트로 구현했다**(네이티브 `Dismissible`).
+  **세로 스크롤을 막지 않는 것이 핵심이다** — 가로 이동이 세로보다 확실히
+  클 때만 드래그로 보고, 그 전에는 브라우저 스크롤에 맡긴다.
+* **알림 카드를 `widgets/` 가 아니라 화면 안에 뒀다.** 네이티브는 알림함과
+  마이구독이 같은 카드를 쓰지만 웹은 아직 알림함뿐이라, 올렸더니 steiger 가
+  "참조가 하나뿐인 슬라이스" 로 잡았다. 마이구독이 웹으로 오면 올린다.
+
+## 2026-11-23 (2)
+
+* **내 평점·선수 평점을 웹으로 옮겼다**(아홉·열 번째). **둘을 한 묶음으로 옮긴
+  이유가 브리지다** — 내 평점의 '리뷰보기' 가 선수 평점으로 가는데, 그쪽이
+  네이티브로 남으면 `navigate` 에 **파라미터를 실어야 한다**(지금은 이름만
+  받는다). 둘 다 웹이면 `<Link>` 한 줄로 이어지고 브리지가 필요 없다.
+* **URL 이 네이티브 인자 8개를 대신한다.** `PlayerRatingScreen` 은 팀명·진영·
+  세트 목록 등 8개를 받아야 했는데, 웹은 `gameId`·`participantId` 둘이면
+  상세가 나머지를 스스로 받는다. 진입점이 인자를 알 필요가 없어졌다.
+* **선수 평점은 비회원 조회가 열려 있다**(실측 HTTP 200). 본문·분포·한줄평이
+  토큰 없이 SSR 되고, 로그인했을 때만 `myRating` 이 채워진다. **토큰이 있으면
+  캐시하지 않는다** — `myRating` 이 사용자마다 달라 공유 캐시에 담으면 남의
+  "내 평점" 이 보인다.
+* **쓰기(작성·수정·삭제)가 처음 웹으로 왔다.** 그동안 옮긴 화면은 전부 읽기
+  전용이었다. 서버 액션으로 처리하고 `revalidatePath` 로 두 화면을 같이
+  갱신한다 — 상세에서 지우면 내 평점 목록의 누적 건수도 바뀐다.
+* **`navigate('login')` 을 추가했다 — 브리지에서 새로 는 유일한 것이다.**
+  웹에 로그인 화면이 없다(카카오·네이버 SDK 가 네이티브에 있다). **돌아오면
+  쿠키를 다시 심고 웹을 reload 한다** — 안 하면 토큰이 생겼는데 화면은
+  비로그인 SSR 결과 그대로라, 로그인하고 돌아와도 버튼이 또 로그인으로 보낸다.
+* `packages/ui` 에 `StarRating`·`ConfirmDialog` 를 추가했다(Dart 원본이
+  `core/ui/` 다). 별은 **회색 별 위에 노란 별을 비율만큼 클립해 덮는다** —
+  Dart 가 반 별 마스크를 피한 이유(반투명하게 뭉개진다)가 그대로 적용된다.
+* **SVG `width` 속성에 `calc()` 를 못 쓴다.** 속성은 raw number 만 받아서,
+  스케일을 먹이려면 CSS `style` 로 줘야 한다 — 안 그러면 기기 폭이 달라져도
+  별만 고정 크기로 남는다.
+
+## 2026-11-23
+
+* **광고 안내를 웹으로 옮겼다**(여덟 번째). 본문이 공지 상세와 같은
+  백오피스 공지(`slug=ad-guide`)라 렌더러를 그대로 쓴다 — 네이티브도
+  `AdGuideScreen` 이 `NoticeDetailScreen` 을 재사용하던 구조였다.
+  진입점 둘(마이페이지 '광고 안내', 응원 광고 상세의 '상세 보기')이 전부
+  인자 없는 `const AdGuideScreen()` 이라 치환이 기계적이었다.
+  **정적 프리렌더로 떨어진다**(5분 revalidate) — 사용자별 데이터가 없어
+  콜드스타트 SSR 비용이 없다.
+* **본문 렌더러를 `widgets/notice-body` 로 올렸다.** 소비처가 공지 상세·광고
+  안내 둘이 됐다. `packages/ui` 가 아닌 이유는 Dart 원본이
+  `features/notice/` 안이기 때문이다 — 기능 폴더 안의 위젯은 공용 자리에
+  두지 않는 규칙이 웹에서도 같다.
+* **가로 스크롤 스트립이 세로로 쌓이던 것을 고쳤다.** 묶음 판정이 **바로 다음
+  줄**만 봐서, 에디터가 이미지 사이에 넣는 빈 줄에 끊겼다. Dart 는 빈 줄을
+  건너뛰는데(`_buildContent`) TS 포팅에서 그 부분이 빠졌다. 이미지 3장이
+  각자 스트립 하나씩이 되어 세로로 쌓였다 — **빌드·타입 체크는 통과하고
+  화면에서만 드러난다.**
+* **`calc(n * var(--scale) * 1px)` 이 무효였다.** `--scale` 이 이미 px 단위라
+  (`clamp(320px, 100vw, 430px) / 375`) 한 번 더 곱하면 px² 이 되어 선언이
+  통째로 버려진다. 지정 폭 274 를 무시하고 원본 375 로 그려졌다.
+  공지 상세를 옮길 때부터 있던 버그고(현재 공지 본문에 스트립을 쓰는 글이
+  없어 드러나지 않았다), CLAUDE.md 함정 표에 이미 적혀 있던 항목이다.
+
 ## 2026-11-20 (7)
 * **로드 실패를 처리한다.** `onWebResourceError` 를 안 받고 있어서, 네트워크가
   끊기면 `onPageFinished` 가 오지 않고 **스켈레톤이 영원히 떠 있었다.**

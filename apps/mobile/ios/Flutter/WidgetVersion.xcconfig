@@ -1,0 +1,3 @@
+// 위젯 익스텐션이 본 앱과 같은 버전을 갖게 한다 — Runner 만 Flutter xcconfig 를 읽어서
+// 위젯은 CFBundleVersion 1 로 남아 App Store Connect 가 불일치(ITMS-90473)를 경고했다.
+#include "Generated.xcconfig"

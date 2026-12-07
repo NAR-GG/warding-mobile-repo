@@ -38,7 +38,7 @@ class FilterPreferenceResult {
 /// TODO(다음 스토어 릴리즈): `shared_preferences` 직접 의존을 추가해 필터·선호팀
 /// 등 비민감 값을 옮긴다. Keychain 은 잠금 중 읽기 실패(-25308)·접근성
 /// 마이그레이션 같은 함정이 있어 이 값들이 떠안을 이유가 없다. 네이티브 플러그인
-/// 추가라 Shorebird 패치로는 못 나가서 재제출 때 묶는다.
+/// 추가라 스토어 재제출이 필요해서 다음 릴리즈 때 묶는다.
 class FilterPreferenceRepository {
   FilterPreferenceRepository({FlutterSecureStorage? storage})
       : _storage = storage ?? secureStorage;

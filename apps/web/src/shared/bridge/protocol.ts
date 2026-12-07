@@ -7,9 +7,9 @@
  *
  * | 단계 | 방향 | 용도 |
  * |---|---|---|
- * | A | 웹 → 네이티브 | 단방향 통지 (높이·준비완료·화면이동·뒤로가기) |
- * | B | 네이티브 → 웹 | 브로드캐스트 (환경·인증 변경) |
- * | C | 웹 ↔ 네이티브 | 요청·응답 (사진 뷰어·공유 — 결과를 기다린다) |
+ * | A | 웹 → 네이티브 | 단방향 통지 (높이·준비완료·화면이동·뒤로가기·스크롤·네비 표시) |
+ * | B | 네이티브 → 웹 | 브로드캐스트 (환경·미지원 알림) |
+ * | C | 웹 ↔ 네이티브 | 요청·응답 (사진 뷰어·알림 권한 — 결과를 기다린다) |
  */
 
 /** Flutter `WebViewController` 가 등록하는 JS 채널 이름. */
@@ -28,7 +28,22 @@ export type NotifyMessage =
   /** 네이티브 화면으로 이동 요청 (예: 글쓴이 프로필). */
   | { stage: 'a'; type: 'navigate'; route: string }
   /** 뒤로가기. 웹 히스토리가 아니라 네이티브 스택을 되돌려야 한다. */
-  | { stage: 'a'; type: 'back' };
+  | { stage: 'a'; type: 'back' }
+  /**
+   * 본문의 세로 스크롤 위치(`y`, px). 네이티브가 하단 네비 축소·복귀를 정한다
+   * (Dart `BottomNavShrinkController`). 능력 `scroll` — 탭 웹뷰에서만 의미가 있다.
+   */
+  | { stage: 'a'; type: 'scroll'; y: number }
+  /**
+   * 네이티브 하단 네비를 숨기거나(`false`) 되돌린다. 웹 시트·다이얼로그가 열린 동안 네비가 그 위에
+   * 뜨지 않게 한다(네이티브 모달은 네비 위를 덮는다). 능력 `navVisible`.
+   */
+  | { stage: 'a'; type: 'navVisible'; visible: boolean }
+  /**
+   * 네이티브 Analytics 로 넘기는 이벤트. 네이티브가 허용 목록(`web_track.dart`)으로 검증하고
+   * 위반은 버린다. 이름·값은 `analyticsNames.ts`(Dart `analytics_events.dart` 의 짝)를 쓴다. 능력 `track`.
+   */
+  | { stage: 'a'; type: 'track'; event: string; props?: Record<string, string | number | boolean> };
 
 // ── Stage B — 네이티브가 뿌린다 ──────────────────────────
 
@@ -41,6 +56,11 @@ export type NativeEnv = {
   /** 세이프 에어리어(px). 네이티브가 웹뷰를 전체화면으로 띄울 때 쓴다. */
   safeAreaTop: number;
   safeAreaBottom: number;
+  /**
+   * 이 웹뷰 위에 네이티브 하단 네비가 떠 있는가(탭 웹뷰 true, push 한 단독 화면 false).
+   * 구버전 앱은 안 보낸다 — 그때 웹은 경로·깊이로 추정한다(`NavClearProvider`).
+   */
+  hasBottomNav?: boolean;
   /**
    * 이 앱이 처리할 수 있는 메시지 이름.
    *
@@ -65,16 +85,11 @@ export type BroadcastMessage =
   /** 환경 변경 (로그인·로그아웃·설정 변경). */
   | { type: 'env'; env: NativeEnv }
   /**
-   * 토큰이 갱신됐다. 쿠키는 네이티브가 이미 다시 심은 뒤라,
-   * 웹은 서버 데이터를 다시 받기만 하면 된다.
-   */
-  | { type: 'auth-changed' }
-  /**
    * 방금 보낸 Stage A 메시지를 앱이 모른다.
    *
    * **구버전 앱이 새 메시지를 받았을 때 온다.** 전에는 네이티브가 조용히
    * 삼켜서, 웹은 보냈다고 믿고 사용자는 버튼이 안 먹는 이유를 몰랐다.
-   * 받으면 폴백을 고르거나 안내를 띄운다.
+   * 받으면 클라이언트가 그 이름을 능력 목록에서 빼서 이후 `isSupported` 가 false 가 된다.
    */
   | { type: 'unsupported'; name: string | null };
 
@@ -83,8 +98,24 @@ export type BroadcastMessage =
 export type CallRequest =
   /** 사진 전체화면 뷰어. 네이티브가 좌우 스와이프·핀치줌을 맡는다. */
   | { method: 'openPhotoViewer'; urls: string[]; index: number }
-  /** 시스템 공유 시트. */
-  | { method: 'share'; url: string; title?: string };
+  /** 로그아웃. 끝나면 네이티브가 로그인 화면으로 가며 웹뷰를 닫는다. */
+  | { method: 'signOut' }
+  /** 회원탈퇴(API 호출 + 로컬 정리). 실패하면 reject 한다. */
+  | { method: 'withdraw' }
+  /** 기기 설정 읽기. 허용 키는 Dart `web_prefs.dart` 의 화이트리스트다. */
+  | { method: 'getPref'; key: string }
+  /** 기기 설정 쓰기. 값은 문자열이다(검증은 네이티브가 한다). */
+  | { method: 'setPref'; key: string; value: string }
+  /** 알림 권한 상태. `'granted'` | `'denied'`. 능력 `getNotificationPermission`. */
+  | { method: 'getNotificationPermission' }
+  /** 알림 권한을 요청한다(영구 거부면 네이티브가 앱 설정을 연다). 결과 상태를 돌려준다. */
+  | { method: 'requestNotificationPermission' }
+  /**
+   * 인증 복구. 웹이 401(`serverRejected: true`)이나 쿠키 유실(`false`)을 만났을 때 부른다.
+   * 네이티브가 토큰을 갱신하고 쿠키를 다시 심은 뒤 `'ok'`(재시도하면 된다) 또는
+   * `'signedOut'`(로그인이 필요하다)을 돌려준다. 능력 `refreshAuth`.
+   */
+  | { method: 'refreshAuth'; serverRejected: boolean };
 
 /** 성공하면 `ok`, 실패하면 `error`. Dart 쪽도 같은 형태로 돌려준다. */
 export type CallResponse =

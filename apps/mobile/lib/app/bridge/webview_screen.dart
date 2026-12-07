@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'package:warding/app/bridge/bridge_account.dart';
 import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/bridge_protocol.dart';
+import 'package:warding/app/bridge/web_permissions.dart' as permissions;
+import 'package:warding/app/bridge/web_prefs.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_navigate.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
@@ -11,6 +16,9 @@ import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/core/ui/webview/warding_webview.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
+
+/// 이 진행률(%)을 넘으면 첫 화면이 그려졌다고 보고 가림막을 걷는다.
+const int _kRevealProgress = 30;
 
 /// 웹으로 간 화면을 띄우는 네이티브 껍데기.
 ///
@@ -41,6 +49,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
   final _auth = WebViewAuth();
   BridgeHandler? _bridge;
 
+  /// 로그인에서 돌아왔을 때 다시 로드하려고 들고 있는다.
+  WebViewController? _controller;
 
   /// 첫 페인트 전까지 덮어 두는 가림막. 흰 플래시와 깜빡임을 막는다.
   bool _ready = false;
@@ -56,12 +66,23 @@ class _WebViewScreenState extends State<WebViewScreen> {
   }
 
   Future<void> _applyAuth() async {
-    final token = await AuthService.instance.jwt;
-    await _auth.apply(webHost: ApiConfig.webViewHost, token: token);
+    // 만료 토큰을 심으면 서버가 401 을 받아 "로그인 필요" 가 뜬다 — 갱신해서 심는다.
+    await _auth.applyFresh(webHost: ApiConfig.webViewHost);
     if (mounted) setState(() => _authApplied = true);
   }
 
+  /// 쿠키를 다시 심고 웹을 새로 받는다.
+  ///
+  /// **쿠키만 갱신하면 화면은 그대로다** — 이미 그려진 HTML 은 비로그인
+  /// 상태로 SSR 된 것이라, 다시 로드해야 로그인 상태가 반영된다.
+  Future<void> _reloadWithAuth() async {
+    await _auth.applyFresh(webHost: ApiConfig.webViewHost, forceCookie: true);
+    if (!mounted) return;
+    await _controller?.reload();
+  }
+
   void _onControllerCreated(WebViewController controller) {
+    _controller = controller;
     final bridge = BridgeHandler(
       controller: controller,
       onHeight: (h) {
@@ -71,6 +92,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
       onReady: (at) {
         debugPrint('[Bridge] ready at $at');
         if (mounted) setState(() => _ready = true);
+        // 페이지 로드가 끝난 시점에는 웹이 아직 하이드레이션 전이라 `env` 를 못 받았을 수 있다
+        // (수신 함수가 없으면 `_push` 가 넘어간다). `ready` 는 수신기가 설치된 뒤에 오므로 다시 보낸다.
+        unawaited(_pushEnv());
       },
       onBack: () {
         debugPrint('[Bridge] back');
@@ -81,16 +105,40 @@ class _WebViewScreenState extends State<WebViewScreen> {
         final opened = await openNativeRoute(context, route);
         // 모르는 이름이면 로그를 남긴다 — 웹이 새 화면을 추가했는데
         // `kNativeRoutes` 에 안 넣은 경우다.
-        if (!opened) debugPrint('[Bridge] 모르는 navigate 대상: $route');
+        if (!opened) {
+          debugPrint('[Bridge] 모르는 navigate 대상: $route');
+          return;
+        }
+        // **로그인에서 돌아오면 쿠키를 다시 심고 웹을 새로 받는다.**
+        // 안 하면 토큰이 생겼는데도 화면은 비로그인 상태로 남아, 사용자가
+        // 로그인하고 돌아왔는데 버튼이 또 로그인으로 보낸다.
+        if (route == 'login' && mounted) await _reloadWithAuth();
       },
       openPhotoViewer: (urls, index) async {
         if (!mounted) return;
         CommunityPhotoViewer.open(context, urls: urls, initialIndex: index);
       },
-      share: (url, title) async {
-        // 공유 패키지가 아직 없다. 웹이 실패를 받아 자체 대체 동작을 고른다.
-        throw UnimplementedError('공유는 아직 네이티브에 없다');
+      signOut: () => bridgeSignOut(context),
+      withdraw: () => bridgeWithdraw(context),
+      getPref: (key) async {
+        final pref = kWebPrefs[key];
+        if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
+        return pref.read();
       },
+      setPref: (key, value) async {
+        final pref = kWebPrefs[key];
+        if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
+        await pref.write(value);
+      },
+      refreshAuth: (serverRejected) async {
+        final ok = await _auth.recover(
+          webHost: ApiConfig.webViewHost,
+          serverRejected: serverRejected,
+        );
+        return ok ? 'ok' : 'signedOut';
+      },
+      getNotificationPermission: permissions.isNotificationPermissionGranted,
+      requestNotificationPermission: permissions.requestNotificationPermission,
     )..attach();
     _bridge = bridge;
   }
@@ -107,6 +155,10 @@ class _WebViewScreenState extends State<WebViewScreen> {
     //
     // **토큰을 먼저 읽고 그다음에 context 를 쓴다.** 순서를 바꾸면 await
     // 뒤에 사라진 위젯의 context 를 건드리게 된다.
+    await _pushEnv();
+  }
+
+  Future<void> _pushEnv() async {
     final signedIn = await AuthService.instance.jwt != null;
     if (!mounted) return;
 
@@ -136,8 +188,17 @@ class _WebViewScreenState extends State<WebViewScreen> {
                 children: [
                   WardingWebView(
                     initialUrl: widget.route.url(params: widget.params),
+                    webHost: ApiConfig.webViewHost,
                     onControllerCreated: _onControllerCreated,
                     onPageFinished: _onPageFinished,
+                    // 서버가 스트리밍한 첫 화면(웹 스켈레톤)이 그려지면 곧바로 가림막을 걷는다.
+                    // `onPageFinished` 는 데이터까지 다 받아야 와서, 웹이 스켈레톤을 그려 놓고도
+                    // 가림막이 그 위를 덮는다.
+                    onProgress: (p) {
+                      if (p >= _kRevealProgress && mounted && !_ready) {
+                        setState(() => _ready = true);
+                      }
+                    },
                   ),
                   // 가림막은 **첫 HTML 이 그려지기 전**에만 덮는다
                   // (`onPageFinished` 에서 걷는다). 웹뷰 배경색이 이미

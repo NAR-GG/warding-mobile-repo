@@ -1,0 +1,82 @@
+'use server';
+
+import {
+  fetchPlayerDetail,
+  subscribePlayer,
+  unsubscribePlayer,
+  updatePlayerAlarm,
+} from 'warding-api/server';
+import type { Failure, PlayerDetail } from 'warding-api';
+
+import { readAuthToken } from '@/shared/auth/index.server';
+
+// ── 쓰기·실시간(2단계) ─────────────────────────────────────
+
+/**
+ * 쓰기 결과. **로그인 필요와 일반 실패를 가른다** — 앞은 화면이 로그인으로
+ * 보내고, 뒤는 되돌린다(Dart `FailureException` 을 `catch` 하던 자리).
+ */
+export type WriteResult = { kind: 'ok' } | { kind: 'unauthorized' } | { kind: 'failed' };
+
+const isUnauthorized = (f: Failure) => f.kind === 'unauthorized';
+
+const writeResult = (r: { ok: true } | { ok: false; failure: Failure }): WriteResult =>
+  r.ok ? { kind: 'ok' } : isUnauthorized(r.failure) ? { kind: 'unauthorized' } : { kind: 'failed' };
+
+/** 서버 액션은 클라이언트가 보낸 값을 그대로 믿으면 안 된다. */
+const validId = (n: unknown): n is number => Number.isSafeInteger(n) && (n as number) > 0;
+
+/**
+ * 상세 다시 받기 — 5초 폴링과 탭 복귀가 부른다(Dart `refreshLive`).
+ * 실패는 null 이고 화면은 이전 값을 그대로 둔다(Dart 도 로그만 남긴다).
+ */
+export async function refreshDetailAction(playerId: number): Promise<PlayerDetail | null> {
+  if (!validId(playerId)) return null;
+  const token = await readAuthToken();
+  const r = await fetchPlayerDetail(
+    playerId,
+    token === null ? { revalidate: 0 } : { token, cache: 'no-store' },
+  );
+  return r.ok ? r.value : null;
+}
+
+/**
+ * 선수 구독·해제. 구독하면 **서버 기본값(시작 켜짐·종료 꺼짐)과 다를 때만** 알림
+ * 토글을 한 번 더 맞춘다(Dart `setSubscribed`). 구독은 됐는데 토글 맞추기만 실패하면
+ * `partial` 이다(`unauthorized` 는 그 실패가 만료였는지).
+ */
+export async function setSubscribedAction(
+  playerId: number,
+  subscribed: boolean,
+  startEnabled: boolean,
+  endEnabled: boolean,
+): Promise<WriteResult | { kind: 'partial'; unauthorized: boolean }> {
+  if (!validId(playerId)) return { kind: 'failed' };
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+
+  if (!subscribed) return writeResult(await unsubscribePlayer(playerId, { token }));
+
+  const sub = await subscribePlayer(playerId, { token });
+  if (!sub.ok) return writeResult(sub);
+  if (!startEnabled || endEnabled) {
+    const r = writeResult(await updatePlayerAlarm(playerId, { startEnabled, endEnabled }, { token }));
+    // **구독은 이미 됐다.** 알림 토글만 실패했으면(만료 포함) 호출부가 구독 상태를
+    // 되돌리면 안 된다 — 서버는 구독 중인데 화면만 미구독이 된다. 만료 여부는 따로 알린다.
+    return r.kind === 'ok' ? r : { kind: 'partial', unauthorized: r.kind === 'unauthorized' };
+  }
+  return { kind: 'ok' };
+}
+
+/** 구독 중인 선수의 시작/종료 알림 토글. */
+export async function setPlayerAlarmsAction(
+  playerId: number,
+  startEnabled: boolean,
+  endEnabled: boolean,
+): Promise<WriteResult> {
+  if (!validId(playerId)) return { kind: 'failed' };
+  const token = await readAuthToken();
+  if (token === null) return { kind: 'unauthorized' };
+  return writeResult(await updatePlayerAlarm(playerId, { startEnabled, endEnabled }, { token }));
+}
+

@@ -76,7 +76,6 @@ class HomeViewModel extends ChangeNotifier {
     SubscriptionRepository? subscriptions,
     MemberNotificationRepository? memberNotifications,
     SoloRankSource? soloRank,
-    WorldsSoloSource? worlds,
     CheerSource? cheer,
     ReviewSource? reviews,
     NewsSource? news,
@@ -136,7 +135,6 @@ class HomeViewModel extends ChangeNotifier {
         SoloRankViewModel(
           subscriptions: subscribedPlayers,
           source: soloRank,
-          worlds: worlds,
           cheer: cheer,
         );
     // 쇼츠는 응원팀을 알아야 "내 팀" 필터가 된다. 그 결정 규칙은 쇼츠 기능
@@ -240,7 +238,6 @@ class HomeViewModel extends ChangeNotifier {
       notificationBadge.refresh(),
       subscribedPlayers.load(),
       solo.load(),
-      solo.loadWorlds(),
       todayMatches.load(),
       standings_.loadLeagueChips(),
       standings_.loadStandings(),
@@ -316,12 +313,6 @@ class HomeViewModel extends ChangeNotifier {
   /// 함께 다시 불러온다.
   Future<void> refreshSubscriptionsOnReturn() =>
       solo.refreshWithSubscriptions();
-
-  bool get worldsVisible => solo.worldsVisible;
-  int get worldsTeamCount => solo.worldsTeamCount;
-  List<LiveSoloPlayer> get worldsLiveAll => solo.worldsLiveAll;
-  List<LiveSoloPlayer> get worldsLive => solo.worldsLive;
-  FinishedSoloPlayer? get worldsLastFinished => solo.worldsLastFinished;
 
   // 폴링 — 솔랭 카드만 실시간성이 필요하다.
   void pauseSoloPolling() => solo.pausePolling();

@@ -1,17 +1,24 @@
 import {
   API_BASE_URL,
+  deleteJson,
   getJson,
   postJson,
+  postVoid,
+  putJson,
   type RequestOptions,
   type Result,
 } from '../client';
-import { isObject, boolOr, numOr, strOr } from '../json';
+import { isObject, boolOr, numOr, str, strOr } from '../json';
 import { toCommentList, toPoll, toPostDetail, toPostList } from './mappers';
 import type {
   CommentList,
+  LinkPreview,
+  NewPoll,
   Poll,
   PostDetail,
   PostList,
+  ReportReason,
+  ReportTargetType,
   UploadSignature,
 } from './types';
 
@@ -235,7 +242,7 @@ export function votePoll(
  * `api_secret` 은 응답에 없다 — 서명 생성은 서버 몫이다. 타입은 브라우저도
  * 쓰므로 `types.ts` 에 있다.
  */
-function toUploadSignature(json: unknown): UploadSignature {
+export function toUploadSignature(json: unknown): UploadSignature {
   if (!isObject(json)) throw new TypeError('UploadSignature: 객체가 아니다');
   return {
     uploadUrl: strOr(json.uploadUrl, ''),
@@ -282,12 +289,15 @@ export function createPost(
     imageUrls = [],
     bodyFormat = 'PLAIN',
     boardTeamId = null,
+    poll = null,
   }: {
     title: string;
     body: string;
     imageUrls?: string[];
     bodyFormat?: string;
     boardTeamId?: number | null;
+    /** 투표는 작성 시에만 붙는다(서버 계약). 없으면 `poll` 키 자체를 싣지 않는다. */
+    poll?: NewPoll | null;
   },
   options: RequestOptions = {},
 ): Promise<Result<number>> {
@@ -299,8 +309,42 @@ export function createPost(
     },
     {
       ...options,
-      body: { boardTeamId, title, body, bodyFormat, imageUrls },
+      body: {
+        boardTeamId,
+        title,
+        body,
+        bodyFormat,
+        imageUrls,
+        // Dart `createPost` 와 같다 — 투표가 없으면 키를 싣지 않는다.
+        ...(poll === null ? {} : { poll }),
+      },
     },
+  );
+}
+
+/**
+ * 링크 프리뷰 — `GET /mobile/community/link-preview?url=` (인증 필수).
+ *
+ * Dart `fetchLinkPreview` 와 같은 경로다. 호출부는 실패해도 막지 않고
+ * `url` 만 든 맨 링크 카드로 넣는다(Dart `PostWriteViewModel` 과 같다).
+ */
+export function fetchLinkPreview(
+  url: string,
+  options: RequestOptions = {},
+): Promise<Result<LinkPreview>> {
+  return getJson(
+    `${API_BASE_URL}/mobile/community/link-preview?url=${encodeURIComponent(url)}`,
+    (json) => {
+      if (!isObject(json)) throw new TypeError('linkPreview: 객체가 아니다');
+      return {
+        url: strOr(json.url, url),
+        title: str(json.title),
+        description: str(json.description),
+        imageUrl: str(json.imageUrl),
+        siteName: str(json.siteName),
+      };
+    },
+    options,
   );
 }
 
@@ -329,8 +373,7 @@ export function fetchCommunityUnreadCount(
   );
 }
 
-/** 검색어 최소 길이. 이보다 짧으면 **서버가 400 을 준다**(실측 2026-11-19). */
-export const SEARCH_MIN_LENGTH = 2;
+export { SEARCH_MIN_LENGTH } from './types';
 
 /**
  * 커뮤니티 글 검색 — 제목·본문 키워드.
@@ -360,4 +403,111 @@ export function searchPosts(
     toPostList,
     options,
   );
+}
+
+// ── 수정·삭제·신고·차단 ───────────────────────────────────
+//
+// Dart `community_repository.dart`·`community_report_repository.dart` 와 같은 경로·바디다.
+// **쓰기 요청 형태는 실서버로 확인하지 못했다**(Dart 소스 대조만 했다).
+
+/** 본문 없는 PUT 성공(204·빈 본문)을 성공으로 본다. */
+async function putVoid(
+  url: string,
+  options: RequestOptions & { body?: unknown },
+): Promise<Result<void>> {
+  const res = await putJson<void>(url, () => undefined, options);
+  if (!res.ok && res.failure.kind === 'noData') return { ok: true, value: undefined };
+  return res;
+}
+
+/** 글 삭제(작성자만, 소프트 삭제). `DELETE /posts/{id}` */
+export function deletePost(
+  postId: number,
+  options: RequestOptions = {},
+): Promise<Result<void>> {
+  return deleteJson(`${API_BASE_URL}/mobile/community/posts/${postId}`, options);
+}
+
+/**
+ * 글 수정(작성자만). `PUT /posts/{id}` — `imageUrls` 는 전체 교체다(null 이면 변경 없음).
+ * Dart `updatePost` 와 같은 바디다.
+ */
+export function updatePost(
+  postId: number,
+  {
+    boardTeamId = null,
+    title,
+    body,
+    bodyFormat = 'PLAIN',
+    imageUrls = null,
+  }: {
+    boardTeamId?: number | null;
+    title: string;
+    body: string;
+    bodyFormat?: string;
+    imageUrls?: string[] | null;
+  },
+  options: RequestOptions = {},
+): Promise<Result<void>> {
+  return putVoid(`${API_BASE_URL}/mobile/community/posts/${postId}`, {
+    ...options,
+    body: { boardTeamId, title, body, bodyFormat, imageUrls },
+  });
+}
+
+/** 댓글 수정(작성자만). `PUT /comments/{id}` `{ body }` */
+export function updateComment(
+  commentId: number,
+  body: string,
+  options: RequestOptions = {},
+): Promise<Result<void>> {
+  return putVoid(`${API_BASE_URL}/mobile/community/comments/${commentId}`, {
+    ...options,
+    body: { body },
+  });
+}
+
+/** 댓글 삭제(작성자만, 소프트 삭제). `DELETE /comments/{id}` */
+export function deleteComment(
+  commentId: number,
+  options: RequestOptions = {},
+): Promise<Result<void>> {
+  return deleteJson(`${API_BASE_URL}/mobile/community/comments/${commentId}`, options);
+}
+
+export type { ReportReason, ReportTargetType } from './types';
+
+/**
+ * 신고. `POST /reports` — 같은 대상 재신고는 409(호출부가 "접수됨" 으로 본다).
+ * 사유가 ETC 면 `detail`(≤200자) 이 필수다.
+ */
+export function reportTarget(
+  input: {
+    targetType: ReportTargetType;
+    targetId: number;
+    reason: ReportReason;
+    detail?: string | null;
+  },
+  options: RequestOptions = {},
+): Promise<Result<void>> {
+  return postVoid(`${API_BASE_URL}/mobile/community/reports`, {
+    ...options,
+    body: {
+      targetType: input.targetType,
+      targetId: input.targetId,
+      reason: input.reason,
+      detail: input.detail ?? null,
+    },
+  });
+}
+
+/** 사용자 차단(멱등). `POST /blocks` `{ memberId }` */
+export function blockMember(
+  memberId: number,
+  options: RequestOptions = {},
+): Promise<Result<void>> {
+  return postVoid(`${API_BASE_URL}/mobile/community/blocks`, {
+    ...options,
+    body: { memberId },
+  });
 }

@@ -20,7 +20,8 @@ import { PostCard } from '@/widgets/post-card';
  */
 export async function loadMorePosts(
   cursor: number,
-): Promise<{ items: ReactNode; nextCursor: number | null } | null> {
+  offset: number,
+): Promise<{ items: ReactNode; nextCursor: number | null; count: number } | null> {
   const token = await readAuthToken();
 
   const result = await fetchPosts(
@@ -33,7 +34,8 @@ export async function loadMorePosts(
   const { posts, nextCursor } = result.value;
 
   return {
-    items: posts.map((post) => <PostCard key={post.id} post={post} />),
+    items: posts.map((post, index) => <PostCard key={post.id} post={post} position={offset + index} />),
     nextCursor,
+    count: posts.length,
   };
 }

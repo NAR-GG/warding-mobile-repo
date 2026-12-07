@@ -99,8 +99,8 @@ pnpm app:local -t lib/webview_probe.dart
 
 > **flavor 를 쓰지 않는다.** 조사한 실제 앱 8개 중 dev/prod 분리에 flavor 를
 > 쓴 곳은 0개였고, flavor 를 쓰는 3개는 전부 번들ID가 갈리는 배포 채널
-> (Play/F-Droid) 문제였다. flavor 를 넣으면 `shorebird release`·`patch` 네
-> 곳에 `--flavor` 를 붙여야 하고 **태그를 밀어야 검증된다.** Flutter 공식 CD
+> (Play/F-Droid) 문제였다. flavor 를 넣으면 릴리즈 워크플로우의 `flutter build ipa`·`appbundle`
+> 두 곳에 `--flavor` 를 붙여야 하고 **태그를 밀어야 검증된다.** Flutter 공식 CD
 > 문서가 권하는 `--dart-define` 을 쓴다.
 
 > 실기기는 `localhost` 가 기기 자신을 가리키므로 맥의 LAN IP 를 넣는다:

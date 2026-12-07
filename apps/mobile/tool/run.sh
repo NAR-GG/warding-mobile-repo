@@ -6,8 +6,8 @@
 #
 # **flavor 를 쓰지 않는다.** 조사한 실제 앱 8개 중 dev/prod 분리에 flavor 를
 # 쓴 곳은 0개였고, flavor 를 쓰는 3개는 전부 번들ID가 갈리는 배포 채널
-# (Play/F-Droid) 문제였다. flavor 를 넣으면 `shorebird release`·`patch` 네
-# 곳에 `--flavor` 를 붙여야 하는데, 그건 태그를 밀어야 검증된다.
+# (Play/F-Droid) 문제였다. flavor 를 넣으면 스토어 빌드(`flutter build ipa`·
+# `appbundle`)에 `--flavor` 를 붙여야 하는데, 그건 태그를 밀어야 검증된다.
 #
 # 대신 Flutter 공식 CD 문서가 권하는 `--dart-define` 을 쓴다. 이 레포가
 # `HOME_MOCKS` 로 이미 쓰는 축이고, **기본값이 운영이라 플래그를 빼먹어도

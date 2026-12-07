@@ -1,7 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { Poll } from 'warding-api';
+
+import { requestNavigate } from '@/shared/bridge';
+import type { Translate } from '@/shared/lib';
+import { useSnack } from '@/shared/ui';
 
 import { voteAction } from '../api/actions';
 
@@ -21,9 +26,10 @@ import { voteAction } from '../api/actions';
  * "N명 참여 · 복수 선택 · X 후 마감 / 마감됨 · 투표하면 결과를 볼 수 있어요".
  */
 export function PollCard({ postId, poll: initial }: { postId: number; poll: Poll }) {
+  const t = useTranslations('community');
   const [poll, setPoll] = useState(initial);
   const [pending, setPending] = useState<number | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const snack = useSnack();
 
   // 하나라도 골랐으면 투표한 것이다. Dart `voted` 와 같은 파생이다.
   const voted = poll.myOptionIds.length > 0;
@@ -41,17 +47,18 @@ export function PollCard({ postId, poll: initial }: { postId: number; poll: Poll
     if (!canVote(optionId) || pending !== null) return;
 
     setPending(optionId);
-    setNotice(null);
 
     const r = await voteAction(postId, optionId);
     setPending(null);
 
     if (r.kind === 'unauthorized') {
-      setNotice('로그인이 필요합니다');
+      // 네이티브는 로그인 화면으로 보낸다.
+      requestNavigate('login');
       return;
     }
     if (r.kind === 'failed') {
-      setNotice('투표하지 못했어요. 잠시 후 다시 시도해 주세요');
+      // 실패는 Dart 처럼 하단 스낵바로 알린다.
+      snack.show(t('poll.voteFailed'));
       return;
     }
     // 서버가 돌려준 상태로 통째로 교체한다.
@@ -109,31 +116,31 @@ export function PollCard({ postId, poll: initial }: { postId: number; poll: Poll
         })}
       </ul>
 
-      <p className="poll__footer">{footer(poll)}</p>
-      {notice === null ? null : <p className="poll__notice">{notice}</p>}
+      <p className="poll__footer">{footer(poll, t)}</p>
+      {snack.node}
     </section>
   );
 }
 
-function footer(poll: Poll): string {
-  const parts = [`${poll.totalVotes}명 참여`];
-  if (poll.allowMultiple) parts.push('복수 선택');
+function footer(poll: Poll, t: Translate): string {
+  const parts = [t('poll.participants', { count: poll.totalVotes })];
+  if (poll.allowMultiple) parts.push(t('poll.multiple'));
 
   if (poll.closed) {
-    parts.push('마감됨');
+    parts.push(t('poll.closed'));
   } else if (poll.closesAt !== null) {
-    parts.push(`${remaining(poll.closesAt)} 후 마감`);
+    parts.push(t('poll.closesIn', { time: remaining(poll.closesAt, t) }));
   }
 
-  if (!poll.resultsVisible) parts.push('투표하면 결과를 볼 수 있어요');
+  if (!poll.resultsVisible) parts.push(t('poll.voteToSee'));
   return parts.join(' · ');
 }
 
 /** 남은 시간. 1시간 미만은 "1시간" 으로 뭉갠다(Dart `_remaining` 과 같다). */
-function remaining(closesAt: Date): string {
+function remaining(closesAt: Date, t: Translate): string {
   const ms = closesAt.getTime() - Date.now();
   const hours = Math.floor(ms / 3_600_000);
-  if (hours >= 24) return `${Math.floor(hours / 24)}일`;
-  if (hours >= 1) return `${hours}시간`;
-  return '1시간';
+  if (hours >= 24) return t('poll.days', { days: Math.floor(hours / 24) });
+  if (hours >= 1) return t('poll.hours', { hours });
+  return t('poll.hours', { hours: 1 });
 }

@@ -1,6 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+
+import { requestNavigate } from '@/shared/bridge';
+import { useSnack } from '@/shared/ui';
 
 import { likeAction, scrapAction } from '../api/actions';
 
@@ -31,26 +35,27 @@ export function PostActions({
   scrapped: boolean;
   commentCount: number;
 }) {
+  const t = useTranslations('community');
   const [liked, setLiked] = useState(initialLiked);
   const [likeCount, setLikeCount] = useState(initialCount);
   const [scrapped, setScrapped] = useState(initialScrapped);
   const [pending, setPending] = useState<'like' | 'scrap' | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const snack = useSnack();
 
   async function onLike() {
     if (pending !== null) return;
     setPending('like');
-    setNotice(null);
 
     const r = await likeAction(postId);
     setPending(null);
 
     if (r.kind === 'unauthorized') {
-      setNotice('로그인이 필요합니다');
+      // 네이티브는 로그인 화면으로 보낸다.
+      requestNavigate('login');
       return;
     }
     if (r.kind === 'failed') {
-      setNotice('잠시 후 다시 시도해 주세요');
+      snack.show(t('actionFailed'));
       return;
     }
     // 서버가 돌려준 최종 상태로 교체한다.
@@ -61,17 +66,17 @@ export function PostActions({
   async function onScrap() {
     if (pending !== null) return;
     setPending('scrap');
-    setNotice(null);
 
     const r = await scrapAction(postId);
     setPending(null);
 
     if (r.kind === 'unauthorized') {
-      setNotice('로그인이 필요합니다');
+      // 네이티브는 로그인 화면으로 보낸다.
+      requestNavigate('login');
       return;
     }
     if (r.kind === 'failed') {
-      setNotice('잠시 후 다시 시도해 주세요');
+      snack.show(t('actionFailed'));
       return;
     }
     setScrapped(r.value);
@@ -88,15 +93,15 @@ export function PostActions({
         >
           <ThumbUpIcon filled={liked} />
           {/* 0 이면 숫자를 떼고 라벨만 — Dart 와 같다. */}
-          {likeCount === 0 ? '추천' : `추천 ${likeCount}`}
+          {likeCount === 0 ? t('post.like') : t('post.likeCount', { count: likeCount })}
         </button>
 
-        {/* 댓글 칸은 지금 표시 전용이다. Dart 는 입력창으로 포커스를 옮기는데,
-            웹에는 아직 입력창이 없다(다음 단계). */}
-        <span className="post-actions__cell">
+        {/* 댓글 칸을 누르면 입력창으로 커서를 옮겨 키보드를 올린다(Dart `_focusComment`).
+            입력창이 없거나 잠겨 있으면 아무 일도 없다(`canWrite` 가 아니면 그대로 반환). */}
+        <button type="button" className="post-actions__cell" onClick={focusComment}>
           <CommentIcon />
-          댓글 {commentCount}
-        </span>
+          {t('post.commentCount', { count: commentCount })}
+        </button>
 
         <button
           type="button"
@@ -105,13 +110,19 @@ export function PostActions({
           disabled={pending !== null}
         >
           <BookmarkIcon filled={scrapped} />
-          스크랩
+          {t('post.scrap')}
         </button>
       </div>
 
-      {notice === null ? null : <p className="post-actions__notice">{notice}</p>}
+      {snack.node}
     </>
   );
+}
+
+/** 댓글 입력창에 포커스를 준다. 스크롤 보정은 입력창의 `onFocus` 가 맡는다(어느 경로로 포커스를 얻든 같다). */
+function focusComment(): void {
+  const field = document.querySelector<HTMLTextAreaElement>('.comment-input__field');
+  if (field !== null && !field.disabled) field.focus();
 }
 
 /* 아이콘은 인라인이다 — Dart 는 svg 에셋을 쓰지만 웹은 자산 왕복을 줄인다. */

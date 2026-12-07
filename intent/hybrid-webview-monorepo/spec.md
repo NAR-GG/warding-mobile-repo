@@ -1,5 +1,7 @@
 # Spec: 웹뷰 점진 전환 — 모노레포 배치와 토큰 단일 출처
 
+> 2026-11-30 Shorebird 폐기로 이 문서의 Shorebird 부분은 더 이상 유효하지 않다. 결정 당시의 기록이라 본문은 그대로 둔다.
+
 Intent: [intent.md](./intent.md)
 warding-docs: 해당 없음 (개발 쪽 구조 작업)
 

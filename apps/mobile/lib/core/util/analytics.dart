@@ -167,7 +167,7 @@ class Analytics {
   //
   // Mixpanel 실험을 쓴다(Firebase A/B 가 아니라). 이유:
   // - `mixpanel_flutter` 2.14.0 에 이미 들어 있어 새 의존성이 0개다. 네이티브
-  //   변경이 없어 Shorebird 패치로도 나갈 수 있다.
+  //   변경이 없어 스토어 재제출 없이 Dart 만으로 끝난다.
   // - Firebase A/B 는 승패를 **GA4 지표로만** 판정한다. 이미 Mixpanel 에 P0
   //   26행을 심어 둔 상태에서 같은 이벤트를 GA4 에 또 보내야 한다.
   // - 사용자 식별이 [identify] 로 이미 서버 회원 ID 에 묶여 있다(Firebase 는
@@ -287,7 +287,13 @@ class Analytics {
     }
   }
 
+  /// 테스트가 발사된 이벤트를 모으는 통로. 테스트 환경에서는 SDK 가 없어 실제 전송을 볼 수 없다.
+  @visibleForTesting
+  static void Function(String event, Map<String, dynamic>? properties)?
+  debugSink;
+
   static void track(String event, [Map<String, dynamic>? properties]) {
+    debugSink?.call(event, properties);
     try {
       _mixpanel?.track(event, properties: properties);
     } catch (e) {

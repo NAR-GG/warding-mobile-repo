@@ -1,6 +1,6 @@
 name: 릴리즈 직전 e2e 체크
 
-# shorebird release 를 돌리기 직전에 수동으로 실행한다 (CLAUDE.md 릴리즈 절차 참고).
+# 스토어 빌드(flutter build ipa/appbundle)를 돌리기 직전에 수동으로 실행한다 (CLAUDE.md 릴리즈 절차 참고).
 # PR마다 도는 ci-flutter-test.yml 과 분리한 이유: integration_test 는 iOS 시뮬레이터가
 # 있는 macOS 러너가 필요해 ubuntu 러너보다 느리고 비싸다 — 매 PR이 아니라 릴리즈
 # 직전 1회로 빈도를 낮춘다.
@@ -95,9 +95,17 @@ jobs:
       # 더 돈다. 위에서 이미 했으므로 순수 낭비다(실측 3분 58초짜리 작업이 두 번
       # 돌았다). 위 pub get 을 지우지 않고 이쪽을 끄는 건, 그 시간 동안 시뮬레이터가
       # 백그라운드로 부팅되도록 겹쳐 뒀기 때문이다.
+      # 탭 화면이 웹뷰라 e2e 가 실제 웹 서버(nar.kr)를 보면 배포 상태에 흔들린다.
+      # `app_logged_in_test.dart` 가 프로세스 안에서 가짜 웹 서버(localhost:3199)를
+      # 띄우므로 WEBVIEW_HOST 를 거기로 돌린다. 비로그인 스모크는 웹을 안 쓰므로 영향 없다.
+      # 웹 화면 자체의 검증은 Playwright e2e 몫이다.
+      # `shell: bash` 를 명시해야 GitHub 가 `-eo pipefail` 로 돌린다 — 기본 셸은 `| tee` 앞 명령의
+      # 실패를 삼켜 e2e 가 깨져도 통과로 보인다. API_HOST 도 가짜 서버로 돌려야 가짜 토큰이 운영
+      # API 에서 401 → 자동 로그아웃으로 흐름이 끊기지 않는다.
       - name: e2e 실행
         working-directory: apps/mobile
-        run: flutter test integration_test/ --no-pub -d "$DEVICE_ID" 2>&1 | tee /tmp/e2e.log
+        shell: bash
+        run: flutter test integration_test/ --no-pub -d "$DEVICE_ID" --dart-define=WEBVIEW_HOST=http://localhost:3199 --dart-define=API_HOST=http://localhost:3199 2>&1 | tee /tmp/e2e.log
 
       # 캐시 저장은 main 에서 도는 수동 실행일 때만 한다. 위 "캐시" 주석 참고.
       - name: pub 캐시 저장

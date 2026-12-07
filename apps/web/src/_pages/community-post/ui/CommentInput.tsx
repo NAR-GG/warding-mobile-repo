@@ -1,10 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Comment } from 'warding-api';
 
-import { commentAction } from '../api/actions';
+import { requestNavigate } from '@/shared/bridge';
+
+import { commentAction, updateCommentAction } from '../api/actions';
 
 /**
  * 댓글 입력 바 — Flutter `post_detail_screen.dart` 의 `_inputBar`.
@@ -19,21 +22,45 @@ import { commentAction } from '../api/actions';
  * **답글 대상이 있으면 입력창 위에 띄운다.** Dart 와 같은 이유다 — 안 그러면
  * 답글 버튼을 눌렀는지 아닌지가 화면에 남지 않는다.
  */
+/**
+ * 포커스를 얻으면 키보드가 올라온 뒤(320ms) 맨 아래로 부드럽게 붙인다(250ms) — Dart
+ * `_scrollToBottomAfterKeyboard`. 키보드가 올라오며 본문 영역이 줄어든 뒤의 기준으로 가야 중간에 멈추지 않는다.
+ */
+function scrollToBottomAfterKeyboard(): void {
+  window.setTimeout(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+  }, 320);
+}
+
 export function CommentInput({
   postId,
   replyTo = null,
+  editing = null,
   onCancelReply,
+  onCancelEdit,
   onDone,
+  onFailed,
 }: {
   postId: number;
   replyTo?: Comment | null;
+  /** 수정 중인 내 댓글. 있으면 본문을 채우고 등록이 수정 요청이 된다. */
+  editing?: Comment | null;
   onCancelReply?: () => void;
+  onCancelEdit?: () => void;
   onDone?: () => void;
+  /** 쓰기 실패 — 하단 스낵바로 알린다(Dart `SnackBar`). */
+  onFailed?: () => void;
 }) {
+  const t = useTranslations('community');
   const router = useRouter();
   const [text, setText] = useState('');
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // 수정 모드로 들어오면 기존 본문을 채운다(Dart `_startEditComment`).
+  useEffect(() => {
+    if (editing !== null) setText(editing.body ?? '');
+  }, [editing]);
 
   const ready = text.trim() !== '' && !pending;
 
@@ -43,15 +70,19 @@ export function CommentInput({
     setPending(true);
     setNotice(null);
 
-    const r = await commentAction(postId, text, replyTo?.id);
+    const r =
+      editing !== null
+        ? await updateCommentAction(postId, editing.id, text)
+        : await commentAction(postId, text, replyTo?.id);
     setPending(false);
 
     if (r.kind === 'unauthorized') {
-      setNotice('로그인이 필요합니다');
+      // 네이티브는 로그인 화면으로 보낸다.
+      requestNavigate('login');
       return;
     }
     if (r.kind === 'failed') {
-      setNotice('등록하지 못했어요. 잠시 후 다시 시도해 주세요');
+      onFailed?.();
       return;
     }
 
@@ -67,17 +98,37 @@ export function CommentInput({
         <p className="comment-input__notice">{notice}</p>
       )}
 
+      {/* 수정 중 표시(Dart `communityEditingComment`). */}
+      {editing === null ? null : (
+        <div className="comment-input__reply-to">
+          <span className="comment-input__reply-label">{t('comment.editing')}</span>
+          <button
+            type="button"
+            className="comment-input__reply-cancel"
+            onClick={() => {
+              setText('');
+              onCancelEdit?.();
+            }}
+            aria-label={t('comment.cancelReply')}
+          >
+            <CloseIcon />
+          </button>
+        </div>
+      )}
+
       {/* 답글 대상. 없으면 최상위 댓글을 쓰는 것이다. */}
       {replyTo === null ? null : (
         <div className="comment-input__reply-to">
           <span className="comment-input__reply-label">
-            {replyTo.author?.nickname ?? '탈퇴한 사용자'}님에게 답글
+            {t('comment.replyingTo', {
+              nickname: replyTo.author?.nickname ?? t('deletedAuthor'),
+            })}
           </span>
           <button
             type="button"
             className="comment-input__reply-cancel"
             onClick={onCancelReply}
-            aria-label="답글 취소"
+            aria-label={t('comment.cancelReply')}
           >
             <CloseIcon />
           </button>
@@ -89,11 +140,12 @@ export function CommentInput({
           className="comment-input__field"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="댓글을 입력하세요"
+          placeholder={t('comment.placeholder')}
           rows={1}
           // 웹뷰에서 자동 대문자·교정은 한국어 입력을 망친다.
           autoCapitalize="off"
           autoCorrect="off"
+          onFocus={scrollToBottomAfterKeyboard}
         />
         <button
           type="button"
@@ -101,7 +153,7 @@ export function CommentInput({
           onClick={onSubmit}
           disabled={!ready}
         >
-          {pending ? '등록 중…' : '등록'}
+          {pending ? t('comment.submitting') : t('comment.submit')}
         </button>
       </div>
     </div>

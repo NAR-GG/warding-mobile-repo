@@ -9,14 +9,24 @@
  * [{"type":"text","text":"...","style":"body|heading"},
  *  {"type":"image","url":"..."}]
  * ```
- * 지금 만드는 것은 text·image 둘이다. link·embed 는 작성 쪽에 아직 없다
- * (상세 렌더러는 이미 그린다).
+ * 링크(`link`: OG 카드)·임베드(`embed`: 유튜브·치지직·SOOP·X)도 같은 배열에
+ * 들어간다. 필드는 Dart `CommunityPostBlock.toJson` 과 같고, null 은 싣지 않는다.
  */
 
 /** 편집 중 블록. `id` 는 React key 와 포커스 추적에만 쓰고 서버로 안 나간다. */
 export type EditorBlock =
   | { id: string; type: 'text'; text: string; heading: boolean }
-  | { id: string; type: 'image'; url: string };
+  | { id: string; type: 'image'; url: string }
+  | {
+      id: string;
+      type: 'link';
+      url: string;
+      title: string | null;
+      description: string | null;
+      imageUrl: string | null;
+      siteName: string | null;
+    }
+  | { id: string; type: 'embed'; provider: string; url: string };
 
 let seq = 0;
 /** 블록 id. 내용이 같아도 구분돼야 해서 순번을 쓴다. */
@@ -32,6 +42,31 @@ export const textBlock = (text = '', heading = false): EditorBlock => ({
 export const imageBlock = (url: string): EditorBlock => ({
   id: nextId(),
   type: 'image',
+  url,
+});
+
+export const linkBlock = (
+  url: string,
+  preview: {
+    title?: string | null;
+    description?: string | null;
+    imageUrl?: string | null;
+    siteName?: string | null;
+  } = {},
+): EditorBlock => ({
+  id: nextId(),
+  type: 'link',
+  url,
+  title: preview.title ?? null,
+  description: preview.description ?? null,
+  imageUrl: preview.imageUrl ?? null,
+  siteName: preview.siteName ?? null,
+});
+
+export const embedBlock = (provider: string, url: string): EditorBlock => ({
+  id: nextId(),
+  type: 'embed',
+  provider,
   url,
 });
 
@@ -162,6 +197,21 @@ export function toBodyJson(blocks: EditorBlock[]): string {
 
   const payload = blocks.flatMap((b): ServerBlock[] => {
     if (b.type === 'image') return [{ type: 'image', url: b.url }];
+    if (b.type === 'embed') {
+      return [{ type: 'embed', provider: b.provider, url: b.url }];
+    }
+    if (b.type === 'link') {
+      return [
+        {
+          type: 'link',
+          url: b.url,
+          ...(b.title === null ? {} : { title: b.title }),
+          ...(b.description === null ? {} : { description: b.description }),
+          ...(b.imageUrl === null ? {} : { imageUrl: b.imageUrl }),
+          ...(b.siteName === null ? {} : { siteName: b.siteName }),
+        },
+      ];
+    }
     const text = b.text.trim();
     if (text === '') return [];
     return [b.heading ? { type: 'text', text, style: 'heading' } : { type: 'text', text }];
@@ -174,7 +224,48 @@ export function imageUrlsOf(blocks: EditorBlock[]): string[] {
   return blocks.flatMap((b) => (b.type === 'image' ? [b.url] : []));
 }
 
-/** 내용이 있는가 — 등록 버튼 활성 판단. 사진만 있어도 글이 된다. */
+/** 내용이 있는가 — 등록 버튼 활성 판단. 사진·링크·임베드만 있어도 글이 된다. */
 export function hasContent(blocks: EditorBlock[]): boolean {
-  return blocks.some((b) => (b.type === 'image' ? true : b.text.trim() !== ''));
+  return blocks.some((b) => (b.type === 'text' ? b.text.trim() !== '' : true));
+}
+
+/** 투표 작성 상한 — Dart `_maxPollOptions`. */
+export const MAX_POLL_OPTIONS = 4;
+export const MIN_POLL_OPTIONS = 2;
+export const POLL_QUESTION_MAX = 100;
+export const POLL_OPTION_MAX = 50;
+
+/** 편집 중 투표. 선택지는 빈 칸을 허용한 채 들고 있다가 보낼 때 거른다. */
+export type PollDraft = {
+  question: string;
+  options: string[];
+  allowMultiple: boolean;
+  alwaysShowResults: boolean;
+};
+
+export const newPollDraft = (): PollDraft => ({
+  question: '',
+  options: ['', ''],
+  allowMultiple: false,
+  alwaysShowResults: false,
+});
+
+/** 투표를 켰으면 질문과 선택지 2개 이상이 차야 등록이 열린다(Dart `_pollValid`). */
+export function isPollValid(poll: PollDraft | null): boolean {
+  if (poll === null) return true;
+  return (
+    poll.question.trim() !== '' &&
+    poll.options.filter((o) => o.trim() !== '').length >= MIN_POLL_OPTIONS
+  );
+}
+
+/** 서버로 보낼 투표. 빈 선택지는 버린다. 마감 UI 는 v1 미노출이라 null. */
+export function toNewPoll(poll: PollDraft) {
+  return {
+    question: poll.question.trim(),
+    options: poll.options.map((o) => o.trim()).filter((o) => o !== ''),
+    allowMultiple: poll.allowMultiple,
+    alwaysShowResults: poll.alwaysShowResults,
+    closesHours: null,
+  };
 }

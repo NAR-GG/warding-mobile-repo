@@ -1,14 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { SEARCH_MIN_LENGTH } from 'warding-api';
 
 import { goBack } from '@/shared/bridge';
+import { CircularProgress } from '@/shared/ui';
 
 import { searchAction, type SearchPage } from '../api/searchAction';
-
-/** 서버가 400 을 주는 길이. `warding-api/server` 의 상수와 같은 값이다 —
- *  그쪽은 서버 전용 모듈이라 클라이언트에서 import 할 수 없다. */
-const MIN_LENGTH = 2;
 
 /** 입력마다 쏘지 않는다. 검색은 LIKE 스캔이라 한 글자마다 쏘면 서버 CPU 를
  *  태운다(Dart 주석과 같은 이유·같은 값). */
@@ -32,6 +31,7 @@ type State =
  * 바 패딩 8/8/16/10.
  */
 export function SearchBody() {
+  const t = useTranslations('community');
   const [query, setQuery] = useState('');
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [pending, setPending] = useState(false);
@@ -49,7 +49,7 @@ export function SearchBody() {
     if (timer.current !== null) clearTimeout(timer.current);
 
     const trimmed = value.trim();
-    if (trimmed.length < MIN_LENGTH) {
+    if (trimmed.length < SEARCH_MIN_LENGTH) {
       // 서버가 400 을 주는 길이다. 요청하지 않고 안내로 되돌린다.
       seq.current += 1;
       setState({ kind: 'idle' });
@@ -106,7 +106,7 @@ export function SearchBody() {
           type="button"
           className="search-bar__back"
           onClick={goBack}
-          aria-label="뒤로"
+          aria-label={t('back')}
         >
           <BackIcon />
         </button>
@@ -118,7 +118,7 @@ export function SearchBody() {
             type="search"
             value={query}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="제목·내용 검색"
+            placeholder={t('search.placeholder')}
             // 열자마자 입력할 수 있게 한다(Dart 의 autofocus).
             autoFocus
             // 웹뷰에서 자동 대문자·교정은 검색어를 망친다.
@@ -132,7 +132,7 @@ export function SearchBody() {
               type="button"
               className="search-bar__clear"
               onClick={() => onChange('')}
-              aria-label="지우기"
+              aria-label={t('search.clear')}
             >
               <ClearIcon />
             </button>
@@ -154,35 +154,66 @@ function SearchResults({
   pending: boolean;
   onLoadMore: () => void;
 }) {
+  const t = useTranslations('community.search');
   if (state.kind === 'idle') {
-    return <p className="search-message">두 글자 이상 입력하면 검색해요</p>;
+    return <p className="search-message">{t('guide')}</p>;
   }
   if (state.kind === 'loading') {
-    return <p className="search-message">검색하는 중…</p>;
+    // Dart: 가운데 22px 진행 표시(글자 없음).
+    return (
+      <div className="wd-cpi-center">
+        <CircularProgress size={22} label={t('searching')} />
+      </div>
+    );
   }
   if (state.kind === 'failed') {
-    return <p className="search-message">검색하지 못했어요. 잠시 후 다시 시도해 주세요.</p>;
+    return <p className="search-message">{t('failed')}</p>;
   }
   if (state.ids.length === 0) {
-    return <p className="search-message">검색 결과가 없어요</p>;
+    return <p className="search-message">{t('empty')}</p>;
   }
 
   return (
     <ul className="post-list">
       {state.pages}
-      {state.nextCursor === null ? null : (
-        <li className="post-more">
-          <button
-            type="button"
-            className="post-more__button"
-            onClick={onLoadMore}
-            disabled={pending}
-          >
-            {pending ? '불러오는 중…' : '더보기'}
-          </button>
-        </li>
-      )}
+      {state.nextCursor === null ? null : <MoreSentinel pending={pending} onLoadMore={onLoadMore} />}
     </ul>
+  );
+}
+
+/**
+ * 바닥에 닿기 전에 다음 쪽을 당긴다 — Dart 는 스크롤 위치로 이어받고 버튼이 없다
+ * (`community_search_screen.dart` 의 `_loadMore`). 받는 중에는 문구만 보인다.
+ * 이어받기 실패는 Dart 처럼 조용히 넘기고, 이미 받은 결과는 그대로 둔다.
+ */
+function MoreSentinel({ pending, onLoadMore }: { pending: boolean; onLoadMore: () => void }) {
+  const t = useTranslations('community.search');
+  const el = useRef<HTMLLIElement>(null);
+  const latest = useRef(onLoadMore);
+  latest.current = onLoadMore;
+
+  useEffect(() => {
+    const node = el.current;
+    if (node === null) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) latest.current();
+      },
+      // 남은 스크롤 200px 에서 미리 당긴다(Dart 와 같은 임계).
+      { rootMargin: '300px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [pending]);
+
+  return (
+    <li className="post-more" ref={el}>
+      {pending ? (
+        <div className="wd-cpi-row">
+          <CircularProgress size={20} label={t('loading')} />
+        </div>
+      ) : null}
+    </li>
   );
 }
 

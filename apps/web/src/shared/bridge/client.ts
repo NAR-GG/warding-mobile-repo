@@ -9,6 +9,9 @@ import {
   type NativeEnv,
   type OutgoingMessage,
 } from './protocol';
+import type { AnalyticsEventName, TrackProps } from './analyticsNames';
+import { runPageTransition } from './pageTransition';
+import { claimRecoverAttempt } from './recoverGate';
 
 /**
  * 브리지 클라이언트. 웹뷰 밖(일반 브라우저)에서는 전부 무해하게 동작한다.
@@ -41,6 +44,12 @@ export const isInWebView = (): boolean => channel() !== undefined;
  */
 let capabilities: string[] | null = null;
 
+/** 마지막으로 받은 환경. 아직 못 받았으면 null. */
+let lastEnv: NativeEnv | null = null;
+
+/** 마지막으로 받은 네이티브 환경(없으면 null). 구독 전에 도착한 `env` 를 놓치지 않으려고 둔다. */
+export const getNativeEnv = (): NativeEnv | null => lastEnv;
+
 /** @internal 브로드캐스트 수신기가 채운다. */
 export const setCapabilities = (next: string[] | undefined): void => {
   capabilities = next ?? [];
@@ -59,12 +68,16 @@ export const setCapabilities = (next: string[] | undefined): void => {
  * 앱도 새 웹도 자동으로 안전한 쪽으로 떨어진다.
  *
  * ```ts
- * if (isSupported('share')) await share(url);
- * else await navigator.share?.({ url });   // 웹 폴백
+ * if (isSupported('scroll')) notifyScroll(window.scrollY);
  * ```
  */
 export const isSupported = (name: string): boolean =>
   capabilities !== null && capabilities.includes(name);
+
+const removeCapability = (name: string): void => {
+  if (capabilities === null) return;
+  capabilities = capabilities.filter((c) => c !== name);
+};
 
 function send(message: OutgoingMessage): boolean {
   const c = channel();
@@ -85,9 +98,76 @@ export const notifyReady = (at: number): void => {
   send({ stage: 'a', type: 'ready', at });
 };
 
-/** 네이티브 화면으로 이동을 요청한다. */
+/**
+ * 네이티브 화면으로 이동을 요청한다.
+ *
+ * **`login` 은 먼저 인증 복구를 시도한다.** 좋아요·댓글·구독 같은 동작이 `unauthorized` 를 받으면
+ * 호출부가 로그인으로 보내는데, 네이티브가 로그인 상태(`env.signedIn`)라면 거의 항상 쿠키의 access
+ * token 만료다 — 로그인 화면으로 쫓아내는 대신 토큰을 갱신하고 쿠키를 다시 심은 뒤 사용자가 다시
+ * 누르게 한다. 복구 직후(`RECOVER_WINDOW_MS` 안)에 또 `unauthorized` 면 진짜 거부이므로 로그인으로
+ * 보낸다. 네이티브도 비로그인이거나 구앱(능력 없음)이면 기존대로 곧바로 이동한다.
+ */
 export const requestNavigate = (route: string): void => {
+  if (route === 'login' && recoverBeforeLogin()) return;
   send({ stage: 'a', type: 'navigate', route });
+};
+
+let recoveringForLogin = false;
+
+/** 복구를 시작했으면 true(이동은 복구 결과에 따라 보낸다). 시작하지 않으면 false. */
+function recoverBeforeLogin(): boolean {
+  const env = lastEnv;
+  if (!env?.signedIn || !isSupported('refreshAuth')) return false;
+  if (recoveringForLogin) return true;
+  let store: Storage | undefined;
+  try {
+    store = window.sessionStorage;
+  } catch {
+    store = undefined;
+  }
+  if (!claimRecoverAttempt(store, 'action')) return false;
+
+  recoveringForLogin = true;
+  refreshAuth(true)
+    .then((result) => {
+      if (result === 'signedOut') send({ stage: 'a', type: 'navigate', route: 'login' });
+    })
+    .catch(() => send({ stage: 'a', type: 'navigate', route: 'login' }))
+    .finally(() => {
+      recoveringForLogin = false;
+    });
+  return true;
+}
+
+/**
+ * 본문 스크롤 위치를 알린다 — 네이티브가 하단 네비를 줄이거나 되돌린다. 지원하지 않는 앱(능력 `scroll`
+ * 없음)이나 브라우저에서는 아무것도 하지 않는다.
+ */
+export const notifyScroll = (y: number): void => {
+  if (!isSupported('scroll')) return;
+  send({ stage: 'a', type: 'scroll', y: Math.max(0, Math.round(y)) });
+};
+
+/**
+ * 하단 네비 표시를 바꾼다. 지원하면 true 를 돌려준다 — 호출부는 true 일 때만 네비가 사라졌다고 믿고
+ * 바닥 여백을 줄인다(구앱은 false 라 기존 여백 폴백이다).
+ */
+export const setNavVisible = (visible: boolean): boolean => {
+  if (!isSupported('navVisible')) return false;
+  return send({ stage: 'a', type: 'navVisible', visible });
+};
+
+/**
+ * 네이티브 Analytics 로 이벤트를 넘긴다. 지원하지 않는 앱(능력 `track` 없음)이나 브라우저에서는 아무것도
+ * 하지 않고 false 를 돌려준다. 값이 없는(undefined) 프로퍼티는 키째 뺀다.
+ */
+export const track = (event: AnalyticsEventName, props: TrackProps = {}): boolean => {
+  if (!isSupported('track')) return false;
+  const clean: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(props)) {
+    if (value !== undefined) clean[key] = value;
+  }
+  return send({ stage: 'a', type: 'track', event, props: clean });
 };
 
 /**
@@ -126,12 +206,16 @@ const setDepth = (n: number): void => {
  */
 export const pushWebDepth = (): void => setDepth(depth() + 1);
 
+/** 웹 안에서 한 단계 이상 들어왔는가 — 탭 웹뷰 안에서 열린 화면이면 true(탭 루트가 아닌데 깊이 0 이면 네이티브가 push 한 단독 화면). */
+export const hasWebDepth = (): boolean => depth() > 0;
+
 export const goBack = (): void => {
   if (typeof window === 'undefined') return;
 
   if (depth() > 0) {
     setDepth(depth() - 1);
-    window.history.back();
+    // 네이티브 pop 과 같은 역방향 슬라이드(`pageTransition.ts`).
+    runPageTransition('back', () => window.history.back());
     return;
   }
 
@@ -192,9 +276,37 @@ export function call(request: CallRequest): Promise<unknown> {
 export const openPhotoViewer = (urls: string[], index: number): Promise<unknown> =>
   call({ method: 'openPhotoViewer', urls, index });
 
-/** 시스템 공유 시트를 연다. */
-export const share = (url: string, title?: string): Promise<unknown> =>
-  call(title === undefined ? { method: 'share', url } : { method: 'share', url, title });
+/**
+ * 로그아웃을 네이티브에 맡긴다. 성공하면 화면이 사라지므로 응답을 못 받을
+ * 수도 있다 — 호출부는 성공 후 처리를 두지 않는다.
+ */
+export const signOut = (): Promise<unknown> => call({ method: 'signOut' });
+
+/** 회원탈퇴를 네이티브에 맡긴다. 실패하면 reject — 호출부가 안내를 띄운다. */
+export const withdraw = (): Promise<unknown> => call({ method: 'withdraw' });
+
+/** 기기 설정을 읽는다. 모르는 키면 reject. */
+export const getPref = (key: string): Promise<string> =>
+  call({ method: 'getPref', key }).then((v) => String(v));
+
+/** 기기 설정을 쓴다. 모르는 키·값이면 reject. */
+export const setPref = (key: string, value: string): Promise<unknown> =>
+  call({ method: 'setPref', key, value });
+
+/** 알림 권한이 허용됐는가. 지원하지 않거나 실패하면 reject — 호출부가 허용으로 본다(배너를 안 띄운다). */
+export const getNotificationPermission = (): Promise<'granted' | 'denied'> =>
+  call({ method: 'getNotificationPermission' }).then((v) => (v === 'granted' ? 'granted' : 'denied'));
+
+/** 알림 권한을 요청한다. 영구 거부면 네이티브가 앱 설정을 연다. */
+export const requestNotificationPermission = (): Promise<'granted' | 'denied'> =>
+  call({ method: 'requestNotificationPermission' }).then((v) => (v === 'granted' ? 'granted' : 'denied'));
+
+/**
+ * 인증 복구를 네이티브에 요청한다(토큰 갱신 + 쿠키 재적용). `'ok'` 면 서버 데이터를 다시 받으면 되고
+ * `'signedOut'` 이면 로그인이 필요하다. 지원하지 않으면 reject — 호출부가 기존 안내로 떨어진다.
+ */
+export const refreshAuth = (serverRejected: boolean): Promise<'ok' | 'signedOut'> =>
+  call({ method: 'refreshAuth', serverRejected }).then((v) => (v === 'ok' ? 'ok' : 'signedOut'));
 
 // ── Stage B — 네이티브 브로드캐스트 수신 ──────────────────
 
@@ -231,7 +343,15 @@ export function installBridgeReceiver(): () => void {
 
     // 능력 목록은 이벤트로 뿌리기 전에 먼저 기록한다 — 구독자가 그걸 보고
     // 바로 분기할 수 있어야 한다.
-    if (msg.type === 'env') setCapabilities(msg.env.supports);
+    if (msg.type === 'env') {
+      setCapabilities(msg.env.supports);
+      lastEnv = msg.env;
+      lastEnvMsg = msg;
+    }
+
+    if (msg.type === 'unsupported' && typeof msg.name === 'string') {
+      removeCapability(msg.name);
+    }
 
     window.dispatchEvent(new CustomEvent(`${EVENT_PREFIX}${msg.type}`, { detail: msg }));
   };
@@ -241,7 +361,14 @@ export function installBridgeReceiver(): () => void {
   };
 }
 
-/** Stage B 구독. 해제 함수를 돌려준다. */
+/**
+ * 마지막으로 받은 `env`. 브로드캐스트는 한 번 오고 끝이라, 그 뒤에 마운트(하이드레이션·화면 전환)하는
+ * 구독자는 영영 못 받는다 — 앱 버전·네비 유무가 비어 보이는 문제를 e2e(WebKit)가 잡았다. 그래서
+ * `env` 는 구독하는 즉시 마지막 값을 한 번 다시 준다.
+ */
+let lastEnvMsg: Extract<BroadcastMessage, { type: 'env' }> | null = null;
+
+/** Stage B 구독. 해제 함수를 돌려준다. `env` 는 이미 받은 값이 있으면 구독 즉시 한 번 전달한다. */
 export function onBroadcast<T extends BroadcastMessage['type']>(
   type: T,
   handler: (message: Extract<BroadcastMessage, { type: T }>) => void,
@@ -251,6 +378,9 @@ export function onBroadcast<T extends BroadcastMessage['type']>(
     handler((e as CustomEvent).detail);
   };
   window.addEventListener(`${EVENT_PREFIX}${type}`, listener);
+  if (type === 'env' && lastEnvMsg !== null) {
+    handler(lastEnvMsg as Extract<BroadcastMessage, { type: T }>);
+  }
   return () => window.removeEventListener(`${EVENT_PREFIX}${type}`, listener);
 }
 
