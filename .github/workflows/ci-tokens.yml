@@ -22,7 +22,8 @@ permissions:
 
 jobs:
   generated-in-sync:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 가 26.04 로 바뀐 뒤 이 잡이 실패해 고정한다
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
