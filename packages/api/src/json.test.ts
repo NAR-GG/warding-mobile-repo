@@ -62,6 +62,10 @@ test('serverDate: offset 이 없으면 KST(+09:00), 있으면 그대로', () => 
   assert.equal(serverDate('2026-12-07T09:00:00.123')?.toISOString(), '2026-12-07T00:00:00.123Z');
 });
 
+test('serverDate: 날짜만 오면 KST 자정으로 본다(`+09:00` 을 붙여 무효가 되지 않는다)', () => {
+  assert.equal(serverDate('2026-12-07')?.toISOString(), '2026-12-06T15:00:00.000Z');
+});
+
 test('serverDate: 끝이 아닌 곳의 Z·offset 모양은 offset 으로 보지 않는다 / 빈 값·깨진 값은 null', () => {
   // `$` 앵커가 없으면 중간의 `+09:00` 같은 조각도 offset 으로 오인한다.
   assert.equal(serverDate('2026-12-07T09:00:00+09:00 extra'), null);

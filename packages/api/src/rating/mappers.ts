@@ -1,7 +1,6 @@
 import {
   type Json,
   boolOr,
-  date,
   isObject,
   list,
   num,
@@ -92,8 +91,8 @@ export function toReview(json: Json): Review {
     // 비로그인이면 서버가 안 보낸다 — 없으면 "내 것이 아니다" 가 안전하다
     // (잘못 true 면 남의 리뷰에 삭제 버튼이 붙는다).
     mine: boolOr(json.mine, false),
-    createdAt: date(json.createdAt),
-    updatedAt: date(json.updatedAt),
+    createdAt: serverDate(json.createdAt),
+    updatedAt: serverDate(json.updatedAt),
   };
 }
 
@@ -126,7 +125,7 @@ export function toRatedMatch(json: Json): RatedMatch {
     matchTitle: strOr(json.matchTitle, ''),
     blueTeamCode: strOr(json.blueTeamCode, ''),
     redTeamCode: strOr(json.redTeamCode, ''),
-    matchDate: date(json.matchDate),
+    matchDate: serverDate(json.matchDate),
   };
 }
 
@@ -143,8 +142,8 @@ export function toMyReviewItem(json: Json): MyReviewItem {
     championName: strOr(json.championName, ''),
     rating: numOr(json.rating, 0),
     comment: str(json.comment),
-    createdAt: date(json.createdAt),
-    updatedAt: date(json.updatedAt),
+    createdAt: serverDate(json.createdAt),
+    updatedAt: serverDate(json.updatedAt),
     profileImageUrl: str(json.profileImageUrl),
     teamImageUrl: str(json.teamImageUrl),
     // 매핑이 없으면 null — 화면이 리그·팀 줄을 통째로 비운다(Dart 와 같다).

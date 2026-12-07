@@ -1,7 +1,7 @@
 import {
   type Json,
   boolOr,
-  date,
+  serverDate,
   isObject,
   list,
   num,
@@ -68,7 +68,7 @@ export function toPoll(json: Json): Poll {
     totalVotes: numOr(json.totalVotes, 0),
     resultsVisible: boolOr(json.resultsVisible, false),
     allowMultiple: boolOr(json.allowMultiple, false),
-    closesAt: date(json.closesAt),
+    closesAt: serverDate(json.closesAt),
     closed: boolOr(json.closed, false),
     myOptionIds: numList(json.myOptionIds),
     options: list(json.options, toPollOption),
@@ -111,7 +111,7 @@ export function toPostDetail(json: unknown): PostDetail {
     likeCount: numOr(json.likeCount, 0),
     commentCount: numOr(json.commentCount, 0),
     edited: boolOr(json.edited, false),
-    createdAt: date(json.createdAt),
+    createdAt: serverDate(json.createdAt),
     // 서버가 안 주면 전부 false 로 메운다(Dart `CommunityPostViewer._empty`).
     // 실측상 비회원도 객체를 받지만, 구버전 응답을 대비해 기본값을 둔다.
     viewer: obj(json.viewer, toPostViewer) ?? EMPTY_VIEWER,
@@ -164,7 +164,7 @@ export function toPostSummary(json: Json): PostSummary {
     likeCount: numOr(json.likeCount, 0),
     commentCount: numOr(json.commentCount, 0),
     edited: boolOr(json.edited, false),
-    createdAt: date(json.createdAt),
+    createdAt: serverDate(json.createdAt),
     thumbnailUrl: str(json.thumbnailUrl),
     imageCount: numOr(json.imageCount, 0),
     hasPoll: boolOr(json.hasPoll, false),
@@ -184,7 +184,7 @@ export function toPostList(json: unknown): PostList {
 function toBoardViewer(json: Json): BoardViewer {
   return {
     canWrite: boolOr(json.canWrite, false),
-    nextWritableAt: date(json.nextWritableAt),
+    nextWritableAt: serverDate(json.nextWritableAt),
   };
 }
 
@@ -217,7 +217,7 @@ export function toComment(json: Json): Comment {
     liked: boolOr(json.liked, false),
     mine: boolOr(json.mine, false),
     edited: boolOr(json.edited, false),
-    createdAt: date(json.createdAt),
+    createdAt: serverDate(json.createdAt),
   };
 }
 

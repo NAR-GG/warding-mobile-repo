@@ -1,5 +1,5 @@
 import { toPostSummary } from '../community/mappers';
-import { date, isObject, list, num, numOr, obj, str, strOr } from '../json';
+import { isObject, list, num, numOr, obj, serverDate, str, strOr } from '../json';
 import type {
   MyComment,
   MyCommentPage,
@@ -31,7 +31,7 @@ export function toMyComment(json: unknown): MyComment {
     postTitle: strOr(json.postTitle, ''),
     body: strOr(json.body, ''),
     likeCount: numOr(json.likeCount, 0),
-    createdAt: date(json.createdAt),
+    createdAt: serverDate(json.createdAt),
     boardTeamId: num(json.boardTeamId),
     // 커뮤니티 매퍼와 같은 처리다(`str`) — Dart 도 `as String?` 이다.
     boardTeamCode: str(json.boardTeamCode),
