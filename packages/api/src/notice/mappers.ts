@@ -1,7 +1,7 @@
 import {
   type Json,
   boolOr,
-  date,
+  serverDate,
   isObject,
   list,
   numOr,
@@ -24,7 +24,7 @@ export function toNotice(json: Json): Notice {
     title: strOr(json.title, ''),
     content: strOr(json.content, ''),
     pinned: boolOr(json.pinned, false),
-    publishedAt: date(json.publishedAt),
+    publishedAt: serverDate(json.publishedAt),
     actionUrl: nonBlank(json.actionUrl),
   };
 }

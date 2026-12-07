@@ -1,4 +1,4 @@
-import { type Json, boolOr, date, isObject, list, numOr, strOr } from '../json';
+import { type Json, boolOr, isObject, list, numOr, serverDate, strOr } from '../json';
 import type {
   MemberNotification,
   NotificationPage,
@@ -52,7 +52,7 @@ export function toMemberNotification(json: Json): MemberNotification {
     read: boolOr(json.read, false),
     // 파싱이 안 되면 epoch 으로 떨어뜨린다(Dart 와 같다) — 목록이 통째로
     // 비는 것보다 시각 하나가 이상한 편이 낫다.
-    createdAt: date(json.createdAt) ?? new Date(0),
+    createdAt: serverDate(json.createdAt) ?? new Date(0),
   };
 }
 

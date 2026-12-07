@@ -1,4 +1,4 @@
-import { type Json, date, list, num, numOr, str, strOr } from '../json';
+import { type Json, list, num, numOr, serverDate, str, strOr } from '../json';
 import type { Team, UserProfile } from './types';
 
 export function toUserProfile(json: Json): UserProfile {
@@ -15,7 +15,7 @@ export function toUserProfile(json: Json): UserProfile {
     email: str(json.email),
     favoriteTeamId: num(json.favoriteTeamId),
     profileImageUrl: str(json.profileImageUrl),
-    favoriteTeamChangeAvailableFrom: date(json.favoriteTeamChangeAvailableFrom),
+    favoriteTeamChangeAvailableFrom: serverDate(json.favoriteTeamChangeAvailableFrom),
   };
 }
 

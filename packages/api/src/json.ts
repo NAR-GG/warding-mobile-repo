@@ -55,7 +55,9 @@ export function serverDate(v: unknown): Date | null {
   const s = str(v);
   if (s === null || s === '') return null;
   const hasOffset = /(Z|[+-]\d{2}:\d{2})$/.test(s);
-  const d = new Date(hasOffset ? s : `${s}+09:00`);
+  // 날짜만 오는 값(`2026-10-15`)에 `+09:00` 을 그대로 붙이면 무효가 된다 — KST 자정으로 본다.
+  const naive = /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T00:00:00` : s;
+  const d = new Date(hasOffset ? s : `${naive}+09:00`);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
