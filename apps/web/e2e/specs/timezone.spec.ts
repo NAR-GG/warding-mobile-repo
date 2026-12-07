@@ -60,7 +60,9 @@ test.describe('기기 시간대(쿠키 warding_utc_offset)', () => {
     expect(east).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(west).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(east).not.toBe(west);
-    expect(Date.parse(`${east}T00:00:00Z`) - Date.parse(`${west}T00:00:00Z`)).toBe(86_400_000);
+    // 26시간 차이라 달력상 하루 또는 이틀 차이다(실행 시각에 따라 갈린다). 하루로 못박으면 시각 의존 테스트가 된다.
+    const gapDays = (Date.parse(`${east}T00:00:00Z`) - Date.parse(`${west}T00:00:00Z`)) / 86_400_000;
+    expect([1, 2]).toContain(gapDays);
   });
 
   test('공지 날짜가 오프셋을 따른다(없으면 KST) — 서버 렌더', async ({ page, context }) => {
