@@ -34,7 +34,15 @@ else
 fi
 
 # 2. build 태스크는 실제로 캐시되어야 한다 (안 되면 turbo 를 쓸 이유가 없다).
-if pnpm build 2>&1 | grep -q 'warding-design-tokens:build: cache hit'; then
+# 로그 문구가 아니라 `--dry=json` 의 캐시 상태를 본다. GitHub Actions(`GITHUB_ACTIONS=true`)에서는
+# turbo 가 로그를 `::group::` 으로 묶으며 `warding-design-tokens:build:` 접두어를 빼서, 로그를
+# grep 하면 캐시가 적중해도 CI 에서만 실패한다.
+if pnpm exec turbo run build --dry=json 2>/dev/null | python3 -c "
+import json, sys
+tasks = json.load(sys.stdin)['tasks']
+hit = [t for t in tasks if t['taskId'] == 'warding-design-tokens#build' and t['cache']['status'] == 'HIT']
+sys.exit(0 if hit else 1)
+"; then
   ok "토큰 build 는 캐시된다"
 else
   bad "토큰 build 가 캐시되지 않는다 — inputs/outputs 설정 확인"
