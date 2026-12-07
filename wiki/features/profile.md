@@ -13,13 +13,13 @@ timestamp: 2026-06-21T00:00:00Z
 # 구현됨
 
 - 프로필 저장 연동 (#20).
-- 관련 화면: `lib/features/mypage/presentation/screens/mypage_screen.dart`, `lib/features/profile_edit/presentation/screens/profile_edit_screen.dart`.
-- 모델: `lib/domain/user_profile.dart`.
+- 관련 화면: 네이티브 `mypage_screen`·`profile_edit_screen` 은 2026-12-07 에 지웠다. 웹 `apps/web/src/_pages/mypage`·`profile-edit` 이 대체한다. `features/profile_edit/` 폴더(`ProfileImageRepository`)와 `app/di_container.dart` 의 등록도 호출처가 없어 함께 지웠다(Cloudinary 서명 흐름은 웹이 한다).
+- 모델: `apps/mobile/lib/features/auth/domain/user_profile.dart`.
 
 # 진행 중 (#35)
 
 - 프로필 수정 화면 Flutter 연동: **이미지 업로드 + name/tag**.
-- 현재 작업 브랜치에 미커밋 변경 다수 (`profile_edit_screen.dart`, `user_profile.dart`, `lib/features/profile/data/` 등).
+- 현재 작업 브랜치에 미커밋 변경 다수 (`user_profile.dart`, `apps/mobile/lib/features/profile/data/` 등).
 
 # 관련
 

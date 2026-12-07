@@ -1,0 +1,15 @@
+[
+  {
+    "playerId": 3784,
+    "playerName": "Deft",
+    "playerImageUrl": "https://res.cloudinary.com/dvvurdffw/image/upload/f_webp,q_auto,w_500,c_limit/v1787154526/players/3784.webp",
+    "role": "ADC",
+    "teamId": null,
+    "teamCode": null,
+    "teamName": null,
+    "teamImageUrl": null,
+    "subscribed": true,
+    "startEnabled": true,
+    "endEnabled": true
+  }
+]

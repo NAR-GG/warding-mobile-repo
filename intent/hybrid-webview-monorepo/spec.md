@@ -1,5 +1,7 @@
 # Spec: 웹뷰 점진 전환 — 모노레포 배치와 토큰 단일 출처
 
+> 2026-11-30 Shorebird 폐기로 이 문서의 Shorebird 부분은 더 이상 유효하지 않다. 결정 당시의 기록이라 본문은 그대로 둔다.
+
 Intent: [intent.md](./intent.md)
 warding-docs: 해당 없음 (개발 쪽 구조 작업)
 
@@ -9,12 +11,24 @@ Flutter 앱을 유지한 채 컨텐츠성 화면을 웹뷰로 점진 전환한�
 
 1. **토큰 단일 출처** — JSON 소스 하나에서 Dart와 CSS를 생성하고, 생성물 일치를 CI로 검증한다.
 2. **브리지 규약** — 웹↔네이티브 통신을 단계(Stage)로 쪼개 누적 호환으로 넓힌다.
-3. **레포 배치** — 모노레포로 간다. 단 Flutter 프로젝트 루트는 옮기지 않는다.
+3. **레포 배치** — `apps/` + `packages/` 표준 모노레포로 간다.
 
-3번이 이 Spec의 핵심 결정이다. "모노레포"의 통상적인 형태는 `apps/mobile/`, `apps/web/`으로
-나란히 내리는 것인데, 이 레포에서는 그렇게 하지 않는다. 릴리즈·패치 자동화가 레포 루트를
-Flutter 루트로 가정하고 있고 그 가정은 태그를 밀어야 검증되기 때문이다. 대신 **Flutter는
-루트에 그대로 두고, 웹과 토큰을 하위 디렉터리로 더한다.**
+3번이 이 Spec의 핵심 결정이다. **처음에는 Flutter를 루트에 두는 비대칭 배치로 결정했다가,
+2026-11-17에 `apps/mobile/`로 내리는 쪽으로 뒤집었다.**
+
+원래 근거는 "릴리즈·패치 자동화가 레포 루트를 Flutter 루트로 가정하고, 그 가정은 태그를
+밀어야 검증된다"였다. 실제로 세어 보니 경로 참조는 워크플로우 6개에 36곳이었고, 그중
+cwd를 바꿔야 하는 것은 13곳이었다. 기계적 치환으로 끝나는 분량이고, **태그를 밀지 않고도
+검증되는 경로가 대부분이었다** — `flutter analyze`·`flutter test`·`flutter build ios`,
+그리고 셸 회귀 테스트(`patch-deploy-test.sh`)가 패치 가드 정규식을 직접 검증한다. 실제로
+그 테스트가 치환 오탐 1건을 잡아냈다(`ios/Runner/Info.plist`가 접두어 없이 남았다).
+
+검증되지 않는 범위는 **`shorebird release`·`shorebird patch` 실행과 스토어 업로드**뿐이다.
+이건 태그를 밀어야 돈다. 남은 위험으로 받아들이고, 다음 릴리즈를 **빌드 번호를 올려
+한 번 더 밀 수 있는 여유가 있을 때** 하는 것으로 둔다.
+
+바꾼 이유는 비대칭 배치가 앱이 둘인데 한쪽만 특별 대우하는 구조여서다. 웹이 커질수록
+"Flutter만 루트"라는 예외를 계속 설명해야 한다.
 
 ## Requirements
 
@@ -32,7 +46,9 @@ Flutter 루트로 가정하고 있고 그 가정은 태그를 밀어야 검증�
 
 ### 비기능
 
-- 릴리즈·패치 워크플로우의 경로 가정을 변경하지 않는다.
+- ~~릴리즈·패치 워크플로우의 경로 가정을 변경하지 않는다.~~ → **변경했다.** 대신
+  `apps/mobile/` 접두어 치환 + `working-directory` 13곳으로 끝내고, 셸 회귀 테스트가
+  패치 가드 정규식을 검증한다.
 - 웹 디렉터리 추가가 Flutter 빌드·analyze·test에 영향을 주지 않는다.
 - 토큰 생성이 Flutter 빌드의 선행 조건이 되지 않는다 (생성물을 커밋하므로).
 - 네이티브↔웹뷰 이음새에서 배경 플래시가 보이지 않는다.
@@ -42,39 +58,212 @@ Flutter 루트로 가정하고 있고 그 가정은 태그를 밀어야 검증�
 ### 레포 배치
 
 ```
-warding-mobile-repo/            ← Flutter 루트 (그대로)
-  pubspec.yaml
-  lib/
-    core/theme/
-      app_colors.dart           ← 생성물 (커밋됨, 수정 금지 헤더)
-  design_tokens/                ← 신규: 토큰 단일 출처
-    source/
-      common.json               간격·모서리·그림자·모션·타이포
-      theme.json                색·컴포넌트 토큰
-    build/
-      tokens.css                웹 소비용
-    config.mjs                  생성 설정 + 커스텀 Dart 포맷터
-    package.json
-  web/                          ← 신규: 웹뷰용 웹 앱
-    ...
-  pnpm-workspace.yaml           ← 신규: design_tokens + web + tools/discord-bridge
+warding-mobile-repo/
+  apps/
+    mobile/                     ← Flutter (2026-11-17에 루트에서 내렸다)
+      pubspec.yaml
+      lib/core/theme/
+        app_colors.dart         ← 생성물 (커밋됨, 수정 금지 헤더)
+    web/                        ← 웹뷰용 Next.js 앱
+  packages/
+    design-tokens/              ← 토큰 단일 출처
+      source/
+        common.json             간격·모서리·그림자·모션·타이포
+        theme.json              색·컴포넌트 토큰
+      build/
+        tokens.css              웹 소비용
+        app_colors.dart         turbo 캐시 앵커 (아래 참고)
+      build.mjs                 생성기 + 커스텀 Dart 포맷터
+      sync-dart.mjs             생성된 Dart → apps/mobile 복사
+  tools/discord-bridge/         npm 으로 독립 운영 (워크스페이스 밖)
+  turbo.json                    태스크 러너
+  pnpm-workspace.yaml           apps/* + packages/*
 ```
 
-Flutter가 루트에 있고 Node 워크스페이스가 하위에 얹히는 **비대칭 모노레포**다. 통상적인
-모양은 아니지만, 이 레포에서는 이 비대칭이 비용을 가장 낮춘다.
-
-- 릴리즈·패치 워크플로우, Shorebird 설정, e2e, 태그 규약이 손대지 않은 상태로 유지된다.
-- `tools/discord-bridge/`에 이미 Node 프로젝트가 있어, 워크스페이스로 묶을 대상이 하나 더
-  늘어나는 것에 가깝다.
-- 토큰 PR 하나로 Dart 생성물과 CSS 생성물이 같이 바뀌므로, 드리프트가 구조적으로 막힌다.
-  이것이 모노레포에서 실제로 얻는 이득이다.
+**토큰 PR 하나로 Dart 생성물과 CSS 생성물이 같이 바뀌므로, 드리프트가 구조적으로
+막힌다.** 이것이 모노레포에서 실제로 얻는 이득이다.
 
 웹을 별도 레포로 두는 안도 검토했다. 토큰만 패키지로 공유하면 되지만, 그러면 토큰 변경이
 두 레포에 걸친 PR 두 개가 되고 버전 어긋남이 생긴다. 지금 막으려는 문제가 그것이므로
 같은 레포를 택한다.
 
-`web/`은 뒤에 `apps/web/`으로 옮겨도 Flutter 쪽에 영향이 없다. 반대 방향(Flutter를 내리는 것)
-만 비싸다. 즉 이 배치는 나중에 통상적인 모노레포로 가는 길을 막지 않는다.
+#### `packages/` 에 design-tokens 하나만 두는 이유
+
+표준 모노레포 예시에는 `shared-types`·`shared-api`·`ui-components` 가 흔히 나온다.
+후보 4개를 실측으로 평가했고, **전부 "한쪽만 존재"라 공유할 대상이 없었다.**
+
+| 후보 | 실측 | 판단 |
+|---|---|---|
+| `shared-types` | Flutter 가 코드생성을 안 쓴다 (`pubspec.yaml` 에 openapi·json_serializable·freezed 전부 없음) | 스키마 254개를 Dart 로 뽑는 경로가 없다. 만들면 TS 전용 타입 모음이 되고, 그건 `apps/web/` 안에 둘 것이다 |
+| `shared-api` | `apps/web` 의 API 호출 0건 | **2026-11-17에 `packages/api` 로 만들었다** — Flutter 와 *공유*하는 게 아니라 **웹 전용** 클라이언트다. 아래 참고 |
+| `ui-components` | Flutter 위젯 47 vs Next 컴포넌트 2 | **2026-11-17에 `packages/ui` 로 만들었다** — 아래 "웹 중심 전환" 참고. Dart 와 React 가 코드를 공유하는 것이 아니라, 화면이 웹으로 옮겨가면서 **React 쪽이 단일 구현이 되는** 방향이다 |
+| 브리지 메시지 타입 | 웹에 Stage A 있음, Flutter 쪽 `WardingBridge` 참조 0건 | 가장 유망하지만 양쪽 구현이 생긴 뒤다. 그리고 Dart 가 선언을 읽으려면 다시 코드생성이 필요하므로, **Stage 표에 적고 양쪽에 손으로 쓰는 쪽이 싸다** |
+
+**타입·API 공유가 불가한 공통 원인은 Flutter 가 코드생성을 쓰지 않는다는 것이다.**
+"선언 하나를 두 언어가 읽는" 형태는 토큰(JSON → Dart·CSS 생성)에서만 성립한다.
+
+#### 웹 중심 전환과 `packages/ui`
+
+**전환 범위를 "컨텐츠성 화면만" 에서 "목록·상세·폼까지 웹, Flutter 는 셸만" 으로
+넓혔다.** 그러면 UI 공유의 성격이 바뀐다 — Dart 와 React 가 같은 코드를 쓰는 것이
+아니라, **화면이 옮겨가는 만큼 React 쪽이 유일한 구현이 된다.** 그래서
+`ui-components` 를 "불가"에서 `packages/ui` 로 뒤집었다.
+
+받아들인 것: 오프라인 동작과 네이티브 수준의 즉각적 화면 전환을 포기한다. 얻는 것:
+레이아웃 변경에 스토어 심사가 필요 없다 — Shorebird 패치가 과금 때문에 막힌 지금
+그 자리를 메우는 유일한 수단이다.
+
+`packages/ui` 는 **빌드하지 않는다.** 소스(`.tsx`)를 그대로 내보내고 Next 가
+`transpilePackages` 로 컴파일한다. 패키지마다 번들러를 두면 토큰 → UI → 웹으로 단계가
+늘고 중간 산출물을 또 캐시 앵커로 관리해야 한다(토큰 쪽에서 겪은 문제다).
+
+**첫 3개 컴포넌트(`BoardBadge`·`Button`·`DetailHeader`)는 Dart 위젯에서 수치를 그대로
+옮겼고, 실제 렌더로 값을 대조했다**(375 뷰포트에서 버튼 34×110.5·radius 8·14px, 배지
+padding 2/6·radius 4·11px, 헤더 34 + padding 18.5/20/22·18px — 전부 Dart 명세와 일치).
+
+**겪은 함정 3개. 전부 빌드는 통과하고 실행해야 드러난다.**
+
+| 함정 | 증상 | 규칙 |
+|---|---|---|
+| `calc(34px * var(--scale))` | 그 선언이 통째로 무효. 콘솔도 조용하다 | `--scale` 자체가 px 단위(`clamp(...)/375`)다. **단위 없이** `calc(34 * var(--scale))` |
+| 서버 컴포넌트가 `onClick` 전달 | 런타임 500 `Event handlers cannot be passed to Client Component props` | 클라이언트 경계는 **호출부**에 둔다. 라이브러리에 `'use client'` 를 붙여도 안 풀린다 |
+| 전역 `* { padding: 0 }` | 버튼 높이·여백이 무너진다 | `@import` 는 CSS 규격상 맨 앞으로 끌어올려져 **순서로 못 이긴다**. 리셋을 좁힌다(폼 요소 제외) |
+
+구독 버튼은 폭을 고정하지 않는다 — Dart 가 `TextPainter` 로 '구독'/'구독중' 을 재서 더 긴
+쪽에 맞추는 것과 같은 목적으로, CSS 는 더 긴 라벨을 `::before` 로 숨겨 깔아 폭을 잡고
+실제 라벨을 그 위에 겹친다. 로케일이 늘어도 CSS 를 고치지 않는다.
+
+#### `packages/api` — 웹 전용 클라이언트
+
+**Flutter 와 타입을 공유하지 않는다.** 코드생성이 없어 Dart 쪽을 생성할 수 없다.
+대신 **Dart 모델의 널 판단을 복제한다** — 같은 응답에서 두 플랫폼이 다른 화면을
+그리면 안 되기 때문이다.
+
+- `Result<T>` 를 돌려준다(`{ok:true,value} | {ok:false,failure}`). Flutter 의
+  `Either<Failure, T>` 와 같은 계약이고, `Failure` 분류도 같다
+  (`server`·`network`·`parse`·`unauthorized`·`noData`). 401·403 을 따로 가르는
+  이유도 Dart 와 같다 — "다시 로그인" 과 "잠시 후 다시" 는 다른 안내다.
+- 타임아웃 15초. Flutter `kDefaultApiTimeout` 과 같은 값이다.
+- 토큰을 스스로 갖지 않는다. 호출부가 `options.token` 으로 넘긴다.
+
+**OpenAPI 스펙의 `required` 를 그대로 믿지 않는다.** 커뮤니티 글 상세는 스펙상
+required 가 0개라 전부 optional 로 읽히지만, 실제 응답은 대부분 값이 온다. Dart
+모델이 실전 기준으로 정해 둔 널 여부를 따른다.
+
+**그 판단이 틀린 것을 실측으로 잡았다.** `viewer` 를 "비회원이면 null" 로 설계했는데,
+비회원 조회에서도 서버는 `viewer` 를 객체로 내려준다(전부 false). Dart 도
+`CommunityPostViewer._empty` 로 메워 non-null 로 노출하고 있었다. **타입 체크는
+런타임 응답을 보지 않으므로** 매퍼 회귀 테스트를 붙였고 PR마다 돈다.
+
+**첫 전환 화면(커뮤니티 글 상세)을 SSR 로 띄워 설계를 검증했다.**
+
+| 확인한 것 | 결과 |
+|---|---|
+| 비회원 조회가 열려 있나 | ✅ HTTP 200 (SSR 의 전제) |
+| 서버가 보낸 HTML 에 실데이터가 있나 | ✅ 제목·작성자·조회수·좋아요 전부 포함 |
+| 스펙 ↔ 실제 응답 | ✅ 필드 누락·추가 0건 |
+| 라우트 모드 | ✅ `ƒ /community/post/[id]` (SSR) |
+
+**본문은 `body` 블록만 그린다.** `images` 배열에 같은 이미지가 또 오는데 둘 다
+그리면 사진이 두 번 나온다(실측). Flutter `post_block_renderer.dart` 도 블록만 쓴다.
+블록 타입은 text·image·link·embed 4개고, 모르는 타입은 건너뛴다 — 서버가 타입을
+추가해도 화면이 안 깨진다.
+
+**없는 글은 404 이고 "삭제되었거나 없는 글" 로 안내한다.** `noData` 와 묶는 이유는
+재시도해도 소용없다는 점이 같아서다. 네트워크 실패만 "다시 시도" 를 권한다.
+
+#### 웹 내부 구조 — FSD 를 얕게
+
+프론트에서 흔한 선택지는 Atomic Design · DDD · FSD 셋인데, 앞의 둘은 이 레포에
+맞지 않는다.
+
+| 후보 | 판단 |
+|---|---|
+| Atomic Design | **안 쓴다.** atoms/molecules/organisms 의 경계가 주관적이라 분류에 시간이 든다. 디자인 시스템이 풀려는 문제는 이미 `packages/design-tokens` 가 값 단일 출처로 해결했다 |
+| DDD(레이어드) | **과하다.** entity·aggregate·도메인 서비스는 비즈니스 규칙이 클라이언트에 있을 때 값이 있다. 여기 규칙은 전부 서버에 있고 웹은 받아서 그린다 |
+| FSD | **얕게 쓴다.** 의존 방향이 한 방향이고 Flutter 쪽 규칙(`app → features → core`)과 같은 사고 모델이라 두 플랫폼을 같은 머리로 읽는다 |
+
+구조는 [FSD 공식 Next.js 가이드](https://feature-sliced.design/docs/guides/tech/with-nextjs)를
+그대로 따른다.
+
+```
+apps/web/
+├── app/                  Next 라우트. 화면을 re-export 만 한다
+└── src/
+    ├── _pages/{화면}/
+    │   ├── index.ts      공개 API
+    │   └── ui/           화면 컴포넌트
+    └── shared/           웹 전용 공용 코드 (브리지 등)
+packages/ui               여러 화면이 쓰는 공용 컴포넌트   (FSD 의 shared/ui)
+packages/api              서버 호출 + 도메인 타입 + 매퍼   (FSD 의 shared/api)
+```
+
+**레이어를 다 만들지 않는다.** FSD 는 7개 레이어를 정의하지만 화면이 하나뿐인
+지금 전부 만들면 빈 폴더가 구조가 아니라 소음이 된다.
+
+- **`_pages` 의 밑줄은 공식 권장이다.** 공식 문서가 경고 박스로 못박는다 —
+  "쓰는 라우터와 무관하게 `app`·`pages` FSD 레이어를 **둘 다** `_app`·`_pages` 로
+  바꿔라." 공식 린터(Steiger)는 커스텀 레이어명을 지원하지 않으므로 `views`·
+  `screens` 같은 이름은 레이어 인식에서 벗어난다. 회피책 3개를 실측했고
+  **전부 빌드가 깨진다**:
+
+  | 시도 | 결과 |
+  |---|---|
+  | 루트에 `pages/` | Next 가 라우트로 인식 → `pages/x/index.ts` 를 `/x` 로 보고 "default export 없음" |
+  | 라우트를 `src/app` 으로 이동 | Next 15 가 타입 검증기 상대경로를 잘못 생성 |
+  | `pageExtensions` 로 좁히기 | App Router 라우트가 전부 소멸, 404 만 남는다 |
+
+  `app/` 을 **루트에 남기고** FSD 레이어만 `src/` 로 내리면 셋 다 피한다.
+
+  **루트에 빈 `pages/` 를 두는 방식은 쓰지 않는다.** 2026-06 이전 공식 문서가 그
+  방식을 안내했는데, Next 16 에서 빌드가 깨지고 `next/navigation` 훅 시그니처가
+  조용히 바뀌는 문제가 있어 공식이 접두사 방식으로 교체했다.
+- **`_app` 레이어는 담을 것이 생기면 만든다.** 공식은 둘 다 개명하라고 하지만
+  `_app` 은 API 라우트 구현을 담는 자리고, 지금 API 라우트가 0개다.
+- **라우트는 re-export 한 줄이다** —
+  `export { CommunityPostPage as default } from '@/_pages/community-post';`
+  조립을 라우트에 두면 `app/` 이 다시 두꺼워진다.
+- **`entities` 를 두지 않는다.** FSD 는 `entities/{도메인}/model` 에 도메인
+  타입을 두지만, 여기서는 **서버 응답을 아는 코드를 `packages/api` 한 곳**에
+  모은다. 타입과 매퍼가 붙어 있어야 서버 형식이 바뀔 때 한 군데만 고친다 —
+  나누면 같은 변경이 두 곳으로 번진다.
+- **`features` 는 좋아요·스크랩·투표를 붙일 때 만든다.** 지금은 읽기 전용이다.
+
+**웹뷰라서 특별히 지켜야 하는 것은 라우팅이다.** 네이티브 스택과 Next 라우터가
+따로 돌기 때문에, **웹의 화면 단위가 네이티브가 아는 화면 목록과 1:1이어야**
+한다. 웹 안에서 자유롭게 라우팅하면 뒤로가기가 어긋난다. 그 목록의 단일 출처가
+`app/navigation/webview_routes.dart` 다(위 "Flutter 쪽 배치" 참고).
+
+`tools/discord-bridge` 도 패키지로 옮기지 않는다 — npm + Vercel 배포로 독립 운영 중이라
+pnpm 워크스페이스에 묶으면 lock 충돌과 배포 경로 변경이 따라온다.
+
+#### 태스크 러너: turbo, 그리고 캐시 함정
+
+`pnpm build` 가 토큰 → 웹 순서를 보장한다. `apps/web` 이 `warding-design-tokens` 를
+`workspace:*` 로 의존 선언해서 그래프가 잡힌다. Flutter 는 turbo 그래프 밖이다(Dart 를
+모른다).
+
+**turbo 의 `outputs` 는 패키지 밖을 캐시하지 못한다.** 생성기가
+`apps/mobile/lib/core/theme/app_colors.dart` 를 직접 쓰게 두면, 캐시 적중 시 그 파일이
+복원되지 않는데 turbo 는 `FULL TURBO` 로 성공을 보고한다 — 실측으로 재현했다. 생성물이
+사라진 채 "성공"이 찍히고 그 뒤 `flutter analyze` 가 터진다.
+
+그래서 **생성과 복사를 분리했다.**
+
+| 태스크 | 하는 일 | 캐시 |
+|---|---|---|
+| `build` | `packages/design-tokens/build/` 에 CSS·Dart 생성 | 캐시된다 |
+| `sync:dart` | `build/app_colors.dart` → `apps/mobile/` 복사 | `cache: false` (매번 돈다) |
+
+`build/app_colors.dart` 를 커밋하는 이유가 이것이다 — 캐시 앵커다. 이 함정은 눈에
+보이지 않으므로 `.github/workflows/turbo-cache-test.sh` 가 PR마다 3가지를 검증한다:
+캐시 적중 상태에서 Dart 가 복원되는지, `build` 가 실제로 캐시되는지, 소스 변경이 Dart 까지
+반영되는지.
+
+**Nx 는 지금 넣지 않는다.** Nx 가 turbo 를 이기는 지점(프로젝트 그래프 기반 affected,
+플러그인 추론)은 JS/TS import 그래프에서 나오는데, 여기 JS 패키지는 2개뿐이고 실제 빌드
+주체는 Flutter 다. `packages/` 에 JS 패키지가 쌓이고 서로 import 하기 시작하면 재검토할
+지점이다 — `apps/*`·`packages/*` 레이아웃이 그대로라 `nx init` 한 번이면 올라탈 수 있다.
 
 ### 토큰 파이프라인
 
@@ -122,12 +311,12 @@ Dart는 `Alignment` 쌍으로, CSS는 `deg`로 각각 변환한다. 좌→우·�
 CI에서 생성을 재실행하고 작업 트리가 깨끗한지 본다.
 
 ```
-pnpm --filter design_tokens tokens
+pnpm tokens:build
 git diff --exit-code
 ```
 
 이것만으로 손으로 고친 생성물이 전부 걸린다. 생성물에 "수정 금지, 소스는
-`design_tokens/source/`" 헤더를 넣어 의도를 코드에 남긴다.
+`packages/design-tokens/source/`" 헤더를 넣어 의도를 코드에 남긴다.
 
 여기에 **대비(contrast) 검증**을 더한다. 텍스트 색과 배경 색 쌍을 토큰 기준으로 계산해
 기준 미달이면 실패시킨다. 다크 테마에서 회색 계열이 여러 단계 있어 사람 눈으로는 놓친다.
@@ -142,6 +331,47 @@ git diff --exit-code
 | A | 웹 → 네이티브 | 단방향 통지 | 웹이 메시지 채널로 문자열 전송 |
 | B | 네이티브 → 웹 | 브로드캐스트 | 네이티브가 JS 실행, 웹은 커스텀 이벤트 수신 |
 | C | 웹 ↔ 네이티브 | 요청·응답 | Promise 기반 호출, 식별자로 응답 짝 맞춤, 에러 전파 |
+
+**2026-11-18에 A·B·C 를 전부 구현했다.** 규약은 양쪽에 짝으로 둔다 —
+`apps/web/src/shared/bridge/protocol.ts` ↔ `apps/mobile/lib/app/bridge/
+bridge_protocol.dart`. 코드 생성이 없으므로 **한쪽을 고치면 반드시 다른 쪽도
+본다**(주석에 명시).
+
+| Stage | 메시지 | 쓰는 곳 |
+|---|---|---|
+| A | `height` · `ready` · `navigate` · `back` | 뒤로가기(두 화면), 첫 페인트 통지 |
+| B | `env` · `auth-changed` | 로그인 상태 변화 시 `router.refresh()` |
+| C | `openPhotoViewer` · `share` | 글 본문 이미지 탭 → 네이티브 뷰어 |
+
+**Stage B·C 응답이 같은 통로로 들어온다.** 네이티브가 JS 를 실행할 창구는
+`window.__wardingReceive` 하나뿐이라, 봉투에 `id` 가 있으면 Stage C 응답,
+없으면 브로드캐스트로 가른다. 브로드캐스트는 DOM 커스텀 이벤트로 다시
+뿌린다 — 구독자가 여럿(화면·헤더·배너)일 수 있어서다.
+
+**Stage C 는 10초 타임아웃을 건다.** 네이티브가 조용히 죽어도 Promise 가
+영원히 걸리지 않게 한다.
+
+#### 인증: 쿠키로 넘긴다
+
+**토큰 전달 방식이 SSR 과 정면으로 충돌한다.** 세 가지를 비교했다.
+
+| 방식 | SSR | 토큰 노출 |
+|---|---|---|
+| URL 쿼리 | ✅ 유지 | 🔴 접근 로그·리퍼러에 남는다 |
+| 로드 후 JS 주입(Stage B) | 🔴 첫 렌더에 토큰이 없어 로그인 상태가 깜빡인다 | ✅ |
+| **쿠키** | ✅ 유지 | ✅ URL 에 안 남는다 |
+
+**쿠키를 택했다.** 네이티브가 `WebViewCookieManager` 로 심고, Next 서버가
+`cookies()` 로 읽어 **첫 요청부터 토큰을 들고** API 를 부른다. 좋아요·스크랩
+상태까지 SSR 로 그려져 깜빡임이 없다.
+
+**한계를 적어 둔다.** `webview_flutter` 의 쿠키 API 에는 `httpOnly` 플래그가
+없어 JS 로 읽힌다. 웹뷰가 우리 페이지만 띄우므로 외부 스크립트가 끼어들
+자리는 없지만, **서드파티 스크립트를 넣게 되면 이 전제가 깨진다.**
+
+**로그인 상태에서는 캐시하지 않는다**(`cache: 'no-store'`). `viewer` 가
+사용자마다 달라 공유 캐시에 담으면 남의 좋아요 상태가 보인다. 비로그인은
+30초 캐시다.
 
 컨텐츠성 화면은 A와 B로 거의 끝난다 (본문 높이 통지, 로그인 상태 전달, 테마 전달). C는
 공유·딥링크·권한처럼 네이티브 기능을 호출할 때 필요해진다. **A부터 넣고 필요할 때 B·C를
@@ -158,7 +388,7 @@ git diff --exit-code
 이렇게 얹는다.
 
 ```
-lib/
+apps/mobile/lib/
 ├── core/
 │   └── ui/
 │       └── webview/
@@ -337,8 +567,10 @@ Discord 알림 잡도 재사용 후보로 검토했으나, 재사용 가치가 �
 
 ## Out of scope
 
-- Flutter 프로젝트 루트 이동 (`apps/mobile/`). 릴리즈·패치 워크플로우 전면 수정이 따라오고
-  태그를 밀어야 검증되므로, 필요해지면 별도 작업으로 분리한다.
+- ~~Flutter 프로젝트 루트 이동 (`apps/mobile/`)~~ — **2026-11-17에 했다.** 제외 근거였던
+  "워크플로우 전면 수정"이 실측 36곳(cwd 변경 13곳)으로 기계적 치환 분량이었고, 태그를
+  밀지 않고도 analyze·test·iOS 빌드·셸 회귀로 대부분 검증됐다. 근거와 남은 위험은
+  Summary 참고.
 - **Shorebird 제거.** 웹뷰 전환이 끝나면 걷어내기로 방향은 정했다(→ [intent.md](./intent.md)
   의 "Shorebird 의 향방"). 배포 파이프라인 변경 범위가 커서 별도 슬러그로 분리한다.
 
@@ -370,6 +602,20 @@ Discord 알림 잡도 재사용 후보로 검토했으나, 재사용 가치가 �
   12건으로 잦고, 비회원 조회가 열려 있어 SSR 이 바로 되며, 진입점 6곳이 전부
   `PostDetailScreen(postId)` 한 형태라 치환이 기계적이다. 다음은 공지 3화면(이미 마크다운
   렌더러를 쓴다).
+
+  → **그 둘을 끝내고 커뮤니티 글 목록을 세 번째로 옮겼다.** 상세가 이미 웹이라
+  목록 → 상세가 **브리지를 거치지 않고 웹 안에서 이어지고**(`<a href>` 한 줄),
+  목록도 비회원 조회가 열려 있다(실측 2026-11-19, HTTP 200). 클라이언트 컴포넌트가
+  0개라 라우트가 122 B 로 떨어진다.
+
+  **웹이 가져가는 것은 목록 본문뿐이다.** 하단 탭·알림 벨·검색·글쓰기 FAB 는 앱
+  셸이라 네이티브에 남는다 — 웹뷰가 탭을 그리면 네이티브 탭과 두 겹이 된다.
+  팀별 3탭은 네이티브 쪽에서 보류된 상태(`boardTeamId=null` 고정)라 웹도 탭 없이
+  전체 게시판만 그린다.
+
+  **무한 스크롤은 아직 없다.** `nextCursor` 를 받아 두기만 하고 쓰지 않는다 —
+  커서를 따라가려면 클라이언트 컴포넌트가 필요해서, SSR 이득을 먼저 측정한 뒤
+  붙일지 정한다.
 - Next 서버 콜드스타트가 SSR 이득을 얼마나 깎는가. Vercel 서버리스면 첫 요청이 느리다.
   상시 구동으로 올릴지, 아니면 콜드스타트가 체감되지 않는 수준인지 첫 화면에서 측정한다.
 - 웹뷰 패키지 선택. 기능·문서 범위가 넓은 쪽과 유지보수가 활발한 쪽의 트레이드오프가 있다.

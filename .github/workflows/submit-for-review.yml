@@ -11,7 +11,7 @@ name: 심사 제출 (수동)
 #      전체가 빨간불이 된다.
 #   2) 심사 제출은 되돌리기 어려운 일방향 동작이다. 태그를 미는 것과는 다른
 #      무게의 결정이라 발동 시점을 사람이 따로 고르는 게 맞다.
-#   3) Apple 공식 레퍼런스 워크플로우와 Shorebird 공식 fastlane 가이드가 모두
+#   3) Apple 공식 레퍼런스 워크플로우와 fastlane 공식 가이드가 모두
 #      TestFlight 에서 멈춘다. 업계 표준이 "업로드는 자동, 제출은 수동" 이다.
 #
 # 설계 배경은 intent/release-build-automation/spec.md 참고.
@@ -122,7 +122,7 @@ jobs:
           #
           # 여기서 멈추면 ASC 는 손대지 않은 상태로 남는다. 사람이 ASC 에서 심사를
           # 취소하거나 끝나기를 기다린 뒤 다시 실행하면 된다.
-          STATE_OUT=$(python3 scripts/asc_version_state.py || true)
+          STATE_OUT=$(python3 tools/asc_version_state.py || true)
           echo "$STATE_OUT"
           asc_field() { printf '%s\n' "$STATE_OUT" | grep "^$1=" | head -1 | cut -d= -f2-; }
 
@@ -251,7 +251,7 @@ jobs:
           #   (b) 다른 버전이 심사 줄을 잡아 빌드를 못 붙였다 → 1.0.41 사고
           # 로그로는 둘을 구분할 수 없어서 (b) 가 초록불로 끝났다. 이제 로그를 믿지
           # 않고 ASC 에 "그 버전에 붙은 빌드 번호" 를 물어 판정한다.
-          VERIFY_OUT=$(python3 scripts/asc_version_state.py || true)
+          VERIFY_OUT=$(python3 tools/asc_version_state.py || true)
           echo "$VERIFY_OUT"
           v_field() { printf '%s\n' "$VERIFY_OUT" | grep "^$1=" | head -1 | cut -d= -f2-; }
 

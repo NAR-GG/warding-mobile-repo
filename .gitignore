@@ -30,8 +30,8 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
-/coverage/
+/apps/mobile/build/
+/apps/mobile/coverage/
 
 # Symbolication related
 app.*.symbols
@@ -40,20 +40,20 @@ app.*.symbols
 app.*.map.json
 
 # Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+/apps/mobile/android/app/debug
+/apps/mobile/android/app/profile
+/apps/mobile/android/app/release
 
 # Android signing — never commit!
-/android/key.properties
+/apps/mobile/android/key.properties
 *.jks
 *.keystore
 
 # FVM Version Cache
 .fvm/
 # 빌드 시 주입되는 시크릿 (Secrets.xcconfig.example 참고)
-ios/Flutter/Secrets.xcconfig
-android/app/src/main/res/values/naver_secrets.xml
+apps/mobile/ios/Flutter/Secrets.xcconfig
+apps/mobile/android/app/src/main/res/values/naver_secrets.xml
 
 sentry.properties
 
@@ -63,3 +63,34 @@ sentry.properties
 
 # tapflow MCP config (machine-specific path)
 .mcp.json
+
+# Node 워크스페이스 (design_tokens · apps/web)
+node_modules/
+apps/web/.next/
+apps/web/next-env.d.ts
+.pnpm-store/
+.turbo
+.playwright-mcp
+
+# tsc --incremental 캐시
+*.tsbuildinfo
+
+# 웹뷰 확인용 임시 진입점 (run-webview 스킬)
+apps/mobile/lib/webview_probe.dart
+
+# hlens 산출물 (intent·코드 흐름·녹화)
+.features/
+apps/web/.next-check/
+apps/mobile/lib/gallery_main.dart
+apps/web/.next-*/
+
+# 웹앱 e2e 산출물
+apps/web/e2e/.results/
+apps/web/e2e/.report/
+
+.env*
+
+# Stryker 뮤테이션 테스트 산출물
+reports/mutation/
+apps/mobile/mutation-result.json
+.stryker-tmp*/

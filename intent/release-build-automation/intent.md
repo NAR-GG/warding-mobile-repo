@@ -1,5 +1,7 @@
 # Intent: 릴리즈 빌드·배포 자동화
 
+> 2026-11-30 Shorebird 폐기로 이 문서의 Shorebird 부분은 더 이상 유효하지 않다. 결정 당시의 기록이라 본문은 그대로 둔다.
+
 ## Problem
 
 릴리즈가 전부 로컬 수동이다. `shorebird release ios` / `shorebird release android` 를

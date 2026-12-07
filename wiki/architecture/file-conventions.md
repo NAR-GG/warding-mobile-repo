@@ -12,8 +12,8 @@ timestamp: 2026-11-10T00:00:00Z
 
 | 종류 | 위치 | 예 |
 |------|------|-----|
-| 화면 | `features/{기능}/presentation/screens/` | `features/community/presentation/screens/community_screen.dart` |
-| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/community/presentation/widgets/post_list_item.dart` |
+| 화면 | `features/{기능}/presentation/screens/` | `features/community/presentation/screens/post_detail_screen.dart` |
+| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/community/presentation/widgets/poll_card.dart` |
 | 단계별 화면(멀티 스텝) | `features/{기능}/presentation/screens/step/` | `.../presentation/screens/step/team_step.dart` |
 | ViewModel | `features/{기능}/presentation/viewmodels/` | `features/community/presentation/viewmodels/community_list_viewmodel.dart` |
 | 모델·규칙·상수 | `features/{기능}/domain/` | `features/community/domain/community_remote_post.dart` |
@@ -22,7 +22,7 @@ timestamp: 2026-11-10T00:00:00Z
 | 여러 기능이 쓰는 서비스·리포지토리 | `core/infrastructure/` | — |
 | 앱 공용 위젯 | `core/ui/` | `core/ui/common_button.dart` |
 
-`lib/` 전체가 이 구조다 — `screens/`·`viewmodel/`·`model/`·`repository/` 최상위 폴더는
+`apps/mobile/lib/` 전체가 이 구조다 — `screens/`·`viewmodel/`·`model/`·`repository/` 최상위 폴더는
 없어졌다. → [폴더 구조](/architecture/folder-structure.md)
 
 # 레이어 구분
@@ -37,14 +37,13 @@ timestamp: 2026-11-10T00:00:00Z
 한 기능 소유가 아닌 것을 `features/` 안에 두면 다른 기능이 남의 폴더를 들여다봐야 한다.
 **쓰는 기능이 둘 이상이면 `core/` 후보다.**
 
-반대로 이름이 공용처럼 보여도 한 기능만 쓰면 그 기능 안에 둔다 — `community_my_activity`는
-접두어가 `community_`지만 `my_community_activity` 기능만 쓰므로 그 기능의 `data/`에 있다.
+반대로 이름이 공용처럼 보여도 한 기능만 쓰면 그 기능 안에 둔다.
 
 # 네이밍
 
 - 파일명은 `snake_case`, 클래스명은 `PascalCase`.
 - 한 화면에서만 쓰는 위젯 → 그 기능의 `presentation/widgets/`.
-- 여러 기능에서 쓰는 위젯 → `lib/core/ui/`.
+- 여러 기능에서 쓰는 위젯 → `apps/mobile/lib/core/ui/`.
 
 # import
 

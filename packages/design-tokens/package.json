@@ -1,0 +1,15 @@
+{
+  "name": "warding-design-tokens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "sync:dart": "node sync-dart.mjs"
+  },
+  "exports": {
+    "./build/tokens.css": "./build/tokens.css",
+    "./build/app_colors.dart": "./build/app_colors.dart",
+    "./build/colors.json": "./build/colors.json"
+  }
+}

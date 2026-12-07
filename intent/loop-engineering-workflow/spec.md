@@ -1,5 +1,7 @@
 # Spec: 루프 엔지니어링 — Intent/Spec/Plan 개발 워크플로우
 
+> 2026-11-30 Shorebird 폐기로 이 문서의 Shorebird 부분은 더 이상 유효하지 않다. 결정 당시의 기록이라 본문은 그대로 둔다.
+
 Intent: [intent.md](./intent.md)
 
 ## Summary

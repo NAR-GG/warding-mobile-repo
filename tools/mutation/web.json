@@ -1,0 +1,113 @@
+{
+  "ignorePatterns": [
+    "e2e",
+    ".next*",
+    ".stryker-tmp*",
+    "test-results",
+    "playwright-report"
+  ],
+  "testRunner": "command",
+  "coverageAnalysis": "off",
+  "checkers": [
+    "typescript"
+  ],
+  "tsconfigFile": "tsconfig.json",
+  "timeoutMS": 20000,
+  "concurrency": 2,
+  "groups": [
+    {
+      "name": "schedule",
+      "mutate": [
+        "src/_pages/schedule/lib/calendar.ts",
+        "src/_pages/schedule/lib/filter.ts",
+        "src/_pages/schedule/lib/list.ts",
+        "src/_pages/schedule/lib/collapse.ts"
+      ],
+      "tests": [
+        "src/_pages/schedule/lib/*.test.ts"
+      ]
+    },
+    {
+      "name": "home-subscription",
+      "mutate": [
+        "src/_pages/home/lib/rules.ts",
+        "src/_pages/home/lib/shortsRoute.ts",
+        "src/_pages/subscription-feed/lib/feed.ts",
+        "src/_pages/my-players/lib/classify.ts",
+        "src/_pages/my-review/lib/groupByDate.ts"
+      ],
+      "tests": [
+        "src/_pages/home/lib/*.test.ts",
+        "src/_pages/subscription-feed/lib/*.test.ts",
+        "src/_pages/my-players/lib/*.test.ts",
+        "src/_pages/my-review/lib/*.test.ts"
+      ]
+    },
+    {
+      "name": "player",
+      "mutate": [
+        "src/_pages/player/lib/format.ts",
+        "src/_pages/player/lib/live.ts",
+        "src/_pages/player/lib/tabs.ts",
+        "src/_pages/player/lib/tier.ts",
+        "src/_pages/player/lib/cheer/rules.ts",
+        "src/_pages/player/lib/schedule/rules.ts",
+        "src/_pages/player/lib/feed/shortsRoute.ts",
+        "src/_pages/player/lib/wiki/edit.ts"
+      ],
+      "tests": [
+        "src/_pages/player/lib/**/*.test.ts"
+      ]
+    },
+    {
+      "name": "pages-misc",
+      "mutate": [
+        "src/_pages/community-write/lib/blocks.ts",
+        "src/_pages/match-detail/lib/derive.ts",
+        "src/_pages/mypage/lib/cylinder.ts"
+      ],
+      "tests": [
+        "src/_pages/community-write/lib/*.test.ts",
+        "src/_pages/match-detail/lib/*.test.ts",
+        "src/_pages/mypage/lib/*.test.ts"
+      ]
+    },
+    {
+      "name": "shared-widgets",
+      "mutate": [
+        "src/shared/lib/champion.ts",
+        "src/shared/lib/postDraft.ts",
+        "src/shared/lib/timeAgo.ts",
+        "src/widgets/notice-body/lib/markdown.ts",
+        "src/widgets/notification-card/lib/present.ts",
+        "src/widgets/solo-cheer/lib/cheer.ts"
+      ],
+      "tests": [
+        "src/shared/lib/*.test.ts",
+        "src/widgets/notice-body/lib/*.test.ts",
+        "src/widgets/notification-card/lib/*.test.ts",
+        "src/widgets/solo-cheer/lib/*.test.ts"
+      ]
+    },
+    {
+      "name": "timezone",
+      "mutate": [
+        "src/shared/lib/time/utcOffset.ts",
+        "src/shared/lib/time/formatDate.ts",
+        "src/shared/lib/time/timeAgo.ts"
+      ],
+      "tests": [
+        "src/shared/lib/time/*.test.ts"
+      ]
+    },
+    {
+      "name": "bridge",
+      "mutate": [
+        "src/shared/bridge/tabActive.ts"
+      ],
+      "tests": [
+        "src/shared/bridge/tabActive.test.ts"
+      ]
+    }
+  ]
+}

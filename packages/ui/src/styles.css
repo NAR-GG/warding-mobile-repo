@@ -1,0 +1,639 @@
+/* warding-ui 컴포넌트 스타일.
+ *
+ * 수치는 모두 375 기준 원시값에 `var(--scale)` 을 곱한다 — Flutter 가
+ * `수치 * scale` 을 하는 것과 같은 결과다(→ 토큰 CSS 의 `--scale` 정의).
+ * 색은 하드코딩하지 않고 `--color-*` 토큰만 참조한다.
+ *
+ * **단위를 붙이지 않는다 — `calc(34 * var(--scale))` 이지 `calc(34px * ...)` 이
+ * 아니다.** `--scale` 자체가 `clamp(320px, 100vw, 430px) / 375` 라 px 단위를
+ * 갖는다. px 를 또 붙이면 `px * px` 가 되어 그 선언이 통째로 무효가 되는데,
+ * 빌드도 콘솔도 조용하다 — 화면이 무너져야 안다(실측으로 겪었다).
+ * 단위가 필요한데 scale 을 안 곱하는 값(테두리 1px 등)만 px 를 쓴다.
+ *
+ * 이 파일을 쓰려면 먼저 토큰 CSS 를 import 해야 한다:
+ *   @import 'warding-design-tokens/build/tokens.css';
+ *   @import 'warding-ui/styles.css';
+ */
+
+/* ── 게시판 배지 ──────────────────────────────────────────
+ * Flutter: core/ui/board_badge.dart
+ * padding 6/2 · radius 4 · w600 · 11px · line 1.3
+ */
+.wd-board-badge {
+  display: inline-block;
+  padding: calc(2 * var(--scale)) calc(6 * var(--scale));
+  /* 테두리는 scale 을 곱하지 않는다 — Dart 도 1.0 고정이다. */
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(4 * var(--scale));
+  background: var(--color-nar-dark500);
+  color: var(--color-nar-text3);
+  font-family: Pretendard, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(11 * var(--scale));
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* ── 상세 화면 헤더 ────────────────────────────────────────
+ * Flutter: core/ui/nar_detail_header.dart
+ * padding top 18.5 / left·right 20 / bottom 22 · 내부 높이 34
+ * 제목 w700 18px line 21/18 · 뒤로가기 24
+ *
+ * 기본은 제목 가운데 고정(`centerTitle`). 제목이 길어도 좌우 슬롯(뒤로가기 24,
+ * 우측 아이콘)을 침범하지 않게 양쪽 44 를 비워 둔다 — Dart 주석과 같은 이유로,
+ * 제약이 없으면 긴 제목이 아이콘 위로 넘어가 겹친다.
+ */
+.wd-detail-header {
+  position: relative;
+  height: calc(34 * var(--scale));
+  box-sizing: content-box;
+  padding: calc(18.5 * var(--scale)) calc(20 * var(--scale))
+    calc(22 * var(--scale));
+  background: var(--color-nar-dark800);
+}
+
+.wd-detail-header__back {
+  position: absolute;
+  top: calc(18.5 * var(--scale));
+  left: calc(20 * var(--scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24 * var(--scale));
+  height: calc(34 * var(--scale));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text);
+  cursor: pointer;
+  /* 네이티브 탭 느낌에 맞춘다 — 웹뷰 안에서 파란 하이라이트가 보이면 안 된다 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wd-detail-header__back svg {
+  display: block;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+}
+
+.wd-detail-header__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 0 calc(44 * var(--scale));
+  color: var(--color-nar-text);
+  font-family: Pretendard, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(18 * var(--scale));
+  line-height: calc(21 / 18);
+  text-align: center;
+  /* 제목이 길면 줄바꿈 대신 잘라낸다 — 헤더 높이가 밀리면 본문 높이 통지가
+   * 어긋난다(브리지 Stage A 가 높이를 네이티브에 알린다). */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wd-detail-header__trailing {
+  position: absolute;
+  top: calc(18.5 * var(--scale));
+  right: calc(20 * var(--scale));
+  display: flex;
+  align-items: center;
+  height: calc(34 * var(--scale));
+}
+
+/* 좌측 정렬 변형 — Dart 의 `centerTitle: false`. 뒤로가기 바로 옆(간격 16)에
+ * 제목을 붙이고 우측 슬롯과 양끝 정렬한다(예: 경기 일정 상세 헤더). */
+.wd-detail-header--start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--scale));
+}
+
+.wd-detail-header--start .wd-detail-header__back,
+.wd-detail-header--start .wd-detail-header__trailing {
+  position: static;
+  top: auto;
+  left: auto;
+  right: auto;
+}
+
+/* Dart 는 간격이 두 종류다 — 뒤로가기↔(제목 또는 leading) 16, leading↔제목 6.
+ * gap 하나로는 표현이 안 되므로 margin 으로 나눈다. */
+.wd-detail-header--start .wd-detail-header__lead {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.wd-detail-header--start .wd-detail-header__back {
+  margin-right: calc(16 * var(--scale));
+}
+
+.wd-detail-header--start .wd-detail-header__leading {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-right: calc(6 * var(--scale));
+}
+
+.wd-detail-header--start .wd-detail-header__title {
+  padding: 0;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+/* ── 버튼 ─────────────────────────────────────────────────
+ * Flutter: core/ui/nar_button.dart — variant 6개를 1:1로 옮긴다.
+ *
+ * 공통: 높이 34 · 14px · line 1
+ * type1/type2  폭 110.5 고정 · radius 8 · Open Sans 400 · padding 10
+ * set1/set1Disabled  부모 폭 채움 · radius 8 · Open Sans 400 · padding 10
+ * subscribe/subscribed  폭 64(ko) · radius 10 · Pretendard 500 · padding 16
+ *
+ * type1/type2 의 110.5 는 시안 고정값이다. 구독형은 **고정 폭이 아니다** —
+ * Dart 는 '구독'/'구독중' 두 라벨을 TextPainter 로 재서 더 긴 쪽에 패딩을
+ * 더한다. 짧은 라벨일 때 버튼이 줄었다 늘었다 하지 않게 하려는 것이다.
+ * 웹은 그 측정을 `ch` 단위로 근사하지 않고 **더 긴 라벨을 숨겨 놓고 폭을
+ * 잡는다**(`::after` 로 '구독중' 을 투명하게 깔고 실제 라벨은 그 위에 겹친다).
+ * 그래야 로케일이 늘어도 CSS 를 고치지 않는다.
+ */
+.wd-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: calc(34 * var(--scale));
+  padding: 0 calc(10 * var(--scale));
+  border: 0;
+  border-radius: calc(8 * var(--scale));
+  font-family: 'Open Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: calc(14 * var(--scale));
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* 눌림 효과는 없다 — Flutter `NarButton` 은 `GestureDetector` 라 눌러도 모양이 변하지 않는다. */
+}
+
+.wd-button:disabled {
+  cursor: default;
+}
+
+.wd-button--type1,
+.wd-button--type2 {
+  width: calc(110.5 * var(--scale));
+}
+
+.wd-button--set1,
+.wd-button--set1-disabled {
+  width: 100%;
+}
+
+.wd-button--type1 {
+  background: var(--color-nar-button1-bg);
+  color: var(--color-nar-button1-text);
+}
+
+.wd-button--type2 {
+  background: var(--color-nar-button2-bg);
+  color: var(--color-nar-button2-text);
+  border: calc(1.5 * var(--scale)) solid var(--color-nar-button2-line);
+}
+
+.wd-button--set1 {
+  background: var(--color-nar-dark300);
+  color: var(--color-nar-text);
+}
+
+.wd-button--set1-disabled {
+  background: var(--color-nar-dark600);
+  color: var(--color-nar-dark300);
+  border: calc(1.5 * var(--scale)) solid var(--color-nar-dark300);
+}
+
+.wd-button--subscribe,
+.wd-button--subscribed {
+  /* 폭은 고정하지 않는다 — 아래 `--wd-subscribe-widest` 로 잡는다. */
+  position: relative;
+  padding: 0 calc(16 * var(--scale));
+  border-radius: calc(10 * var(--scale));
+  font-family: Pretendard, system-ui, sans-serif;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 더 긴 라벨을 숨겨 깔아 폭을 고정한다 — '구독' ↔ '구독중' 을 오갈 때 버튼이
+ * 흔들리지 않게 하려는 것이고, Dart 가 TextPainter 로 재는 것과 같은 목적이다.
+ * 라벨 문자열은 호출부가 `--wd-subscribe-widest` 로 넘긴다(로케일 때문).
+ *
+ * 숨김 라벨은 flex 흐름에 남겨 폭을 만들고, 실제 라벨을 absolute 로 그 위에
+ * 겹친다. 반대로 하면(숨김을 absolute) 폭이 0 이 되어 효과가 없다. */
+.wd-button--subscribe::before,
+.wd-button--subscribed::before {
+  content: var(--wd-subscribe-widest, '구독중');
+  visibility: hidden;
+}
+
+.wd-button--subscribe > .wd-button__label,
+.wd-button--subscribed > .wd-button__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.wd-button--subscribe {
+  background: var(--color-nar-subscribe-bg);
+  color: var(--color-nar-line2);
+}
+
+.wd-button--subscribed {
+  background: var(--color-nar-chip-selected-bg);
+  color: var(--color-nar-text-tertiary);
+}
+
+/* ── 뱃지 ─────────────────────────────────────────────────
+ * Flutter: core/ui/nar_badge.dart — 3종 모두 높이 24 로 같다.
+ * 시간 뱃지와 LIVE 뱃지가 자리를 교체할 수 있어야 하기 때문이다.
+ *
+ * radius 8 은 scale 을 곱하지 않는다 — Dart 도 고정이다. */
+
+.wd-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: calc(24 * var(--scale));
+  padding: 0 calc(10 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: 8px;
+  background: var(--color-nar-bg-tertiary);
+  color: var(--color-nar-text-tertiary);
+  font-size: calc(12 * var(--scale));
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 진영 뱃지 — 폭 59 고정. 두 진영이 나란히 놓였을 때 어긋나지 않게 한다.
+ * 배경이 없고 테두리만 있다(Dart 와 같다). */
+.wd-badge--side {
+  width: calc(59 * var(--scale));
+  padding: 0;
+  background: none;
+  font-family: 'SF Pro', system-ui, sans-serif;
+  font-weight: 500;
+}
+
+.wd-badge--blue {
+  border-color: var(--color-side-blue-border);
+  color: var(--color-side-blue-text);
+}
+
+.wd-badge--red {
+  border-color: var(--color-side-red-border);
+  color: var(--color-side-red-text);
+}
+
+/* LIVE — 옅은 빨강 배경 + 깜박이는 점 */
+.wd-badge--live {
+  gap: calc(4 * var(--scale));
+  border-color: var(--color-live-badge-light-border);
+  background: var(--color-live-badge-light-bg);
+  color: var(--color-live-accent);
+}
+
+.wd-badge__dot {
+  width: calc(6 * var(--scale));
+  height: calc(6 * var(--scale));
+  border-radius: 50%;
+  background: var(--color-live-accent);
+  /* Flutter `NarLiveDot` 과 같은 1.2초 주기, 투명도 1 → 0.3, easeInOut. */
+  animation: wd-live-blink 1200ms ease-in-out infinite alternate;
+}
+
+@keyframes wd-live-blink {
+  from { opacity: 1; }
+  to   { opacity: 0.3; }
+}
+
+/* 동작 줄이기 설정이면 고정한다 — Dart 도 `disableAnimations` 일 때 점을
+ * 깜박이지 않고 그대로 그린다. */
+@media (prefers-reduced-motion: reduce) {
+  .wd-badge__dot {
+    animation: none;
+  }
+}
+
+/* ── 공용 버튼 (큰 계열) ──────────────────────────────────
+ * Flutter: core/ui/common_button.dart
+ *
+ * `.wd-button`(nar_button, 높이 34)과 **다른 계열이다.** 이쪽은 온보딩·
+ * 마이페이지의 큰 버튼(높이 50)이고 Dart 에서도 둘이 공존한다. 합치면 두
+ * 디자인이 섞이므로 그대로 둔다.
+ *
+ * 전체 폭: 높이 50 · radius 16 · 18px · line 48/18 · padding 26/1
+ * 내용 폭: 높이 35 · radius 10 · 14px · line 25/14 · padding 20/5 */
+
+.wd-cbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--scale));
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(50 * var(--scale));
+  padding: calc(1 * var(--scale)) calc(26 * var(--scale));
+  border: 0;
+  border-radius: calc(16 * var(--scale));
+  font-family: Pretendard, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: calc(18 * var(--scale));
+  line-height: calc(48 / 18);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wd-cbtn:disabled {
+  cursor: default;
+}
+
+/* 내용 폭 variant — logout·dark·text */
+.wd-cbtn--compact {
+  width: auto;
+  height: calc(35 * var(--scale));
+  padding: calc(5 * var(--scale)) calc(20 * var(--scale));
+  border-radius: calc(10 * var(--scale));
+  font-size: calc(14 * var(--scale));
+  line-height: calc(25 / 14);
+}
+
+.wd-cbtn--primary {
+  background: var(--gradient-nar-bg);
+  color: var(--color-naver-text);
+}
+
+.wd-cbtn--primary:disabled {
+  background: var(--color-nar-button-disabled-bg);
+  color: var(--color-nar-dark300);
+}
+
+.wd-cbtn--light {
+  background: var(--color-nar-button1-bg);
+  color: var(--color-nar-button1-text);
+}
+
+.wd-cbtn--light:disabled {
+  background: var(--color-nar-dark600);
+  color: var(--color-nar-dark300);
+}
+
+.wd-cbtn--logout,
+.wd-cbtn--dark {
+  background: var(--color-nar-bg-tertiary);
+  color: var(--color-nar-text);
+}
+
+/* 텍스트 버튼 — 배경 없음 */
+.wd-cbtn--text {
+  background: none;
+  color: var(--color-nar-text-tertiary);
+}
+
+.wd-cbtn__icon {
+  flex: 0 0 auto;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+}
+
+/* ── 별점 ─────────────────────────────────────────────────
+ * Flutter `core/ui/nar_star_rating.dart` 와 맞춘다. 별 크기·간격은
+ * 호출부가 375 기준 원시값으로 넘기고, 여기서 `--scale` 을 곱한다.
+ *
+ * 색은 `star.svg` 의 `#FAB005`(= nar-yellow6)와 빈 별 `nar-line2` 다.
+ * 채움은 fill·stroke 를 **둘 다** 칠한다 — Dart 가 쓰는 svg 가 stroke 로
+ * 모서리를 둥글리고 있어서, fill 만 칠하면 별이 한 겹 작아 보인다. */
+
+.wd-stars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wd-star {
+  flex: 0 0 auto;
+}
+
+.wd-star__empty {
+  fill: var(--color-nar-line2);
+  stroke: var(--color-nar-line2);
+}
+
+.wd-star__full {
+  fill: var(--color-nar-yellow6);
+  stroke: var(--color-nar-yellow6);
+}
+
+/* ── 확인 알럿 ─────────────────────────────────────────────
+ * Flutter `core/ui/nar_alert_dialog.dart` 와 맞춘다 —
+ * 카드 285 · radius 16 · padding 24, 타이틀 18/w500, 설명 12/w500. */
+
+.wd-dialog {
+  /* 브라우저 기본 테두리·패딩·배경을 지운다. 카드는 안쪽 div 가 그린다. */
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.wd-dialog::backdrop {
+  /* Flutter `showDialog` 기본 스크림(`Colors.black54`). */
+  background: rgba(0, 0, 0, 0.54);
+}
+
+/* 열고 닫을 때 페이드 — Flutter `showDialog` 기본(`DialogRoute`: 150ms, 카드와 스크림이 같이 `FadeTransition`,
+ * 들어올 땐 `Curves.easeOut`, 나갈 땐 같은 곡선의 역방향이라 시간축으로 `ease-in`). 이동·확대는 없다. */
+.wd-dialog[open],
+.wd-dialog[open]::backdrop {
+  animation: wd-dialog-fade-in 150ms cubic-bezier(0, 0, 0.58, 1);
+}
+
+.wd-dialog[open][data-closing],
+.wd-dialog[open][data-closing]::backdrop {
+  animation: wd-dialog-fade-out 150ms cubic-bezier(0.42, 0, 1, 1) forwards;
+}
+
+@keyframes wd-dialog-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes wd-dialog-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-dialog[open],
+  .wd-dialog[open]::backdrop {
+    animation: none;
+  }
+}
+
+.wd-dialog__card {
+  box-sizing: border-box;
+  width: calc(285 * var(--scale));
+  padding: calc(24 * var(--scale));
+  border-radius: calc(16 * var(--scale));
+  background: var(--color-nar-dark600);
+}
+
+.wd-dialog__title {
+  margin: 0;
+  color: var(--color-nar-text);
+  font-size: calc(18 * var(--scale));
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: calc(0.21 * var(--scale));
+  text-align: center;
+}
+
+.wd-dialog__message {
+  margin: calc(8 * var(--scale)) 0 0;
+  color: var(--color-nar-text-tertiary);
+  font-size: calc(12 * var(--scale));
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: calc(0.21 * var(--scale));
+  text-align: center;
+}
+
+.wd-dialog__actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(16 * var(--scale));
+}
+
+/* ── 설정 헤더 — Flutter `core/ui/nar_setting_header.dart` ─────────────
+ * 패딩 10 · 내용 높이 26(전체 46) · chevron 24 + 간격 16 · 제목 w700 18 행간 1.45.
+ * SF Pro Display 는 웹뷰에서 이름으로 못 찾을 수 있어 시스템 폰트(-apple-system)를 앞에
+ * 둔다 — iOS 에서 Flutter 의 미등록 'SF Pro Display' 폴백과 같은 글꼴이다. */
+.wd-setting-header {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--scale));
+  box-sizing: content-box;
+  height: calc(26 * var(--scale));
+  padding: calc(10 * var(--scale));
+  background: var(--color-nar-dark800);
+}
+
+.wd-setting-header__back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-nar-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wd-setting-header__back svg {
+  display: block;
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+}
+
+.wd-setting-header__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-nar-text);
+  font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(18 * var(--scale));
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 선택 칩 ──────────────────────────────────────────────
+ * Flutter: core/ui/nar_chip.dart — 높이 34 · 좌우 16 · 14px w500 · pill
+ * 선택되면 테두리를 투명으로 두고 narChipSelectedBg.
+ */
+.wd-chip-row {
+  display: flex;
+  gap: calc(8 * var(--scale));
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* 가로 스크롤 행은 세로도 잘린다 — 칩이 소수 픽셀(34*scale)에 걸치면 아래 테두리가 한 줄 잘려 보인다.
+   * 위아래로 2px 여유를 주고 같은 만큼 마진을 당겨 배치는 그대로 둔다. */
+  padding-block: 2px;
+  margin-block: -2px;
+}
+
+.wd-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.wd-chip-row--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-block: 0;
+  margin-block: 0;
+}
+
+.wd-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(34 * var(--scale));
+  padding: 0 calc(16 * var(--scale));
+  border: 1px solid var(--color-nar-line2);
+  border-radius: 999px;
+  background: var(--color-nar-bg-tertiary);
+  color: var(--color-nar-text2);
+  font: 500 calc(14 * var(--scale)) / 1 Pretendard, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wd-chip--on {
+  border-color: transparent;
+  background: var(--color-nar-chip-selected-bg);
+  color: var(--color-nar-text);
+}
+
+/* 선택할 수 없는 칩(이미 검토 중인 항목 등) — 눌려도 반응하지 않는다는 것이 보여야 한다. */
+.wd-chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── 카드 틀 ──────────────────────────────────────────────
+ * Flutter: core/ui/nar_card.dart — narBgTertiary + narLine + radius 12
+ */
+.wd-card {
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-bg-tertiary);
+}
+
+.wd-card--dashed {
+  border-style: dashed;
+  background: transparent;
+}
