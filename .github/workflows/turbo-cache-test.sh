@@ -34,10 +34,17 @@ else
 fi
 
 # 2. build 태스크는 실제로 캐시되어야 한다 (안 되면 turbo 를 쓸 이유가 없다).
-if pnpm build 2>&1 | grep -q 'warding-design-tokens:build: cache hit'; then
+#
+# **로그 문구를 grep 하지 않는다.** GitHub Actions(`GITHUB_ACTIONS=true`)에서는 turbo 가 줄 접두사
+# (`warding-design-tokens:build: `)를 빼고 `::group::` 으로 묶어 출력해서, 로컬에서 통과하던
+# `grep 'warding-design-tokens:build: cache hit'` 가 CI 에서만 항상 실패했다. 실행하지 않고 캐시 상태만
+# 묻는 `--dry=json` 은 환경과 무관하게 같은 값(HIT/MISS)을 준다.
+status="$(pnpm exec turbo run build --filter=warding-design-tokens --dry=json 2>/dev/null |
+  python3 -c "import sys, json; print(next((t['cache']['status'] for t in json.load(sys.stdin)['tasks'] if t['taskId'] == 'warding-design-tokens#build'), ''))" || true)"
+if [ "$status" = "HIT" ]; then
   ok "토큰 build 는 캐시된다"
 else
-  bad "토큰 build 가 캐시되지 않는다 — inputs/outputs 설정 확인"
+  bad "토큰 build 가 캐시되지 않는다(상태: ${status:-알 수 없음}) — inputs/outputs 설정 확인"
 fi
 
 # 3. 소스를 바꾸면 Dart 까지 반영되어야 한다.

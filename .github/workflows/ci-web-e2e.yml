@@ -26,7 +26,10 @@ concurrency:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 가 26.04 로 올라가자 Playwright 1.49.1 의 `install --with-deps` 가 24.04 용 패키지명
+    # (libicu74·libvpx9·libx264-164)을 찾다 실패했다(exit 100). Playwright 를 26.04 를 아는 버전으로
+    # 올리기 전까지 러너 OS 를 고정한다 — 올리면 이 줄을 되돌린다(브라우저·의존성 변경이라 별도 검증).
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
