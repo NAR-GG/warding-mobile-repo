@@ -26,7 +26,8 @@ concurrency:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 가 26.04 로 바뀌어 Playwright 1.49.1 install-deps 가 깨졌다(libicu74 등)
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
