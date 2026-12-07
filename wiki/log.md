@@ -10,6 +10,10 @@
 * **뮤테이션 러너(Windows)**: `.fvmrc` 복사·UTF-8 디코딩·대상별 표본 추출로 Windows 에서 돌게 했다(`apps/mobile/tool/mutation/README.md`). 표본 방식이 바뀌어 이전 점수와 직접 비교되지 않는다.
 * 남은 일: 테스트 폴더 재배치·네이티브 VM 삭제는 arch-flutter 작업이 끝난 뒤 문서에 반영한다.
 
+## 2026-12-08 (웹 배포를 Vercel 에서 EC2 로)
+
+* 웹(`apps/web`) 배포를 Vercel 자동 배포에서 EC2 블루/그린으로 옮기는 설정을 넣었다. `Dockerfile.web`(standalone 출력), `deploy/`(배포 스크립트·nginx 설정·절차), `deploy-web.yml`(ECR 푸시 → SSM 배포), `/api/health` 헬스체크. 도메인은 `warding.kr`, 리전은 서울(`ap-northeast-2`), 인스턴스는 `t3.small` 한 대다. `.vercelignore` 를 지우고 문서의 배포 절을 고쳤다.
+* `tools/discord-bridge` 는 Vercel 에 남긴다. 앱의 `webViewDefaultHost`(`api_config.dart`)는 아직 Vercel 주소이며, 새 도메인이 뜬 뒤 별도 PR 로 바꾼다 — 구버전 앱이 옛 주소를 쓰므로 Vercel 은 그동안 유지한다.
 
 ## 2026-12-07 (탭 재진입 소프트 새로고침)
 
