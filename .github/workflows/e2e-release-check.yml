@@ -24,6 +24,8 @@ on:
 jobs:
   e2e:
     runs-on: macos-latest
+    # 파일 3개 × (빌드+실행) + 기동 멈춤 재시도 1회를 넉넉히 덮는다.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -105,7 +107,36 @@ jobs:
       - name: e2e 실행
         working-directory: apps/mobile
         shell: bash
-        run: flutter test integration_test/ --no-pub -d "$DEVICE_ID" --dart-define=WEBVIEW_HOST=http://localhost:3199 --dart-define=API_HOST=http://localhost:3199 2>&1 | tee /tmp/e2e.log
+        run: |
+          # 앱은 프로세스당 한 번이라 파일마다 따로 돌린다(각 파일 헤더 주석 참고).
+          # 간헐 멈춤 대응: 앱이 떴는데 VM 서비스 주소가 안 나와 `flutter test` 가 영원히
+          # 기다리는 일이 있다(2026-12-08 실측 — 같은 파일이 4번 중 2번 멈추고 2번 통과).
+          # 테스트 실패가 아니라 기동 멈춤이므로, 15분 제한(빌드 포함)에 걸린 경우(종료 코드 142)에만
+          # 그 파일을 1회 다시 돌린다. 테스트가 실제로 실패하면 재시도하지 않고 즉시 실패한다.
+          : > /tmp/e2e.log
+          for f in integration_test/*_test.dart; do
+            for attempt in 1 2; do
+              echo "::group::$f (시도 $attempt)"
+              # 파이프 대신 파일로 받는다 — 시간 초과로 죽은 flutter 의 자식 프로세스가 파이프를
+              # 쥐고 있으면 tee 가 끝나지 않아 제한의 의미가 없어진다.
+              : > /tmp/e2e-one.log
+              tail -f /tmp/e2e-one.log & TAILPID=$!
+              rc=0
+              perl -e 'alarm 900; exec @ARGV' -- flutter test "$f" --no-pub -d "$DEVICE_ID" \
+                --dart-define=WEBVIEW_HOST=http://localhost:3199 \
+                --dart-define=API_HOST=http://localhost:3199 > /tmp/e2e-one.log 2>&1 || rc=$?
+              sleep 1; kill "$TAILPID" 2>/dev/null || true
+              cat /tmp/e2e-one.log >> /tmp/e2e.log
+              echo "::endgroup::"
+              [ "$rc" -eq 0 ] && break
+              if [ "$rc" -eq 142 ] && [ "$attempt" -eq 1 ]; then
+                echo "::warning::$f 기동이 15분 안에 끝나지 않아 한 번 더 시도한다"
+                xcrun simctl terminate "$DEVICE_ID" com.nar.wardingapp || true
+                continue
+              fi
+              exit "$rc"
+            done
+          done
 
       # 캐시 저장은 main 에서 도는 수동 실행일 때만 한다. 위 "캐시" 주석 참고.
       - name: pub 캐시 저장

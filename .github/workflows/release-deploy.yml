@@ -135,7 +135,7 @@ jobs:
     # 빌드가 CI 에서만 죽어서 확인해 보니 로컬은 Xcode 26 이었다. 실제로 나간
     # 릴리즈(1.0.33+79, +80)와 같은 툴체인으로 맞춘다.
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
 
@@ -351,12 +351,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # 최대 40분. e2e 가 19분쯤 걸리므로 넉넉히 두고, 넘으면 멈춘 것으로 본다.
-          DEADLINE=$(( $(date +%s) + 2400 ))
+          # 최대 70분. e2e 는 파일 3개를 따로 돌려 25~35분쯤 걸리고, 기동 멈춤 재시도가 한 번 끼면 15분이
+          # 더 든다(e2e 잡 제한은 75분). 넘으면 멈춘 것으로 본다.
+          DEADLINE=$(( $(date +%s) + 4200 ))
           while :; do
             # 재사용 워크플로우의 잡 이름은 "<호출한 잡 id> / <원래 잡 id>" 다.
             # 잡이 없으면 `[] | first` 가 null 이라 보간 결과가 "null:" 이 된다.
-            # 그대로 두면 아래 '진행 중' 분기로 빠져 40분을 기다리다 죽는데,
+            # 그대로 두면 아래 '진행 중' 분기로 빠져 한도까지 기다리다 죽는데,
             # 로그에는 원인이 안 남는다. // 로 빈 문자열로 떨어뜨린다.
             STATE=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?per_page=100" \
               --jq '[.jobs[] | select(.name == "e2e / e2e")] | first
@@ -415,7 +416,7 @@ jobs:
   build-android:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
 
@@ -563,12 +564,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # 최대 40분. e2e 가 19분쯤 걸리므로 넉넉히 두고, 넘으면 멈춘 것으로 본다.
-          DEADLINE=$(( $(date +%s) + 2400 ))
+          # 최대 70분. e2e 는 파일 3개를 따로 돌려 25~35분쯤 걸리고, 기동 멈춤 재시도가 한 번 끼면 15분이
+          # 더 든다(e2e 잡 제한은 75분). 넘으면 멈춘 것으로 본다.
+          DEADLINE=$(( $(date +%s) + 4200 ))
           while :; do
             # 재사용 워크플로우의 잡 이름은 "<호출한 잡 id> / <원래 잡 id>" 다.
             # 잡이 없으면 `[] | first` 가 null 이라 보간 결과가 "null:" 이 된다.
-            # 그대로 두면 아래 '진행 중' 분기로 빠져 40분을 기다리다 죽는데,
+            # 그대로 두면 아래 '진행 중' 분기로 빠져 한도까지 기다리다 죽는데,
             # 로그에는 원인이 안 남는다. // 로 빈 문자열로 떨어뜨린다.
             STATE=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?per_page=100" \
               --jq '[.jobs[] | select(.name == "e2e / e2e")] | first
