@@ -13,7 +13,7 @@
 ## 2026-12-08 (웹 배포를 Vercel 에서 EC2 로)
 
 * 웹(`apps/web`) 배포를 Vercel 자동 배포에서 EC2 블루/그린으로 옮기는 설정을 넣었다. `Dockerfile.web`(standalone 출력), `deploy/`(배포 스크립트·nginx 설정·절차), `deploy-web.yml`(ECR 푸시 → SSM 배포), `/api/health` 헬스체크. 도메인은 `warding.kr`, 리전은 서울(`ap-northeast-2`), 인스턴스는 `t3.small` 한 대다. `.vercelignore` 를 지우고 문서의 배포 절을 고쳤다.
-* `tools/discord-bridge` 는 Vercel 에 남긴다. 앱의 `webViewDefaultHost`(`api_config.dart`)는 아직 Vercel 주소이며, 새 도메인이 뜬 뒤 별도 PR 로 바꾼다 — 구버전 앱이 옛 주소를 쓰므로 Vercel 은 그동안 유지한다.
+* `tools/discord-bridge` 는 Vercel 에 남긴다. 앱의 `webViewDefaultHost`(`api_config.dart`)는 `https://warding.kr` 로 바꿨다(웹앱이 프로덕션에 나간 적이 없어 구버전 앱 호환을 따로 두지 않는다). 웹 호스트는 전부 `ApiConfig.webViewHost` 한 곳을 거치고 쿠키 도메인도 거기서 뽑으므로 상수 하나로 끝난다.
 
 ## 2026-12-07 (탭 재진입 소프트 새로고침)
 

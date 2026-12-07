@@ -535,10 +535,10 @@ class ApiConfig {
   /// 웹뷰 전환 화면(`apps/web`, Next.js)이 배포된 오리진.
   ///
   /// [webHost](`nar.kr`)와 **다른 곳이다** — 그 도메인은 공개 사이트(nar-front-repo)가 쓰고
-  /// 웹뷰 라우트(`/home`·`/community`…)가 없어 404 가 난다. 웹뷰 앱은 별도 Vercel 프로젝트
-  /// (`warding-web`)로 배포한다. 커스텀 도메인이 정해지면 **이 상수 한 곳**만 바꾼다 —
-  /// 앱에 박힌 주소라 바꾸려면 앱 업데이트가 필요하니 운영 도메인이 정해지면 서둘러 교체할 것.
-  static const String webViewDefaultHost = 'https://warding-web.vercel.app';
+  /// 웹뷰 라우트(`/home`·`/community`…)가 없어 404 가 난다. 웹뷰 앱은 AWS EC2(블루/그린,
+  /// `deploy/README.md`)에 `warding.kr` 로 배포한다. 도메인을 바꾸려면 **이 상수 한 곳**만 바꾼다 —
+  /// 앱에 박힌 주소라 바꾸려면 앱 업데이트가 필요하다.
+  static const String webViewDefaultHost = 'https://warding.kr';
 
   /// 웹뷰가 여는 웹앱의 오리진. 미지정이면 [webViewDefaultHost](릴리즈 빌드는 지정하지 않는다).
   /// 로컬 개발은 `--dart-define=WEBVIEW_HOST=http://localhost:3100`.
