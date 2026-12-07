@@ -97,5 +97,5 @@ test('publishedAt 은 offset 없는 서버 시각을 KST 로 읽는다 — 실�
   // 서버(EC2 컨테이너·CI)는 UTC 라, `new Date('2026-10-15T14:17:56')` 로 읽으면 9시간 어긋난다.
   // 이 테스트는 `TZ=UTC` 로 돌려도 같은 값이어야 한다.
   const first = toNoticePage(fixture).notices[0];
-  assert.equal(first.publishedAt?.toISOString(), '2026-10-15T05:17:56.000Z');
+  assert.equal(first?.publishedAt?.toISOString(), '2026-10-15T05:17:56.000Z');
 });
