@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PlayerDetail } from 'warding-api';
 
-import { goBack, requestNavigate } from '@/shared/bridge';
+import { playerSubscribePayload } from '@/shared/analytics';
+import { goBack, requestNavigate, track } from '@/shared/bridge';
 import { useSnackBar } from '@/shared/ui';
 import { useMatchAlarm } from '@/widgets/match-alarm';
 import {
@@ -247,7 +248,9 @@ export function PlayerStage({
   useEffect(() => {
     if (!isLive) return;
     setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 1000);
+    const t = setInterval(() => {
+      if (!document.hidden) setNow(new Date());
+    }, 1000);
     return () => clearInterval(t);
   }, [isLive]);
 
@@ -306,9 +309,14 @@ export function PlayerStage({
       login();
       return;
     }
-    void mutate({ subscribed: next, startEnabled: start, endEnabled: end }, () =>
-      setSubscribedAction(playerId, next, start, end),
-    );
+    void mutate({ subscribed: next, startEnabled: start, endEnabled: end }, async () => {
+      const r = await setSubscribedAction(playerId, next, start, end);
+      if (r.kind === 'ok') {
+        const { event, props } = playerSubscribePayload(playerId, next, start, end);
+        track(event, props);
+      }
+      return r;
+    });
   }
 
   function onAlarms(start: boolean, end: boolean) {

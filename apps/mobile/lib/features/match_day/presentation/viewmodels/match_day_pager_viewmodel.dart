@@ -7,7 +7,7 @@ import 'package:warding/app/di_container.dart';
 import 'package:warding/features/schedule/domain/repositories/schedule_repository.dart';
 import 'package:warding/features/match_day/presentation/viewmodels/match_day_viewmodel.dart';
 
-/// [MatchDayScreen] 좌우 스와이프용 3페이지 롤링 윈도우 ViewModel.
+/// `MatchDayScreen`(삭제됨) 좌우 스와이프용 3페이지 롤링 윈도우 ViewModel.
 ///
 /// 항상 `[중심-1, 중심, 중심+1]` 세 날짜의 [MatchDayViewModel]을 들고 있다가,
 /// [shift]로 윈도우를 한 칸씩 옮긴다. 반대쪽 끝은 dispose 하고 새 끝만 새로 조회해

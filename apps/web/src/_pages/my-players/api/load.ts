@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { fetchMyPlayerSubscriptions, fetchMySoloRank } from 'warding-api/server';
 import type { PlayerSubscription, SoloRankSnapshot } from 'warding-api';
 
@@ -10,19 +12,23 @@ import { readAuthToken } from '@/shared/auth/index.server';
 export type MyPlayersData = {
   players: PlayerSubscription[];
   solo: SoloRankSnapshot | null;
+  status: 'ok' | 'guest' | 'unauthorized';
 };
 
 /** 내 선수 데이터. 로그인 필수라 토큰이 없으면 호출하지 않는다. */
 export async function loadMyPlayers(now: Date): Promise<MyPlayersData> {
   const token = await readAuthToken();
-  if (token === null) return { players: [], solo: null };
+  if (token === null) return { players: [], solo: null, status: 'guest' };
   const options = { token, cache: 'no-store' as const };
   const [subs, solo] = await Promise.all([
     fetchMyPlayerSubscriptions(options),
     fetchMySoloRank(now, options),
   ]);
+  const rejected =
+    (!subs.ok && subs.failure.kind === 'unauthorized') || (!solo.ok && solo.failure.kind === 'unauthorized');
   return {
     players: subs.ok ? subs.value : [],
     solo: solo.ok ? solo.value : null,
+    status: rejected ? 'unauthorized' : 'ok',
   };
 }

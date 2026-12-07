@@ -16,8 +16,8 @@ export type WriteResult<T> =
  * Cloudinary 업로드 서명을 받아 브라우저에 넘긴다.
  *
  * **파일은 이 서버를 거치지 않는다.** 브라우저가 서명을 들고 Cloudinary 로
- * 직접 올린다 — Next Server Action 의 본문 한도(기본 1MB)와 Vercel Functions
- * 한도(4.5MB)를 아예 비껴간다. 폰 사진은 장당 3~5MB 라 중계하면 바로 걸린다.
+ * 직접 올린다 — Next Server Action 의 본문 한도(기본 1MB)를
+ * 아예 비껴간다. 폰 사진은 장당 3~5MB 라 중계하면 바로 걸린다.
  *
  * 서명에 `api_secret` 은 들어 있지 않다. 노출되는 것은 `apiKey`·`signature`
  * 뿐이고, 이는 Flutter 앱도 똑같이 들고 있는 값이다.

@@ -40,7 +40,6 @@ void main() {
       onNavigate: (r) => log.add('navigate:$r'),
       openPhotoViewer: (urls, index) async =>
           log.add('photo:${urls.length}@$index'),
-      share: (url, title) async => log.add('share:$url'),
       signOut: () async => log.add('signOut'),
       withdraw: () async => log.add('withdraw'),
     );
@@ -103,7 +102,6 @@ void main() {
         onBack: () {},
         onNavigate: (_) {},
         openPhotoViewer: (_, _) async {},
-        share: (_, _) async {},
         onScroll: ys.add,
       );
       await b.handleForTest(
@@ -127,7 +125,6 @@ void main() {
         onBack: () {},
         onNavigate: (_) {},
         openPhotoViewer: (_, _) async {},
-        share: (_, _) async {},
         onNavVisible: seen.add,
       );
       await b.handleForTest(
@@ -164,7 +161,6 @@ void main() {
       onBack: () {},
       onNavigate: (_) {},
       openPhotoViewer: (_, _) async {},
-      share: (_, _) async {},
       getNotificationPermission: () async => granted,
       requestNotificationPermission: () async => !granted,
     );
@@ -219,7 +215,6 @@ void main() {
       onBack: () {},
       onNavigate: (_) {},
       openPhotoViewer: (_, _) async {},
-      share: (_, _) async {},
       refreshAuth: fn,
     );
 
@@ -303,7 +298,6 @@ void main() {
         onBack: () {},
         onNavigate: (_) {},
         openPhotoViewer: (_, _) async {},
-        share: (_, _) async {},
         withdraw: () async => throw StateError('탈퇴 실패'),
       );
       await send({'stage': 'c', 'id': 'c6', 'method': 'withdraw'});
@@ -318,7 +312,6 @@ void main() {
         onBack: () {},
         onNavigate: (_) {},
         openPhotoViewer: (_, _) async {},
-        share: (_, _) async {},
       );
       await send({'stage': 'c', 'id': 'c7', 'method': 'signOut'});
       expect(controller.scripts.single, contains(r'\"ok\":false'));
@@ -333,7 +326,6 @@ void main() {
         onBack: () {},
         onNavigate: (_) {},
         openPhotoViewer: (_, _) async {},
-        share: (_, _) async {},
         getPref: (key) async => store[key] ?? (throw ArgumentError(key)),
         setPref: (key, value) async => store[key] = value,
       );
@@ -364,7 +356,6 @@ void main() {
         onBack: () {},
         onNavigate: (_) {},
         openPhotoViewer: (_, _) async {},
-        share: (_, _) async {},
         setPref: (_, _) async => called = true,
       );
       await send({
@@ -383,6 +374,19 @@ void main() {
       expect(controller.scripts.single, contains(r'\"ok\":false'));
     });
 
+    test('제거된 share 는 모르는 method 로 실패를 돌려주고 아무것도 부르지 않는다', () async {
+      await send({
+        'stage': 'c',
+        'id': 'c-share',
+        'method': 'share',
+        'url': 'https://example.com',
+      });
+      expect(controller.scripts.single, contains(r'\"ok\":false'));
+      expect(controller.scripts.single, contains('c-share'));
+      expect(log, isEmpty);
+      expect(kBridgeCapabilities, isNot(contains('share')));
+    });
+
     test('핸들러가 던지면 에러를 전달한다', () async {
       bridge = BridgeHandler(
         controller: controller,
@@ -391,7 +395,6 @@ void main() {
         onBack: () {},
         onNavigate: (_) {},
         openPhotoViewer: (_, _) async => throw StateError('실패'),
-        share: (_, _) async {},
       );
       await send({
         'stage': 'c',
@@ -444,16 +447,6 @@ void main() {
       expect(script, contains('openPhotoViewer'));
     });
 
-    test('share 는 아직 선언하지 않는다', () async {
-      // 네이티브에 구현이 없다(UnimplementedError). 선언하면 웹이 브리지를
-      // 믿고 호출했다가 실패한다 — 선언이 곧 계약이다.
-      expect(kBridgeCapabilities, isNot(contains('share')));
-    });
-
-    test('auth-changed 를 뿌린다', () async {
-      await bridge.broadcastAuthChanged();
-      expect(controller.scripts.single, contains('auth-changed'));
-    });
   });
 
   test('깨진 JSON 은 조용히 무시한다', () async {

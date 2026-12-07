@@ -20,9 +20,11 @@ export type {
   PostList,
   PostSummary,
   PostViewer,
+  ReportReason,
+  ReportTargetType,
   UploadSignature,
 } from './types';
-export { isHeading } from './types';
+export { SEARCH_MIN_LENGTH, isHeading } from './types';
 export { embedProviderOf, youtubeVideoId } from './embed';
 
 export {

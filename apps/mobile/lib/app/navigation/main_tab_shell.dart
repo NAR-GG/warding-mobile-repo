@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:warding/app/bridge/webview_tab_screen.dart';
+import 'package:warding/app/bridge/webview_warmup.dart';
+import 'package:warding/app/navigation/tab_reload_policy.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/theme/app_colors.dart';
@@ -18,6 +22,15 @@ String analyticsPageOfTab(AppNavTab tab) => switch (tab) {
   AppNavTab.subscription => AnalyticsPage.subscription,
   AppNavTab.mypage => AnalyticsPage.mypage,
 };
+
+const List<AppNavTab> _kTabOrder = [
+  AppNavTab.home,
+  AppNavTab.schedule,
+  AppNavTab.myPlayer,
+  AppNavTab.community,
+  AppNavTab.subscription,
+  AppNavTab.mypage,
+];
 
 /// 일정·경기리스트는 한 화면(일정)이다.
 AppNavTab normalizeTab(AppNavTab tab) =>
@@ -55,10 +68,10 @@ class TabShellController {
 /// 활성 pill 이 이전 위치에서 이어 움직일 방법이 없었다. 이제 바는 이 셸에 **하나만** 있고,
 /// 본문만 현재 탭의 웹뷰 탭 본문으로 갈아 끼운다.
 ///
-/// - 본문은 현재 탭 **하나만** 마운트한다(`IndexedStack` 으로 다섯 개를 동시에 두지 않는다 —
+/// - 방문한 탭만 `Offstage` 로 살려 두고 다시 마운트하지 않는다(`IndexedStack` 으로 다섯 개를 동시에 두지 않는다 —
 ///   플랫폼뷰 메모리·브리지 중복 위험). 웹뷰는 탭마다 `WebViewWarmup` 이 들고 있어 갈아 끼움이 즉시다.
 /// - 네비 축소·웹 시트 열림 시 숨김은 셸이 소유한다. 본문은 [TabShellHooks] 로 알리기만 한다.
-/// - `reloadOnEnter` 는 탭 본문이 탭 전환 때마다 새로 마운트되므로(initState) 그대로 "들어올 때마다" 다.
+/// - 다시 받는 탭은 `tab_reload_policy.dart` 가 정한다(일정·경기·마이구독). 재진입은 `WebViewWarmup.enter` 가 맡는다.
 class MainTabShell extends StatefulWidget {
   const MainTabShell({super.key, this.initialTab = AppNavTab.home});
 
@@ -75,13 +88,24 @@ class MainTabShell extends StatefulWidget {
 class _MainTabShellState extends State<MainTabShell> {
   late AppNavTab _tab = normalizeTab(widget.initialTab);
 
-  /// 같은 탭을 다시 "건너올" 때 본문을 새로 마운트하기 위한 값.
-  int _generation = 0;
+  late final Set<AppNavTab> _mounted = {_tab};
+
+  final Map<AppNavTab, int> _generations = {};
+
+  final Map<AppNavTab, TabShellHooks> _hooksByTab = {};
 
   final BottomNavShrinkController _navShrink = BottomNavShrinkController();
   final ValueNotifier<bool> _navVisible = ValueNotifier<bool>(true);
 
   Route<dynamic>? _route;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final tab in _kTabOrder) {
+      unawaited(WebViewWarmup.of(tab).setActive(tab == _tab));
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -116,61 +140,87 @@ class _MainTabShellState extends State<MainTabShell> {
     if (!mounted) return;
     final next = normalizeTab(tab);
     if (next == _tab && !force) return;
+    final returning = next != _tab && _mounted.contains(next);
+    final previous = _tab;
     setState(() {
-      if (next == _tab) _generation++;
+      if (next == _tab) _generations[next] = (_generations[next] ?? 0) + 1;
       _tab = next;
+      _mounted.add(next);
     });
     // 이전 탭의 네비 상태(축소·시트로 숨김)를 끌고 가지 않는다.
     _navShrink.reset();
     _navVisible.value = true;
     // 라우트가 바뀌지 않으니 `AnalyticsRouteObserver` 가 못 잡는다 — 같은 값으로 직접 찍는다.
     AnalyticsRouteObserver.instance.trackPage(analyticsPageOfTab(next));
+    if (next != previous) {
+      unawaited(WebViewWarmup.of(previous).setActive(false));
+      unawaited(WebViewWarmup.of(next).setActive(true));
+    }
+    if (returning) {
+      unawaited(
+        WebViewWarmup.of(next).enter(
+          reload: reloadOnEnter(next),
+          staleAfter: reloadStaleAfter(next),
+        ),
+      );
+    }
   }
 
-  late final TabShellHooks _hooks = TabShellHooks(
-    onScrollY: _navShrink.handleScrollY,
-    onNavVisible: (visible) => _navVisible.value = visible,
+  TabShellHooks _hooksFor(AppNavTab tab) => _hooksByTab.putIfAbsent(
+    tab,
+    () => TabShellHooks(
+      onScrollY: (y) {
+        if (_tab == tab) _navShrink.handleScrollY(y);
+      },
+      onNavVisible: (visible) {
+        if (_tab == tab) _navVisible.value = visible;
+      },
+    ),
   );
 
   Widget _body(AppNavTab tab) =>
-      MainTabShell.debugBodyBuilder?.call(tab, _hooks) ?? _webBody(tab);
+      MainTabShell.debugBodyBuilder?.call(tab, _hooksFor(tab)) ?? _webBody(tab);
 
   Widget _webBody(AppNavTab tab) => switch (tab) {
     AppNavTab.home => WebViewTabScreen(
       route: homeRoute,
       tab: AppNavTab.home,
-      reloadOnEnter: true,
-      shell: _hooks,
+      reloadOnEnter: reloadOnEnter(tab),
+      reloadStaleAfter: reloadStaleAfter(tab),
+      shell: _hooksFor(tab),
     ),
     // 라이브 점수가 바뀌는 화면이라 들어올 때마다 다시 받는다.
     AppNavTab.schedule || AppNavTab.matchList => WebViewTabScreen(
       route: scheduleRoute,
       tab: AppNavTab.schedule,
-      reloadOnEnter: true,
-      shell: _hooks,
+      reloadOnEnter: reloadOnEnter(tab),
+      reloadStaleAfter: reloadStaleAfter(tab),
+      shell: _hooksFor(tab),
     ),
     // 구독한 선수의 선수 페이지(실시간 응원·솔랭 상태)라 들어올 때마다 다시 받는다.
     AppNavTab.myPlayer => WebViewTabScreen(
       route: myPlayerRoute,
       tab: AppNavTab.myPlayer,
-      reloadOnEnter: true,
-      shell: _hooks,
+      reloadOnEnter: reloadOnEnter(tab),
+      reloadStaleAfter: reloadStaleAfter(tab),
+      shell: _hooksFor(tab),
     ),
     AppNavTab.community => WebViewTabScreen(
       route: communityListRoute,
       tab: AppNavTab.community,
-      shell: _hooks,
+      shell: _hooksFor(tab),
     ),
     AppNavTab.subscription => WebViewTabScreen(
       route: subscriptionFeedRoute,
       tab: AppNavTab.subscription,
-      reloadOnEnter: true,
-      shell: _hooks,
+      reloadOnEnter: reloadOnEnter(tab),
+      reloadStaleAfter: reloadStaleAfter(tab),
+      shell: _hooksFor(tab),
     ),
     AppNavTab.mypage => WebViewTabScreen(
       route: mypageRoute,
       tab: AppNavTab.mypage,
-      shell: _hooks,
+      shell: _hooksFor(tab),
     ),
   };
 
@@ -180,7 +230,19 @@ class _MainTabShellState extends State<MainTabShell> {
       backgroundColor: AppColors.narDark800,
       body: Stack(
         children: [
-          KeyedSubtree(key: ValueKey((_tab, _generation)), child: _body(_tab)),
+          for (final tab in _kTabOrder)
+            if (_mounted.contains(tab))
+              Offstage(
+                key: ValueKey(tab),
+                offstage: tab != _tab,
+                child: TickerMode(
+                  enabled: tab == _tab,
+                  child: KeyedSubtree(
+                    key: ValueKey((tab, _generations[tab] ?? 0)),
+                    child: _body(tab),
+                  ),
+                ),
+              ),
           // 네이티브 커뮤니티 화면과 같은 위치(`community_screen.dart`).
           Positioned(
             left: 0,

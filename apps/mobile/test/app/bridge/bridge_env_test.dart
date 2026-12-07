@@ -52,10 +52,10 @@ void main() {
 
   test('Dart enum 이름이 웹 규약과 같다(웹 protocol.ts 의 type·method)', () {
     expect(BridgeNotify.values.map((e) => e.name), [
-      'height', 'ready', 'navigate', 'back', 'scroll', 'navVisible',
+      'height', 'ready', 'navigate', 'back', 'scroll', 'navVisible', 'track',
     ]);
     expect(BridgeCall.values.map((e) => e.name), [
-      'openPhotoViewer', 'share', 'signOut', 'withdraw', 'getPref', 'setPref',
+      'openPhotoViewer', 'signOut', 'withdraw', 'getPref', 'setPref',
       'getNotificationPermission', 'requestNotificationPermission', 'refreshAuth',
     ]);
     expect(BridgeNotify.parse('scroll'), BridgeNotify.scroll);
@@ -81,12 +81,11 @@ void main() {
     expect(WebViewAuth.currentUtcOffsetMinutes, 345);
   });
 
-  test('`share` 는 미선언이고 나머지 Stage C·A 는 선언돼 있다', () {
-    expect(kBridgeCapabilities, isNot(contains('share')));
+  test('Stage C·A 는 전부 선언돼 있다', () {
     for (final n in BridgeNotify.values) {
       expect(kBridgeCapabilities, contains(n.name));
     }
-    for (final c in BridgeCall.values.where((c) => c != BridgeCall.share)) {
+    for (final c in BridgeCall.values) {
       expect(kBridgeCapabilities, contains(c.name));
     }
   });

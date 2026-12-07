@@ -9,15 +9,9 @@ import { ConfirmDialog, DetailHeader } from 'warding-ui';
 import { useSnack } from '@/shared/ui';
 
 import { goBack } from '@/shared/bridge';
-import {
-  deleteDraft,
-  loadDrafts,
-  resizeImage,
-  saveDraft,
-  type PostDraft,
-  uploadToCloudinary,
-  useDismissKeyboard,
-} from '@/shared/lib';
+import { resizeImage, uploadToCloudinary, useDismissKeyboard } from '@/shared/lib';
+
+import { deleteDraft, loadDrafts, saveDraft, type PostDraft } from '../lib/postDraft';
 
 import {
   embedBlock,

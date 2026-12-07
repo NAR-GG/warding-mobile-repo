@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const require = createRequire(join(root, 'package.json'));
-const strykerBin = join(root, 'node_modules/.bin/stryker');
+const strykerBin = join(root, 'node_modules/@stryker-mutator/core/bin/stryker.js');
 // ESM 패키지라 디렉터리가 아니라 진입 파일로 풀어야 한다.
 const checkerPlugin = require.resolve('@stryker-mutator/typescript-checker');
 
@@ -35,7 +35,7 @@ const jobs = (name) => {
   if (!groups) return [{ id: name, cfg: base }];
   return groups.map((g) => {
     const { name: gname, tests, mutate } = g;
-    const command = `./node_modules/.bin/tsx --test ${tests.map((t) => `"${t}"`).join(' ')}`;
+    const command = `node ./node_modules/tsx/dist/cli.mjs --test ${tests.map((t) => `"${t}"`).join(' ')}`;
     return { id: `${name}-${gname}`, cfg: { ...base, mutate, commandRunner: { command } } };
   });
 };
@@ -99,7 +99,7 @@ for (const name of names) {
     const tmpCfg = join(outDir, `.${id}.resolved.json`);
     writeFileSync(tmpCfg, JSON.stringify(cfg, null, 2));
     console.log(`\n▶ 뮤테이션 테스트: ${id} (${TARGETS[name]})`);
-    const r = spawnSync(strykerBin, ['run', tmpCfg, ...extra], { cwd: join(root, TARGETS[name]), stdio: 'inherit' });
+    const r = spawnSync(process.execPath, [strykerBin, 'run', tmpCfg, ...extra], { cwd: join(root, TARGETS[name]), stdio: 'inherit' });
     if (r.status !== 0) failed = true;
   }
 }

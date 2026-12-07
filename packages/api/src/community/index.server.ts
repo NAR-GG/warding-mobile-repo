@@ -17,6 +17,8 @@ import type {
   Poll,
   PostDetail,
   PostList,
+  ReportReason,
+  ReportTargetType,
   UploadSignature,
 } from './types';
 
@@ -371,8 +373,7 @@ export function fetchCommunityUnreadCount(
   );
 }
 
-/** 검색어 최소 길이. 이보다 짧으면 **서버가 400 을 준다**(실측 2026-11-19). */
-export const SEARCH_MIN_LENGTH = 2;
+export { SEARCH_MIN_LENGTH } from './types';
 
 /**
  * 커뮤니티 글 검색 — 제목·본문 키워드.
@@ -474,9 +475,7 @@ export function deleteComment(
   return deleteJson(`${API_BASE_URL}/mobile/community/comments/${commentId}`, options);
 }
 
-/** 신고 대상 종류·사유(Dart `CommunityReportTargetType`·`CommunityReportReason.apiValue`). */
-export type ReportTargetType = 'POST' | 'COMMENT' | 'IMAGE';
-export type ReportReason = 'ABUSE' | 'OBSCENE' | 'AD' | 'FRAUD' | 'SPAM' | 'ETC';
+export type { ReportReason, ReportTargetType } from './types';
 
 /**
  * 신고. `POST /reports` — 같은 대상 재신고는 409(호출부가 "접수됨" 으로 본다).

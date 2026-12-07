@@ -9,6 +9,7 @@ import {
   type NativeEnv,
   type OutgoingMessage,
 } from './protocol';
+import type { AnalyticsEventName, TrackProps } from './analyticsNames';
 import { runPageTransition } from './pageTransition';
 import { claimRecoverAttempt } from './recoverGate';
 
@@ -67,12 +68,16 @@ export const setCapabilities = (next: string[] | undefined): void => {
  * 앱도 새 웹도 자동으로 안전한 쪽으로 떨어진다.
  *
  * ```ts
- * if (isSupported('share')) await share(url);
- * else await navigator.share?.({ url });   // 웹 폴백
+ * if (isSupported('scroll')) notifyScroll(window.scrollY);
  * ```
  */
 export const isSupported = (name: string): boolean =>
   capabilities !== null && capabilities.includes(name);
+
+const removeCapability = (name: string): void => {
+  if (capabilities === null) return;
+  capabilities = capabilities.filter((c) => c !== name);
+};
 
 function send(message: OutgoingMessage): boolean {
   const c = channel();
@@ -150,6 +155,19 @@ export const notifyScroll = (y: number): void => {
 export const setNavVisible = (visible: boolean): boolean => {
   if (!isSupported('navVisible')) return false;
   return send({ stage: 'a', type: 'navVisible', visible });
+};
+
+/**
+ * 네이티브 Analytics 로 이벤트를 넘긴다. 지원하지 않는 앱(능력 `track` 없음)이나 브라우저에서는 아무것도
+ * 하지 않고 false 를 돌려준다. 값이 없는(undefined) 프로퍼티는 키째 뺀다.
+ */
+export const track = (event: AnalyticsEventName, props: TrackProps = {}): boolean => {
+  if (!isSupported('track')) return false;
+  const clean: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(props)) {
+    if (value !== undefined) clean[key] = value;
+  }
+  return send({ stage: 'a', type: 'track', event, props: clean });
 };
 
 /**
@@ -258,10 +276,6 @@ export function call(request: CallRequest): Promise<unknown> {
 export const openPhotoViewer = (urls: string[], index: number): Promise<unknown> =>
   call({ method: 'openPhotoViewer', urls, index });
 
-/** 시스템 공유 시트를 연다. */
-export const share = (url: string, title?: string): Promise<unknown> =>
-  call(title === undefined ? { method: 'share', url } : { method: 'share', url, title });
-
 /**
  * 로그아웃을 네이티브에 맡긴다. 성공하면 화면이 사라지므로 응답을 못 받을
  * 수도 있다 — 호출부는 성공 후 처리를 두지 않는다.
@@ -333,6 +347,10 @@ export function installBridgeReceiver(): () => void {
       setCapabilities(msg.env.supports);
       lastEnv = msg.env;
       lastEnvMsg = msg;
+    }
+
+    if (msg.type === 'unsupported' && typeof msg.name === 'string') {
+      removeCapability(msg.name);
     }
 
     window.dispatchEvent(new CustomEvent(`${EVENT_PREFIX}${msg.type}`, { detail: msg }));

@@ -17,7 +17,6 @@ BridgeHandler _screenBridge(WebViewController c) => BridgeHandler(
   onBack: () {},
   onNavigate: (_) async {},
   openPhotoViewer: (_, _) async {},
-  share: (_, _) async {},
 );
 
 /// 탭 웹뷰의 브리지 핸들러 소유권. 같은 탭에 다시 들어올 때(셸이 본문을 새로 마운트) 새 화면이

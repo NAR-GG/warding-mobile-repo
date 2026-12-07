@@ -1,5 +1,52 @@
 # Bundle Update Log
 
+## 2026-12-07 (3차 정리: 브리지 감소·분석 `track`·네이티브 화면 추가 삭제·웹 규칙 이식)
+
+* **브리지**: 웹이 쓰지 않던 `share`(Stage C)와 `auth-changed` 브로드캐스트를 프로토콜에서 지웠다. 능력 목록(`kBridgeCapabilities`)은 지금 15개다(실측). 구앱이 모르는 Stage C method 는 "모르는 method" 에러 응답이 간다.
+* **분석 `track`(Stage A)**: 웹이 이벤트·`page_view` 를 네이티브로 넘긴다. 네이티브 `app/bridge/web_track.dart` 가 허용 목록으로 검증하고 `AnalyticsRouteObserver.reportWebPage` 로 `page_view` 를 받는다. 웹은 `shared/analytics/`(`events`·`pages`, 라우트 매핑표 `PAGE_ROUTES`)·`PageViewTracker`·`WebLink` 의 `trackOnClick` 을 쓴다. 새 웹 라우트는 `PAGE_ROUTES` 에 넣어야 하며 `pages.test.ts` 가 Dart `webview_routes.dart` 와 대조한다.
+* **네이티브 추가 삭제**: `MatchDetailScreen`·`match_detail/presentation/widgets/` 20개·`gold_format`·`MatchDetailRouter.useWeb` 분기, `guide_popup`·`cheer_ad_popup`, `PlayerRatingScreen`, `features/profile_edit/`(+`di_container` 등록), `core/ui` 의 `nar_banner`·`scroll_to_top_button`. 결과 실측: features 25개, `core/ui` 27개(webview 2 포함), core 54파일.
+* **웹 규칙 이식·보강(parity 테스트로 Dart 와 같은 결과 확인)**: 커뮤니티 글쓰기 권한(`community-list/lib/writePermission.ts`, [커뮤니티](/features/community.md)), 경기 상세 넥서스 합성·사라진 세트 복귀·딥링크 재적용·골드 표기, 방해금지 저장 실패 처리(`attemptQuietSave`). `packages/api/src/client.ts` 가 토큰 GET 을 기본 `no-store` 로 강제한다. 경기 상세 지연 탭 로딩은 의도된 차이로 결정([경기](/features/matches.md)).
+* **버그 수정(의심 버그 점검)**: `LiveMatchNotificationStore` 의 읽기·쓰기 예외를 솔랭 저장소와 대칭으로 접음, `notificationsReadAllUrl` 의 group 인코딩, `WebRoute.url` 의 접두사 파라미터 치환.
+* **뮤테이션 러너(Windows)**: `.fvmrc` 복사·UTF-8 디코딩·대상별 표본 추출로 Windows 에서 돌게 했다(`apps/mobile/tool/mutation/README.md`). 표본 방식이 바뀌어 이전 점수와 직접 비교되지 않는다.
+* 남은 일: 테스트 폴더 재배치·네이티브 VM 삭제는 arch-flutter 작업이 끝난 뒤 문서에 반영한다.
+
+## 2026-12-07 (웹 배포를 Vercel 에서 EC2 로)
+
+* 웹(`apps/web`) 배포를 Vercel 자동 배포에서 EC2 블루/그린으로 옮기는 설정을 넣었다. `Dockerfile.web`(standalone 출력), `deploy/`(배포 스크립트·nginx 설정·절차), `deploy-web.yml`(ECR 푸시 → SSM 배포), `/api/health` 헬스체크. `.vercelignore` 를 지우고 문서의 배포 절을 고쳤다.
+* `tools/discord-bridge` 는 Vercel 에 남긴다. 앱의 `webViewDefaultHost`(`api_config.dart`)는 아직 Vercel 주소이며, 새 도메인이 뜬 뒤 별도 PR 로 바꾼다 — 구버전 앱이 옛 주소를 쓰므로 Vercel 은 그동안 유지한다.
+
+## 2026-12-07 (탭 재진입 소프트 새로고침)
+
+* 탭 재진입 때 `controller.reload()` 로 문서를 교체하면 웹 스켈레톤이 다시 그려졌다(일정 탭 "화면 → 스켈레톤 → 화면"). 웹이 `window.__wardingRefresh`(`router.refresh()`)를 등록하고 `WebViewWarmup.enter` 가 먼저 그것을 부르게 했다. 구버전 웹은 `reload()` 로 폴백한다.
+* 마이페이지 탭 안에서 계정 설정이 열려 로그아웃·탈퇴가 거절되던 문제를 고쳤다(`app/bridge/bridge_account.dart`, 탭 핸들러에 `signOut`·`withdraw` 연결).
+
+## 2026-12-07 (웹으로 이관된 네이티브 화면 삭제)
+
+* **도달 불가 Dart 86개 중 81개와 그 테스트 21개를 지웠다.** 커뮤니티 목록 화면, 내 활동·내 리뷰, 선수·내 선수, 구독·마이페이지·마이구독설정, 계정설정·탈퇴, 프로필 수정, 캘린더·경기리스트 설정, 광고 안내 화면과 그 ViewModel·위젯이다. 지우기 전에 Dart 테스트의 입력값을 웹 테스트(`*.parity.test.ts`)로 옮겨 같은 결과인지 확인했다. 의도된 차이(저장 후 화면 닫기, 서버 렌더로 대체된 로딩 상태 등)는 허용했다.
+* **남긴 것**: `community_permission.dart`·`community_list_viewmodel.dart`·`write_permission_test.dart`(웹에 팀 게시판 쓰기 규칙이 없다), 살아 있는 repository·도메인 모델·설정 저장소와 그 테스트.
+* `CLAUDE.md` 의 "웹으로 간 화면의 네이티브 코드는 지우지 않는다" 를 뒤집었다. `flutter analyze` 이슈 0건, `flutter test` 1225개 통과.
+
+## 2026-12-07 (페이지 전환 깜빡임·잘못된 스켈레톤 수정, 비회원 로그인 유도 확대)
+
+* **웹: 루트 `app/loading.tsx`(홈 스켈레톤)가 모든 하위 라우트의 바깥 로딩 경계라서 `/schedule`·`/my-player` 가 홈 스켈레톤을 먼저 그렸다.**
+  `app/page.tsx`·`app/loading.tsx` 를 라우트 그룹 `app/(index)/` 로 옮겨 `/` 에서만 쓰이게 했다. 모든 라우트가 자기 `loading.tsx` 를 갖고 있다.
+* **네이티브: 탭 재진입(`reloadOnEnter`) 때 `WebViewWarmup.enter()` 가 `_painted` 를 되돌려 이미 그려진 화면을 빈 가림막으로 덮던 것을 없앴다.**
+  로그인·언어 변경으로 화면 내용이 틀린 경우의 가림막은 그대로다.
+* **네이티브: 탭 전환 때 웹뷰를 떼었다 붙여 검은 화면 → 스켈레톤이 반복되던 것을 고쳤다.** 방문한 탭을 `Offstage` 로 살려 두고(탭별 `ValueKey`), 재진입 reload 는 30초 유예(`staleAfter`)를 둔다. 안드로이드 에뮬레이터에서 홈↔일정 전환을 10fps 로 녹화해 검은·스켈레톤 프레임이 없음을 확인했다. iOS 는 미확인.
+* **탭을 살려 두면서 생긴 문제 둘을 고쳤다.** (1) `Offstage` 로 숨긴 탭의 웹뷰도 `document.visibilityState` 가 `visible` 이라 홈의 5초 솔랭 폴링이 다른 탭에서도 돌았다(30초에 요청 7개, 실측). 네이티브가 탭 전환 때 `WebViewWarmup.setActive` 로 `window.__wardingSetTabActive` 를 불러 알리고, 웹 `shared/bridge/tabActive.ts` 가 `document.hidden`·`visibilityState` 를 그 값에 맞춰 `visibilitychange` 를 쏜다 — 기존 폴링·`ResumeRefresh` 가 코드 수정 없이 멈추고 재개된다. 숨긴 탭의 1초 타이머 4곳(`SoloSection`·`my-players/parts`·`PlayerStage`·`WriteFab`)도 숨김일 때 렌더를 건너뛴다. (2) 페이지 전환 애니메이션이 늦어 `skipTransition()` 을 부를 때 `ready`·`updateCallbackDone` 이 `AbortError` 로 거부돼 dev 에서 에러 오버레이가 뜨던 것을 삼킨다.
+* **홈 복귀 때 스켈레톤이 다시 뜨던 것을 없앴다.** 앱이 홈·내 선수에 30초 넘어 돌아올 때 문서를 통째로 다시 받던(`reloadOnEnter`) 것을 끄고(일정·경기·마이 구독만 유지), 웹이 가시성 변화로 스스로 갱신하게 맡겼다. 정책은 `tab_reload_policy.dart` 로 분리했다. `ResumeRefresh` 는 복귀 후 800ms 뒤에 `router.refresh()` 를 불러 복귀 직후의 긴 작업(실측 최대 165ms, dev 빌드)과 겹치지 않게 했다.
+* **광고 자리 빈 박스**: 배너 이미지를 `react-dom` `preload`(high)로 먼저 받고, 이미지가 올 때까지 프레임에 홈 스켈레톤과 같은 펄스를 깐다. 이전 광고를 저장해 먼저 보여 주지는 않는다(서버가 바꾼 광고가 낡은 광고로 뜨면 안 된다).
+* **뮤테이션 테스트**: `tabActive.ts` 를 대상 주입형으로 바꿔 테스트 9개를 추가하고 `web.json` 에 `bridge` 그룹을 넣었다(변이 27 전부 사망). 러너가 윈도우에서 안 돌던 것(`.bin/stryker`·`.bin/tsx` 경로)을 `node` 로 직접 부르게 고쳤고, `mutate.py` 는 `FLUTTER_CMD` 로 Flutter 명령을 받는다.
+* 비회원 안내를 내 선수 탭(`PlayerLock`)과 마이 구독 문구로 넓혔다. 한줄평의 프로필이 없으면 기본 헤드셋 프로필(`person.png`)을 쓴다.
+* **문서 정정**: 웹으로 옮겨 네이티브 화면·위젯을 지운 것(features 32→26개, `core/ui` 48→37개)과 `app/bridge`·`app/di_container` 위치·`lib/domain/` 부재·`working-directory` 16곳·`packages/ui` 컴포넌트 10개를 CLAUDE.md·wiki·INDEX 에 실측으로 맞췄다. `tab-shell.md` 의 "탭 하나만 마운트" 서술도 `Offstage` 방식으로 고쳤다.
+* **웹 대체로 죽은 네이티브 UI 추가 삭제(홈·경기 일자·공지)**: `HomeScreen` 과 `features/home/presentation/widgets/` 전부, `MatchDayScreen`·`MatchDayView`, `NoticeScreen`·`NoticeDetailScreen`, solo_cheer·solo_hero_card 위젯, `core/ui` 의 `bottom_action_bar`·`dashed_border`·`nar_chip`·`nar_chip_multi_select`·`nar_skeleton`·`solo_face`·`team_code_badge`·`team_logo` 를 지우고, `kHomeUseWeb` 되돌리기 플래그와 `tab_navigation` 의 `_shellCanShow` 분기를 걷었다(`buildHomeScreen()` 은 항상 `MainTabShell`). 남긴 것: 홈 ViewModel·domain·data 소스, `MatchDetailScreen`·`MatchDetailRouter.useWeb`, `ScheduleScreen`(홈 위젯 딥링크), `NotificationScreen`·`PostDetail`/`PostWrite`(푸시·레거시 라우트). 문서 숫자를 실측으로 맞췄다(`core/ui` 29개·core 56파일, features 26개 그대로). 탭 재진입 서술(`tab_reload_policy`)도 코드대로 고쳤다.
+
+## 2026-12-07 (홈 비회원 로그인 유도)
+
+* **홈에서 비회원에게 "선수 구독하기" 빈 카드와 쇼츠 "응원 팀" 탭 대신 블러 배경 + "로그인하기" 버튼을 보인다.** 버튼은 `requestNavigate('login')` 으로
+  네이티브 로그인 화면을 연다. 웹 `_pages/home/ui/LoginLock.tsx` 를 솔랭 카드(`SoloSection`)와 콘텐츠(`ContentSection`)가 함께 쓴다.
+  솔랭 쪽 배경은 빈 카드가 아니라 더미 데이터로 그린 실제 솔랭 카드(`GuestSoloPreview`)이고, "로그인해 응원하는 선수의 솔랭 현황을 확인해보세요" 문구를 함께 보인다. 자세한 내용은 [홈](/features/home.md).
+
 ## 2026-12-07 (웹 기기 시간대 지원 — KST 고정 → 쿠키 `warding_utc_offset`)
 
 * **웹의 날짜·시각 표기와 "오늘"·일정 API `utcOffset` 을 KST 고정에서 기기 시간대로 바꿨다.** 네이티브가 기기 UTC 오프셋(분)을 쿠키로 심고,

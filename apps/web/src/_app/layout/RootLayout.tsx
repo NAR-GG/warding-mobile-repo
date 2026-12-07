@@ -10,6 +10,7 @@ import { readUtcOffset } from '@/shared/lib/index.server';
 import { BridgeProvider } from './BridgeProvider';
 import { NavBridge } from './NavBridge';
 import { NavClearProvider } from './NavClearProvider';
+import { PageViewTracker } from './PageViewTracker';
 
 /** 첫 페인트 전에 `data-nav` 를 정한다(`NavClearProvider` 와 같은 규칙) — 바닥 고정 UI 가 한 번 튀지 않게. */
 const NAV_BOOT = `(function(){try{var r=['/','/home','/schedule','/community','/subscription-feed','/my-player','/mypage'];var d=Number(sessionStorage.getItem('warding:webview:depth')||'0');document.documentElement.dataset.nav=(r.indexOf(location.pathname)>=0||d>0)?'1':'0'}catch(e){document.documentElement.dataset.nav='1'}})();`;
@@ -36,6 +37,7 @@ export async function RootLayout({ children }: { children: React.ReactNode }) {
       <body>
         <NavClearProvider />
         <NavBridge />
+        <PageViewTracker />
         <NextIntlClientProvider>
           {/* `packages/ui` 는 번역 라이브러리를 모른다 — 공용 컴포넌트의 기본 문구를 여기서 내려 준다. */}
           <UiLabelsProvider labels={{ cancel: common('cancel'), confirm: common('confirm') }}>

@@ -57,7 +57,7 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
       <AdBanner ad={data.ads.home} />
       <CommunitySection posts={data.posts} now={now} />
       <ReviewSection reviews={data.reviews} now={now} />
-      <ContentSection news={data.news} shorts={data.shorts} now={now} />
+      <ContentSection news={data.news} shorts={data.shorts} now={now} loggedIn={data.loggedIn} />
       </div>
 
       <HomePopups popupAd={data.ads.popup} />

@@ -7,7 +7,9 @@ import { loadStoryResult } from '../api/load';
 import type { PlayerTab } from '../lib/tabs';
 import { MyPlayerEmpty } from './MyPlayerEmpty';
 import { PlayerHeader } from './PlayerHeader';
+import { PlayerLock } from './PlayerLock';
 import { PlayerPage } from './PlayerPage';
+import { PlayerSkeleton } from './PlayerSkeleton';
 
 /**
  * 하단 네비 "내 선수" 탭의 본문(`/my-player`).
@@ -41,8 +43,11 @@ export async function MyPlayerTabPage({
     return (
       <>
         <PlayerHeader title={t('myPlayers')} hideBack />
+        <div className="mpg-body--guest" aria-hidden="true">
+          <PlayerSkeleton tabRoot bare />
+        </div>
         <AuthRecover reason={status === 'guest' ? 'missing' : 'rejected'}>
-          <MyPlayerEmpty kind="guest" />
+          <PlayerLock />
         </AuthRecover>
       </>
     );
@@ -63,7 +68,7 @@ export async function MyPlayerTabPage({
   return (
     <>
       <PlayerHeader title={t('myPlayers')} hideBack />
-      <MyPlayerEmpty kind="none" />
+      <MyPlayerEmpty />
     </>
   );
 }

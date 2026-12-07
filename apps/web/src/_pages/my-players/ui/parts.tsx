@@ -25,7 +25,9 @@ export function LiveElapsed({
   const [now, setNow] = useState(initialNow);
   useEffect(() => {
     setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 1000);
+    const t = setInterval(() => {
+      if (!document.hidden) setNow(new Date());
+    }, 1000);
     return () => clearInterval(t);
   }, []);
   return <>{formatElapsed(liveElapsedSeconds(snapshot, startedAt, now))}</>;

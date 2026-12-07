@@ -102,7 +102,7 @@ ViewModel 이 결과로 화면을 바꾸지 않으면 그대로 둔다.
 
 ## 이미 인터페이스가 있는 repository 도 대상이 아니다
 
-`features/player/data/player_repository.dart` — `abstract class PlayerSource` 에 구현이
+`features/player/data/player_repository.dart`(네이티브 선수 화면과 함께 2026-12-07 에 지워졌다. 판단 예시로만 남긴다) — `abstract class PlayerSource` 에 구현이
 둘(`ApiPlayerSource`·`MockPlayerSource`)이다. 테스트 Mock 목적이 이미 충족됐다.
 
 게다가 실패를 **타입으로** 구분한다. `PlayerNotFound` 예외를 ViewModel 이 `on
@@ -230,7 +230,7 @@ Impl 은 `core/data/failure_mapper.dart` 의 `toFailure(e, op: '...')` 를 쓴�
 
 ## 4. DI 등록
 
-`core/di_container.dart` 에 한 줄 추가한다.
+`app/di_container.dart` 에 한 줄 추가한다.
 
 ```dart
 di.registerLazySingleton<XRepository>(XRepositoryImpl.new);
@@ -409,7 +409,7 @@ features/{기능}/
 └── presentation/
 ```
 
-`core/di_container.dart` 에 한 줄 등록하고, ViewModel 은 `di<X>()` 를 기본값으로 받는다.
+`app/di_container.dart` 에 한 줄 등록하고, ViewModel 은 `di<X>()` 를 기본값으로 받는다.
 
 # 관련
 

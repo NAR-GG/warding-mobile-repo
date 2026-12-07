@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'package:warding/app/bridge/bridge_account.dart';
 import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/bridge_protocol.dart';
 import 'package:warding/app/bridge/web_permissions.dart' as permissions;
@@ -14,10 +15,7 @@ import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/core/ui/webview/warding_webview.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
-import 'package:warding/core/util/analytics.dart';
-import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
-import 'package:warding/features/login/presentation/screens/login_screen.dart';
 
 /// 이 진행률(%)을 넘으면 첫 화면이 그려졌다고 보고 가림막을 걷는다.
 const int _kRevealProgress = 30;
@@ -120,20 +118,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
         if (!mounted) return;
         CommunityPhotoViewer.open(context, urls: urls, initialIndex: index);
       },
-      signOut: () async {
-        await AuthService.instance.signOut();
-        _goToLogin();
-      },
-      withdraw: () async {
-        // **await 전에** 찍는다 — `withdraw()` 가 `Analytics.reset()` 을
-        // 부르므로 뒤에 찍으면 누가 탈퇴했는지 알 수 없다(네이티브
-        // `WithdrawScreen` 과 같은 이유).
-        Analytics.track(AnalyticsEvent.withdrawButtonClick, {
-          AnalyticsProp.locationPage: AnalyticsPage.withdraw,
-        });
-        await AuthService.instance.withdraw();
-        _goToLogin();
-      },
+      signOut: () => bridgeSignOut(context),
+      withdraw: () => bridgeWithdraw(context),
       getPref: (key) async {
         final pref = kWebPrefs[key];
         if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
@@ -153,25 +139,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
       },
       getNotificationPermission: permissions.isNotificationPermissionGranted,
       requestNotificationPermission: permissions.requestNotificationPermission,
-      share: (url, title) async {
-        // 공유 패키지가 아직 없다. 웹이 실패를 받아 자체 대체 동작을 고른다.
-        throw UnimplementedError('공유는 아직 네이티브에 없다');
-      },
     )..attach();
     _bridge = bridge;
-  }
-
-  /// 로그인 화면으로 가며 스택을 비운다. 웹이 응답을 받기 전에 화면이
-  /// 사라지므로 응답은 버려진다 — 그래서 웹은 성공 후 처리를 두지 않는다.
-  void _goToLogin() {
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: AnalyticsPage.login),
-        builder: (_) => const LoginScreen(),
-      ),
-      (route) => false,
-    );
   }
 
   Future<void> _onPageFinished() async {

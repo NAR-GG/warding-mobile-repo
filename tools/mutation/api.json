@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-core.schema.json",
   "testRunner": "command",
   "commandRunner": {
-    "command": "./node_modules/.bin/tsx --conditions=react-server --test \"src/**/*.test.ts\""
+    "command": "node ./node_modules/tsx/dist/cli.mjs --conditions=react-server --test \"src/**/*.test.ts\""
   },
   "coverageAnalysis": "off",
   "checkers": [

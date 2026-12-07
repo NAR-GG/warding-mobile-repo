@@ -140,11 +140,12 @@ async function request<T>(
   const {
     token,
     timeoutMs = DEFAULT_TIMEOUT_MS,
-    cache,
-    revalidate,
     signal,
     body,
   } = options;
+  const withToken = method === 'GET' && Boolean(token);
+  const cache = withToken ? (options.cache ?? 'no-store') : options.cache;
+  const revalidate = withToken ? undefined : options.revalidate;
 
   // 외부에서 준 signal 과 타임아웃을 함께 건다. 둘 중 먼저 끊기는 쪽이 이긴다.
   const timer = AbortSignal.timeout(timeoutMs);

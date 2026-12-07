@@ -43,7 +43,7 @@ Anthropic API를 직접 호출해 문서를 생성하는 `intent-autodraft.yml`,
 
 ```
 apps/mobile/lib/
-├── features/     기능별 32개
+├── features/     기능별 25개
 │   └── {기능}/
 │       ├── data/           repository, API 예외, 그 기능 전용 DTO
 │       ├── domain/         모델, 규칙·상수
@@ -54,10 +54,11 @@ apps/mobile/lib/
 ├── app/          앱 셸 — 기능 2개 이상의 화면·구현을 알아야 하는 코드
 │   ├── deeplink/           외부(푸시·홈 위젯) → 앱 진입
 │   ├── navigation/         화면 이동 (경기 상세 창구, 탭 전환)
+│   ├── bridge/             웹뷰 컨테이너·웹↔네이티브 브리지·웹 설정 저장
 │   ├── di_container.dart   인터페이스 ↔ 구현 등록
 │   └── app_hooks.dart      core 에 비워 둔 자리를 채우는 조립
 ├── core/         기술만 — 도메인 개념이 없다
-│   ├── ui/                 앱 전역 공용 위젯 48개
+│   ├── ui/                 앱 전역 공용 위젯 27개(webview/ 2 포함)
 │   ├── util/               순수 함수·포맷터 17개
 │   ├── config/             앱 설정 (API URL, 키 등)
 │   ├── error/              Failure 계층, API 상태 예외
@@ -96,7 +97,7 @@ warding-mobile-repo/
 
 **Flutter 명령은 `apps/mobile/` 에서 돌린다.** `fvm flutter test` 를 루트에서 돌리면
 pubspec 을 못 찾는다. 워크플로우도 그 스텝들에 `working-directory: apps/mobile` 이 붙어
-있다(13곳).
+있다(16곳).
 
 `apps/mobile/lib/core/theme/app_colors.dart` 는 **생성물이다.** 색을 바꾸려면
 `packages/design-tokens/source/theme.json` 을 고치고 `pnpm tokens:build` 를 돌린 뒤 둘 다
@@ -123,13 +124,12 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 **`packages/` 는 `design-tokens`(값) + `ui`(React 컴포넌트) 둘이다.**
 웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
 만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
-`Badge`·`BoardBadge`·`Button`·`CommonButton`·`DetailHeader` 5개가 있다.
+`Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개가 있다.
 
 **`packages/ui` 는 `core/ui/` 의 짝이다.** Dart 원본이 `core/ui/` 면 올리고,
 `features/*/presentation/widgets/` 면 올리지 않는다 — 한 기능 전용 위젯을 공용
 자리에 두지 않는 규칙이 웹에서도 그대로다. 커뮤니티 목록의 `PostListItem` 이
-`_pages/community-list/ui/` 에 있는 이유가 이것이다(Dart 원본이
-`features/community/presentation/widgets/post_list_item.dart` 다).
+`_pages/community-list/ui/` 에 있는 이유가 이것이다(Dart 원본이 기능 폴더의 위젯이었다. 그 네이티브 화면은 웹으로 옮겨가며 지워졌다).
 
 **`packages/` 는 TS 전용이다. Flutter 는 `packages/ui`·`packages/api` 를 못 읽는다.**
 Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**뿐이고, 그것도 코드가
@@ -265,8 +265,11 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
 없었다** — 판정 단위는 메서드다).
 
 - **기본값은 웹 폴백이다.** 모르면 `isSupported()` 가 false 라 구버전 앱도
-  새 웹도 안전한 쪽으로 떨어진다. `share` 가 그 선례다 — 네이티브에 구현이
-  없어 선언하지 않는다.
+  새 웹도 안전한 쪽으로 떨어진다. `refreshAuth` 가 그 선례다 — 능력이 없는 구앱은
+  웹이 기존 "로그인 필요" 안내로 떨어진다. (`share` 와 `auth-changed` 브로드캐스트는 웹이
+  쓰는 곳이 없어 2026-12-07 에 프로토콜에서 지웠다. 공유 기능을 다시 넣으면 능력 목록과
+  웹 폴백 `navigator.share` 를 함께 설계한다. 구앱이 모르는 Stage C method 는 "모르는
+  method" 에러 응답이 간다.)
 - **메시지를 추가하면 `kBridgeCapabilities` 에도 추가한다.** 빠뜨리면 웹이
   미지원으로 보고 폴백을 그린다(조용히 깨지는 것보다 낫지만 기능은 안 나간다).
 - **버전 문자열로 분기하지 않는다.** `appVersion` 은 로그·문의 대응용이다 —
@@ -281,8 +284,26 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   안내 배너 — 영구 거부면 앱 설정으로). 웹 쪽은 `_app/layout/NavBridge.tsx`·
   `shared/bridge/useNotificationPermission.ts`. 네비가 없는 화면(`WebViewScreen`)은
   scroll·navVisible 을 **조용히 무시**한다(`unsupported` 로 되돌리지 않는다).
+- **분석 이벤트는 `track`(Stage A) 으로 네이티브에 넘긴다.** 식별·세션을 앱 한 곳에 두려고
+  웹이 직접 분석 SDK 를 부르지 않는다. 웹 `shared/bridge` 의 `track(event, props)` 는 능력
+  `track` 이 없으면(구앱·브라우저) 아무것도 보내지 않고 `false` 를 돌려준다. 네이티브
+  `app/bridge/web_track.dart` 가 **허용 목록**(이벤트 `page_view`·`post_card_click`·
+  `subscribe_button_click`·`review_submit_button_click`, 프로퍼티 키는 `AnalyticsProp` 전체, 값은
+  스칼라, `location_page` 는 `AnalyticsPage` 값)을 검증하고 하나라도 어긋나면 그 이벤트를 통째로
+  버린다(`unsupported` 로 되돌리지 않는다). `page_view` 는 `AnalyticsRouteObserver.reportWebPage`
+  로 들어가 현재 화면과 같으면 무시하고, 웹이 보낸 `prev_page` 는 버린다(네이티브 값만 신뢰).
+  이름은 웹 `shared/bridge/analyticsNames.ts` ↔ Dart `analytics_events.dart` 짝이고, 테스트
+  (`analyticsNames.test.ts`)가 Dart 파일을 읽어 어긋남을 잡는다.
+- **웹의 분석 호출은 `shared/analytics/`(`events`·`pages`) 로 모은다.** 이벤트 payload 빌더와
+  라우트 → `AnalyticsPage` 매핑표 `PAGE_ROUTES` 가 여기 있고, `_app/layout/PageViewTracker.tsx` 가
+  pathname 이 바뀔 때만 `page_view` 를 보낸다(첫 로드·`document.hidden`·매핑 없는 경로는 안 보냄).
+  **새 웹 라우트를 만들면 `PAGE_ROUTES` 에 항목을 넣는다** — `pages.test.ts` 가 Dart
+  `webview_routes.dart` 의 모든 경로를 읽어 대조해, 빠지면 실패한다. 서버 컴포넌트(`PostCard`)가
+  클릭 이벤트를 보내야 할 때는 핸들러 대신 직렬화 가능한 `trackOnClick` prop 을 `WebLink`
+  (`shared/ui`)에 넘긴다.
 - **`env.hasBottomNav`** — 탭 웹뷰는 true, push 한 단독 화면은 false 로 앱이 알려 준다.
   웹의 `data-nav` 는 이 신호가 이기고, 구앱(필드 없음)은 경로·깊이 추정으로 떨어진다.
+- **탭 웹뷰는 보일 때만 활성이다.** 탭 셸이 `Offstage` 로 살려 둔 웹뷰는 안 보여도 `document.visibilityState` 가 `visible` 이라 폴링이 계속 돈다(실측: 숨은 홈이 30초에 요청 7개). 셸이 탭을 옮길 때 `WebViewWarmup.setActive` 로 `window.__wardingSetTabActive` 를 부르고, 웹 `shared/bridge/tabActive.ts` 가 `document.hidden`·`visibilityState` 를 덮어 `visibilitychange` 를 쏜다. **새 폴링·타이머는 `document.hidden` 을 보고 멈춘다.** 구앱은 안 부르므로 기존 동작이다.
 - **`ready` 를 받으면 앱이 `env` 를 다시 보낸다.** 페이지 로드 직후 보낸 `env` 는 웹이 아직
   하이드레이션 전이라(수신 함수 없음) 놓칠 수 있다 — `ready` 는 수신기가 설치된 뒤에 온다.
 - **`calendarWeekStart` 저장 뒤 홈 위젯 갱신은 별도 메시지가 아니라 `setPref` 후처리다**
@@ -293,7 +314,10 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   상태까지 SSR 로 그려진다. URL 쿼리는 로그에 남고, 로드 후 JS 주입은 깜빡인다.
   `webview_flutter` 쿠키 API 에 `httpOnly` 가 없어 JS 로 읽히는 것이 한계다.
 - **로그인 상태에서는 캐시하지 않는다**(`cache: 'no-store'`). `viewer` 가
-  사용자마다 달라 공유 캐시에 담으면 남의 좋아요 상태가 보인다.
+  사용자마다 달라 공유 캐시에 담으면 남의 좋아요 상태가 보인다. `packages/api/src/client.ts` 의
+  `request()` 가 **토큰이 있는 GET 을 기본 `no-store` 로 강제하고 `revalidate` 는 버린다**
+  (둘은 충돌한다). 토큰 없는 GET·쓰기 메서드는 그대로다. 호출부의 `{ token, cache: 'no-store' }`
+  는 중복이지만 해롭지 않아 남아 있다.
 - **웹뷰 컨테이너는 하나다**(`core/ui/webview/`). 기능별로 복제하면 URL 만 다른
   파일이 수십 개가 된다. 어느 화면이 웹으로 갔는지는
   `app/navigation/webview_routes.dart` 가 단일 출처다.
@@ -304,15 +328,18 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
 - **하단 네비는 탭 셸(`app/navigation/main_tab_shell.dart`)에 하나만 있다.** 탭 전환은 화면 교체가 아니라
   셸의 상태 변경이라 활성 pill 이 이어서 움직인다. 탭 전환은 `showTab`(`tab_navigation.dart`)이 단일 창구고,
   라우트가 안 바뀌므로 `page_view` 를 `AnalyticsRouteObserver.trackPage` 로 직접 찍는다. 본문은 현재 탭
-  하나만 마운트한다(IndexedStack 금지). 구조·근거는 [wiki/architecture/tab-shell.md](./wiki/architecture/tab-shell.md).
+  방문한 탭은 `Offstage` 로 살려 두고 다시 마운트하지 않는다(탭마다 `ValueKey`, 다시 받는 탭은 `tab_reload_policy.dart` 가 정한다 — 일정·경기·마이구독만이고 일정·경기는 30초 유예가 있다. 다시 받을 때는 문서를 교체하지 않고 웹이 `window.__wardingRefresh`(`router.refresh()`)로 제자리 갱신하게 하며, 웹이 그 함수를 안 가진 구버전이면 `reload()` 로 떨어진다. `IndexedStack` 은 쓰지 않는다). 구조·근거는 [wiki/architecture/tab-shell.md](./wiki/architecture/tab-shell.md).
 - **탭은 5개다 — 홈·경기·내 선수·커뮤니티·마이페이지.** `내 선수`(`AppNavTab.myPlayer`, 분석 값 `my_player`)는
   웹 `/my-player`(구독 선수의 선수 페이지, 탭 루트)다. **탭을 더하면 `analyticsPageOfTab` 의 값이 `analyticsValue`
   와 같아야 한다**(재탭 판별). 웹은 `NavClearProvider`·`RootLayout` 의 탭 루트 목록 **두 곳**에 경로를 넣는다.
   홈 '구독 N명 전체'(`/my-players`)는 탭이 아니라 구독 선수 목록 화면이라 별개다.
-- **웹으로 간 화면의 네이티브 코드는 지우지 않는다.** 커뮤니티가 웹뷰로
-  갔지만 `features/community/presentation/` 은 남아 있다 — 웹 배포가 막혔을
-  때 `tab_navigation.dart` 의 분기만 되돌리면 복귀한다. 전환이 안정된 뒤에
-  지운다.
+- **웹으로 간 화면의 네이티브 화면·ViewModel 은 지운다.** 롤백용으로 남기지
+  않는다 — 웹 배포가 막히면 이전 이미지 태그로 되돌리지 네이티브로 되돌리지
+  않고, `main.dart` 에서 닿지 않는 코드는 import 정적 분석으로 쉽게 찾아진다.
+  지우기 전에 Dart 테스트의 입력값을 웹 테스트로 옮겨 같은 결과인지 확인한다
+  (`*.parity.test.ts`). 단 웹에 대응 구현이 아직 없는 규칙은 남긴다 —
+  `community_permission.dart`·`community_list_viewmodel.dart`(팀 게시판 쓰기 권한,
+  작성 간격)가 그렇다. 다른 살아 있는 코드가 쓰는 repository·도메인 모델·설정 저장소도 남긴다.
 - **쿠키를 심기 전에는 로드하지 않는다.** 토큰 없이 로드되면 SSR 이 비로그인
   화면을 그려 버려 전환의 이점이 사라진다.
 - **쿠키에는 만료를 확인한 토큰만 심는다.** `AuthService.jwt` 는 저장값을 그대로
@@ -343,22 +370,32 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
 create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 지웠다. 다시 필요하면
 `flutter create --platforms=<target> .` 로 되살린다.
 
-**`domain/` 이 최상위인 이유.** 도메인 모델은 앱의 중심이라 기술 인프라(`core/`) 안에
-종속되지 않는다. Flutter 공식 샘플 compass_app 의 `lib/domain/models/`, Immich 의
-`lib/domain/models/`, nowinandroid 의 `core:model` 모듈과 같은 배치다. 조사한 실제 앱 5개 중
-4개가 "여러 기능이 쓰는 도메인 모델을 공유 위치에 올린다" — `schedule_match` 가 6개 기능이
-쓰면서도 `features/schedule/` 안에 없는 근거가 이것이다(compass_app 도 4개 화면이 쓰는
-`ItineraryConfig` 를 `search_form` 안에 두지 않고 `domain/models/` 로 올렸다).
+**도메인 모델은 소유 기능의 `domain/` 에 둔다.** 최상위 `lib/domain/` 은 없다 — 한때 공유 모델을
+올리는 자리로 논의했지만 지금 `lib/` 에는 `app`·`core`·`features` 뿐이고, 여러 기능이 쓰는
+모델도 가장 본질적으로 쓰는 기능이 소유한다(`schedule_match` 는 `features/schedule/domain/`,
+`Team` 은 `features/onboarding/domain/`). 다른 기능이 참조하는 것은 허용한다.
 
-**의존 방향은 `app → features → core`·`domain` 한 방향이다.** `core/`·`domain/` 은
-`features/`·`app/` 을 import 하지 않는다 (유일한 예외는 조립 지점인 `core/di_container.dart`
-다 — repository 구현체를 등록하려면 알 수밖에 없다). `domain/` 은 `features/`·`app/` 을
-import 하지 않는다 — 모델이 기능을 알면 방향이 뒤집힌다 (repository 인터페이스가 쓰는
-`core/error/failure.dart` 는 예외다). 화면을 띄우거나 기능의 구현을 알아야 하는
-코드는 둘 중 하나로 푼다.
+**의존 방향은 `app → features → core` 이고, `features → app` 의 두 창구는 예외로 허용한다.**
+`core/` 는 `features/`·`app/` 을 import 하지 않는다(실측 0건 — 조립 지점인 `di_container.dart` 도
+`app/` 에 있다). 기능의 `domain/` 은 다른 기능의 `presentation` 을 알지 않는다 — 모델이 화면을
+알면 방향이 뒤집힌다(repository 인터페이스가 쓰는 `core/error/failure.dart` 는 예외다).
+
+**허용하는 예외: `features/` 가 `app/` 의 아래 창구를 import 하는 것.** 실측 34개 파일이
+`app/` 을 import 하고(2026-12-07), 그 안에서 26건이 `app/di_container.dart`(`di` 조회), 나머지는
+`app/navigation`(`tab_navigation`·`match_detail_router`·`webview_open`·`webview_routes`·`home_entry`)·
+`app/deeplink`·`app/bridge` 창구다. 이것을 위반으로 보지 않는 근거는 셋이다. ① `app/` 의 정의가
+"기능 2개 이상을 아는 코드"라서, 기능이 그 창구를 부르는 것이 곧 `app/` 의 존재 이유다.
+② 이미 `features/` 대부분이 이 모양이라 고치면 변경이 파일 수십 개로 번지는데 얻는 것은 방향의
+미관뿐이다. ③ 반대 방향(`core` → `features`·`app`)이 0건이라, 순환·재사용 문제는 생기지 않는다.
+**새 코드가 `app/` 을 import 할 때는 이 두 창구(`di` 조회와 `app/navigation` 계열)만 쓰고,
+`app/` 안의 다른 구현을 끌어오지 않는다.**
+후속 선택지: `di` 조회(locator)만 `core/` 로 내리고 등록(`app/di_container.dart`)은 `app/` 에 두면
+`core` 가 구현체를 몰라도 되어 방향이 지켜진다(import 경로 약 26곳 일괄 치환, `test/` 포함 —
+확신 없는 규모이므로 별도 PR 에서 실측 후 결정한다). 화면을 띄우거나 기능의 구현을 알아야 하는
+코드는 아래 둘 중 하나로 푼다.
 
 - **앱 셸이면 `app/` 에 둔다. 판별은 한 줄 — "기능 2개 이상의 화면이나 구현을 알아야 하나".**
-  푸시·홈 위젯 딥링크(`app/deeplink/`), 경기 상세로 가는 유일한 창구와 탭 이동
+  푸시·홈 위젯 딥링크(`app/deeplink/`), 경기 상세(웹 `/match/:id`)를 여는 유일한 창구와 탭 이동
   (`app/navigation/`)이 여기 있다. 라우터·탭 네비게이션을 앱 셸에 두는 것은 조사한 실제
   앱 4개가 예외 없이 따르는 관행이다(nowinandroid `app/navigation/`, compass_app
   `lib/routing/`, Immich `lib/routing/`, AppFlowy `lib/startup/tasks/`).
@@ -372,8 +409,8 @@ import 하지 않는다 — 모델이 기능을 알면 방향이 뒤집힌다 (r
   `test/flutter_test_config.dart` 에서 채운다(둘 다 `apps/mobile/` 아래다). 새 훅을
   만들면 거기에 연결하는 것을 잊지 않는다. **훅이 비어 있을 때의 동작을 정해 둔다** — 화면 전환은 건너뛰고, 카드 정리는
   "모른다" 로 보고 멈춘다(잘못 지우는 것이 늦게 지우는 것보다 비싸다).
-- 한 기능 전용 위젯은 `core/ui/` 에 두지 않는다 — `guide_popup` 은 `guide`, `cheer_ad_*` 는
-  `cheer_ad` 가 소유한다.
+- 한 기능 전용 위젯은 `core/ui/` 에 두지 않는다 — `cheer_ad_banner` 는 `cheer_ad`, 가이드
+  화면은 `guide` 가 소유한다(`guide_popup`·`cheer_ad_popup` 은 웹 `HomePopups` 가 대체해 지웠다).
 
 **`core/` 밖에 남는 예외는 생성물과 진입점이다.** 생성물은 생성 도구가 경로를 정하므로
 옮겨도 도구가 원래 자리에 다시 만든다.
@@ -398,15 +435,16 @@ import 하지 않는다 — 모델이 기능을 알면 방향이 뒤집힌다 (r
 | `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·calendar_setting·notice·match_list_setting·schedule·onboarding |
 | `domain/schedule_match`·`team`·`calendar_week_start`·`team_notification_subscription` | 각 소유 기능 | — |
 
-**`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 48) · `util`(순수 함수·포맷터 17) ·
+**`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 25 + webview 2) · `util`(순수 함수·포맷터 17) ·
 `config` · `error`(Failure·API 상태 예외) · `theme` · `data`(예외→Failure 매퍼).
 
 - **순수 함수·포맷터는 도메인 이름이어도 `core/util/` 이다.** `match_status(String)` 는
   문자열 판정이고 `rating_mapping` 은 수치 변환이다 — 모델도 repository 도 없어서 성격이
-  다르다. 단 1기능만 쓰면 내린다(`dragon_type`·`gold_format`·`live_elapsed`·
+  다르다. 단 1기능만 쓰면 내린다(`dragon_type`·`gold_format`·
   `standings_group_label`).
-- **공용 위젯은 도메인 이름이어도 `core/ui/` 다.** `team_logo`·`team_code_badge` 는 "팀
-  로고를 그리는 위젯"이고, `team_logo_directory` 는 그 위젯이 쓰는 URL 캐시다.
+- **공용 위젯은 도메인 이름이어도 `core/ui/` 다.** `team_logo_directory` 는 팀 로고 URL 캐시이고
+  (`team_logo`·`team_code_badge` 위젯은 웹 전환 뒤 쓰는 곳이 없어 지웠다), 그 위젯이 다시 필요하면
+  도메인 이름이어도 `core/ui/` 에 둔다.
 - **이름이 같은 기능이 있으면 그 기능 소유로 본다.** `rating` repository 는 4곳이 쓰지만
   `player_rating` 기능이 있어 `features/player_rating/data/` 에 둔다.
 - **`home` 은 소비처로 세지 않는다.** 집계 화면이라 거의 모든 기능을 당겨서, 세면 대부분이
@@ -424,8 +462,8 @@ import 하지 않는다 — 모델이 기능을 알면 방향이 뒤집힌다 (r
 
 | 종류 | 위치 | 예 |
 |------|------|-----|
-| 화면 | `features/{기능}/presentation/screens/` | `features/community/presentation/screens/community_screen.dart` |
-| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/community/presentation/widgets/post_list_item.dart` |
+| 화면 | `features/{기능}/presentation/screens/` | `features/community/presentation/screens/post_detail_screen.dart` |
+| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/community/presentation/widgets/poll_card.dart` |
 | 단계별 화면 (멀티 스텝) | `features/{기능}/presentation/screens/step/` | `.../presentation/screens/step/team_step.dart` |
 | ViewModel | `features/{기능}/presentation/viewmodels/` | `features/community/presentation/viewmodels/community_list_viewmodel.dart` |
 | 모델·규칙·상수 | `features/{기능}/domain/` | `features/community/domain/community_remote_post.dart` |
@@ -468,8 +506,7 @@ import 하지 않는다 — 모델이 기능을 알면 방향이 뒤집힌다 (r
 - **로컬 저장 직렬화는 서버 DTO 와 구분한다.** `Team.fromStorage`·`toJson` 은 앱이 정한
   형식이라 Entity 에 둬도 외부 변경에 노출되지 않는다. 서버 응답은
   `TeamDto.fromJson` + `TeamMapper` 를 거친다.
-- 이름이 공용처럼 보여도 한 기능만 쓰면 그 기능 안에 둔다 — `community_my_activity` 는
-  접두어가 `community_` 지만 `my_community_activity` 기능만 쓰므로 그 기능의 `data/` 에 있다.
+- 이름이 공용처럼 보여도 한 기능만 쓰면 그 기능 안에 둔다.
 
 ## 색상 / 디자인 토큰
 
@@ -501,12 +538,15 @@ import 하지 않는다 — 모델이 기능을 알면 방향이 뒤집힌다 (r
 Dart 코드 핫픽스가 하던 자리를 웹뷰 전환(웹 배포는 심사 없이 즉시)이 메우기 때문이다.
 **앱의 Dart 수정은 스토어 심사를 거친다.** 심사 없이 고치려면 그 화면을 웹으로 옮긴다.
 
-### 웹 배포 (main 머지 → Vercel 자동)
+### 웹 배포 (main 머지 → EC2 블루/그린 자동)
 
-**`main` 에 머지되면 Vercel 프로젝트 `warding-web`(루트 디렉터리 `apps/web`, 빌드 `next build`)이 자동으로
-프로덕션 배포한다.** 별도 태그·워크플로우가 없다. 배포 설정(Git 연동·프로덕션 브랜치·변경 감지)은 레포가
-아니라 Vercel 대시보드에 있으므로, 바뀌었다면 거기서 확인한다. 업로드 대상은 `.vercelignore` 가
-`apps/web` 과 `packages/*` 로 좁힌다.
+**`main` 에 머지되면 `deploy-web.yml` 이 `Dockerfile.web` 으로 이미지를 빌드해 ECR 에 올리고, SSM 으로 EC2 에서
+`deploy/deploy-web.sh` 를 돌려 프로덕션에 배포한다.** 블루/그린 두 컨테이너를 옆 포트에 번갈아 띄우고
+`/api/health` 가 통과해야만 nginx upstream 을 바꾸므로 배포 중 끊기지 않고, 실패하면 구 컨테이너가 그대로 서빙한다.
+AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/README.md](./deploy/README.md) 에 있다.
+한계: 서버가 한 대라 **인스턴스 장애에는 무방비**다(가용성이 필요하면 ALB + 2대 또는 ECS Fargate).
+
+`tools/discord-bridge`(Discord 심사 제출 승인)는 이 경로가 아니라 **계속 Vercel 에서 돈다.**
 
 웹은 머지 즉시 사용자에게 가므로 **배포 사고는 PR 단계에서 막아야 한다.**
 
@@ -516,7 +556,7 @@ Dart 코드 핫픽스가 하던 자리를 웹뷰 전환(웹 배포는 심사 없
 | `ci-web-e2e.yml` | Playwright(Chromium·WebKit)로 웹뷰 화면 전체 + 가짜 브리지 | 위와 같다 |
 | `ci-tokens.yml` | 토큰 생성물이 커밋된 것과 같은지 + turbo 캐시 회귀 | `packages/design-tokens/**` · 생성물 · turbo/워크스페이스 설정 |
 
-- **Vercel 은 토큰을 생성하지 않는다.** 빌드가 `next build` 하나라서 `packages/design-tokens/build/tokens.css` 를
+- **배포 이미지는 토큰을 생성하지 않는다.** `Dockerfile.web` 의 빌드가 `next build` 하나라서 `packages/design-tokens/build/tokens.css` 를
   **커밋된 그대로** 쓴다. 토큰을 고치고 생성물을 커밋하지 않으면 CI 에서는 `pnpm build` 가 재생성해 통과하지만
   배포는 옛 CSS 로 나간다 — 이걸 `ci-tokens.yml` 이 막으므로 **토큰 PR 에서 그 체크를 무시하지 않는다.**
 - 웹이 새 브리지 메시지를 쓰기 시작하면 구버전 앱은 그걸 모른다 — `kBridgeCapabilities` 와 `isSupported()` 폴백을
@@ -524,10 +564,12 @@ Dart 코드 핫픽스가 하던 자리를 웹뷰 전환(웹 배포는 심사 없
 - **레포 설정(사람이 한다)**: 브랜치 보호에서 `ci-web-build`·`ci-web-e2e` 를 required check 로 걸지는 레포
   설정이라 코드로 못 바꾼다. 건다면 paths 필터로 아예 안 도는 PR(웹·packages 를 안 건드린 PR)은 체크가
   생성되지 않아 "Expected" 로 머지가 막힌다는 점을 감안한다. 걸지 않으면 PR 의 빨간불은 사람이 보고 판단해야 한다.
-- 되돌리기는 Vercel 의 이전 배포를 프로덕션으로 올리거나 revert PR 이다.
-- 한계: PR 의 `pnpm build` 는 turbo 로 토큰을 다시 만들고 전체 레포에서 돈다. Vercel 의 실제 환경(`.vercelignore`
-  로 줄어든 업로드, `next build` 단독)과 정확히 같지는 않다. `.vercelignore` 를 고쳤다면 Vercel 프리뷰
-  배포로 따로 확인한다(과거에 `wiki` 패턴이 `_pages/player/lib/wiki` 까지 지워 빌드가 깨진 적이 있다).
+- 되돌리기는 `deploy-web` 을 `image_tag`(이전 커밋 SHA)로 수동 실행하거나 revert PR 이다.
+- **PR 프리뷰 배포는 없다.** 화면 확인은 `pnpm web:prod` 와 `ci-web-e2e` 로 한다.
+- 한계: PR 의 `pnpm build` 는 turbo 로 토큰을 다시 만들고 전체 레포에서 돈다. 배포 이미지의 실제 환경(`Dockerfile.web` 이
+  `turbo prune warding-web` 이 웹과 의존 패키지만 추려 복사, `next build` 단독, standalone 출력)과 정확히 같지는 않다. `Dockerfile.web.dockerignore`
+  를 고쳤다면 `docker build -f Dockerfile.web .` 로 따로 확인한다(패턴을 슬래시 없이 쓰면 어느 깊이든 같은 이름을 지운다 —
+  과거에 `wiki` 패턴이 `_pages/player/lib/wiki` 까지 지워 빌드가 깨진 적이 있다).
 
 ### 앱 배포 (태그 → 빌드 → 스토어 업로드)
 
@@ -708,7 +750,7 @@ PR을 만들거나 본문을 고칠 때는 **항상 먼저 `.github/pull_request
 - 쇼츠 앱 내 재생: 홈 카드 탭 → 전체화면 세로 피드(`screens/shorts/`, 유튜브 IFrame 임베드·항상 무음). 네이티브 WebView라 스토어 릴리스 필요, Android·실기기 미확인
 - 홈 화면 (앱 진입 화면, 5개 섹션·내 선수 화면): 일정·순위표·커뮤니티 글·공지·쇼츠·구독은 실데이터, 솔랭·평점·뉴스는 백엔드 대기(`apps/mobile/lib/core/config/home_mocks.dart` 가 플래그를 읽고, 섹션별 소스는 각 기능의 `data/` 에 있다). 목업은 `HOME_MOCKS` dart-define(기본값 `kDebugMode`) 뒤에 있어 디버그·시뮬레이터에서만 보이고, 릴리즈 빌드는 빈 소스(솔랭 조용한 행, 뉴스·평점 탭 숨김)가 나간다. 릴리즈에서 목업을 보려면 `--dart-define=HOME_MOCKS=true`
 
-- 선수 페이지(`screens/player/`): 홈 솔랭 카드·끝난 경기 칩·월즈 솔랭 타일에서 진입. 화면은 `HOME_MOCKS` 목업으로 완성, 백엔드 `GET /api/mobile/players/{id}`(+`/worlds`, `/solo-rank`) 배포 후 실 API 확인 필요
+- 선수 페이지: 네이티브 화면은 지워졌고 웹 `_pages/player` 가 대체한다([wiki/features/player-page.md](./wiki/features/player-page.md)). 홈 솔랭 카드·끝난 경기 칩·월즈 솔랭 타일에서 진입한다
 
 ### 다음 작업
 - 솔랭·평점·뉴스 백엔드 연동(홈 소스 구현체 교체)

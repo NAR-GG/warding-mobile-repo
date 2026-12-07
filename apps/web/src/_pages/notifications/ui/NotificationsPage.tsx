@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchNotifications } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 
 import { NotificationList } from './NotificationList';
@@ -30,14 +31,16 @@ export async function NotificationsPage() {
       <p className="noti-empty">{t('empty')}</p>
     </>
   );
-  if (token === null) return empty;
+  if (token === null) return <AuthRecover reason="missing">{empty}</AuthRecover>;
 
   const result = await fetchNotifications(
     { group: 'COMMUNITY' },
     { token, cache: 'no-store' },
   );
 
-  if (!result.ok) return empty;
+  if (!result.ok) {
+    return result.failure.kind === 'unauthorized' ? <AuthRecover reason="rejected">{empty}</AuthRecover> : empty;
+  }
 
   const { notifications, unreadCount, page, totalPages } = result.value;
   // 상대 시각 기준을 **한 번만** 정한다 — 항목마다 now 를 만들면 같은

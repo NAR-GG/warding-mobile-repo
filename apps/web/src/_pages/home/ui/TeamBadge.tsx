@@ -18,29 +18,33 @@ export function TeamBadge({
   code,
   imageUrl,
   fallbackImageUrl,
+  emptyImageUrl,
   size,
 }: {
   code: string;
   imageUrl?: string | null;
   /** 사전에 팀이 없을 때만 쓴다(Dart `fallbackImageUrl`) — 프로팀은 사전 값이 이긴다. */
   fallbackImageUrl?: string | null;
+  emptyImageUrl?: string;
   size: number;
 }) {
   const logos = useContext(TeamLogosContext);
   // 응답 로고가 `http://` 로 오는 경우가 있다 — https 웹뷰에서 혼합 콘텐츠로 막히므로 올린다.
   const raw = imageUrl || logos[code.toUpperCase()] || fallbackImageUrl || null;
   const url = raw === null ? null : raw.replace(/^http:\/\//, 'https://');
+  const bare = url === null && emptyImageUrl !== undefined;
+  const shown = bare ? emptyImageUrl : url;
   const px = `calc(${size} * var(--scale))`;
   return (
     // 퍼센트 padding 은 **부모 폭** 기준이라 쓸 수 없다 — 크기의 12% 를 직접 계산한다.
     <span
       className="hm-badge"
-      style={{ width: px, height: px, padding: `calc(${size * 0.12} * var(--scale))` }}
+      style={{ width: px, height: px, padding: bare ? 0 : `calc(${size * 0.12} * var(--scale))` }}
       aria-hidden="true"
     >
-      {url ? (
+      {shown ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" loading="lazy" />
+        <img src={shown} alt="" loading="lazy" />
       ) : null}
     </span>
   );

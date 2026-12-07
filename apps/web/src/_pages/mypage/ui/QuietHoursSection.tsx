@@ -3,12 +3,12 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { QuietHours } from 'warding-api';
-import { isSameTime } from 'warding-api';
 
 import { requestNavigate } from '@/shared/bridge';
 import { Switch } from '@/shared/ui';
 
 import { saveQuietHoursAction } from '../api/actions';
+import { attemptQuietSave, guardQuietSave, settleQuietSave } from '../lib/quietHoursSave';
 import { QuietHoursTimeSheet } from './QuietHoursTimeSheet';
 
 /**
@@ -28,8 +28,9 @@ export function QuietHoursSection({ initial }: { initial: QuietHours | null }) {
   if (settings === null) return null;
 
   async function save(next: QuietHours) {
-    if (saving) return;
-    if (next.enabled && isSameTime(next)) {
+    const guard = guardQuietSave(saving, next);
+    if (guard === 'skip') return;
+    if (guard === 'sameTime') {
       setError(t('quietSameTime'));
       return;
     }
@@ -37,15 +38,12 @@ export function QuietHoursSection({ initial }: { initial: QuietHours | null }) {
     setSettings(next);
     setSaving(true);
     setError(null);
-    const r = await saveQuietHoursAction(next);
+    const r = await attemptQuietSave(saveQuietHoursAction, next);
     setSaving(false);
-    if (r.kind === 'ok') {
-      setSettings(r.value);
-      return;
-    }
-    setSettings(previous);
-    if (r.kind === 'unauthorized') requestNavigate('login');
-    else setError(t('quietSaveFailed'));
+    const settled = settleQuietSave(previous, r);
+    setSettings(settled.settings);
+    if (settled.login) requestNavigate('login');
+    else if (settled.failed) setError(t('quietSaveFailed'));
   }
 
   return (

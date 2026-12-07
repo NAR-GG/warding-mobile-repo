@@ -125,6 +125,8 @@ export async function PlayerRatingPage({
       <RatingSheet
         gameId={gameId}
         participantId={participantId}
+        playerId={d.player.playerId}
+        setNo={currentOrder}
         playerName={d.player.playerName}
         position={position}
         signedIn={token !== null}

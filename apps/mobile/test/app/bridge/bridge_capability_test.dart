@@ -23,11 +23,6 @@ void main() {
       );
     });
 
-    test('share 는 네이티브 구현이 없으므로 선언하지 않는다', () {
-      // 구현이 생기면 이 테스트를 지우고 목록에 추가한다.
-      expect(kBridgeCapabilities, isNot(contains('share')));
-    });
-
     test('Stage A 메시지는 전부 선언돼 있다', () {
       // 웹이 보내는데 선언이 없으면 웹이 미지원으로 보고 안 쓴다.
       for (final v in BridgeNotify.values) {

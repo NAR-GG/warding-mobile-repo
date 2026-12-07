@@ -10,7 +10,7 @@ import 'package:warding/features/auth/data/auth_service.dart';
 
 /// 커뮤니티 사진 업로드 — 백엔드에서 Cloudinary 서명 파라미터를 발급받아
 /// 앱이 Cloudinary로 직접 업로드하고, 받은 `secure_url`을 돌려준다. 이미지
-/// 1장 = 서명 1회([ProfileImageRepository]와 달리 `publicId`가 매번 새로
+/// 1장 = 서명 1회(`ProfileImageRepository`(삭제됨)와 달리 `publicId`가 매번 새로
 /// 발급된다).
 ///
 /// 흐름: `POST /api/auth/me/community-image/signature`(인증) → Cloudinary

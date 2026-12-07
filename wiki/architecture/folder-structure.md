@@ -15,7 +15,7 @@ timestamp: 2026-11-10T00:00:00Z
 
 ```
 lib/
-├── features/     기능별 32개
+├── features/     기능별 25개
 │   └── {기능}/
 │       ├── data/           repository, API 예외, 그 기능 전용 DTO
 │       ├── domain/         모델, 규칙·상수
@@ -29,7 +29,7 @@ lib/
 │   ├── di_container.dart   인터페이스 ↔ 구현 등록 (기능 12개를 안다)
 │   └── app_hooks.dart      core 에 비워 둔 자리를 채우는 조립
 ├── core/         기술만 — 도메인 개념이 없다 (75파일)
-│   ├── ui/                 앱 전역 공용 위젯 48개
+│   ├── ui/                 앱 전역 공용 위젯 27개(webview/ 2 포함)
 │   ├── util/               순수 함수·포맷터 17개
 │   ├── config/             앱 설정 (API URL, 키 등) 5개
 │   ├── error/              Failure 계층, API 상태 예외 3개
@@ -59,17 +59,17 @@ lib/
 | `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·calendar_setting·notice·match_list_setting·schedule·onboarding |
 | `domain/` 모델 4 | 각 소유 기능 | schedule_match→schedule, team→onboarding, calendar_week_start→calendar_setting, team_notification_subscription→subscription |
 
-**`core` 에 남는 것은 기술뿐이다** — `ui`(48) · `util`(17) · `config`(5) · `error`(3) ·
-`theme`(1) · `data`(1). 114 → 75파일.
+**`core` 에 남는 것은 기술뿐이다** — `ui`(27) · `util`(17) · `config`(5) · `error`(3) ·
+`theme`(1) · `data`(1). 114 → 54파일(2026-12-07 네이티브 화면 삭제 뒤 실측).
 
 ## core 에 남아도 되는 도메인 이름
 
 - **순수 함수·포맷터는 `core/util/`.** `match_status(String)` 는 문자열 판정이고
   `rating_mapping` 은 수치 변환이다 — 모델도 repository 도 없어서 성격이 다르다. 단
-  1기능만 쓰면 내린다(`dragon_type`·`gold_format`·`live_elapsed`·`standings_group_label`
-  이 그렇게 갔다).
-- **공용 위젯은 `core/ui/`.** `team_logo`·`team_code_badge` 는 "팀 로고를 그리는 위젯"이고
-  `team_logo_directory` 는 그 위젯이 쓰는 URL 캐시다. `core/ui` 위젯 2개가 참조한다.
+  1기능만 쓰면 내린다(`dragon_type`·`gold_format`·`standings_group_label`
+  이 그렇게 갔다. `live_elapsed` 도 그렇게 갔다가 화면과 함께 지워졌다).
+- **공용 위젯은 `core/ui/`.** `team_logo_directory` 는 팀 로고 URL 캐시다(그 캐시를 쓰던
+  `team_logo`·`team_code_badge` 위젯은 2026-12-07 에 지웠다).
 - **`api_status_exception` 은 `core/error/`.** HTTP 상태코드 예외라 기술이고,
   `failure_mapper` 가 그걸 `Failure` 로 바꾼다.
 
@@ -114,7 +114,7 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 **그게 정상이다. 이 앱의 비즈니스 규칙 대부분이 백엔드에 있다.** 경기 상태 판정·평점 집계·
 구독 처리가 전부 API 다. 클라이언트에 남는 규칙은 **표시 방식**(달력 격자, 솔랭 정렬)과
 **권한 판정**(글쓰기)이라, Entity 가 얇은 것이 구조 결함이 아니다. UseCase 가 1개뿐인
-([`GetPreferredTeam`](../../lib/features/home/domain/usecases/get_preferred_team.dart))
+([`GetPreferredTeam`](../../apps/mobile/lib/features/home/domain/usecases/get_preferred_team.dart))
 것도 같은 이유다 — 나머지는 repository 1개 호출이라 빼면 빈 껍데기가 된다.
 
 `member_notification` 의 getter 13개는 규칙처럼 보이지만 payload 접근자(`_d('playerName')`)다.
@@ -143,7 +143,7 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 | core 가 기능의 화면·구현이 필요하다 | core 에 훅 자리를 두고 `app/app_hooks.dart` 에서 채운다 | `AuthService.loginScreenBuilder`·`onSignedOut`, `TeamLogoDirectory.defaultLoader`, `LiveActivityLogoPrefetcher.teamTargetsLoader`, `LiveMatchActivityController` 의 로더 4개 |
 
 반대로 `features` 가 소유하던 것이 사실은 기술이라 `core` 로 올린 것도 있다:
-`team_logo_directory`(→`core/ui/`, 공용 위젯 2개가 쓴다),
+`team_logo_directory`(→`core/ui/`, 당시 공용 위젯 2개가 썼다 — 그 위젯은 이후 지워졌고 지금은 `app_hooks`·홈 ViewModel 이 쓴다),
 `parseServerTime`·`minutesSince`(→`core/util/server_time.dart`).
 
 # app/ 과 core/ui/ 는 왜 다른 자리인가
@@ -154,11 +154,11 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 | 대상 | 쓰는 곳 | 아는 기능 |
 |---|---|---|
 | `core/theme/app_colors` | 142파일 | 0개 |
-| `core/ui/nar_card` | 6파일 | 0개 |
+| `core/ui/nar_button` | 8파일 | 0개 |
 | `app/navigation/tab_navigation` | 4파일 | **6개** |
 | `app/app_hooks` | 2파일 | **3개** |
 
-`core/ui` 48개는 현재 `features`·`app` 참조가 **전부 0건**이다. 거기에 앱 셸 코드를
+`core/ui` 27개는 현재 `features`·`app` 참조가 **전부 0건**이다. 거기에 앱 셸 코드를
 섞으면 `core` 가 기능을 알게 되어 의존 방향이 무너진다.
 
 **탭 네비게이션은 "위젯"과 "목적지"가 이미 갈려 있다.** 하단 바를 그리는 `AppBottomNav` 와
@@ -282,12 +282,11 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 
 # presentation 만 있는 기능이 많은 이유
 
-32개 중 7개는 `data/`·`domain/` 이 비어 있다. 억지로 만들지 않는다.
+25개 중 4개는 `data/`·`domain/` 이 둘 다 비어 있다(2026-12-07 실측, 웹으로 옮겨간 화면의 네이티브 코드가 지워진 뒤). 억지로 만들지 않는다.
 
-- **데이터가 공용이라서** — `mypage` 는 `domain/user_profile`,
-  `my_subscription_setting` 은 `domain/player_subscription` 을 쓴다. 한 기능 소유가
+- **데이터가 공용이라서** — `my_subscription_setting` 은 `domain/player_subscription` 을 쓴다(`mypage` 는 화면째 지워졌다). 한 기능 소유가
   아니니 `core/` 가 맞고, 그 기능 폴더가 비는 것이 정상이다.
-- **애초에 자기 데이터가 없어서** — `login`·`withdraw`·`account_setting`·`splash`·`guide`·
+- **애초에 자기 데이터가 없어서** — `login`·`splash`·`guide`·
   `cheer_ad` 는 설정·플로우·안내 화면이라 공용 서비스만 호출한다. `guide` 11개 파일은 전부
   페이지 위젯이다.
 

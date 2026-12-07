@@ -19,8 +19,10 @@ class WebRoute {
 
   /// 전체 URL.
   String url({Map<String, String> params = const {}}) {
-    var p = path;
-    params.forEach((k, v) => p = p.replaceAll(':$k', Uri.encodeComponent(v)));
+    final p = path.replaceAllMapped(
+      RegExp(r':(\w+)'),
+      (m) => params.containsKey(m[1]) ? Uri.encodeComponent(params[m[1]]!) : m[0]!,
+    );
     return '${ApiConfig.webViewHost}$p';
   }
 }
@@ -170,10 +172,7 @@ const mySubscriptionSettingRoute = WebRoute(path: '/my-subscription-setting', st
 const subscriptionSettingsRoute = WebRoute(path: '/subscription-settings', stage: BridgeStage.a);
 /// 선수 페이지. 홈 솔랭 카드·월즈 솔랭 목록(내 선수)에서 진입한다.
 ///
-/// **읽기 전용 1단계다.** 구독 시트·응원·경기 알림·5초 실시간 폴링은 아직
-/// 웹에 없고, 그 동안은 네이티브 `PlayerScreen` 이 남아 있다(되돌리려면 두
-/// 진입점의 `openWebRoute` 를 `PlayerScreen.open` 으로 바꾼다). 선수 → 선수
-/// (같이 만난 선수) 이동도 웹 안의 `WebLink` 라 브리지를 거치지 않는다.
+/// 선수 → 선수(같이 만난 선수) 이동도 웹 안의 `WebLink` 라 브리지를 거치지 않는다.
 /// 뒤로가기만 위임하므로 Stage A 다.
 const playerRoute = WebRoute(path: '/player/:id', stage: BridgeStage.a);
 
@@ -181,8 +180,7 @@ const playerRoute = WebRoute(path: '/player/:id', stage: BridgeStage.a);
 ///
 /// 보기 전용이라 줄을 눌러도 이동하지 않는다(네이티브와 같다). 로그인이 필요해
 /// 비회원은 빈 목록이다 — 로그인 유도 버튼도 두지 않는다. 브리지는 뒤로가기뿐인
-/// Stage A 다. 네이티브 `MyPlayersScreen` 은 남겨 둔다(되돌리려면 홈의
-/// `_openMyPlayers` 를 `MyPlayersScreen` push 로 바꾼다).
+/// Stage A 다.
 const myPlayersRoute = WebRoute(path: '/my-players', stage: BridgeStage.a);
 
 /// 하단 탭 '내 선수' — 구독한 선수의 선수 페이지를 **탭 루트**로 그린다.
@@ -207,14 +205,14 @@ const scheduleRoute = WebRoute(path: '/schedule', stage: BridgeStage.a);
 /// 쿼리 `tab`(0 픽·1 이벤트·2 평점)·`set` 은 [MatchDetailRouter] 가 넘긴다(`set` 이
 /// 없으면 `auto`). 평점 상세로 가는 이동은 웹 안의 `/rating/...` 이라 브리지를 거치지
 /// 않고, 알림 벨의 로그인만 기존 `navigate('login')` 이라 Stage A 다. 네이티브
-/// `MatchDetailScreen` 은 남겨 둔다 — 되돌리려면 `MatchDetailRouter.useWeb` 을 false 로.
+/// `MatchDetailScreen` 과 되돌리기 플래그는 지웠다 — 필요하면 git 이력에서 복원한다.
 const matchDetailRoute = WebRoute(path: '/match/:id?tab=:tab&set=:set', stage: BridgeStage.a);
 
 /// 마이 구독 피드(하단 탭). 알림 목록·필터·날짜 점프·스와이프 삭제는 웹이 하고,
 /// 비회원 로그인은 기존 `navigate('login')`(Stage A)을 쓴다 — 새 메시지가 없다.
 ///
-/// **알림 권한 안내 배너는 웹에 없다**(OS 권한이라 웹이 모른다). 네이티브
-/// `SubscriptionScreen` 은 남겨 두었고, 탭 연결은 `tab_navigation.dart` 한 곳이다.
+/// 알림 권한 안내 배너는 웹이 알림 권한 브리지(Stage C)로 그린다. 탭 연결은
+/// `tab_navigation.dart` 한 곳이다.
 const subscriptionFeedRoute = WebRoute(path: '/subscription-feed', stage: BridgeStage.a);
 
 /// 마이페이지(하단 네비 '마이페이지' 탭의 본문). 하위 화면은 웹끼리 `WebLink` 로
@@ -223,14 +221,13 @@ const subscriptionFeedRoute = WebRoute(path: '/subscription-feed', stage: Bridge
 /// `kWebPrefs` 에 늘었다.
 ///
 /// 탭 진입은 `tab_navigation.dart` 의 `WebViewTabScreen` 이다. 언어(지구본) 시트는
-/// 웹이 그리고 `appLanguage` 로 네이티브 `AppLanguage` 에 쓴다. 네이티브
-/// `MypageScreen` 은 되돌릴 길로 남아 있다 — `tab_navigation.dart` 두 곳을 되돌린다.
+/// 웹이 그리고 `appLanguage` 로 네이티브 `AppLanguage` 에 쓴다.
 const mypageRoute = WebRoute(path: '/mypage', stage: BridgeStage.a);
 
 /// 홈. 쿼리 `league` 가 순위표 리그 선택이다.
 ///
 /// 진입은 `home_entry.dart` 의 `buildHomeScreen` 하나다 — 탭·스플래시·로그인·온보딩이 모두 거친다.
-/// 되돌리려면 그 파일의 `kHomeUseWeb` 를 false 로 둔다(네이티브 `HomeScreen` 은 남아 있다).
+/// 네이티브 `HomeScreen` 과 되돌리기 플래그는 지웠다 — 필요하면 git 이력에서 복원한다.
 /// 벨·일정·경기리스트·커뮤니티는 네이티브 **탭 전환**(`navigate('tab-…')`)이고, 쇼츠 카드는
 /// 네이티브 쇼츠 피드(`navigate('shorts?…')`), 가이드 팝업의 '가이드 보기'는 `navigate('guide')` 다.
 const homeRoute = WebRoute(path: '/home', stage: BridgeStage.a);

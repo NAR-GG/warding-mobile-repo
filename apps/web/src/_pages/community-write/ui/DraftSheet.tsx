@@ -2,8 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 
-import { dateKeyAt, timeKeyAt, useUtcOffset, type PostDraft } from '@/shared/lib';
+import { dateKeyAt, timeKeyAt, useUtcOffset } from '@/shared/lib';
 import { Sheet } from '@/shared/ui';
+
+import type { PostDraft } from '../lib/postDraft';
 
 /** `yyyy.MM.dd HH:mm`(Dart `DateFormat('yyyy.MM.dd HH:mm')`) — 기기 시간대(쿠키 오프셋)로 그린다. */
 function stamp(ms: number, utcOffset: number): string {

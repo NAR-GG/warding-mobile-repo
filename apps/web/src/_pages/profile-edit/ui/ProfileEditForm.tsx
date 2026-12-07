@@ -10,6 +10,7 @@ import { formatDate, resizeImage, uploadToCloudinary, useUtcOffset } from '@/sha
 import { FadeImg } from '@/shared/ui';
 
 import { saveProfileAction, signProfileImageAction } from '../api/actions';
+import { selectTeam as pickTeam } from '../lib/teamSelect';
 
 /** 태그 규칙 — 영문/숫자 2~5자. Dart `ProfileEditViewModel._tagPattern` 과 같다. */
 const TAG_PATTERN = /^[A-Za-z0-9]{2,5}$/;
@@ -87,15 +88,16 @@ export function ProfileEditForm({
   }
 
   function selectTeam(id: number) {
-    if (id === teamId) return;
     // 쿨다운 중에는 원래 팀 말고는 못 고른다 — 고르게 두고 저장에서 막으면
     // 사용자는 이미 바뀐 줄 안다.
-    if (locked && id !== profile.favoriteTeamId) {
+    const r = pickTeam({ id, currentId: teamId, originalId: profile.favoriteTeamId, locked });
+    if (r.kind === 'same') return;
+    if (r.kind === 'locked') {
       setLockedHint(true);
       return;
     }
     setLockedHint(false);
-    setTeamId(id);
+    setTeamId(r.teamId);
   }
 
   function submit() {

@@ -4,6 +4,7 @@ import type { PostSummary } from 'warding-api';
 import { cloudinaryScaled, timeAgo } from '@/shared/lib';
 import { readUtcOffset } from '@/shared/lib/index.server';
 
+import { postCardClickPayload } from '@/shared/analytics';
 import { WebLink } from '@/shared/ui';
 
 import { PostPreview } from './PostPreview';
@@ -31,14 +32,18 @@ import { PostPreview } from './PostPreview';
  * 때문에 그대로 쓰면 62px 칸에 원본(141KB)을 받는다 — 변환하면 6.6KB 다
  * (실측 2026-11-20, 21배). Dart `cloudinaryScaled` 와 같은 규칙이다.
  */
-export async function PostCard({ post }: { post: PostSummary }) {
+export async function PostCard({ post, position }: { post: PostSummary; position?: number }) {
   const t = await getTranslations();
   const utcOffset = await readUtcOffset();
   const thumb = post.thumbnailUrl;
 
   return (
     <li className="post-item">
-      <WebLink className="post-item__link" href={`/community/post/${post.id}`}>
+      <WebLink
+        className="post-item__link"
+        href={`/community/post/${post.id}`}
+        trackOnClick={position === undefined ? undefined : postCardClickPayload(post.id, position)}
+      >
         <div className="post-item__main">
           <h2 className="post-item__title">
             {/* 투표 글은 제목 앞에 배지 — 목록을 훑을 때 바로 걸린다.

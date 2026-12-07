@@ -30,7 +30,7 @@ status: living
 | [packages/design-tokens/](./packages/design-tokens/) | 디자인 토큰 단일 출처 → Dart·CSS 생성 |
 | [packages/ui/](./packages/ui/) | 웹 공용 React 컴포넌트. 빌드 없이 소스를 내보냅니다 |
 | [packages/api/](./packages/api/) | 웹용 API 클라이언트(`Result<T>` 반환). 서버 전용은 `warding-api/server` 로 갈라져 있습니다 |
-| [tools/](./tools/) | 운영 스크립트 + Discord 브릿지 |
+| [tools/](./tools/) | 운영 스크립트 + Discord 브릿지 + 뮤테이션 테스트 러너(`tools/mutation/`, `pnpm test:mutation`) |
 | [distribution/](./distribution/) | 스토어 패치노트 |
 
 구조의 근거와 폴더 규칙은 [CLAUDE.md](./CLAUDE.md)의 "폴더 구조" 절에 있습니다.
@@ -75,7 +75,7 @@ Spec을 승인(머지)할 때, 그 설계가 아키텍처·기능 구조를 바�
 - [architecture/](./wiki/architecture/): MVVM, 폴더 구조, 파일 생성 규칙
 - [design/](./wiki/design/): 색상 토큰, UI 스케일 규칙
 - [features/](./wiki/features/): 기능별 지식(로그인·온보딩·경기·라이브 알림 등)
-- [playbooks/](./wiki/playbooks/): 반복 작업 절차(새 기능 추가, Clean Architecture 전환)
+- [playbooks/](./wiki/playbooks/): 반복 작업 절차(새 기능 추가, Clean Architecture 전환, 뮤테이션 테스트)
 - [references/](./wiki/references/): 백엔드 API 스펙(`api-reference.md`·`openapi_spec.json`),
   GitHub 프로젝트 보드 미러
 - [policies/](./wiki/policies/): 개인정보처리방침·이용약관·계정 삭제 안내(법적 문서 보관본)
@@ -91,7 +91,7 @@ Spec을 승인(머지)할 때, 그 설계가 아키텍처·기능 구조를 바�
 | PR 검증 | `ci-flutter-test` · `ci-tokens` · `ci-web-build` · `ci-web-e2e` · `ci-bridge-test` · `ci-doc-lint` | analyze·test, 토큰 생성물 일치 + turbo 캐시 회귀, Next 빌드, 웹뷰 Playwright e2e, 브릿지 테스트, intent/spec 필수 섹션 검증 |
 | 릴리즈 | `release-deploy` · `e2e-release-check` · `submit-for-review` · `release-submit-dispatch` | 태그를 밀면 도는 빌드·e2e, Discord 버튼으로 심사 제출 |
 | 문서 자동화 | `intent-autodraft` · `spec-autodraft` · `intent-merge-continue` | Discord `/intent` → 초안 PR, 머지 후 다음 단계 이어가기 |
-| 웹 배포 | (워크플로우 없음) | `main` 머지 → Vercel `warding-web` 자동 배포. 사고 방지는 PR 의 `ci-web-*` 가 맡는다 |
+| 웹 배포 | `deploy-web` | `main` 머지 → ECR 푸시 → EC2 블루/그린 배포([deploy/](./deploy/README.md)). 사고 방지는 PR 의 `ci-web-*` 가 맡는다 |
 | 알림·집계 | `pr-discord-notify` · `mixpanel-daily-dau` | PR 알림, DAU 일일 집계 |
 
 태그를 밀어야 도는 워크플로우는 눈으로 검증할 수 없어 **셸 회귀 테스트**를 붙여 뒀고,

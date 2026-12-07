@@ -85,6 +85,7 @@ export async function MatchDetailPage({ matchId, searchParams }: { matchId: stri
         games: list,
         set,
         tab: asInt(sp.tab, 2) ?? 0,
+        link: { tab: asInt(sp.tab, 2), set: asInt(sp.set, 99) },
         ddragonVersion: ddv,
         ad: ads.ok ? adFor(ads.value, 'match_detail') : null,
         data: {

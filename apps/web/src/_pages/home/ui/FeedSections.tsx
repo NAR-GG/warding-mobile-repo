@@ -90,7 +90,7 @@ export async function ReviewSection({ reviews, now }: { reviews: RecentRating[];
           const stars = Math.min(5, Math.max(0, r.stars));
           const body = (
             <>
-              <TeamBadge code={r.teamCode} size={28} />
+              <TeamBadge code={r.teamCode} size={28} emptyImageUrl="/images/person.png" />
               <span className="hm-row__main">
                 <span className="hm-review__comment">{r.comment}</span>
                 <span className="hm-row__meta hm-row__meta--rv">

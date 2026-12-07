@@ -76,9 +76,20 @@ function SkeletonTeam() {
       <span style={{ marginTop: 'calc(8 * var(--scale))', display: 'block' }}>
         <SkeletonBox w={80} h={80} r={10} />
       </span>
-      <span style={{ marginTop: 'calc(8 * var(--scale))', display: 'block' }}>
-        <SkeletonBox w={64} h={19} />
-        <SkeletonBox w={44} h={19} />
+      <span
+        style={{
+          marginTop: 'calc(8 * var(--scale))',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 'calc(6 * var(--scale))',
+          width: 'calc(80 * var(--scale))',
+          height: 'calc(38 * var(--scale))',
+        }}
+      >
+        <SkeletonBox w={64} h={14} />
+        <SkeletonBox w={44} h={14} />
       </span>
     </span>
   );

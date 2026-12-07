@@ -22,6 +22,7 @@ import {
   STASH_KEY,
   teamAlarmOf,
 } from '../lib/alarms';
+import { saveChanges } from '../lib/saveChanges';
 
 type Tab = 'team' | 'player';
 type TeamFlag = keyof ReturnType<typeof teamAlarmOf>;
@@ -131,31 +132,21 @@ export function MySubscriptionSettingForm({
   async function onDone() {
     if (!dirty || saving) return;
     setSaving(true);
-    let teamFailed = false;
-    let playerFailed = false;
-    let unauthorized = false;
-
     // Dart 와 같다: 바뀐 것만 차례로 PUT, 성공분은 기준선을 옮기고 실패분은 되돌린다.
-    for (const { before, after } of teamChanges) {
-      const r = await saveTeamAlarmAction(after.teamId, teamAlarmOf(after));
-      if (r.kind === 'ok') {
-        setSavedTeams((l) => l.map((t) => (t.teamId === after.teamId ? after : t)));
-      } else {
-        teamFailed = true;
-        unauthorized ||= r.kind === 'unauthorized';
-        setTeams((l) => l.map((t) => (t.teamId === after.teamId ? before : t)));
-      }
-    }
-    for (const { before, after } of playerChanges) {
-      const r = await savePlayerAlarmAction(after.playerId, playerAlarmOf(after));
-      if (r.kind === 'ok') {
-        setSavedPlayers((l) => l.map((p) => (p.playerId === after.playerId ? after : p)));
-      } else {
-        playerFailed = true;
-        unauthorized ||= r.kind === 'unauthorized';
-        setPlayers((l) => l.map((p) => (p.playerId === after.playerId ? before : p)));
-      }
-    }
+    const { teamFailed, playerFailed, unauthorized } = await saveChanges({
+      teamChanges,
+      playerChanges,
+      saveTeam: (after) => saveTeamAlarmAction(after.teamId, teamAlarmOf(after)),
+      savePlayer: (after) => savePlayerAlarmAction(after.playerId, playerAlarmOf(after)),
+      onTeam: ({ before, after }, saved) => {
+        if (saved) setSavedTeams((l) => l.map((t) => (t.teamId === after.teamId ? after : t)));
+        else setTeams((l) => l.map((t) => (t.teamId === after.teamId ? before : t)));
+      },
+      onPlayer: ({ before, after }, saved) => {
+        if (saved) setSavedPlayers((l) => l.map((p) => (p.playerId === after.playerId ? after : p)));
+        else setPlayers((l) => l.map((p) => (p.playerId === after.playerId ? before : p)));
+      },
+    });
 
     if (unauthorized) {
       requestNavigate('login');

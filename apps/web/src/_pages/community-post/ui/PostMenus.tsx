@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import type { ReportReason } from 'warding-api/server';
+import type { ReportReason } from 'warding-api';
 
 import { Sheet } from '@/shared/ui';
 

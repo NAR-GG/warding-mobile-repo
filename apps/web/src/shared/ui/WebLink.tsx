@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { canAnimatePageTransition, pushWebDepth, runPageTransition } from '@/shared/bridge';
+import type { TrackPayload } from '@/shared/analytics';
+import { canAnimatePageTransition, pushWebDepth, runPageTransition, track } from '@/shared/bridge';
 
 /**
  * 웹 내부 이동 링크.
@@ -28,6 +29,7 @@ export function WebLink({
   children,
   'aria-label': ariaLabel,
   replace = false,
+  trackOnClick,
 }: {
   href: string;
   className?: string;
@@ -40,6 +42,7 @@ export function WebLink({
    * 전환도 하지 않는다(화면이 들어오는 것이 아니라 같은 화면의 내용이 바뀐다).
    */
   replace?: boolean;
+  trackOnClick?: TrackPayload;
 }) {
   const router = useRouter();
   if (replace) {
@@ -54,6 +57,7 @@ export function WebLink({
       className={className}
       href={href}
       onClick={(e) => {
+        if (trackOnClick) track(trackOnClick.event, trackOnClick.props);
         pushWebDepth();
         // 네이티브 push 와 같은 슬라이드 전환(`shared/bridge/pageTransition.ts`). 새 탭·보조키·내부 경로가
         // 아닌 링크·지원하지 않는 웹뷰는 `<Link>` 기본 동작에 맡긴다.

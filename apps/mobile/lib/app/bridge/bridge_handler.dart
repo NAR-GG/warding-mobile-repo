@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_protocol.dart';
+import 'package:warding/app/bridge/web_track.dart';
 
 /// 웹에서 온 메시지를 해석해 네이티브 동작으로 잇는다.
 ///
@@ -21,7 +22,6 @@ class BridgeHandler {
     required this.onBack,
     required this.onNavigate,
     required this.openPhotoViewer,
-    required this.share,
     this.signOut,
     this.withdraw,
     this.getPref,
@@ -50,11 +50,8 @@ class BridgeHandler {
   /// 사진 전체화면 뷰어 (Stage C).
   final Future<void> Function(List<String> urls, int index) openPhotoViewer;
 
-  /// 시스템 공유 시트 (Stage C).
-  final Future<void> Function(String url, String? title) share;
-
-  /// 로그아웃 (Stage C). **없으면 이 화면은 처리할 수 없다** — 탭 화면은
-  /// 계정 설정을 열지 않으므로 넘기지 않는다.
+  /// 로그아웃 (Stage C). **없으면 이 화면은 처리할 수 없다** — 마이페이지 탭 안에서
+  /// 계정 설정이 열리므로 탭 화면도 넘긴다.
   final Future<void> Function()? signOut;
 
   /// 회원탈퇴 (Stage C). 실패하면 던진다 — 웹이 안내를 띄운다.
@@ -185,6 +182,8 @@ class BridgeHandler {
       case BridgeNotify.navVisible:
         final visible = json['visible'];
         if (visible is bool) onNavVisible?.call(visible);
+      case BridgeNotify.track:
+        handleWebTrack(json['event'], json['props']);
       case null:
         // **조용히 삼키지 않는다.** 웹은 배포 즉시 전원에게 가지만 앱은
         // 업데이트를 기다리므로, 새 메시지를 모르는 구버전이 반드시 생긴다.
@@ -208,11 +207,6 @@ class BridgeHandler {
               .toList();
           if (urls.isEmpty) throw ArgumentError('urls 가 비었다');
           await openPhotoViewer(urls, (json['index'] as num?)?.toInt() ?? 0);
-          await _respond(id, ok: true);
-        case BridgeCall.share:
-          final url = json['url'] as String?;
-          if (url == null || url.isEmpty) throw ArgumentError('url 이 없다');
-          await share(url, json['title'] as String?);
           await _respond(id, ok: true);
         case BridgeCall.signOut:
           final fn = signOut;
@@ -296,12 +290,6 @@ class BridgeHandler {
   /// Stage B 브로드캐스트 — 환경 변경.
   Future<void> broadcastEnv(BridgeEnv env) =>
       _push({'type': 'env', 'env': env.toJson()});
-
-  /// Stage B 브로드캐스트 — 토큰이 갱신됐다.
-  ///
-  /// 쿠키는 이 호출 **전에** 다시 심어야 한다. 웹은 이 신호를 받고 서버
-  /// 데이터를 다시 받기만 한다.
-  Future<void> broadcastAuthChanged() => _push({'type': 'auth-changed'});
 
   Future<void> _push(Map<String, Object?> payload) async {
     // 웹 쪽 수신 함수가 아직 설치되지 않았을 수 있다(로드 중). 그때는

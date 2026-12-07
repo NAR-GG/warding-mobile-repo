@@ -19,6 +19,8 @@ import queue
 import random
 import re
 import shutil
+import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -38,6 +40,7 @@ COPY_FILES = [
     "l10n.yaml",
     ".flutter-plugins-dependencies",
     ".metadata",
+    ".fvmrc",
 ]
 DART_TOOL_FILES = ["package_config.json", "package_graph.json", "version"]
 
@@ -196,7 +199,7 @@ def prepare_workdir(base: Path, idx: int, ref: str | None = None) -> Path:
         # cwd 가 하위 폴더면 git archive 의 경로 지정은 cwd 기준이고 항목 이름도 cwd 기준이다.
         if ref.startswith("-"):
             raise SystemExit(f"--ref 는 옵션처럼 보이는 값을 받지 않는다: {ref}")
-        oid = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", f"{ref}^{{tree}}"], cwd=MOBILE, text=True).strip()
+        oid = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options", f"{ref}^{{tree}}"], cwd=MOBILE, text=True, encoding="utf-8").strip()
         arc = subprocess.Popen(["git", "archive", oid, "--", "lib", "test"], cwd=MOBILE, stdout=subprocess.PIPE)
         subprocess.check_call(["tar", "-x", "-C", str(wd)], stdin=arc.stdout)
         if arc.wait() != 0:
@@ -216,14 +219,21 @@ def prepare_workdir(base: Path, idx: int, ref: str | None = None) -> Path:
     return wd
 
 
+def flutter_cmd() -> list[str]:
+    parts = shlex.split(os.environ.get("FLUTTER_CMD", "flutter"))
+    return [shutil.which(parts[0]) or parts[0], *parts[1:]]
+
+
 def run_tests(wd: Path, tests: list[str], timeout: int) -> tuple[str, str]:
     """(status, tail). status: pass | fail | invalid | timeout"""
     try:
         p = subprocess.run(
-            ["flutter", "test", "--no-pub", *tests],
+            [*flutter_cmd(), "test", "--no-pub", *tests],
             cwd=wd,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
     except subprocess.TimeoutExpired:
@@ -255,13 +265,12 @@ def main() -> int:
         print("대상이 없다", file=sys.stderr)
         return 2
 
-    rng = random.Random(args.seed)
     all_mutants: dict[str, list[Mutant]] = {}
     sources: dict[str, str] = {}
     for t in targets:
         if args.ref:
-            rel = MOBILE.relative_to(Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=MOBILE, text=True).strip()))
-            src = subprocess.check_output(["git", "show", f"{args.ref}:{rel}/{t['source']}"], cwd=MOBILE, text=True)
+            rel = MOBILE.relative_to(Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=MOBILE, text=True, encoding="utf-8").strip()))
+            src = subprocess.check_output(["git", "show", f"{args.ref}:{rel}/{t['source']}"], cwd=MOBILE, text=True, encoding="utf-8")
         else:
             src = (MOBILE / t["source"]).read_text(encoding="utf-8")
         sources[t["name"]] = src
@@ -275,7 +284,7 @@ def main() -> int:
                 uniq.append(m)
         cap = t.get("max", cfg.get("max_per_target", 40))
         if len(uniq) > cap:
-            uniq = sorted(rng.sample(uniq, cap), key=lambda m: (m.line, m.col))
+            uniq = sorted(random.Random(f"{args.seed}:{t['name']}").sample(uniq, cap), key=lambda m: (m.line, m.col))
         for m in uniq:
             for eq in t.get("equivalent", []):
                 if eq["line"] == m.line and eq["from"].strip() == m.orig.strip() and eq["to"].strip() == m.repl.strip():

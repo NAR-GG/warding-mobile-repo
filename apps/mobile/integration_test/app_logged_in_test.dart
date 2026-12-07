@@ -74,7 +74,7 @@ void main() {
     final first = server.pageRequests.firstWhere((r) => r.path == '/home');
     expect(first.cookie, contains('warding_jwt='));
 
-    // 3) env 방송 — 하단 네비 있음, 능력 목록에 핵심 메시지가 있고 share 는 없다.
+    // 3) env 방송 — 하단 네비 있음, 능력 목록에 핵심 메시지가 있다.
     await until(
       () => got('/home', (m) => m['type'] == 'env') != null,
       'env 방송',
@@ -96,7 +96,6 @@ void main() {
         'signOut',
       ]),
     );
-    expect(env['supports'] as List, isNot(contains('share')));
 
     // 4) 나머지 탭도 미리 데워져 요청이 들어온다.
     for (final p in ['/schedule', '/community', '/mypage']) {
@@ -175,12 +174,11 @@ void main() {
     await until(() => nav().currentTab == AppNavTab.community, '커뮤니티 탭 전환');
 
     // 10) 미리 데워 둔 탭으로 전환한 뒤에도 그 탭의 브리지가 산다(채널을 갈아 끼우지 않는다).
-    //     탭 화면은 signOut 을 처리하지 않으므로 거절 응답이 돌아와야 한다
-    //     (로그아웃은 계정 설정 같은 push 화면 몫).
+    //     정의되지 않은 메서드 이름은 거절 응답이 돌아와야 한다.
     server.send('/community', {
       'stage': 'c',
       'id': 'e2e-out-tab',
-      'method': 'signOut',
+      'method': 'undefinedMethodForRejectProbe',
     });
     await until(
       () => got('/community', (m) => m['id'] == 'e2e-out-tab') != null,

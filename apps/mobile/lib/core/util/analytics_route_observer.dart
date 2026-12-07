@@ -92,6 +92,14 @@ class AnalyticsRouteObserver extends NavigatorObserver {
   /// 이름·`prev_page`·공급자 규칙은 라우트 전환과 같다.
   void trackPage(String page) => _trackName(page);
 
+  /// 웹 화면 안 이동(탭 웹뷰·push 웹뷰의 클라이언트 라우팅)을 웹이 알려 올 때 쓴다.
+  /// 지금 화면과 같으면 네이티브 push·탭 전환이 이미 쐈으므로 무시한다.
+  void reportWebPage(String page, {Map<String, dynamic>? props}) {
+    if (page == _currentPage) return;
+    if (props != null && props.isNotEmpty) attachNext(props);
+    _trackName(page);
+  }
+
   /// 화면별 `page_view` 추가 프로퍼티 공급자.
   ///
   /// `month`·`sort_order`·`login_status` 처럼 **그 화면의 현재 상태**를

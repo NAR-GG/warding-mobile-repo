@@ -303,7 +303,7 @@ class ApiConfig {
   /// 알림 전체 읽음 처리(POST). group 이 있으면 그 묶음만.
   static String notificationsReadAllUrl({String? group}) =>
       '$apiBaseUrl/mobile/me/notifications/read'
-      '${group != null ? '?group=$group' : ''}';
+      '${group != null ? '?group=${Uri.encodeQueryComponent(group)}' : ''}';
 
   /// 알림 단건 읽음 처리(POST).
   static String notificationReadUrl(int id) =>

@@ -14,7 +14,7 @@ const NEEDS_LOGIN: { path: string; text: RegExp }[] = [
   { path: '/my-activity/posts', text: /로그인이 필요합니다/ },
   { path: '/my-review', text: /로그인이 필요합니다/ },
   { path: '/subscription-feed', text: /로그인/ },
-  { path: '/my-player', text: /로그인하고 좋아하는 선수/ },
+  { path: '/my-player', text: /로그인 후 사용 가능/ },
   { path: '/subscription-settings', text: /로그인 후 사용 가능/ },
   { path: '/my-subscription-setting', text: /로그인 후 사용 가능/ },
 ];

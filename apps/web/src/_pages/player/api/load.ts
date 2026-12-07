@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { fetchMyPlayerSubscriptions, fetchMySoloRank } from 'warding-api/server';
 import type { PlayerSubscription } from 'warding-api';
 

@@ -2,7 +2,7 @@
 # warding
 
 
-[![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey.svg)](./LICENSE) [![Flutter](https://img.shields.io/badge/flutter-3.44.0-02569B?logo=flutter&logoColor=white)](./.fvmrc) ![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey)
+[![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey.svg)](./LICENSE) [![Flutter](https://img.shields.io/badge/flutter-3.44.0-02569B?logo=flutter&logoColor=white)](./apps/mobile/.fvmrc) ![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey)
 
 
 
@@ -31,7 +31,7 @@ warding는 LCK 등 e스포츠 팬을 위한 Flutter 기반 모바일 앱입니�
 - **sentry_flutter** - 크래시·에러 모니터링
 - **home_widget** - iOS/Android 홈 화면 위젯
 - **flutter_svg / cached_network_image** - 이미지 처리
-- **Next.js (`apps/web`) + Vercel** - 웹뷰 화면. main 머지 시 `warding-web` 프로젝트로 자동 배포 (스토어 심사 불필요)
+- **Next.js (`apps/web`) + AWS EC2** - 웹뷰 화면. main 머지 시 Docker 이미지를 빌드해 EC2 에 블루/그린으로 자동 배포 (스토어 심사 불필요, [deploy/](./deploy/README.md))
 
 ## 시작하기
 
@@ -64,7 +64,7 @@ fvm flutter analyze      # 정적 분석
 
 | 대상 | 방식 |
 |---|---|
-| 웹(`apps/web`) | `main` 에 머지되면 Vercel(`warding-web`)이 자동 배포합니다. PR 단계에서 `ci-web-build`·`ci-web-e2e` 가 검증합니다. |
+| 웹(`apps/web`) | `main` 에 머지되면 `deploy-web` 이 EC2 에 무중단으로 자동 배포합니다. PR 단계에서 `ci-web-build`·`ci-web-e2e` 가 검증합니다. |
 | 앱(스토어) | `release/<pubspec version>` annotated 태그를 push 하면 빌드 → TestFlight·Play 내부 테스트까지 자동입니다. 심사 제출은 사람이 Discord 버튼으로 합니다. |
 
 자세한 절차와 태그 규칙은 `CLAUDE.md` 의 "릴리즈 / 배포" 섹션에 있습니다.

@@ -332,7 +332,7 @@ class FcmService {
   /// 푸시 데이터로 화면을 이동한다(알림 탭 딥링크).
   ///
   /// 백엔드 페이로드 type 별 라우팅:
-  /// - PLAYER_SOLO_RANK_STARTED (playerId, gameId) → 마이구독([SubscriptionScreen]).
+  /// - PLAYER_SOLO_RANK_STARTED (playerId, gameId) → 마이구독 탭([AppNavTab.subscription]).
   /// - SET_START / SET_END / LIVE_EVENT (matchId, setNumber?) → 경기 상세의
   ///   '라이브 이벤트' 탭(index 1)을 matchId 로 연다.
   ///

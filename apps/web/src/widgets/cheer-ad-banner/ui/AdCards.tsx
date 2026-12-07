@@ -1,3 +1,4 @@
+import { preload } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { Ad } from 'warding-api';
 
@@ -13,10 +14,11 @@ function AdBadge() {
  * (네이티브는 외부 브라우저). 웹뷰에서 새 창이 실제로 열리는지는 확인하지 못했다.
  */
 export function RegisteredAd({ ad, slot }: { ad: Ad; slot: 'banner' | 'popup' }) {
+  if (slot === 'banner') preload(ad.imageUrl, { as: 'image', fetchPriority: 'high' });
   const img = (
-    <span className={`hm-ad__frame hm-ad__frame--${slot}`}>
+    <span className={`hm-ad__frame hm-ad__frame--${slot} hm-ad__frame--img`}>
       {/* 네이티브 `CachedNetworkImage`(placeholder `narDark500`) — 기본 500ms 페이드인, 뒤는 프레임 배경색. */}
-      <FadeImg className="hm-ad__img" ms={500} src={ad.imageUrl} />
+      <FadeImg className="hm-ad__img" ms={500} src={ad.imageUrl} fetchPriority="high" />
       <AdBadge />
     </span>
   );

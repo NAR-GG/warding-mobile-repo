@@ -213,7 +213,7 @@ Swagger 계정 정보는 팀 채널이나 노션 등에서 확인해 주세요.
 
 릴리즈 경로는 웹과 앱이 다릅니다.
 
-- **웹(`apps/web`)**: `main` 에 머지되면 Vercel(`warding-web`)이 자동으로 배포합니다. 머지 즉시 사용자에게
+- **웹(`apps/web`)**: `main` 에 머지되면 `deploy-web` 이 EC2 에 자동으로 배포합니다. 머지 즉시 사용자에게
   나가므로, PR 에서 `ci-web-build`·`ci-web-e2e` 가 빨간불이면 머지하지 마세요.
 - **앱(스토어)**: 빌드 직전에 `release/<버전>` 형식의 annotated 태그를 찍어 어느 커밋이
   릴리즈되었는지 남겨 주세요. 태그를 push 하면 빌드 → TestFlight·Play 내부 테스트까지 자동으로

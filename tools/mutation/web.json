@@ -99,6 +99,15 @@
       "tests": [
         "src/shared/lib/time/*.test.ts"
       ]
+    },
+    {
+      "name": "bridge",
+      "mutate": [
+        "src/shared/bridge/tabActive.ts"
+      ],
+      "tests": [
+        "src/shared/bridge/tabActive.test.ts"
+      ]
     }
   ]
 }

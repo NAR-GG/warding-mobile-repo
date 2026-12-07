@@ -12,7 +12,7 @@ import { RefreshPill } from './RefreshPill';
 import { AdBanner } from '@/widgets/cheer-ad-banner';
 
 import { loadSetAction, pollSetAction, refreshMatchAction, type SetData } from '../api/actions';
-import { POLL_MS, isCompletedStatus, shortDate, sideTeams, stageOf, setLabel } from '../lib/derive';
+import { POLL_MS, deepLinkSet, isCompletedStatus, isSetLive, reselectSet, withNexusEvent, withoutSet, shortDate, sideTeams, stageOf, setLabel } from '../lib/derive';
 
 import { MatchDetailHeader } from './MatchDetailHeader';
 import { MatchToc } from './MatchToc';
@@ -20,7 +20,7 @@ import { EventsPanel, PickPanel, RatingPanel } from './Panels';
 import { ScrollTop } from './ScrollTop';
 import { TwoLineName } from './TwoLineName';
 
-export type Initial = { match: ScheduleMatch; games: MatchGame[]; set: number; tab: number; data: SetData; ddragonVersion: string; ad: Ad | null };
+export type Initial = { match: ScheduleMatch; games: MatchGame[]; set: number; tab: number; data: SetData; ddragonVersion: string; ad: Ad | null; link: { tab: number | null; set: number | null } };
 
 const TAB_KEYS = ['tabPick', 'tabEvents', 'tabRating'] as const;
 const EMPTY: SetData = { pick: null, events: null, ratings: null };
@@ -54,7 +54,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
 
   const game = games.find((g) => g.gameOrder === set);
   const data = cache[set] ?? EMPTY;
-  const live = game?.status === 'LIVE';
+  const live = isSetLive(games, set);
   const locked = !loading && game !== undefined && game.status === 'SCHEDULED';
 
   useEffect(() => () => {
@@ -121,10 +121,11 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
   }, []);
 
   const select = useCallback(
-    async (next: number) => {
+    async (next: number, list: MatchGame[] = games) => {
       setSet(next);
-      const g = games.find((x) => x.gameOrder === next);
-      if (g === undefined || g.status === 'SCHEDULED' || cache[next] !== undefined) return;
+      setCache((c) => withoutSet(c, next));
+      const g = list.find((x) => x.gameOrder === next);
+      if (g === undefined || g.status === 'SCHEDULED') return;
       const mine = ++seq.current;
       setLoading(true);
       const d = await loadSetAction(g.gameId, g.status === 'ENDED');
@@ -132,7 +133,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
       setCache((c) => ({ ...c, [next]: d }));
       setLoading(false);
     },
-    [games, cache],
+    [games],
   );
 
   const refresh = useCallback(async () => {
@@ -142,17 +143,38 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
     if (mine !== refreshSeq.current) return;
     if (r.match) setMatch(r.match);
     if (r.games) setGames(r.games);
-    const g = (r.games ?? games).find((x) => x.gameOrder === set);
+    const list = r.games ?? games;
+    const kept = reselectSet(list, set);
+    if (kept !== set) setSet(kept);
+    const g = list.find((x) => x.gameOrder === kept);
     if (g && g.status !== 'SCHEDULED') {
       const d = await loadSetAction(g.gameId, g.status === 'ENDED');
       if (mine !== refreshSeq.current) return;
-      setCache((c) => ({ ...c, [set]: d }));
+      setCache((c) => ({ ...c, [kept]: d }));
     }
     // 네이티브 새로고침 캡슐처럼 2초간 완료 문구를 보여 준다.
     setRefreshDone(true);
     if (doneTimer.current) clearTimeout(doneTimer.current);
     doneTimer.current = setTimeout(() => setRefreshDone(false), 2000);
   }, [match.matchId, games, set]);
+
+  const linkKey = `${initial.link.tab ?? 0}|${initial.link.set ?? ''}`;
+  const lastLink = useRef(linkKey);
+  const applyLink = useRef<() => Promise<void>>(async () => {});
+  applyLink.current = async () => {
+    const r = await refreshMatchAction(match.matchId);
+    if (r.match) setMatch(r.match);
+    if (r.games) setGames(r.games);
+    const list = r.games ?? games;
+    changeTab(initial.link.tab ?? 0);
+    const target = deepLinkSet(list, set, initial.link.set);
+    if (target !== set) await select(target, list);
+  };
+  useEffect(() => {
+    if (lastLink.current === linkKey) return;
+    lastLink.current = linkKey;
+    void applyLink.current();
+  }, [linkKey]);
 
   /** 캡슐을 누른 새로고침 — 도는 동안 스피너(네이티브 `_refreshing`), 끝나면 '반영 완료' 2초. */
   const tapRefresh = useCallback(async () => {
@@ -226,7 +248,7 @@ export function MatchDetailStage({ initial }: { initial: Initial; loggedIn?: boo
     i === 0 ? (
       <PickPanel data={data.pick} locked={locked} loading={loading} match={match} side={side} winnerCode={game?.winnerTeamCode ?? null} version={initial.ddragonVersion} ad={initial.ad} />
     ) : i === 1 ? (
-      <EventsPanel data={data.events} locked={locked} loading={loading} status={game?.status} onReload={() => void refresh()} version={initial.ddragonVersion} />
+      <EventsPanel data={withNexusEvent(data.events, games, set, match)} locked={locked} loading={loading} status={game?.status} onReload={() => void refresh()} version={initial.ddragonVersion} />
     ) : (
       <RatingPanel data={data.ratings} gameId={game?.gameId ?? ''} matchId={match.matchId} locked={locked || (game !== undefined && game.status !== 'ENDED')} loading={loading} set={set} blueName={side.blue.teamName} redName={side.red.teamName} />
     );

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import type { NewsArticle } from 'warding-api';
+import type { NewsArticle, ShortsVideo } from 'warding-api';
 
 import { requestNavigate } from '@/shared/bridge';
 import { NewsList } from '@/widgets/news-list';
@@ -11,6 +11,7 @@ import { ShortsRail } from '@/widgets/shorts-rail';
 import type { HomeShorts } from '../api/load';
 import { shortsFeedRoute } from '../lib/shortsRoute';
 
+import { LoginLock } from './LoginLock';
 import { SectionHeader } from './parts';
 import { TeamBadge } from './TeamBadge';
 
@@ -24,14 +25,18 @@ type Tab = 'news' | 'shorts';
  * `route` 문자열에 목록·시작 위치를 실어 보낸다(`shortsFeedRoute` — 네이티브가
  * `initialVideos` 로 넘기던 것과 같다). 쇼츠 화면은 아직 네이티브다.
  */
+const badge = (v: ShortsVideo) => (v.teamCode !== '' ? <TeamBadge code={v.teamCode} size={22} /> : null);
+
 export function ContentSection({
   news,
   shorts,
   now,
+  loggedIn,
 }: {
   news: NewsArticle[];
   shorts: HomeShorts;
   now: Date;
+  loggedIn: boolean;
 }) {
   const t = useTranslations('home');
   const hasNews = news.length > 0;
@@ -79,7 +84,11 @@ export function ContentSection({
               </button>
             ))}
           </div>
-          {videos.length === 0 ? (
+          {team && !loggedIn ? (
+            <LoginLock>
+              <ShortsRail videos={shorts.all} onOpen={() => undefined} badge={badge} />
+            </LoginLock>
+          ) : videos.length === 0 ? (
             <div className="hm-shorts__empty">
               <p>{team && shorts.teamCode === null ? t('shortsTeamUnset') : t('shortsEmpty')}</p>
               {team ? (
@@ -94,7 +103,7 @@ export function ContentSection({
               onOpen={(i) =>
                 requestNavigate(shortsFeedRoute({ videos, start: i, team, teamCode: shorts.teamCode }))
               }
-              badge={(v) => (v.teamCode !== '' ? <TeamBadge code={v.teamCode} size={22} /> : null)}
+              badge={badge}
             />
           )}
         </>

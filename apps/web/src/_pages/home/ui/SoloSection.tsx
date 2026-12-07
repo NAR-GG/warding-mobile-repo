@@ -19,6 +19,7 @@ import {
   HeroCard,
   playerHref,
 } from './SoloCards';
+import { GuestSoloPreview } from './GuestSoloPreview';
 import { useAgo } from './useAgo';
 
 /** 폴링 주기(Dart `Timer.periodic(5s)`). */
@@ -144,7 +145,9 @@ export function SoloSection({
   const anyLive = solo.live.length > 0;
   useEffect(() => {
     if (!anyLive) return;
-    const id = setInterval(() => setNow(new Date()), 1000);
+    const id = setInterval(() => {
+      if (!document.hidden) setNow(new Date());
+    }, 1000);
     return () => clearInterval(id);
   }, [anyLive]);
 
@@ -200,6 +203,13 @@ export function SoloSection({
 
   // ── 구독 0명 ────────────────────────────────────────────
   if (state === 'noSubscription') {
+    if (!loggedIn) {
+      return (
+        <section className="hm-solo">
+          <GuestSoloPreview />
+        </section>
+      );
+    }
     return (
       <section className="hm-solo">
         <div className="hm-solo__pad">

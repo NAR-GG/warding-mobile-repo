@@ -205,6 +205,33 @@ test('cache·revalidate 는 있을 때만 fetch 옵션에 실린다', async () =
   assert.deepEqual((calls[3] as { next?: unknown }).next, { revalidate: 60 });
 });
 
+test('토큰을 들고 가는 GET 은 기본 no-store 이고 revalidate 는 버린다', async () => {
+  const real = globalThis.fetch;
+  const calls: RequestInit[] = [];
+  globalThis.fetch = (async (_u: unknown, init?: RequestInit) => {
+    calls.push(init ?? {});
+    return new Response('{"a":1}', { status: 200 });
+  }) as typeof fetch;
+  try {
+    await getJson('http://x/a', (j) => j, { token: 't' });
+    await getJson('http://x/b', (j) => j, { token: 't', revalidate: 60 });
+    await getJson('http://x/c', (j) => j, { token: 't', cache: 'force-cache' });
+    await getJson('http://x/d', (j) => j, { token: null, revalidate: 60 });
+    await getJson('http://x/e', (j) => j, { token: '', revalidate: 60 });
+    await postJson('http://x/f', (j) => j, { token: 't' });
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.equal(calls[0]?.cache, 'no-store');
+  assert.equal(calls[1]?.cache, 'no-store');
+  assert.equal('next' in (calls[1] ?? {}), false);
+  assert.equal(calls[2]?.cache, 'force-cache');
+  assert.deepEqual((calls[3] as { next?: unknown }).next, { revalidate: 60 });
+  assert.equal('cache' in (calls[3] ?? {}), false);
+  assert.deepEqual((calls[4] as { next?: unknown }).next, { revalidate: 60 });
+  assert.equal('cache' in (calls[5] ?? {}), false);
+});
+
 test('abort 신호는 signal 을 안 줘도 항상 붙는다(타임아웃)', async () => {
   const real = globalThis.fetch;
   let sig: AbortSignal | null | undefined;

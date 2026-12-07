@@ -1,5 +1,7 @@
 import { API_HOST } from 'warding-api/server';
 
+import { AuthRecover } from '@/shared/auth';
+
 import { loadMyPlayers } from '../api/load';
 import { MyPlayersStage } from './MyPlayersStage';
 
@@ -13,7 +15,7 @@ import { MyPlayersStage } from './MyPlayersStage';
 export async function MyPlayersPage() {
   const now = new Date();
   const data = await loadMyPlayers(now);
-  return (
+  const stage = (
     <MyPlayersStage
       initialPlayers={data.players}
       solo={data.solo}
@@ -21,4 +23,6 @@ export async function MyPlayersPage() {
       initialNow={now}
     />
   );
+  if (data.status === 'ok') return stage;
+  return <AuthRecover reason={data.status === 'guest' ? 'missing' : 'rejected'}>{stage}</AuthRecover>;
 }

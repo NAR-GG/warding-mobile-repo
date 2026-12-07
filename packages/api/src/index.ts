@@ -29,6 +29,7 @@ export type { Failure, FailureKind, Result } from './failure';
 
 export {
   embedProviderOf,
+  SEARCH_MIN_LENGTH,
   isHeading,
   parseBlocks,
   toAuthor,
@@ -60,6 +61,8 @@ export type {
   PostList,
   PostSummary,
   PostViewer,
+  ReportReason,
+  ReportTargetType,
   UploadSignature,
 } from './community';
 

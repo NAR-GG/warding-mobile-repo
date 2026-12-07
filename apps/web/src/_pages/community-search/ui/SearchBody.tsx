@@ -2,15 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { SEARCH_MIN_LENGTH } from 'warding-api';
 
 import { goBack } from '@/shared/bridge';
 import { CircularProgress } from '@/shared/ui';
 
 import { searchAction, type SearchPage } from '../api/searchAction';
-
-/** 서버가 400 을 주는 길이. `warding-api/server` 의 상수와 같은 값이다 —
- *  그쪽은 서버 전용 모듈이라 클라이언트에서 import 할 수 없다. */
-const MIN_LENGTH = 2;
 
 /** 입력마다 쏘지 않는다. 검색은 LIKE 스캔이라 한 글자마다 쏘면 서버 CPU 를
  *  태운다(Dart 주석과 같은 이유·같은 값). */
@@ -52,7 +49,7 @@ export function SearchBody() {
     if (timer.current !== null) clearTimeout(timer.current);
 
     const trimmed = value.trim();
-    if (trimmed.length < MIN_LENGTH) {
+    if (trimmed.length < SEARCH_MIN_LENGTH) {
       // 서버가 400 을 주는 길이다. 요청하지 않고 안내로 되돌린다.
       seq.current += 1;
       setState({ kind: 'idle' });

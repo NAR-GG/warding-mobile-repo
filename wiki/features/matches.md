@@ -19,8 +19,9 @@ timestamp: 2026-06-21T00:00:00Z
   주간→숨김 문턱(160px)은 월간→주간(12px)보다 훨씬 커서, 한 번 쓸어내릴 때 주간을
   건너뛰고 사라지지 않는다. 아래쪽은 기존 경기 리스트가 그대로 이어진다. 캘린더 날짜를
   탭하면 아래 목록이 그 날짜로 스크롤한다. 시즌·리그·팀 필터와 정렬은 헤더 필터 버튼 뒤
-  시트로, 스포방지 토글은 헤더로 옮겼다. `MatchListScreen` 은 기존 진입 경로용 껍데기로
-  남아 있다.
+  시트로, 스포방지 토글은 헤더로 옮겼다. 네이티브 `MatchListScreen` 은 2026-12-07 에 지웠고
+  웹 `/schedule` 이 대체한다.
+- **경기 상세는 웹 `/match/:id` 가 그린다(2026-12-07).** 네이티브 `MatchDetailScreen`·`match_detail/presentation/widgets/` 20개·`gold_format` 과 `MatchDetailRouter.useWeb` 네이티브 분기는 지웠고 `MatchDetailRouter.open()` 은 웹 상세만 연다. 웹 `match-detail/lib/derive.ts` 에 Dart 규칙을 옮겼다 — 넥서스 이벤트 합성(`synthesizeNexusEvent`), 새로고침 때 사라진 세트를 기본 규칙으로 되돌리는 `reselectSet`, 딥링크 세트·탭 판단(`deepLinkSet`), 재방문 세트 비우기(`withoutSet`), 골드 표기(`formatGold`) — 이들은 `viewmodel.parity.test.ts`·`derive.parity.test.ts` 가 Dart 테스트 입력값으로 같은 결과를 확인한다. **의도된 차이(결정됨): 앱은 보지 않은 탭의 데이터를 받지 않는 지연 로딩이고, 웹은 세트마다 픽·이벤트(종료 세트는 평점)를 미리 받는다(3요청 선로딩). 화면 결과는 같고 요청 수만 다르다.** 웹 SSR 이 첫 화면을 한 번에 그리는 구조라 지연 로딩을 옮기지 않기로 했고, `api/actions.parity.test.ts` 의 지연 로딩 `todo` 는 이 결정의 표시다. 네이티브 `match_detail_viewmodel` 과 그 테스트는 정리 대기 중이다.
 - 경기 페이지 구현 (#8).
 - 경기 상세 헤더 **스코어/세트를 라이브 기준으로 연동** (#14).
 - 경기 리스트 **커서 페이지네이션을 단일 호출로 교체** (성능, #19).

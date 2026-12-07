@@ -20,10 +20,11 @@ import { loadMorePosts } from '../api/loadMorePosts';
  * 센티넬이 계속 보이면 무한히 재요청하게 된다. 버튼을 보여 사용자가 고르게
  * 한다.
  */
-export function LoadMore({ cursor }: { cursor: number }) {
+export function LoadMore({ cursor, loaded }: { cursor: number; loaded: number }) {
   const t = useTranslations('community');
   const [pages, setPages] = useState<ReactNode[]>([]);
   const [next, setNext] = useState<number | null>(cursor);
+  const [count, setCount] = useState(loaded);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -33,13 +34,15 @@ export function LoadMore({ cursor }: { cursor: number }) {
    *  매번 옵저버를 다시 만들게 된다. */
   const state = useRef({ next, pending, failed });
   state.current = { next, pending, failed };
+  const countRef = useRef(count);
+  countRef.current = count;
 
   async function load() {
     const { next: cur, pending: busy, failed: err } = state.current;
     if (cur === null || busy || err) return;
 
     setPending(true);
-    const result = await loadMorePosts(cur);
+    const result = await loadMorePosts(cur, countRef.current);
     setPending(false);
 
     if (result === null) {
@@ -48,6 +51,7 @@ export function LoadMore({ cursor }: { cursor: number }) {
     }
     setPages((prev) => [...prev, result.items]);
     setNext(result.nextCursor);
+    setCount((c) => c + result.count);
   }
 
   useEffect(() => {

@@ -28,21 +28,21 @@
    "name": "korean_particle",
    "source": "lib/core/util/korean_particle.dart",
    "tests": [
-    "test/util/korean_particle_test.dart"
+    "test/core/util/korean_particle_test.dart"
    ]
   },
   {
    "name": "match_status",
    "source": "lib/core/util/match_status.dart",
    "tests": [
-    "test/util/match_status_test.dart"
+    "test/core/util/match_status_test.dart"
    ]
   },
   {
    "name": "server_time",
    "source": "lib/core/util/server_time.dart",
    "tests": [
-    "test/util/server_time_test.dart",
+    "test/core/util/server_time_test.dart",
     "test/repository/home_sections/api_sources_test.dart"
    ],
    "equivalent": [
@@ -70,14 +70,15 @@
    "name": "rating_mapping",
    "source": "lib/core/util/rating_mapping.dart",
    "tests": [
-    "test/util/rating_mapping_test.dart"
+    "test/core/util/rating_mapping_test.dart"
    ]
   },
   {
    "name": "shorts_url",
    "source": "lib/core/util/shorts_url.dart",
    "tests": [
-    "test/screens/home/home_shorts_url_test.dart"
+    "test/core/util/home_shorts_url_test.dart",
+    "test/core/util/shorts_url_test.dart"
    ],
    "lines": [
     [
@@ -90,14 +91,14 @@
    "name": "update_prompt",
    "source": "lib/core/util/update_prompt.dart",
    "tests": [
-    "test/util/update_prompt_test.dart"
+    "test/core/util/update_prompt_test.dart"
    ]
   },
   {
    "name": "api_config",
    "source": "lib/core/config/api_config.dart",
    "tests": [
-    "test/config/api_config_test.dart"
+    "test/core/config/api_config_test.dart"
    ],
    "lines": [
     [
@@ -115,28 +116,6 @@
    ]
   },
   {
-   "name": "live_elapsed",
-   "source": "lib/features/my_players/domain/live_elapsed.dart",
-   "tests": [
-    "test/util/live_elapsed_test.dart"
-   ],
-   "equivalent": [
-    {
-     "line": 23,
-     "from": ">",
-     "to": ">=",
-     "reason": "두 값이 같으면 어느 쪽을 골라도 같은 값이다"
-    }
-   ]
-  },
-  {
-   "name": "gold_format",
-   "source": "lib/features/match_detail/domain/gold_format.dart",
-   "tests": [
-    "test/features/match_detail/domain/gold_format_test.dart"
-   ]
-  },
-  {
    "name": "dragon_type",
    "source": "lib/features/match_detail/domain/dragon_type.dart",
    "tests": [
@@ -148,7 +127,7 @@
    "name": "calendar_week_start",
    "source": "lib/features/calendar_setting/domain/calendar_week_start.dart",
    "tests": [
-    "test/model/calendar_week_start_test.dart"
+    "test/features/calendar_setting/domain/calendar_week_start_test.dart"
    ],
    "equivalent": [
     {
@@ -163,92 +142,182 @@
    "name": "community_permission",
    "source": "lib/features/community/domain/community_permission.dart",
    "tests": [
-    "test/screens/community/write_permission_test.dart"
+    "test/features/community/presentation/screens/write_permission_test.dart"
    ]
   },
   {
    "name": "community_poll",
    "source": "lib/features/community/domain/community_poll.dart",
    "tests": [
-    "test/model/community_poll_test.dart"
+    "test/features/community/domain/community_poll_test.dart"
    ]
   },
   {
    "name": "standings_group_label",
    "source": "lib/features/standings/domain/standings_group_label.dart",
    "tests": [
-    "test/util/standings_group_label_test.dart"
+    "test/features/standings/domain/standings_group_label_test.dart"
    ]
   },
   {
    "name": "quiet_hours",
    "source": "lib/features/notification/domain/quiet_hours.dart",
    "tests": [
-    "test/model/quiet_hours_test.dart",
-    "test/viewmodel/mypage/quiet_hours_viewmodel_test.dart"
+    "test/features/notification/domain/quiet_hours_test.dart"
    ]
   },
   {
    "name": "solo_rank_notification",
    "source": "lib/features/notification/domain/solo_rank_notification.dart",
    "tests": [
-    "test/model/push_notification_models_test.dart"
+    "test/features/notification/domain/push_notification_models_test.dart"
    ]
   },
   {
    "name": "live_match_notification",
    "source": "lib/features/notification/domain/live_match_notification.dart",
    "tests": [
-    "test/model/push_notification_models_test.dart"
+    "test/features/notification/domain/push_notification_models_test.dart"
    ]
   },
   {
    "name": "solo_rank_rules",
    "source": "lib/features/solo_rank/domain/solo_rank_rules.dart",
    "tests": [
-    "test/model/solo_rank_classification_test.dart"
+    "test/features/solo_rank/domain/solo_rank_classification_test.dart"
    ]
   },
   {
    "name": "solo_rank_models",
    "source": "lib/features/solo_rank/domain/solo_rank_models.dart",
    "tests": [
-    "test/model/solo_rank_classification_test.dart"
+    "test/features/solo_rank/domain/solo_rank_classification_test.dart"
    ]
   },
   {
    "name": "month_picker_viewmodel",
    "source": "lib/features/schedule/presentation/viewmodels/month_picker_viewmodel.dart",
    "tests": [
-    "test/viewmodel/schedule/month_picker_viewmodel_test.dart"
-   ]
-  },
-  {
-   "name": "quiet_hours_viewmodel",
-   "source": "lib/features/mypage/presentation/viewmodels/quiet_hours_viewmodel.dart",
-   "tests": [
-    "test/viewmodel/mypage/quiet_hours_viewmodel_test.dart"
+    "test/features/schedule/presentation/viewmodels/month_picker_viewmodel_test.dart"
    ]
   },
   {
    "name": "match_day_pager_viewmodel",
    "source": "lib/features/match_day/presentation/viewmodels/match_day_pager_viewmodel.dart",
    "tests": [
-    "test/viewmodel/match_day/match_day_pager_viewmodel_test.dart"
-   ]
-  },
-  {
-   "name": "subscription_feed_layout",
-   "source": "lib/features/subscription/presentation/viewmodels/subscription_feed_layout.dart",
-   "tests": [
-    "test/viewmodel/subscription/subscription_feed_layout_test.dart"
+    "test/features/match_day/presentation/viewmodels/match_day_pager_viewmodel_test.dart"
    ]
   },
   {
    "name": "solo_cheer_controller",
    "source": "lib/features/solo_rank/presentation/viewmodels/solo_cheer_controller.dart",
    "tests": [
-    "test/viewmodel/home/solo_cheer_controller_test.dart"
+    "test/features/solo_rank/presentation/viewmodels/solo_cheer_controller_test.dart"
+   ]
+  },
+  {
+   "name": "tab_reload_policy",
+   "source": "lib/app/navigation/tab_reload_policy.dart",
+   "tests": [
+    "test/app/navigation/tab_reload_policy_test.dart"
+   ]
+  },
+  {
+   "name": "lane_asset",
+   "source": "lib/core/util/lane_asset.dart",
+   "tests": [
+    "test/core/util/lane_asset_test.dart"
+   ]
+  },
+  {
+   "name": "champion_name_map",
+   "source": "lib/core/util/champion_name_map.dart",
+   "tests": [
+    "test/core/util/champion_name_map_test.dart"
+   ]
+  },
+  {
+   "name": "fcm_notification_types",
+   "source": "lib/features/notification/domain/fcm_notification_types.dart",
+   "tests": [
+    "test/features/notification/domain/fcm_notification_types_test.dart"
+   ]
+  },
+  {
+   "name": "team_notification_subscription",
+   "source": "lib/features/subscription/domain/team_notification_subscription.dart",
+   "tests": [
+    "test/features/subscription/domain/subscription_models_test.dart"
+   ]
+  },
+  {
+   "name": "player_subscription",
+   "source": "lib/features/subscription/domain/player_subscription.dart",
+   "tests": [
+    "test/features/subscription/domain/subscription_models_test.dart"
+   ]
+  },
+  {
+   "name": "team_mapper",
+   "source": "lib/features/onboarding/data/mappers/team_mapper.dart",
+   "tests": [
+    "test/features/onboarding/data/onboarding_data_mapping_test.dart"
+   ]
+  },
+  {
+   "name": "team_dto",
+   "source": "lib/features/onboarding/data/models/team_dto.dart",
+   "tests": [
+    "test/features/onboarding/data/onboarding_data_mapping_test.dart"
+   ]
+  },
+  {
+   "name": "league",
+   "source": "lib/features/onboarding/domain/league.dart",
+   "tests": [
+    "test/features/onboarding/data/onboarding_data_mapping_test.dart"
+   ]
+  },
+  {
+   "name": "shorts_mapper",
+   "source": "lib/features/shorts/data/mappers/shorts_mapper.dart",
+   "tests": [
+    "test/features/shorts/data/shorts_mapper_test.dart"
+   ]
+  },
+  {
+   "name": "my_rating_mapper",
+   "source": "lib/features/my_review/data/mappers/my_rating_mapper.dart",
+   "tests": [
+    "test/features/my_review/data/my_rating_mapper_test.dart"
+   ]
+  },
+  {
+   "name": "home_models",
+   "source": "lib/features/home/domain/home_models.dart",
+   "tests": [
+    "test/features/home/domain/home_models_test.dart"
+   ]
+  },
+  {
+   "name": "community_post_image",
+   "source": "lib/features/community/domain/community_post_image.dart",
+   "tests": [
+    "test/features/community/domain/community_post_image_test.dart"
+   ]
+  },
+  {
+   "name": "failure_mapper",
+   "source": "lib/core/data/failure_mapper.dart",
+   "tests": [
+    "test/core/data/failure_mapper_test.dart"
+   ]
+  },
+  {
+   "name": "webview_routes",
+   "source": "lib/app/navigation/webview_routes.dart",
+   "tests": [
+    "test/app/navigation/webview_routes_test.dart"
    ]
   }
  ]

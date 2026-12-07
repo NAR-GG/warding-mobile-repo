@@ -39,6 +39,7 @@ export const ALL_CAPABILITIES = [
   'withdraw',
   'getPref',
   'setPref',
+  'track',
 ];
 
 export type BridgeMessage = {

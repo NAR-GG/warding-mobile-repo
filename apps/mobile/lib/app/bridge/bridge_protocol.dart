@@ -7,8 +7,8 @@
 /// | 단계 | 방향 | 용도 |
 /// |---|---|---|
 /// | A | 웹 → 네이티브 | 단방향 통지 (높이·준비완료·화면이동·뒤로가기·스크롤·네비 표시) |
-/// | B | 네이티브 → 웹 | 브로드캐스트 (환경·인증 변경) |
-/// | C | 웹 ↔ 네이티브 | 요청·응답 (사진 뷰어·공유·알림 권한) |
+/// | B | 네이티브 → 웹 | 브로드캐스트 (환경·미지원 알림) |
+/// | C | 웹 ↔ 네이티브 | 요청·응답 (사진 뷰어·알림 권한) |
 library;
 
 import 'package:flutter/material.dart';
@@ -53,7 +53,10 @@ enum BridgeNotify {
 
   /// 네이티브 하단 네비를 숨기거나(`visible: false`) 되돌린다. 웹의 시트·다이얼로그가 열려 있는
   /// 동안 네비가 그 위에 뜨지 않게 한다(네이티브 모달은 네비 위를 덮는다). 네비가 없는 화면은 무시한다.
-  navVisible;
+  navVisible,
+
+  /// 웹이 네이티브 Analytics 로 넘기는 이벤트(`event`, `props`). 허용 목록 밖은 버린다(`web_track.dart`).
+  track;
 
   static BridgeNotify? parse(String? raw) {
     for (final v in values) {
@@ -66,7 +69,6 @@ enum BridgeNotify {
 /// Stage C 요청 종류. 웹이 결과를 기다린다.
 enum BridgeCall {
   openPhotoViewer,
-  share,
   signOut,
   withdraw,
   getPref,
@@ -104,7 +106,7 @@ enum BridgeCall {
 ///
 /// **기본값은 웹 폴백이다**(Hotwire 의 핵심 규칙). 웹은 네이티브가 지원할
 /// 때만 브리지를 쓰고, 아니면 자기 구현으로 그린다 — 그래야 구버전 앱이
-/// 자동으로 안전하다. `share` 가 이미 그렇게 동작한다.
+/// 자동으로 안전하다.
 ///
 /// **메시지를 추가하면 여기도 반드시 추가한다.** 안 하면 웹이 "미지원" 으로
 /// 보고 폴백을 그린다 — 조용히 깨지는 것보다 낫지만 기능은 안 나간다.
@@ -118,6 +120,8 @@ const List<String> kBridgeCapabilities = [
   // 탭 웹뷰에서만 동작하고 네비가 없는 화면은 조용히 무시한다.
   'scroll',
   'navVisible',
+  // 웹 화면의 이벤트·page_view 를 네이티브 Analytics 로 넘긴다(식별·세션을 앱과 한 곳에 둔다).
+  'track',
   // Stage C
   'openPhotoViewer',
   // 알림 권한 조회·요청(마이 구독 화면의 안내 배너).
@@ -133,8 +137,6 @@ const List<String> kBridgeCapabilities = [
   // 기기 설정 읽기·쓰기. 허용 키는 `web_prefs.dart` 의 화이트리스트다.
   'getPref',
   'setPref',
-  // `share` 는 **아직 네이티브에 없다.** 선언하지 않으므로 웹이 자체 공유
-  // (Web Share API 등)로 떨어진다 — 구현되면 여기에 추가한다.
 ];
 
 /// 네이티브가 웹에 알려 주는 환경.

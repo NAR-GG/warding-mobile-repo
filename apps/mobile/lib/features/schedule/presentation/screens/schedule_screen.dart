@@ -9,7 +9,6 @@ import 'package:warding/core/theme/app_colors.dart';
 import 'package:warding/features/match_list/presentation/viewmodels/match_list_viewmodel.dart';
 import 'package:warding/features/schedule/presentation/viewmodels/filter_viewmodel.dart';
 import 'package:warding/features/schedule/presentation/viewmodels/schedule_viewmodel.dart';
-import 'package:warding/features/match_day/presentation/screens/match_day_screen.dart';
 import 'package:warding/features/match_list/presentation/widgets/match_list_view.dart';
 import 'package:warding/features/schedule/presentation/widgets/calendar_month_label.dart';
 import 'package:warding/features/schedule/presentation/widgets/filter_sheet.dart';

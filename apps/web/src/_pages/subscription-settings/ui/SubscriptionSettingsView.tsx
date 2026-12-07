@@ -10,7 +10,8 @@ import {
   type TeamSubscription,
 } from 'warding-api';
 
-import { requestNavigate } from '@/shared/bridge';
+import { settingsSubscribePayload } from '@/shared/analytics';
+import { requestNavigate, track } from '@/shared/bridge';
 import { Sheet } from '@/shared/ui';
 
 import {
@@ -148,6 +149,8 @@ export function SubscriptionSettingsView({
         return false;
       }
       if (r.kind !== 'ok') return false;
+      const { event, props } = settingsSubscribePayload({ type: 'player', playerId: p.playerId }, next);
+      track(event, props);
       setAvail((l) => l.map((x) => (x.playerId === p.playerId ? { ...x, subscribed: next } : x)));
       setSubPlayers((l) =>
         next
@@ -169,6 +172,8 @@ export function SubscriptionSettingsView({
         return false;
       }
       if (r.kind !== 'ok') return false;
+      const { event, props } = settingsSubscribePayload({ type: 'team', teamId: t.teamId }, next);
+      track(event, props);
       setTeams((l) => l.map((x) => (x.teamId === t.teamId ? { ...x, subscribed: next } : x)));
       return true;
     });

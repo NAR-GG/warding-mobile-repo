@@ -1,5 +1,1 @@
-import { PlayerSkeleton } from '@/_pages/player';
-
-export default function Loading() {
-  return <PlayerSkeleton tabRoot />;
-}
+export { MyPlayerSkeleton as default } from '@/_pages/player';

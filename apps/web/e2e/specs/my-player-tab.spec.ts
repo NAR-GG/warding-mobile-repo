@@ -84,7 +84,7 @@ test.describe('내 선수 탭 — 인증 우선', () => {
     test.use({ auth: 'none' });
     test('?id 가 있어도 선수 페이지가 아니라 로그인 안내를 그린다', async ({ page }) => {
       await page.goto('/my-player?id=339');
-      await expect(page.getByText('로그인하고 좋아하는 선수')).toBeVisible();
+      await expect(page.getByRole('button', { name: '로그인 후 사용 가능' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Canna' })).toHaveCount(0);
     });
   });
@@ -93,7 +93,7 @@ test.describe('내 선수 탭 — 인증 우선', () => {
     test.use({ auth: 'expired' });
     test('?id 가 있어도 선수 페이지를 그리지 않는다', async ({ page }) => {
       await page.goto('/my-player?id=339');
-      await expect(page.getByText('로그인하고 좋아하는 선수')).toBeVisible();
+      await expect(page.getByRole('button', { name: '로그인 후 사용 가능' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Canna' })).toHaveCount(0);
     });
   });

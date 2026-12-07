@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'package:warding/app/bridge/bridge_account.dart';
 import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/web_permissions.dart' as permissions;
 import 'package:warding/app/bridge/web_prefs.dart';
@@ -50,6 +51,7 @@ class WebViewTabScreen extends StatefulWidget {
     required this.tab,
     this.params = const {},
     this.reloadOnEnter = false,
+    this.reloadStaleAfter,
     this.shell,
   });
 
@@ -71,6 +73,8 @@ class WebViewTabScreen extends StatefulWidget {
   /// 같은 주소가 이미 떠 있어도 들어올 때 다시 받는다. 문서가 살아 있어 웹이
   /// 재진입을 알 수 없는 화면(마이구독 피드 — 읽음 처리·새 알림)만 켠다.
   final bool reloadOnEnter;
+
+  final Duration? reloadStaleAfter;
 
   @override
   State<WebViewTabScreen> createState() => _WebViewTabScreenState();
@@ -111,7 +115,12 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
     _warmup.addLoadListener(_rebuildSafely);
 
     // 이미 떠 있던 웹뷰에 다시 들어왔을 때만 의미가 있다(첫 방문은 이미 로드 중이다).
-    unawaited(_warmup.enter(reload: widget.reloadOnEnter));
+    unawaited(
+      _warmup.enter(
+        reload: widget.reloadOnEnter,
+        staleAfter: widget.reloadStaleAfter,
+      ),
+    );
   }
 
   @override
@@ -183,6 +192,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
         if (!mounted) return;
         CommunityPhotoViewer.open(context, urls: urls, initialIndex: index);
       },
+      signOut: () => bridgeSignOut(context),
+      withdraw: () => bridgeWithdraw(context),
       // 웹 스크롤 → 하단 네비 축소·복귀, 웹 시트가 열린 동안 네비 숨김.
       onScroll: widget.shell?.onScrollY ?? _navShrink.handleScrollY,
       onNavVisible:
@@ -190,9 +201,6 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
           (visible) => _navVisible.value = visible,
       getNotificationPermission: permissions.isNotificationPermissionGranted,
       requestNotificationPermission: permissions.requestNotificationPermission,
-      share: (url, title) async {
-        throw UnimplementedError('공유는 아직 네이티브에 없다');
-      },
     )..attach();
   }
 

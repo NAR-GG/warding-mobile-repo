@@ -1,4 +1,4 @@
-import type { MatchChampionPick, MatchGame, ScheduleMatch } from 'warding-api';
+import type { MatchChampionPick, MatchGame, MatchLiveEvent, MatchLiveEvents, ScheduleMatch } from 'warding-api';
 
 /** 진입 기본 세트: 요청한 세트 → LIVE → 가장 큰 ENDED → 첫 세트 → 1 (Dart `_computeInitialSet`). */
 export function initialSet(games: MatchGame[], requested: number | null): number {
@@ -10,6 +10,71 @@ export function initialSet(games: MatchGame[], requested: number | null): number
   if (live) return live.gameOrder;
   const ended = games.filter((g) => g.status === 'ENDED').map((g) => g.gameOrder);
   return ended.length > 0 ? Math.max(...ended) : games[0]!.gameOrder;
+}
+
+export function reselectSet(games: MatchGame[], current: number): number {
+  return games.length > 0 && !games.some((g) => g.gameOrder === current) ? initialSet(games, null) : current;
+}
+
+export function deepLinkSet(games: MatchGame[], current: number, requested: number | null): number {
+  const base = reselectSet(games, current);
+  return requested !== null && requested !== base && games.some((g) => g.gameOrder === requested) ? requested : base;
+}
+
+export function withoutSet<T>(cache: Record<number, T>, set: number): Record<number, T> {
+  const { [set]: _dropped, ...rest } = cache;
+  return rest;
+}
+
+export function synthesizeNexusEvent(
+  data: MatchLiveEvents | null,
+  games: MatchGame[],
+  set: number,
+  match: ScheduleMatch | null,
+): MatchLiveEvent | null {
+  if (data === null || match === null) return null;
+  if (data.events.some((e) => e.type === 'nexus')) return null;
+  const game = games.find((g) => g.gameOrder === set);
+  if (game?.status !== 'ENDED') return null;
+  const winnerCode = game.winnerTeamCode;
+  if (winnerCode === null || winnerCode === '') return null;
+  const winner = winnerCode === match.teamA.teamCode ? match.teamA : winnerCode === match.teamB.teamCode ? match.teamB : null;
+  if (winner === null) return null;
+  const teamSide =
+    data.blueTeamName === winner.teamName
+      ? 'Blue'
+      : data.redTeamName === winner.teamName
+        ? 'Red'
+        : winnerCode === match.teamA.teamCode
+          ? 'Blue'
+          : 'Red';
+  const latest = data.events[0];
+  return {
+    type: 'nexus',
+    gameTime: latest?.gameTime ?? '',
+    gameTimeSeconds: latest?.gameTimeSeconds ?? 0,
+    killer: null,
+    victim: null,
+    teamKillCount: null,
+    subType: null,
+    teamSide,
+    teamName: winner.teamName,
+    count: null,
+  };
+}
+
+export function withNexusEvent(
+  data: MatchLiveEvents | null,
+  games: MatchGame[],
+  set: number,
+  match: ScheduleMatch | null,
+): MatchLiveEvents | null {
+  const nexus = synthesizeNexusEvent(data, games, set, match);
+  return data === null || nexus === null ? data : { ...data, events: [nexus, ...data.events] };
+}
+
+export function isSetLive(games: MatchGame[], set: number): boolean {
+  return games.find((g) => g.gameOrder === set)?.status === 'LIVE';
 }
 
 /** 경기 종료 여부(Dart `_isCompletedStatus`). */

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import {
   getNotificationPermission,
   installBridgeReceiver,
+  isSupported,
   notifyScroll,
   requestNavigate,
   requestNotificationPermission,
@@ -156,5 +157,27 @@ describe("requestNavigate('login') — 로그인 상태면 먼저 인증을 복�
     boot({ signedIn: false, supports: ['refreshAuth'] });
     requestNavigate('login');
     assert.deepEqual(sent, [{ stage: 'a', type: 'navigate', route: 'login' }]);
+  });
+});
+
+describe('Stage B — unsupported', () => {
+  it('앱이 모른다고 돌려준 메시지는 이후 isSupported 가 false 다', () => {
+    g.window = {
+      WardingBridge: { postMessage: () => undefined },
+      dispatchEvent: () => true,
+    };
+    installBridgeReceiver();
+    const receive = (payload: unknown) =>
+      (g.window as { __wardingReceive?: (raw: string) => void }).__wardingReceive?.(JSON.stringify(payload));
+    receive({
+      type: 'env',
+      env: { signedIn: false, reduceMotion: false, safeAreaTop: 0, safeAreaBottom: 0, supports: ['scroll', 'navVisible'] },
+    });
+    assert.equal(isSupported('scroll'), true);
+    receive({ type: 'unsupported', name: 'scroll' });
+    assert.equal(isSupported('scroll'), false);
+    assert.equal(isSupported('navVisible'), true);
+    receive({ type: 'unsupported', name: null });
+    assert.equal(isSupported('navVisible'), true);
   });
 });

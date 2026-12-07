@@ -1,3 +1,5 @@
+import 'server-only';
+
 // 일정 목록 조회 — 서버 렌더(첫 화면)와 서버 액션(이어 받기)이 같이 쓴다.
 // Dart `MatchListViewModel` 의 `_fetchEntryPage`·`_extendBottom`·`_extendTop` 를 옮겼다.
 

@@ -249,3 +249,10 @@ export type BoardViewer = {
   canWrite: boolean;
   nextWritableAt: Date | null;
 };
+
+/** 검색어 최소 길이. 이보다 짧으면 **서버가 400 을 준다**(실측 2026-11-19). */
+export const SEARCH_MIN_LENGTH = 2;
+
+/** 신고 대상 종류·사유(Dart `CommunityReportTargetType`·`CommunityReportReason.apiValue`). */
+export type ReportTargetType = 'POST' | 'COMMENT' | 'IMAGE';
+export type ReportReason = 'ABUSE' | 'OBSCENE' | 'AD' | 'FRAUD' | 'SPAM' | 'ETC';

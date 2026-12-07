@@ -13,12 +13,17 @@ python3 tool/mutation/mutate.py --ref HEAD --out /tmp/before.json   # 특정 커
 ```
 
 - 요구: Python 3.9+ (표준 라이브러리만), `flutter` (PATH). fvm 이 있으면 PATH 에 flutter 를 맞춘다.
+- **Windows**: PowerShell 에서 `FLUTTER_CMD="fvm flutter"` 를 주고 돌린다(Git Bash 의 PATH 에는 fvm 이 없다).
+  임시 사본에 `.fvmrc` 를 함께 복사해야 레포의 SDK 버전으로 돌고(없으면 다른 SDK 로 떨어져 모든 변이가
+  `baseline-failed` 가 된다), flutter 출력은 UTF-8 로 디코딩한다(cp949 로 읽으면 스레드 예외).
 - **작업 트리는 건드리지 않는다.** `lib/`·`test/`·`pubspec*` 를 임시 폴더로 복사한 사본에만 변이를 쓰고,
   변이마다 원본 문자열로 되돌린다. 중간에 죽어도 레포에 변이가 남지 않는다.
 - `--workers N` 은 사본을 N 벌 만든다. **기본 4 지만 개발 머신이 바쁘면 `--workers 1`** 로 돌린다
   (`flutter test` 한 번이 CPU·메모리를 꽤 쓴다). 변이마다 `targets.json` 에 적은 테스트 파일만 실행한다.
 - 대상·테스트 매핑·줄 범위·동치 변이 목록은 [`targets.json`](./targets.json) 에 있다.
-  `max_per_target`(기본 8) 을 넘으면 시드 고정(`--seed`)으로 표본을 뽑는다.
+  `max_per_target`(기본 8) 을 넘으면 시드 고정(`--seed`)으로 표본을 뽑는다. **표본은 대상별로
+  `random.Random(f"{seed}:{name}")` 로 독립 추출한다** — 어떤 대상을 같이 돌리느냐에 따라 표본이 바뀌지 않는다.
+  점수는 그 표본 기준이라, 표본 방식을 바꾼 2026-12-07 이전에 보고한 점수와 직접 비교되지 않는다.
 - 결과: 마크다운 표(표준출력) + JSON(`--out`, 변이별 줄·원본·대체·상태).
 
 ## 변이 연산자

@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { Button, ConfirmDialog, StarRating } from 'warding-ui';
 
-import { requestNavigate } from '@/shared/bridge';
+import { reviewSubmitPayload } from '@/shared/analytics';
+import { requestNavigate, track } from '@/shared/bridge';
 import { cloudinaryScaled } from '@/shared/lib';
 import { FadeImg, useSnackBar } from '@/shared/ui';
 import { RatingComposeSheet } from '@/widgets/rating-sheet';
@@ -29,6 +30,8 @@ const MAX_LENGTH = 150;
 export function RatingSheet({
   gameId,
   participantId,
+  playerId,
+  setNo,
   playerName,
   position,
   signedIn,
@@ -40,6 +43,8 @@ export function RatingSheet({
 }: {
   gameId: string;
   participantId: number;
+  playerId: number;
+  setNo: number | null;
   playerName: string;
   position: string;
   signedIn: boolean;
@@ -79,7 +84,12 @@ export function RatingSheet({
     setOpen(false);
     start(async () => {
       const ok = await saveRating(gameId, participantId, rating, comment);
-      if (!ok) show(t('saveFailed'));
+      if (!ok) {
+        show(t('saveFailed'));
+        return;
+      }
+      const { event, props } = reviewSubmitPayload(playerId, rating, setNo, comment);
+      track(event, props);
     });
   }
 

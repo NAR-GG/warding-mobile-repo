@@ -14,7 +14,12 @@ export const ROUTE_EVENT = 'warding:route';
 
 export type PageDirection = 'forward' | 'back';
 
-type ViewTransitionLike = { finished: Promise<unknown>; skipTransition?: () => void };
+type ViewTransitionLike = {
+  finished: Promise<unknown>;
+  ready?: Promise<unknown>;
+  updateCallbackDone?: Promise<unknown>;
+  skipTransition?: () => void;
+};
 type DocWithVT = Document & { startViewTransition?: (cb: () => Promise<void> | void) => ViewTransitionLike };
 
 /**
@@ -90,6 +95,10 @@ export function runPageTransition(direction: PageDirection, navigate: () => void
     navigate();
     return;
   }
+
+  const swallow = () => undefined;
+  transition.ready?.catch(swallow);
+  transition.updateCallbackDone?.catch(swallow);
 
   const end = () => {
     running = false;

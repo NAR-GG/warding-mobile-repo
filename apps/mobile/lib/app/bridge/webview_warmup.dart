@@ -99,6 +99,8 @@ class WebViewWarmup {
   bool _loaded = false;
   bool get loaded => _loaded;
 
+  DateTime? _loadedAt;
+
   /// 로드가 실패했는가. **이걸 안 보면 스켈레톤이 영원히 떠 있는다.**
   bool _failed = false;
   bool get failed => _failed;
@@ -162,9 +164,11 @@ class WebViewWarmup {
         },
         onPageFinished: (_) {
           _loaded = true;
+          _loadedAt = DateTime.now();
           _painted = true;
           _failed = false;
           _notify();
+          if (!_active) unawaited(_pushActive());
           // 능력 목록을 알린다 — 이게 없으면 웹이 `isSupported()` 에서 전부 false 를 받는다.
           unawaited(broadcastEnv());
         },
@@ -191,15 +195,25 @@ class WebViewWarmup {
     // 쿠키를 먼저 심는다 — 토큰 없이 로드되면 SSR 이 비로그인 화면을 그린다.
     // 만료(임박) 토큰은 갱신해서 심는다 — 그대로 심으면 서버가 401 을 받아 "로그인 필요" 가 뜬다.
     // 키는 갱신 **뒤에** 잡는다(갱신하면 저장 토큰이 바뀐다).
-    await WebViewAuth().applyFresh(webHost: ApiConfig.webViewHost);
-    _loadedKey = await _authKey();
+    await _loadWithAuth(controller);
+  }
 
-    await controller.loadRequest(Uri.parse(route.url()));
+  Future<void> _loadWithAuth(WebViewController controller) async {
+    try {
+      await WebViewAuth().applyFresh(webHost: ApiConfig.webViewHost);
+      _loadedKey = await _authKey();
+      await controller.loadRequest(Uri.parse(route.url()));
+    } catch (e) {
+      debugPrint('[Warmup:${tab.name}] 쿠키·로드 시작 실패: $e');
+      _loadedKey = null;
+      _failed = true;
+      _notify();
+    }
   }
 
   /// 탭에 (다시) 들어왔다. [reload] 면 이미 떠 있는 문서를 다시 받는다 — 문서가 살아
   /// 있어 웹이 재진입을 알 수 없는 화면(마이구독 피드·일정의 라이브 점수)만 켠다.
-  Future<void> enter({bool reload = false}) async {
+  Future<void> enter({bool reload = false, Duration? staleAfter}) async {
     final override = debugEnterOverride;
     if (override != null) return override(this, reload: reload);
     final c = _controller;
@@ -219,24 +233,78 @@ class WebViewWarmup {
     }
     final key = await _authKey();
     if (_loadedKey != null && key != _loadedKey) {
-      _loadedKey = key;
+      final previousKey = _loadedKey;
       _loaded = false;
       _painted = false;
       _failed = false;
       _notify();
-      await WebViewAuth().applyFresh(
-        webHost: ApiConfig.webViewHost,
-        forceCookie: true,
-      );
-      await c.loadRequest(Uri.parse(route.url()));
+      try {
+        await WebViewAuth().applyFresh(
+          webHost: ApiConfig.webViewHost,
+          forceCookie: true,
+        );
+        await c.loadRequest(Uri.parse(route.url()));
+        _loadedKey = key;
+      } catch (e) {
+        debugPrint('[Warmup:${tab.name}] 재로드 시작 실패: $e');
+        _loadedKey = previousKey;
+        _failed = true;
+        _notify();
+      }
       return;
     }
 
+    await _refreshLoaded(c, reload: reload, staleAfter: staleAfter);
+  }
+
+  Future<void> _refreshLoaded(
+    WebViewController c, {
+    required bool reload,
+    Duration? staleAfter,
+  }) async {
     if (!reload || !_loaded) return;
+    final at = _loadedAt;
+    if (staleAfter != null &&
+        at != null &&
+        DateTime.now().difference(at) < staleAfter) {
+      return;
+    }
+    if (await _softRefresh(c)) {
+      _loadedAt = DateTime.now();
+      return;
+    }
     _loaded = false;
-    _painted = false;
-    _notify();
     await c.reload();
+  }
+
+  @visibleForTesting
+  Future<void> refreshLoadedForTest({
+    required bool reload,
+    Duration? staleAfter,
+  }) => _refreshLoaded(_controller!, reload: reload, staleAfter: staleAfter);
+
+  @visibleForTesting
+  void debugMarkLoaded(DateTime at) {
+    _loaded = true;
+    _loadedAt = at;
+  }
+
+  @visibleForTesting
+  bool get debugLoaded => _loaded;
+
+  @visibleForTesting
+  DateTime? get debugLoadedAt => _loadedAt;
+
+  Future<bool> _softRefresh(WebViewController c) async {
+    try {
+      final result = await c.runJavaScriptReturningResult(
+        'typeof window.__wardingRefresh==="function"&&(window.__wardingRefresh(),true)',
+      );
+      return result == true || result.toString() == 'true';
+    } catch (e) {
+      debugPrint('[Warmup:${tab.name}] 소프트 새로고침 실패: $e');
+      return false;
+    }
   }
 
   /// 화면이 붙기 전에도 기기 설정(Stage C `getPref`·`setPref`)에 답하는 기본 핸들러.
@@ -255,11 +323,10 @@ class WebViewWarmup {
       // `ready` 는 웹 수신기가 설치된 뒤에 온다 — 페이지 로드 직후 보낸 env 를 놓쳤을 수 있어 다시 보낸다.
       onReady: (_) => unawaited(broadcastEnv()),
       onBack: () {},
-      onNavigate: (_) async {},
-      openPhotoViewer: (_, _) async {},
-      share: (_, _) async {
-        throw UnimplementedError('공유는 아직 네이티브에 없다');
+      onNavigate: (route) async {
+        debugPrint('[Warmup:${tab.name}] 화면이 없는 탭 문서의 navigate 무시: $route');
       },
+      openPhotoViewer: (_, _) async {},
       getPref: (key) async {
         final pref = kWebPrefs[key];
         if (pref == null) throw ArgumentError('허용되지 않은 설정 키: $key');
@@ -322,6 +389,26 @@ class WebViewWarmup {
   Future<String> _authKey() async =>
       '${await AuthService.instance.jwt ?? ''}|${AppLanguage.instance.current.name}|${WebViewAuth.currentUtcOffsetMinutes}';
 
+  bool _active = true;
+
+  Future<void> setActive(bool active) {
+    _active = active;
+    return _pushActive();
+  }
+
+  Future<void> _pushActive() async {
+    final c = _controller;
+    if (c == null) return;
+    try {
+      await c.runJavaScript(
+        'window.__wardingTabActive=$_active;'
+        'window.__wardingSetTabActive&&window.__wardingSetTabActive($_active)',
+      );
+    } catch (e) {
+      debugPrint('[Warmup:${tab.name}] 활성 상태 전달 실패: $e');
+    }
+  }
+
   /// 환경(능력 목록·로그인 여부)을 웹에 알린다.
   ///
   /// **컨트롤러로 직접 보낸다.** 로드가 끝나는 시점에 탭 화면이 아직 안 붙어 있을 수
@@ -355,6 +442,10 @@ class WebViewWarmup {
     _failed = false;
     _painted = false;
     _notify();
+    if (_loadedKey == null) {
+      await _loadWithAuth(c);
+      return;
+    }
     await c.loadRequest(Uri.parse(route.url()));
   }
 }
