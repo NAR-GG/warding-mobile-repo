@@ -94,6 +94,3 @@ apps/web/e2e/.report/
 reports/mutation/
 apps/mobile/mutation-result.json
 .stryker-tmp*/
-
-# Vercel CLI 링크 정보
-.vercel

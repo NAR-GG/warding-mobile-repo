@@ -1,0 +1,68 @@
+# 웹 배포 (EC2 블루/그린)
+
+`apps/web` 을 EC2 한 대에서 무중단으로 배포한다. `main` 머지 → `deploy-web.yml` → ECR 푸시 → SSM 으로
+EC2 에서 `deploy-web.sh` 실행.
+
+## 구조와 선정 근거
+
+```
+인터넷 → nginx(80/443, 호스트) → upstream warding_web → 127.0.0.1:3101 (blue) 또는 :3102 (green)
+```
+
+- **블루/그린 두 컨테이너 + nginx upstream 교체.** 새 컨테이너를 옆 포트에 띄워 `/api/health` 가
+  통과한 뒤에만 nginx 를 `reload` 한다. `reload` 는 기존 워커가 진행 중 요청을 끝낸 뒤 내려가므로 끊김이 없다.
+  실패하면 구 컨테이너가 그대로 서빙한다.
+- **이미지는 `turbo prune warding-web --docker` 로 만든다.** 웹과 그 의존 패키지(`packages/*`)만 추려 설치·빌드하므로 Flutter·discord-bridge 쪽 의존성을 받지 않고, 패키지가 늘어도 Dockerfile 의 `COPY` 줄을 고치지 않는다. turbo 버전은 `pnpm-lock.yaml` 의 버전(2.11.11)에 맞춰 Dockerfile 에 고정했으니 루트의 turbo 를 올리면 같이 올린다.
+- **SSM 으로 배포한다(SSH 아님).** 22번 포트를 열지 않고, 키 파일을 GitHub 에 두지 않는다. 인증은 GitHub OIDC 역할이다.
+- **ECR 을 쓴다.** EC2 인스턴스 프로파일로 pull 하므로 레지스트리 토큰을 따로 관리하지 않는다.
+- **한계:** 서버가 한 대라 배포 중 무중단일 뿐 **인스턴스 장애에는 무방비**다. 가용성이 필요해지면 ALB + 인스턴스 2대
+  또는 ECS Fargate 로 올린다(컨테이너 이미지·헬스체크는 그대로 쓴다).
+
+## 실제 구성 (2026-12-08 생성)
+
+서울 리전(`ap-northeast-2`), 도메인 `warding.kr`. 리소스 이름: ECR `warding-web`, 보안그룹 `warding-web-sg`, EC2 `warding-web`(`t3.small`, Ubuntu 24.04, gp3 20GB, IMDSv2 필수), Elastic IP `warding-web-eip`, 인스턴스 역할 `warding-web-ec2`, 배포 역할 `warding-web-deploy`(GitHub OIDC, `main` 한정). EC2 초기 설정(docker·nginx·aws CLI·certbot, nginx 설정)은 user-data 로 끝나 있다.
+
+## 처음 한 번 할 일 (사람이 한다)
+
+**AWS**
+1. ECR 리포지토리를 만든다.
+2. EC2(Ubuntu)를 만든다. 보안그룹은 80·443 만 연다. 인스턴스 프로파일에 `AmazonSSMManagedInstanceCore` 와
+   ECR 읽기(`AmazonEC2ContainerRegistryReadOnly`)를 붙인다.
+3. GitHub OIDC 공급자와 배포용 IAM 역할을 만든다. 신뢰 정책은 이 레포의 `main` 브랜치로 제한한다.
+   권한은 ECR 푸시, `ssm:SendCommand`(해당 인스턴스·`AWS-RunShellScript`), `ssm:GetCommandInvocation` 만 준다.
+
+**EC2**
+1. `docker`, `nginx`, `aws` CLI v2, `certbot` 을 설치한다.
+2. 환경변수 파일 `/etc/warding/web.env` 를 만든다(`KEY=value` 형식, 권한 600). 코드에서 확인된 것은
+   `WARDING_API_HOST` 하나이고, 기본값이 운영 API 다.
+3. nginx 설정을 둔다.
+   ```
+   echo 'upstream warding_web { server 127.0.0.1:3101; }' | sudo tee /etc/nginx/conf.d/warding-upstream.conf
+   sudo cp deploy/nginx-warding.conf /etc/nginx/conf.d/warding-web.conf
+   ```
+   `WEB_DOMAIN` 을 실제 도메인으로 바꾼 뒤 `sudo nginx -t && sudo nginx -s reload`, 이어서
+   `sudo certbot --nginx -d <도메인>` 으로 HTTPS 를 붙인다. 웹뷰 쿠키 인증은 HTTPS 가 필수다.
+
+**GitHub (Settings → Secrets and variables → Actions)**
+
+| 종류 | 이름 | 값 |
+|---|---|---|
+| Secret | `AWS_DEPLOY_ROLE_ARN` | 위 3번의 역할 ARN |
+| Variable | `AWS_REGION` | 리전 |
+| Variable | `ECR_REPOSITORY` | ECR 리포지토리 이름 |
+| Variable | `EC2_INSTANCE_ID` | `i-` 로 시작하는 인스턴스 ID |
+
+## 배포·롤백
+
+- 배포: `apps/web/**`·`packages/**` 등을 바꾼 PR 이 `main` 에 머지되면 자동이다. 수동 실행은 Actions 탭의
+  `deploy-web` → `Run workflow`.
+- 롤백: 같은 워크플로우를 `image_tag` 에 **이전 커밋 SHA** 를 넣어 실행한다. 빌드 없이 그 이미지를 블루/그린으로 올린다.
+  ECR 에 남아 있는 태그만 된다(수명 주기 정책으로 지우지 않게 주의).
+- 배포 실패 시 Actions 로그에 컨테이너 로그 마지막 50줄이 나오고, 구 컨테이너는 그대로 서빙한다.
+
+## 알아 둘 점
+
+- 헬스체크는 `apps/web/app/api/health/route.ts` 다. 서버가 요청을 받는지만 보고 백엔드 API 상태는 보지 않는다 —
+  백엔드 장애 때문에 배포가 막히지 않게 하려는 의도다.
+- 서버 시간대는 컨테이너 기본(UTC)이다. 날짜 표기는 쿠키의 기기 오프셋을 따르므로 서버 시간대에 의존하지 않는다.
+- `tools/discord-bridge` 는 이 경로가 아니라 Vercel 에서 돈다(별도 운영).
