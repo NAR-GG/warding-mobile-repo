@@ -6,7 +6,6 @@ import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/app/di_container.dart';
 import 'package:warding/features/notice/data/repositories/notice_repository_impl.dart';
 import 'package:warding/features/notice/domain/repositories/notice_repository.dart';
-import 'package:warding/features/notice/data/notice_preference_repository.dart';
 import 'package:warding/core/util/api_client.dart' as api;
 import 'package:warding/features/schedule/presentation/viewmodels/schedule_viewmodel.dart';
 
@@ -22,7 +21,6 @@ void main() {
     AuthService.instance.resetJwtCacheForTesting();
     (di<NoticeRepository>() as NoticeRepositoryImpl)
       .resetPromotedCacheForTesting();
-    NoticePreferenceRepository.instance.resetCacheForTesting();
 
     api.setApiClientForTesting(MockClient((_) async => http.Response(
           '[]',

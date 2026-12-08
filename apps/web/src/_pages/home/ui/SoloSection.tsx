@@ -10,7 +10,7 @@ import { useCheers } from '@/widgets/solo-cheer';
 
 import { refreshSoloAction } from '../api/actions';
 import type { HomeSolo } from '../api/load';
-import { QUIET_FACE_COUNT, minutesAgo, soloCardState } from '../lib/rules';
+import { QUIET_FACE_COUNT, clampSwipeIndex, minutesAgo, soloCardState } from '../lib/rules';
 
 import { Chevron } from './parts';
 import {
@@ -40,6 +40,12 @@ function SeeAll({ label, href }: { label: string; href: string }) {
 function Swipe({ count, children }: { count: number; children: React.ReactNode }) {
   const ref = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const next = clampSwipeIndex(index, count);
+    if (next === index) return;
+    ref.current?.scrollTo({ left: 0 });
+    setIndex(next);
+  }, [count, index]);
   const onScroll = () => {
     const el = ref.current;
     if (el === null || count < 2) return;

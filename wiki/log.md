@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2026-12-08 (죽은 Dart 코드 47개 삭제·웹 parity 이식)
+
+* **삭제**: `main.dart` 에서 import 가 닿지 않던 파일 47개(홈·솔랭·뉴스·공지·평점 ViewModel, 데이터 소스, 도메인 모델, `home_mocks`, `nar_dropdown`·`nar_star_rating*`, `lane_asset`·`server_time`)와 그 테스트 26개. `core/ui` 24개·`core/util` 15개가 됐다. 삭제 뒤 `flutter analyze` 0건, `flutter test` 919개 통과.
+* **웹으로 이식한 테스트**: 닫은 공지 id 파싱(`home/lib/dismissedNotice.parity.test.ts`), 순위표 그룹명(`standingsGroupLabel.parity.test.ts`), 뉴스 매퍼·서버 시각(`packages/api` `news/mappers.parity.test.ts`·`solo-rank/serverTime.parity.test.ts`), 솔랭·한줄평 매핑, 응원 분할·병합(`widgets/solo-cheer/lib/cheer.parity.test.ts`).
+* **웹에 규칙 추가**: 솔랭 핀 고정 우선 정렬(`pinnedFirst`)·`soloHiddenCount`·스와이프 위치 되돌림(`clampSwipeIndex`)을 `home/lib/rules.ts` 에 넣고 `soloViewModel.parity.test.ts` 로 Dart 테스트와 같은 결과를 확인했다. 스와이프 되돌림만 `SoloSection` 에 연결했다. 핀 고정·숨김 수는 네이티브에서도 UI 가 호출하지 않아 웹에도 화면을 만들지 않았다.
+* **Dart 와 웹이 다른 곳(고치지 않음)**: 공지 배너는 웹이 첫 공지만 보고(닫으면 다음 공지로 안 넘어감), 쇼츠 팀 필터는 서버 결과를 그대로 쓰고, 홈 커뮤니티 요약은 조회 실패 시 빈 목록이며, 순위표 그룹명은 영숫자 한 글자 → "그룹 A" 변환과 공백 제거가 웹에 없다.
+
 ## 2026-12-07 (3차 정리: 브리지 감소·분석 `track`·네이티브 화면 추가 삭제·웹 규칙 이식)
 
 * **브리지**: 웹이 쓰지 않던 `share`(Stage C)와 `auth-changed` 브로드캐스트를 프로토콜에서 지웠다. 능력 목록(`kBridgeCapabilities`)은 지금 15개다(실측). 구앱이 모르는 Stage C method 는 "모르는 method" 에러 응답이 간다.

@@ -25,6 +25,21 @@ export function soloCardState(
   return live.length > 0 || finished.length > 0 ? 'active' : 'noneActive';
 }
 
+export function pinnedFirst<T extends { name: string }>(
+  live: readonly T[],
+  pinned: ReadonlySet<string>,
+): T[] {
+  return [...live].sort((a, b) => Number(!pinned.has(a.name)) - Number(!pinned.has(b.name)));
+}
+
+export function soloHiddenCount(subscribedTotal: number, liveCount: number, finishedCount: number): number {
+  return Math.max(0, subscribedTotal - liveCount - finishedCount);
+}
+
+export function clampSwipeIndex(index: number, liveCount: number): number {
+  return index >= liveCount ? 0 : index;
+}
+
 /** 조용한 줄에 보이는 얼굴 수(Dart `SoloRankViewModel.quietFaceCount`). */
 export const QUIET_FACE_COUNT = 5;
 
