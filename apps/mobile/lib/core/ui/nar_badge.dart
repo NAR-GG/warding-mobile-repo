@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 import 'package:warding/core/ui/nar_live_dot.dart';
 
 /// 공용 작은 배지 (높이 24, 둥근 8).
@@ -14,20 +15,20 @@ class NarBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 24 * scale,
-      padding: EdgeInsets.symmetric(horizontal: 10 * scale),
+      height: AppDimens.componentBadgeHeight * scale,
+      padding: EdgeInsets.symmetric(horizontal: AppDimens.componentBadgePaddingX * scale),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.narBgTertiary,
         border: Border.all(color: AppColors.narLine2, width: 1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppDimens.componentBadgeRadius),
       ),
       child: Text(
         label,
         style: TextStyle(
           fontFamily: 'SF Pro',
           fontWeight: FontWeight.w600,
-          fontSize: 12 * scale,
+          fontSize: AppDimens.componentBadgeFontSize * scale,
           height: 1,
           color: AppColors.narTextTertiary,
         ),
@@ -60,22 +61,22 @@ class NarBadgeSide extends StatelessWidget {
   Widget build(BuildContext context) {
     final isBlue = side == BadgeSide.blue;
     return Container(
-      width: 59 * scale,
-      height: 24 * scale,
+      width: AppDimens.componentBadgeSideWidth * scale,
+      height: AppDimens.componentBadgeHeight * scale,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         border: Border.all(
           color: isBlue ? AppColors.sideBlueBorder : AppColors.sideRedBorder,
           width: 1,
         ),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppDimens.componentBadgeRadius),
       ),
       child: Text(
         label ?? (isBlue ? 'BLUE' : 'RED'),
         style: TextStyle(
           fontFamily: 'SF Pro',
           fontWeight: FontWeight.w500,
-          fontSize: 12 * scale,
+          fontSize: AppDimens.componentBadgeFontSize * scale,
           height: 1,
           color: isBlue ? AppColors.sideBlueText : AppColors.sideRedText,
         ),
@@ -96,13 +97,13 @@ class NarBadgeLive extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 24 * scale,
-      padding: EdgeInsets.symmetric(horizontal: 10 * scale),
+      height: AppDimens.componentBadgeHeight * scale,
+      padding: EdgeInsets.symmetric(horizontal: AppDimens.componentBadgePaddingX * scale),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.liveBadgeLightBg,
         border: Border.all(color: AppColors.liveBadgeLightBorder, width: 1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppDimens.componentBadgeRadius),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -114,7 +115,7 @@ class NarBadgeLive extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'SF Pro',
               fontWeight: FontWeight.w500,
-              fontSize: 12 * scale,
+              fontSize: AppDimens.componentBadgeFontSize * scale,
               height: 1,
               color: AppColors.liveAccent,
             ),

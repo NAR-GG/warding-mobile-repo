@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// nar_button 디자인 토큰 버튼 종류.
 enum NarButtonVariant {
@@ -87,10 +88,10 @@ class NarButton extends StatelessWidget {
 
   BoxBorder? _border(double scale) {
     if (variant == NarButtonVariant.type2) {
-      return Border.all(color: AppColors.narButton2Line, width: 1.5 * scale);
+      return Border.all(color: AppColors.narButton2Line, width: AppDimens.componentButtonBorderWidth * scale);
     }
     if (variant == NarButtonVariant.set1Disabled) {
-      return Border.all(color: AppColors.narDark300, width: 1.5 * scale);
+      return Border.all(color: AppColors.narDark300, width: AppDimens.componentButtonBorderWidth * scale);
     }
     return null;
   }
@@ -100,7 +101,7 @@ class NarButton extends StatelessWidget {
     switch (variant) {
       case NarButtonVariant.type1:
       case NarButtonVariant.type2:
-        return 110.5 * scale;
+        return AppDimens.componentButtonFixedWidth * scale;
       case NarButtonVariant.set1:
       case NarButtonVariant.set1Disabled:
         return double.infinity;
@@ -137,21 +138,21 @@ class NarButton extends StatelessWidget {
     return painter.size;
   }
 
-  double get _radius => _isSubscribe ? 10 : 8;
-  double get _horizontalPadding => _isSubscribe ? 16 : 10;
+  double get _radius => _isSubscribe ? AppDimens.componentButtonSubscribeRadius : AppDimens.componentButtonRadius;
+  double get _horizontalPadding => _isSubscribe ? AppDimens.componentButtonSubscribePaddingX : AppDimens.componentButtonPaddingX;
 
   TextStyle _textStyle(double scale) => _isSubscribe
       ? TextStyle(
           fontFamily: 'Pretendard',
           fontWeight: FontWeight.w500,
-          fontSize: 14 * scale,
+          fontSize: AppDimens.componentButtonFontSize * scale,
           height: 1,
           color: _textColor,
         )
       : TextStyle(
           fontFamily: 'Open Sans',
           fontWeight: FontWeight.w400,
-          fontSize: 14 * scale,
+          fontSize: AppDimens.componentButtonFontSize * scale,
           letterSpacing: 0,
           color: _textColor,
         );
@@ -162,7 +163,7 @@ class NarButton extends StatelessWidget {
       onTap: onPressed,
       child: Container(
         width: _width(scale, context),
-        height: 34 * scale,
+        height: AppDimens.componentButtonHeight * scale,
         padding: EdgeInsets.symmetric(horizontal: _horizontalPadding * scale),
         alignment: Alignment.center,
         decoration: BoxDecoration(

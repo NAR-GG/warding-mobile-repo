@@ -45,22 +45,22 @@
  */
 .wd-detail-header {
   position: relative;
-  height: calc(34 * var(--scale));
+  height: calc(var(--component-detail-header-height) * var(--scale));
   box-sizing: content-box;
-  padding: calc(18.5 * var(--scale)) calc(20 * var(--scale))
-    calc(22 * var(--scale));
+  padding: calc(var(--component-detail-header-padding-top) * var(--scale)) calc(var(--space-lg) * var(--scale))
+    calc(var(--component-detail-header-padding-bottom) * var(--scale));
   background: var(--color-nar-dark800);
 }
 
 .wd-detail-header__back {
   position: absolute;
-  top: calc(18.5 * var(--scale));
-  left: calc(20 * var(--scale));
+  top: calc(var(--component-detail-header-padding-top) * var(--scale));
+  left: calc(var(--space-lg) * var(--scale));
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(24 * var(--scale));
-  height: calc(34 * var(--scale));
+  width: calc(var(--component-detail-header-icon-size) * var(--scale));
+  height: calc(var(--component-detail-header-height) * var(--scale));
   padding: 0;
   border: 0;
   background: none;
@@ -72,8 +72,8 @@
 
 .wd-detail-header__back svg {
   display: block;
-  width: calc(24 * var(--scale));
-  height: calc(24 * var(--scale));
+  width: calc(var(--component-detail-header-icon-size) * var(--scale));
+  height: calc(var(--component-detail-header-icon-size) * var(--scale));
 }
 
 .wd-detail-header__title {
@@ -82,11 +82,11 @@
   justify-content: center;
   height: 100%;
   margin: 0;
-  padding: 0 calc(44 * var(--scale));
+  padding: 0 calc(var(--component-detail-header-title-inset) * var(--scale));
   color: var(--color-nar-text);
   font-family: Pretendard, system-ui, sans-serif;
   font-weight: 700;
-  font-size: calc(18 * var(--scale));
+  font-size: calc(var(--component-detail-header-font-size) * var(--scale));
   line-height: calc(21 / 18);
   text-align: center;
   /* 제목이 길면 줄바꿈 대신 잘라낸다 — 헤더 높이가 밀리면 본문 높이 통지가
@@ -98,11 +98,11 @@
 
 .wd-detail-header__trailing {
   position: absolute;
-  top: calc(18.5 * var(--scale));
-  right: calc(20 * var(--scale));
+  top: calc(var(--component-detail-header-padding-top) * var(--scale));
+  right: calc(var(--space-lg) * var(--scale));
   display: flex;
   align-items: center;
-  height: calc(34 * var(--scale));
+  height: calc(var(--component-detail-header-height) * var(--scale));
 }
 
 /* 좌측 정렬 변형 — Dart 의 `centerTitle: false`. 뒤로가기 바로 옆(간격 16)에
@@ -111,7 +111,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: calc(8 * var(--scale));
+  gap: calc(var(--space-sm) * var(--scale));
 }
 
 .wd-detail-header--start .wd-detail-header__back,
@@ -131,14 +131,14 @@
 }
 
 .wd-detail-header--start .wd-detail-header__back {
-  margin-right: calc(16 * var(--scale));
+  margin-right: calc(var(--component-detail-header-gap-back) * var(--scale));
 }
 
 .wd-detail-header--start .wd-detail-header__leading {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
-  margin-right: calc(6 * var(--scale));
+  margin-right: calc(var(--component-detail-header-gap-leading) * var(--scale));
 }
 
 .wd-detail-header--start .wd-detail-header__title {
@@ -167,13 +167,13 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: calc(34 * var(--scale));
-  padding: 0 calc(10 * var(--scale));
+  height: calc(var(--component-button-height) * var(--scale));
+  padding: 0 calc(var(--component-button-padding-x) * var(--scale));
   border: 0;
-  border-radius: calc(8 * var(--scale));
+  border-radius: calc(var(--component-button-radius) * var(--scale));
   font-family: 'Open Sans', system-ui, sans-serif;
   font-weight: 400;
-  font-size: calc(14 * var(--scale));
+  font-size: calc(var(--component-button-font-size) * var(--scale));
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -186,7 +186,7 @@
 
 .wd-button--type1,
 .wd-button--type2 {
-  width: calc(110.5 * var(--scale));
+  width: calc(var(--component-button-fixed-width) * var(--scale));
 }
 
 .wd-button--set1,
@@ -202,7 +202,7 @@
 .wd-button--type2 {
   background: var(--color-nar-button2-bg);
   color: var(--color-nar-button2-text);
-  border: calc(1.5 * var(--scale)) solid var(--color-nar-button2-line);
+  border: calc(var(--component-button-border-width) * var(--scale)) solid var(--color-nar-button2-line);
 }
 
 .wd-button--set1 {
@@ -213,15 +213,15 @@
 .wd-button--set1-disabled {
   background: var(--color-nar-dark600);
   color: var(--color-nar-dark300);
-  border: calc(1.5 * var(--scale)) solid var(--color-nar-dark300);
+  border: calc(var(--component-button-border-width) * var(--scale)) solid var(--color-nar-dark300);
 }
 
 .wd-button--subscribe,
 .wd-button--subscribed {
   /* 폭은 고정하지 않는다 — 아래 `--wd-subscribe-widest` 로 잡는다. */
   position: relative;
-  padding: 0 calc(16 * var(--scale));
-  border-radius: calc(10 * var(--scale));
+  padding: 0 calc(var(--component-button-subscribe-padding-x) * var(--scale));
+  border-radius: calc(var(--component-button-subscribe-radius) * var(--scale));
   font-family: Pretendard, system-ui, sans-serif;
   font-weight: 500;
   white-space: nowrap;
@@ -268,13 +268,13 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: calc(24 * var(--scale));
-  padding: 0 calc(10 * var(--scale));
+  height: calc(var(--component-badge-height) * var(--scale));
+  padding: 0 calc(var(--component-badge-padding-x) * var(--scale));
   border: 1px solid var(--color-nar-line2);
-  border-radius: 8px;
+  border-radius: calc(var(--component-badge-radius) * 1px);
   background: var(--color-nar-bg-tertiary);
   color: var(--color-nar-text-tertiary);
-  font-size: calc(12 * var(--scale));
+  font-size: calc(var(--component-badge-font-size) * var(--scale));
   line-height: 1;
   white-space: nowrap;
 }
@@ -282,7 +282,7 @@
 /* 진영 뱃지 — 폭 59 고정. 두 진영이 나란히 놓였을 때 어긋나지 않게 한다.
  * 배경이 없고 테두리만 있다(Dart 와 같다). */
 .wd-badge--side {
-  width: calc(59 * var(--scale));
+  width: calc(var(--component-badge-side-width) * var(--scale));
   padding: 0;
   background: none;
   font-family: 'SF Pro', system-ui, sans-serif;
@@ -346,13 +346,13 @@
   gap: calc(6 * var(--scale));
   box-sizing: border-box;
   width: 100%;
-  height: calc(50 * var(--scale));
-  padding: calc(1 * var(--scale)) calc(26 * var(--scale));
+  height: calc(var(--component-common-button-height) * var(--scale));
+  padding: calc(var(--component-common-button-padding-y) * var(--scale)) calc(var(--component-common-button-padding-x) * var(--scale));
   border: 0;
-  border-radius: calc(16 * var(--scale));
+  border-radius: calc(var(--radius-lg) * var(--scale));
   font-family: Pretendard, system-ui, sans-serif;
   font-weight: 400;
-  font-size: calc(18 * var(--scale));
+  font-size: calc(var(--component-common-button-font-size) * var(--scale));
   line-height: calc(48 / 18);
   text-align: center;
   cursor: pointer;
@@ -366,10 +366,10 @@
 /* 내용 폭 variant — logout·dark·text */
 .wd-cbtn--compact {
   width: auto;
-  height: calc(35 * var(--scale));
-  padding: calc(5 * var(--scale)) calc(20 * var(--scale));
-  border-radius: calc(10 * var(--scale));
-  font-size: calc(14 * var(--scale));
+  height: calc(var(--component-common-button-compact-height) * var(--scale));
+  padding: calc(var(--component-common-button-compact-padding-y) * var(--scale)) calc(var(--space-lg) * var(--scale));
+  border-radius: calc(var(--component-common-button-compact-radius) * var(--scale));
+  font-size: calc(var(--component-common-button-compact-font-size) * var(--scale));
   line-height: calc(25 / 14);
 }
 
@@ -407,8 +407,8 @@
 
 .wd-cbtn__icon {
   flex: 0 0 auto;
-  width: calc(24 * var(--scale));
-  height: calc(24 * var(--scale));
+  width: calc(var(--component-common-button-icon-size) * var(--scale));
+  height: calc(var(--component-common-button-icon-size) * var(--scale));
 }
 
 /* ── 별점 ─────────────────────────────────────────────────

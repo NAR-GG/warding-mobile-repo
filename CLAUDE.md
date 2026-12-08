@@ -81,7 +81,7 @@ warding-mobile-repo/
 │   ├── design-tokens/               토큰 단일 출처 (값)
 │   │   ├── source/{common,theme}.json   사람이 고치는 곳
 │   │   ├── build/                   생성물 (tokens.css · colors.json)
-│   │   ├── lib/app_colors.dart      생성물 (Dart 패키지 warding_tokens — 앱이 경로 의존성으로 읽는다)
+│   │   ├── lib/                     생성물 app_colors.dart · app_dimens.dart (Dart 패키지 warding_tokens — 앱이 경로 의존성으로 읽는다)
 │   │   ├── pubspec.yaml             Dart 패키지 선언 (package.json 과 한 폴더에 공존)
 │   │   └── build.mjs                Dart·CSS·JSON 생성기
 │   ├── ui/                          웹 공용 React 컴포넌트
@@ -99,7 +99,7 @@ warding-mobile-repo/
 pubspec 을 못 찾는다. 워크플로우도 그 스텝들에 `working-directory: apps/mobile` 이 붙어
 있다(16곳).
 
-`packages/design-tokens/lib/app_colors.dart` 는 **생성물이다.** 색을 바꾸려면
+`packages/design-tokens/lib/app_colors.dart`·`app_dimens.dart` 는 **생성물이다.** 색을 바꾸려면
 `packages/design-tokens/source/theme.json` 을 고치고 `pnpm tokens:build` 를 돌린 뒤 생성물까지
 커밋한다 — CI(`ci-tokens.yml`)가 재생성해서 diff 가 비었는지 본다.
 
@@ -127,6 +127,14 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
 만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
 `Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개가 있다.
+
+**쌍이 있는 컴포넌트의 수치는 `common.json` 의 `component.*` 토큰으로 공유한다.** `Badge`↔`nar_badge`·
+`Button`↔`nar_button`·`CommonButton`↔`common_button`·`DetailHeader`↔`nar_detail_header` 의 높이·패딩·반경·폰트 크기·
+아이콘 크기·간격을 한 곳에 두고, 웹은 CSS 변수(`calc(var(--component-badge-height) * var(--scale))`), Flutter 는
+`AppDimens.componentBadgeHeight * scale`(`package:warding_tokens/app_dimens.dart`)로 읽는다. 값은 375 기준 원시값이고
+`scale` 곱셈은 소비 지점 책임이다(토큰에 녹이지 않는다). `radius`·`space` 토큰과 같은 값은 그 토큰을 쓴다(예: 큰 버튼 반경 16 =
+`radius.lg`, 좌우 패딩 20 = `space.lg`). 컴포넌트 코드는 생성하지 않는다 — 공유하는 것은 수치뿐이고, 새 수치를 한쪽만 고치지 않게
+하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다.
 
 **`packages/ui` 는 `core/ui/` 의 짝이다.** Dart 원본이 `core/ui/` 면 올리고,
 `features/*/presentation/widgets/` 면 올리지 않는다 — 한 기능 전용 위젯을 공용
