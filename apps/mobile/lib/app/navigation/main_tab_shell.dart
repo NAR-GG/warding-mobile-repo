@@ -58,8 +58,11 @@ class TabShellController {
 
   /// [tab] 을 고른다. [force] 면 이미 그 탭이어도 `page_view` 를 찍고 탭 화면을 새로 연다
   /// (탭 밖 화면에서 같은 탭으로 건너올 때 — 예전의 `pushReplacement` 와 같다).
-  void select(AppNavTab tab, {bool force = false}) =>
-      _state?._select(tab, force: force);
+  ///
+  /// [reenter] 가 false 면 재진입 갱신(`WebViewWarmup.enter`)을 건너뛴다 — 호출부가 그 탭을 특정
+  /// 주소로 새로 열었을 때(`WebViewWarmup.openWith`) 같은 문서를 또 받지 않게 한다.
+  void select(AppNavTab tab, {bool force = false, bool reenter = true}) =>
+      _state?._select(tab, force: force, reenter: reenter);
 }
 
 /// 하단 네비를 **탭 화면 밖의 공통 셸로** 올린 화면.
@@ -136,7 +139,7 @@ class _MainTabShellState extends State<MainTabShell> {
     super.dispose();
   }
 
-  void _select(AppNavTab tab, {bool force = false}) {
+  void _select(AppNavTab tab, {bool force = false, bool reenter = true}) {
     if (!mounted) return;
     final next = normalizeTab(tab);
     if (next == _tab && !force) return;
@@ -156,7 +159,7 @@ class _MainTabShellState extends State<MainTabShell> {
       unawaited(WebViewWarmup.of(previous).setActive(false));
       unawaited(WebViewWarmup.of(next).setActive(true));
     }
-    if (returning) {
+    if (returning && reenter) {
       unawaited(
         WebViewWarmup.of(next).enter(
           reload: reloadOnEnter(next),

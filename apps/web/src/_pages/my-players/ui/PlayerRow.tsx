@@ -1,9 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 
 import { formatMinutesAgo, type MyPlayerEntry } from '../lib/classify';
 import { positionLabel } from '../lib/position';
+import { isSupported, pushWebDepth, requestNavigate } from '@/shared/bridge';
 import { resolveImageUrl } from '@/shared/lib';
 import { LiveElapsed, PlayerAvatar, RegionChip } from './parts';
 import { overseasRegion } from 'warding-api';
@@ -39,8 +41,11 @@ export function StatusLine({ entry, initialNow }: { entry: MyPlayerEntry; initia
 /**
  * 목록 한 줄 — 얼굴(+팀 배지) · 이름 · 팀·포지션 · 오늘 상태.
  *
- * 내 선수는 **보기 전용이라 눌러도 아무 일이 없다**(Dart `onTap: null` — 구독 관리는
- * 마이페이지).
+ * **누르면 하단 네비 "내 선수" 탭에서 그 선수의 페이지를 연다**(`tab-myPlayer?id=`). 네이티브가 탭을
+ * 바꾸고 그 탭의 웹을 `/my-player?id=` 로 새로 받는다. 예전에는 보기 전용이었다(Dart `onTap: null`).
+ *
+ * 네이티브 탭 전환이 없는 곳(브라우저·브리지 준비 전)은 선수 상세(`/player/[id]`)로 간다.
+ * 구앱은 `?id=` 를 몰라 탭만 바뀌고 기본 선수가 보인다(구독 관리는 마이페이지).
  */
 export function PlayerRow({
   entry,
@@ -52,13 +57,23 @@ export function PlayerRow({
   initialNow: Date;
 }) {
   const t = useTranslations('myPlayers');
+  const router = useRouter();
   const p = entry.player;
   const role = positionLabel(p.role, t);
   const sub = [p.teamCode, role].filter((x) => x !== '').join(' · ');
 
+  const open = () => {
+    if (isSupported('navigate')) {
+      requestNavigate(`tab-myPlayer?id=${p.playerId}`);
+      return;
+    }
+    pushWebDepth();
+    router.push(`/player/${p.playerId}`);
+  };
+
   return (
     <li className="mp-row">
-      <div className="mp-row__main">
+      <button type="button" className="mp-row__main mp-row__btn" onClick={open}>
         <PlayerAvatar
           name={p.playerName}
           imageUrl={resolveImageUrl(p.playerImageUrl, host)}
@@ -72,7 +87,7 @@ export function PlayerRow({
           </span>
           <StatusLine entry={entry} initialNow={initialNow} />
         </span>
-      </div>
+      </button>
     </li>
   );
 }
