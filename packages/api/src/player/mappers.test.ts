@@ -469,3 +469,42 @@ test('월즈 한줄평 페이지(실서버, 비어 있음)', () => {
   assert.equal(p.totalCount, 1);
   assert.equal(p.hasNext, true);
 });
+
+// ── 선수 전체 평점(리그·시즌 구분 없음) ─────────────────────────────────────
+import { toPlayerRatingReviewPage, toPlayerRatings } from './mappers';
+
+test('선수 전체 평점(실서버): 평균·참여 수·분포 5→1, 한줄평은 비어 있다', () => {
+  const r = toPlayerRatings(fx('player-ratings'));
+  assert.equal(r.average, 3.9);
+  assert.equal(r.count, 29);
+  assert.deepEqual(r.distribution.map((d) => d.rating), [5, 4, 3, 2, 1]);
+  assert.equal(r.distribution[0]?.count, 17);
+  assert.equal(r.distribution[0]?.percentage, 58.6);
+  assert.deepEqual(r.reviews, []);
+  assert.equal(r.reviewCount, 0);
+});
+
+test('선수 전체 평점: 한줄평의 leagueName 을 옮기고, 없으면 null(월즈 응답에도 같은 필드)', () => {
+  // 스펙 예시 기반 — 실서버에는 아직 한줄평이 없어 응답으로 확인하지 못했다.
+  const r = toPlayerRatings({
+    average: 4,
+    count: 2,
+    distribution: [],
+    reviewCount: 2,
+    reviews: [
+      { ratingId: 1, gameId: 'g-1', participantId: 3, rating: 5, comment: '굿', leagueName: 'LCK', stage: '1주 차', opponentTeamCode: 'T1', createdAt: '2026-12-07T10:00:00' },
+      { ratingId: 2, gameId: 'g-2', rating: 3 },
+    ],
+  });
+  assert.equal(r.reviews[0]?.leagueName, 'LCK');
+  assert.equal(r.reviews[1]?.leagueName, null);
+  assert.equal(toPlayerWorlds({ rating: { count: 1, reviews: [{ ratingId: 1, gameId: 'g', rating: 4, leagueName: 'WORLDS' }] } }).rating?.reviews[0]?.leagueName, 'WORLDS');
+});
+
+test('선수 전체 한줄평 페이지(실서버, 비어 있음)와 스펙 모양', () => {
+  assert.deepEqual(toPlayerRatingReviewPage(fx('player-ratings-reviews')), { reviews: [], totalCount: 0, hasNext: false });
+  const p = toPlayerRatingReviewPage({ reviews: [{ ratingId: 1, gameId: 'g', rating: 4, leagueName: 'LCK' }], totalCount: 9, hasNext: true });
+  assert.equal(p.totalCount, 9);
+  assert.equal(p.hasNext, true);
+  assert.equal(p.reviews[0]?.leagueName, 'LCK');
+});

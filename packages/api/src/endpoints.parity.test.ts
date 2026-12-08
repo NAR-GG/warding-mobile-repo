@@ -3,7 +3,11 @@ import { describe, it } from 'node:test';
 
 import { dartApiPaths, missingFrom, specPaths, tsApiPaths } from './endpoints.parity.helpers';
 
-const UNDOCUMENTED_IN_SPEC: string[] = [];
+// 2026-12-08 배포됐지만 로컬 스펙 파일에는 아직 없다 — `sync-api-docs` 로 스펙을 받으면 이 목록에서 지운다(안 지우면 아래 테스트가 알려 준다).
+const UNDOCUMENTED_IN_SPEC: string[] = [
+  '/mobile/players/{}/ratings',
+  '/mobile/players/{}/ratings/{}', // ratings/reviews?page=  '/mobile/players/{}/ratings/reviews',size= — 추출기가 쿼리 조립 구간을 {} 로 읽는다
+];
 
 const MAX_TYPO_DISTANCE = 2;
 

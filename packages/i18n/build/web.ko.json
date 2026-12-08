@@ -427,7 +427,7 @@
     "recEmptyOfficial": "경기 기록이 없어요",
     "tabEmpty": "아직 구독한 선수가 없어요. 선수를 구독하면 솔랭 소식을 여기서 볼 수 있어요",
     "tabSubscribe": "선수 구독하기",
-    "feedWorlds": "이번 월즈"
+    "feedAllMatches": "전체 경기"
   },
   "timeAgo": {
     "justNow": "방금 전",

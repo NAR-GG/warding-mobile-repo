@@ -210,10 +210,11 @@ const worldsReview = (j: Json): PlayerWorldsReview => ({
   comment: str(j.comment),
   opponentTeamCode: str(j.opponentTeamCode),
   stage: str(j.stage),
+  leagueName: str(j.leagueName),
   createdAt: serverDate(j.createdAt),
 });
 
-function toWorldsRating(j: Json): PlayerWorldsRating {
+export function toWorldsRating(j: Json): PlayerWorldsRating {
   const reviews = list(j.reviews, worldsReview);
   return {
     average: dbl(j.average),
@@ -230,6 +231,12 @@ export function toPlayerWorldsReviewPage(j: Json): PlayerWorldsReviewPage {
   return { reviews, totalCount: numOr(j.totalCount, reviews.length), hasNext: boolOr(j.hasNext, false) };
 }
 
+
+/** `GET /api/mobile/players/{id}/ratings` — 월즈 `rating` 과 같은 모양. */
+export const toPlayerRatings = toWorldsRating;
+
+/** `GET /api/mobile/players/{id}/ratings/reviews` — 월즈 한줄평 페이지와 같은 모양. */
+export const toPlayerRatingReviewPage = toPlayerWorldsReviewPage;
 
 // ── 선수 페이지 팬 기능(응원·일정·위키) ─────────────────────────────────────
 

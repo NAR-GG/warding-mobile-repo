@@ -987,7 +987,7 @@
   {"scope": "web", "webPaths": ["playerWiki.diffFailed"], "ko": "바뀐 내용을 불러오지 못했어요", "en": "Couldn't load the changes."},
   {"scope": "web", "webPaths": ["playerWiki.diffLoading"], "ko": "불러오는 중…", "en": "Loading…"},
   {"scope": "web", "webPaths": ["playerWiki.revisionHidden"], "ko": "신고가 확정돼 내용을 볼 수 없어요", "en": "This edit was reported and its content is hidden."},
-  {"scope": "web", "webPaths": ["player.feedWorlds"], "ko": "이번 월즈", "en": "This Worlds"},
+  {"scope": "web", "webPaths": ["player.feedAllMatches"], "ko": "전체 경기", "en": "All matches"},
   {"scope": "web", "webPaths": ["playerSchedule.submitFailed"], "ko": "제보하지 못했어요. 잠시 후 다시 시도해 주세요", "en": "Could not submit. Please try again shortly"},
   {"scope": "web", "webPaths": ["playerCheer.anonymous"], "ko": "응원자", "en": "Fan"},
   {"scope": "web", "webPaths": ["playerCheer.loadFailed"], "ko": "응원 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", "en": "Couldn't load cheers. Please try again later."},

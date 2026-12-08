@@ -48,6 +48,18 @@ test('latestSeason: 빈 목록이면 올해, 아니면 최댓값', () => {
   assert.equal(latestSeason([2020], 2030), 2020);
 });
 
+test('latestSeason: 백엔드가 미리 넣은 다음 해 시즌은 기본으로 쓰지 않는다(올해 이하 중 최근)', () => {
+  assert.equal(latestSeason([2027, 2026, 2025], 2026), 2026);
+  assert.equal(latestSeason([2027], 2026), 2027); // 전부 미래면 가장 가까운 것
+  assert.equal(latestSeason([2028, 2027], 2026), 2027);
+});
+
+test('시즌: 2027 은 목록에 있으면 직접 고를 수 있고, 안 고르면 기본은 올해다', () => {
+  const o = { leagues: [], seasonYears: [2025, 2026, 2027], thisYear: 2026 };
+  assert.equal(resolveFilter({ season: '2027' }, o).season, 2027);
+  assert.equal(resolveFilter({}, o).season, 2026);
+});
+
 test('시즌: 목록에 있는 정수만, 목록이 비면 최근(=올해)만 허용', () => {
   const s = (season: unknown, o = opts) => resolveFilter({ season }, o).season;
   assert.equal(s('2025'), 2025);

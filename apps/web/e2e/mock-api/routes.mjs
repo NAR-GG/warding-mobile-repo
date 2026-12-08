@@ -122,10 +122,12 @@ export async function handle({ method, path, query, body, loggedIn }) {
   }
   if (p === '/mobile/me/solo-rank') return ok(pkg('solo-rank/fixtures/my-solo-rank.json'));
   if (p === '/mobile/me/ratings') return ok(pkg('rating/fixtures/my-ratings.json'));
-  // 선수 페이지 피드 탭 팬 평점 — 월즈 응답의 `rating`(선수 339 녹화에는 한줄평이 없다). 한줄평·링크 케이스를 보려고
-  // 339 에 한해 한줄평 2개를 얹는다(스펙 `Review` 모양: 작성자 없이 스테이지·상대). 다른 선수는 녹화/미녹화 그대로다.
-  if (p === '/mobile/players/339/worlds' && method === 'GET') {
-    const rec = JSON.parse(readFileSync(join(here, 'recorded', 'GET_api_mobile_players_339_worlds___dab0f651.json'), 'utf8'));
+  // 선수 페이지 피드 탭 팬 평점 — 선수 전체 평점(`/ratings`, 리그·시즌 구분 없음). 선수 339 의 실서버 응답에는 한줄평이 없어
+  // 한줄평·링크 케이스를 보려고 339 에 한해 한줄평 2개를 얹는다(스펙 모양: 작성자 없이 리그·스테이지·상대).
+  // 그 밖의 선수는 평점이 없는 빈 응답이다(섹션이 숨는다).
+  if ((m = p.match(/^\/mobile\/players\/(\d+)\/ratings$/)) && method === 'GET') {
+    if (m[1] !== '339') return ok({ average: 0, count: 0, distribution: [], reviews: [], reviewCount: 0 });
+    const base = pkg('player/fixtures/player-ratings.json');
     const review = (ratingId, rating, comment) => ({
       ratingId,
       gameId: '115660540726095137',
@@ -135,12 +137,13 @@ export async function handle({ method, path, query, body, loggedIn }) {
       comment,
       opponentTeamCode: 'T1',
       stage: '스위스 3라운드',
+      leagueName: 'WORLDS',
       createdAt: '2026-12-07T10:00:00+09:00',
     });
-    return ok({
-      ...rec,
-      rating: { ...rec.rating, reviews: [review(2, 4, '한타 이니시 좋았다'), review(1, 5, '라인전 최고')], reviewCount: 5 },
-    });
+    return ok({ ...base, reviews: [review(2, 4, '한타 이니시 좋았다'), review(1, 5, '라인전 최고')], reviewCount: 5 });
+  }
+  if ((m = p.match(/^\/mobile\/players\/(\d+)\/ratings\/reviews$/)) && method === 'GET') {
+    return ok({ reviews: [], totalCount: 0, hasNext: false });
   }
   if (p === '/mobile/live/games/115660540726095137/participants/8/ratings') {
     return ok(pkg('rating/fixtures/player-rating-detail.json'));

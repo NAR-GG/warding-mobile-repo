@@ -1,17 +1,17 @@
 import { expect, expectNoBrokenImages, test } from '../support/test';
 
 test.describe('선수 페이지 피드 탭 — 공용 UI', () => {
-  test('팬 평점은 월즈 응답의 선수 단위 요약으로 평점 화면과 같은 분포·한줄평 UI 를 그리고 상세로 링크한다', async ({ page }) => {
+  test('팬 평점은 선수 전체 평점(/ratings) 요약으로 평점 화면과 같은 분포·한줄평 UI 를 그리고 상세로 링크한다', async ({ page }) => {
     await page.goto('/player/339');
     await expect(page.getByText('하이라이트')).toBeVisible();
     await expect(page.getByText('팬 평점')).toBeVisible();
-    await expect(page.getByText(/이번 월즈 · 13명/)).toBeVisible();
+    await expect(page.getByText(/전체 경기 · 29명/)).toBeVisible();
     // 평점 상세와 같은 공용 컴포넌트(클래스)가 그려진다.
     await expect(page.locator('.rating-dist')).toBeVisible();
     // 서버가 작성자를 주지 않아 닉네임 자리는 스테이지·상대다.
     const tiles = page.locator('#pl-tabpanel-feed .comment-tile');
     await expect(tiles).toHaveCount(2);
-    await expect(tiles.first()).toContainText('스위스 3라운드 · vs T1');
+    await expect(tiles.first()).toContainText('WORLDS · 스위스 3라운드 · vs T1');
     await expect(tiles.first()).toContainText('한타 이니시 좋았다');
     await expect(page.getByRole('link', { name: /한줄평 전체 5개/ })).toHaveAttribute(
       'href',

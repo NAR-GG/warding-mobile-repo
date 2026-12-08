@@ -33,9 +33,17 @@ export const hasFilterParams = (sp: FilterSearch) =>
 
 const toSort = (v: unknown): Sort => (v === '0' || v === 0 ? 0 : v === '2' || v === 2 ? 2 : DEFAULT_SORT);
 
-/** 서버가 준 시즌 중 가장 최근. 못 받았으면 올해. */
-export const latestSeason = (years: readonly number[], thisYear: number) =>
-  years.length > 0 ? Math.max(...years) : thisYear;
+/**
+ * 기본으로 보여 줄 시즌 — 서버가 준 시즌 중 **올해 이하에서 가장 최근**. 못 받았으면 올해.
+ * 백엔드가 12월부터 다음 해 시즌을 목록에 미리 넣는다(2026-12-08 — 2027 일정이 아직 없어 경기 목록이 비어 있다).
+ * 최댓값을 기본으로 쓰면 그 빈 시즌이 기본 화면이 되므로 미래 시즌은 사용자가 직접 고를 때만 보인다.
+ * 올해 이하가 하나도 없으면(전부 미래) 가장 가까운 것을 쓴다.
+ */
+export const latestSeason = (years: readonly number[], thisYear: number) => {
+  if (years.length === 0) return thisYear;
+  const current = years.filter((y) => y <= thisYear);
+  return current.length > 0 ? Math.max(...current) : Math.min(...years);
+};
 
 /** 검증을 거친 필터. 모르는 리그는 전체로, 목록에 없는 시즌은 최근 시즌으로 되돌린다. */
 export function resolveFilter(

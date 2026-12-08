@@ -171,6 +171,8 @@ export type PlayerWorldsReview = {
   comment: string | null;
   opponentTeamCode: string | null;
   stage: string | null;
+  /** 어느 리그 경기에서 남긴 평인지(`leagueName`, 2026-12-08 추가). 없으면 null. */
+  leagueName: string | null;
   createdAt: Date | null;
 };
 
@@ -190,6 +192,14 @@ export type PlayerWorldsRating = {
 };
 
 export type PlayerWorldsReviewPage = { reviews: PlayerWorldsReview[]; totalCount: number; hasNext: boolean };
+
+/**
+ * 선수 전체 평점(리그·시즌 구분 없음) — `GET /api/mobile/players/{id}/ratings`. **월즈 응답의 `rating` 과 같은 모양**이라
+ * 타입·매퍼를 그대로 쓴다. 평점 수·분포는 전체를, 한줄평 수·목록은 내가 차단한 회원 글을 뺀 값을 센다(두 수가 다를 수 있다).
+ */
+export type PlayerRatings = PlayerWorldsRating;
+/** `GET /api/mobile/players/{id}/ratings/reviews` — 한줄평 전체(최신순). 월즈 한줄평 페이지와 같은 모양. */
+export type PlayerRatingReviewPage = PlayerWorldsReviewPage;
 
 /** 월즈 응답 중 화면이 쓰는 부분(전적·세트별 기록·팬 평점). 지표·챔피언은 아직 쓰는 화면이 없어 옮기지 않는다. */
 export type PlayerWorlds = {
