@@ -37,6 +37,10 @@
       "description": "전체 게임 일정 및 결과 목록을 필터링하여 조회합니다."
     },
     {
+      "name": "Mobile. 선수 페이지",
+      "description": "홈 솔랭 카드에서 들어가는 선수 페이지 API. 비회원도 부를 수 있다"
+    },
+    {
       "name": "Mobile. 경기 일정",
       "description": "모바일 앱 경기일정/경기리스트 전용 API"
     },
@@ -47,6 +51,10 @@
     {
       "name": "Mobile. 기기 알림",
       "description": "Flutter FCM 기기 토큰 관리 API"
+    },
+    {
+      "name": "Mobile. 선수 페이지 · 팬 위키",
+      "description": "위키·정보 수정 신청·일정 제보·이번 주 응원·응원 한마디"
     },
     {
       "name": "8. 인증 / 로그인",
@@ -102,6 +110,10 @@
     },
     {
       "name": "Mobile. 선수 구독",
+      "description": "홈 솔랭 카드 응원"
+    },
+    {
+      "name": "Mobile. 선수 구독",
       "description": "마이페이지 LCK 선수 구독 관리 API"
     },
     {
@@ -111,6 +123,10 @@
     {
       "name": "Mobile. 팀 알림 설정",
       "description": "마이페이지 팀별 알림 구독 설정 API"
+    },
+    {
+      "name": "Mobile. 광고",
+      "description": "현재 노출 중인 광고 배너 (인증 불필요)"
     },
     {
       "name": "4. 게임 기록 (상세)",
@@ -190,6 +206,170 @@
           },
           "400": {
             "description": "OAuth state/code 검증 실패"
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/wiki": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "위키 탭",
+        "description": "잠긴 기본 정보, 검토 중인 정보 수정 항목, 팬 위키 본문(version 포함), 이력 수, 편집 차단 여부.",
+        "operationId": "wiki",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerWikiResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "팬 위키 저장",
+        "description": "편집 화면의 섹션 전체를 보낸다. baseVersion 은 조회 때 받은 version — 그 사이 누가 저장했으면 409 PLAYER_WIKI_CONFLICT. 새 섹션·문단은 id 를 null 로. 추가·수정·순서는 바로 반영, 빠진 문단·자유 섹션은 삭제 검토 중으로 남는다. 기본 섹션(career·playstyle·episode)이 빠지면 400. 편집 차단 회원은 403 PLAYER_FAN_EDIT_BLOCKED.",
+        "operationId": "saveWiki",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayerWikiSaveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerWikiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/cheer-messages/{messageId}/like": {
+      "put": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "응원 한마디 좋아요",
+        "description": "멱등. 응답은 바뀐 좋아요 수.",
+        "operationId": "like",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "응원 한마디 좋아요 취소",
+        "description": "멱등. 응답은 바뀐 좋아요 수.",
+        "operationId": "unlike",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1274,6 +1454,176 @@
         }
       }
     },
+    "/api/admin/ads/{id}": {
+      "get": {
+        "tags": [
+          "admin-ad-controller"
+        ],
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin-ad-controller"
+        ],
+        "operationId": "update_4",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdSaveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdRow"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin-ad-controller"
+        ],
+        "operationId": "delete_5",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/webhooks/appstore": {
       "post": {
         "tags": [
@@ -1513,6 +1863,297 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/mobile/solo-rank/players/{playerId}/cheers": {
+      "post": {
+        "tags": [
+          "Mobile. 선수 구독"
+        ],
+        "summary": "솔랭 응원 보내기",
+        "description": "지금 솔랭 중인 선수에게 응원을 보냅니다. 앱이 짧은 시간의 탭을 모아 count 로 한 번에 보냅니다(1~30). 솔랭 중이 아니면 409.",
+        "operationId": "cheer",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SoloRankCheerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoloRankCheerResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/mobile/players/{playerId}/schedule-reports": {
+      "post": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "일정 제보",
+        "description": "category: BROADCAST / FANMEET / FAN_SUPPORT / COLLAB / INTERVIEW. date(YYYY-MM-DD)·제목·출처 링크 필수, time(HH:mm)·place 선택. 운영 승인 전에는 제보한 본인에게만 보인다.",
+        "operationId": "reportEvent",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FanEventReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/info-requests": {
+      "post": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "기본 정보 수정 신청",
+        "description": "field: REAL_NAME / BIRTH_DATE(YYYY-MM-DD) / NATIONALITY / BIRTHPLACE / TEAM. 근거 링크(http/https) 필수. 같은 항목이 검토 중이면 409 PLAYER_INFO_REQUEST_PENDING.",
+        "operationId": "requestInfoChange",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InfoChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/cheers": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "이번 주 응원",
+        "description": "상시 응원 + 이번 주에 끝난 솔랭 판 응원 합계, 응원 랭킹 상위 3명, 내 순위.",
+        "operationId": "cheers",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerCheerSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "상시 응원",
+        "description": "count 1~30. 연타는 모아서 보낸다. 솔랭 판 응원과 같은 속도 제한(429).",
+        "operationId": "cheer_1",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerCheerSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/cheer-messages": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "응원 한마디 목록",
+        "description": "최신순. 내가 신고한 글·차단한 회원의 글은 빠진다. total 은 공개 글 전체 수. size 1~50.",
+        "operationId": "messages",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheerMessagePage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "응원 한마디 쓰기",
+        "description": "1~40자. 편집 차단 회원은 403 PLAYER_FAN_EDIT_BLOCKED.",
+        "operationId": "writeMessage",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheerMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -2899,6 +3540,48 @@
         ]
       }
     },
+    "/api/admin/solo-rank/team-backfill": {
+      "post": {
+        "tags": [
+          "admin-solo-rank-controller"
+        ],
+        "operationId": "teamBackfill",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 7
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/players/{id}/solo-rank-account": {
       "post": {
         "tags": [
@@ -3067,6 +3750,86 @@
         }
       }
     },
+    "/api/admin/players/{id}/extra-riot-accounts": {
+      "post": {
+        "tags": [
+          "backoffice-controller"
+        ],
+        "operationId": "addExtraRiotAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtraRiotAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiotAccountRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/players/solo-rank": {
       "post": {
         "tags": [
@@ -3132,6 +3895,174 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/admin/player-page/wiki-deletions/{id}/{decision}": {
+      "post": {
+        "tags": [
+          "Admin. 선수 페이지 검수"
+        ],
+        "summary": "위키 삭제 승인/거절",
+        "operationId": "wikiDeletion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/player-page/reports/{targetType}/{targetId}/{decision}": {
+      "post": {
+        "tags": [
+          "Admin. 선수 페이지 검수"
+        ],
+        "summary": "신고 확정/기각",
+        "description": "targetType: WIKI_REVISION / CHEER_MESSAGE. decision: accept / reject. 확정하면 위키 수정은 되돌리고 한마디는 숨긴다. 작성자는 확정 2회면 편집·한마디가 막힌다.",
+        "operationId": "report_1",
+        "parameters": [
+          {
+            "name": "targetType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/player-page/players/{playerId}/profile-unlock": {
+      "post": {
+        "tags": [
+          "Admin. 선수 페이지 검수"
+        ],
+        "summary": "선수 프로필 잠금 해제",
+        "description": "정보 수정 승인으로 잠긴 본명·생년월일·나이를 풀어 매일 프로필 크롤러가 다시 갱신하게 한다.",
+        "operationId": "unlockProfile",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/player-page/info-requests/{id}/{decision}": {
+      "post": {
+        "tags": [
+          "Admin. 선수 페이지 검수"
+        ],
+        "summary": "정보 수정 신청 승인/거절",
+        "description": "승인하면 TEAM 외 항목은 선수 정보에 바로 반영된다. TEAM 은 선수 수정에서 직접 바꾼다.",
+        "operationId": "infoRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/player-page/fan-events/{id}/{decision}": {
+      "post": {
+        "tags": [
+          "Admin. 선수 페이지 검수"
+        ],
+        "summary": "팬 일정 제보 승인/거절",
+        "operationId": "fanEvent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -3345,6 +4276,109 @@
                   "additionalProperties": {
                     "type": "string"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/ads": {
+      "get": {
+        "tags": [
+          "admin-ad-controller"
+        ],
+        "operationId": "list",
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdRow"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin-ad-controller"
+        ],
+        "operationId": "create_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdSaveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdRow"
                 }
               }
             }
@@ -4067,7 +5101,7 @@
                 "examples": {
                   "INVALID_INPUT_VALUE": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:12.9375301",
+                      "timestamp": "2026-12-08T01:20:32.246607934",
                       "status": 400,
                       "error": "BAD_REQUEST",
                       "code": "INVALID_INPUT_VALUE",
@@ -4116,7 +5150,7 @@
                 "examples": {
                   "INVALID_MATCH_ID": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:12.948389291",
+                      "timestamp": "2026-12-08T01:20:32.26382013",
                       "status": 400,
                       "error": "BAD_REQUEST",
                       "code": "INVALID_MATCH_ID",
@@ -4133,7 +5167,7 @@
                 "examples": {
                   "MATCH_NOT_FOUND": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:12.948395999",
+                      "timestamp": "2026-12-08T01:20:32.263866963",
                       "status": 404,
                       "error": "NOT_FOUND",
                       "code": "MATCH_NOT_FOUND",
@@ -4205,7 +5239,7 @@
                 "examples": {
                   "INVALID_INPUT_VALUE": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:12.964553037",
+                      "timestamp": "2026-12-08T01:20:32.293604927",
                       "status": 400,
                       "error": "BAD_REQUEST",
                       "code": "INVALID_INPUT_VALUE",
@@ -4410,6 +5444,38 @@
         }
       }
     },
+    "/api/notices/by-slug/{slug}": {
+      "get": {
+        "tags": [
+          "Mobile. 공지사항"
+        ],
+        "summary": "전용 페이지 조회",
+        "description": "앱이 전용 화면으로 여는 고정 페이지(예: slug=ad-guide 광고 안내). 공지 목록·띠배너에는 나오지 않는다. 발행분만, 없거나 임시저장이면 404. actionUrl 이 있으면 앱이 하단 고정 버튼으로 외부 브라우저를 연다.",
+        "operationId": "bySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mobile/schedules": {
       "get": {
         "tags": [
@@ -4422,7 +5488,7 @@
           {
             "name": "date",
             "in": "query",
-            "description": "조회 일자",
+            "description": "조회 일자(utcOffset 기준, 기본 KST)",
             "required": true,
             "schema": {
               "type": "string",
@@ -4459,6 +5525,17 @@
               }
             },
             "example": 1
+          },
+          {
+            "name": "utcOffset",
+            "in": "query",
+            "description": "UTC 기준 오프셋(분, 동쪽 +). 날짜·시각을 이 기준으로 해석·표시. 생략하면 540(KST). 범위 -720~840",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 540
           }
         ],
         "responses": {
@@ -4522,7 +5599,7 @@
           {
             "name": "month",
             "in": "query",
-            "description": "조회 월",
+            "description": "조회 월(utcOffset 기준, 기본 KST)",
             "required": true,
             "schema": {
               "type": "string"
@@ -4558,6 +5635,17 @@
               }
             },
             "example": 1
+          },
+          {
+            "name": "utcOffset",
+            "in": "query",
+            "description": "UTC 기준 오프셋(분, 동쪽 +). 날짜·시각을 이 기준으로 해석·표시. 생략하면 540(KST). 범위 -720~840",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 540
           }
         ],
         "responses": {
@@ -4617,6 +5705,308 @@
         }
       }
     },
+    "/api/mobile/players/{playerId}": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지"
+        ],
+        "summary": "선수 페이지 상단",
+        "description": "프로필, 지금 솔랭 중인 판(응원 포함), 마지막 솔랭, 소속 팀 다음 경기, 구독자·7일 응원·월즈 팬 평점. 로그인하면 구독 여부와 내 응원 수가 실린다.",
+        "operationId": "getPage",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerPageResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/mobile/players/{playerId}/worlds": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지"
+        ],
+        "summary": "선수 페이지 월즈 탭",
+        "description": "이번 월즈 지표(포지션 비교)·세트별 기록·챔피언·팬 평점.",
+        "operationId": "getWorlds",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerWorldsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/worlds/reviews": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지"
+        ],
+        "summary": "선수 페이지 한줄평 전체",
+        "description": "이번 월즈 한줄평 최신순 페이지. size 는 1~50.",
+        "operationId": "getReviews",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/wiki/revisions": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "위키 수정 이력",
+        "description": "최신순. 다음 페이지는 nextCursor 를 cursor 로. size 1~50.",
+        "operationId": "revisions",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiRevisionPage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/wiki/revisions/{revisionId}": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "위키 수정 이력 상세",
+        "description": "그 수정 직전(before)과 직후(after)의 전체 본문.",
+        "operationId": "revision",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "revisionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikiRevisionDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/solo-rank": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지"
+        ],
+        "summary": "선수 페이지 솔랭 탭",
+        "description": "추적 계정, 최근 20판 요약·모스트·판별 기록(응원 수 포함).",
+        "operationId": "getSoloRank",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerSoloRankResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mobile/players/{playerId}/schedule": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "일정 탭",
+        "description": "소속 팀 공식 경기(type=MATCH) + 승인된 팬 일정 + 내가 제보한 검토 중 일정(type=FAN). from·to 는 KST 날짜(기본 오늘부터 4주, 최대 62일).",
+        "operationId": "schedule",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerScheduleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mobile/me/solo-rank": {
       "get": {
         "tags": [
@@ -4632,6 +6022,33 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/SoloRankStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/mobile/me/solo-rank/worlds": {
+      "get": {
+        "tags": [
+          "Mobile. 선수 구독"
+        ],
+        "summary": "월즈 솔랭 상태 조회",
+        "description": "월즈 부트캠프 계정이 등록된 선수 전체(구독 무관)의 명단·지금 솔랭 중·최근 24시간 종료 판을 조회합니다. 명단에는 내 구독 여부가 실립니다. 비회원도 부를 수 있고, 이때는 전원 미구독으로 옵니다.",
+        "operationId": "getWorldsStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldsSoloRankResponse"
                 }
               }
             }
@@ -5058,7 +6475,7 @@
           "Mobile. 경기 리스트"
         ],
         "summary": "모바일 경기 리스트 커서 페이지 조회",
-        "description": "최신 경기부터 과거 방향으로 커서 기반 페이지네이션 조회합니다. 첫 페이지는 cursor 없이 호출하고, 이후 응답의 nextCursor를 cursor로 전달하면 이어서 조회됩니다. from을 주면 그 날짜(KST 00:00) 이후 경기를 과거→미래 오름차순으로 내려줍니다 ('오늘 이후' 필터용). 정렬 방향은 from/around 유무로 결정되며 sort 파라미터는 없습니다 (최신순/오래된 순은 같은 데이터를 앱이 표시 방향만 뒤집어 그리므로 서버 정렬이 필요 없습니다). around를 주면 그 날짜를 기준으로 과거 절반+미래 절반을 한 번에 내려줍니다 ('오늘로 진입' 용도). before를 주면 그 커서보다 과거를 내려줍니다(위로 스크롤). around/before/cursor는 서로 배타적이며 함께 주면 400입니다. 각 경기에는 세트(games) 식별자 목록이 포함됩니다. 시즌 필터 옵션은 /api/mobile/schedules/filters 응답의 seasons에서 가져옵니다.",
+        "description": "최신 경기부터 과거 방향으로 커서 기반 페이지네이션 조회합니다. 첫 페이지는 cursor 없이 호출하고, 이후 응답의 nextCursor를 cursor로 전달하면 이어서 조회됩니다. from을 주면 그 날짜(utcOffset 기준, 기본 KST 00:00) 이후 경기를 과거→미래 오름차순으로 내려줍니다 ('오늘 이후' 필터용). 정렬 방향은 from/around 유무로 결정되며 sort 파라미터는 없습니다 (최신순/오래된 순은 같은 데이터를 앱이 표시 방향만 뒤집어 그리므로 서버 정렬이 필요 없습니다). around를 주면 그 날짜를 기준으로 과거 절반+미래 절반을 한 번에 내려줍니다 ('오늘로 진입' 용도). before를 주면 그 커서보다 과거를 내려줍니다(위로 스크롤). around/before/cursor는 서로 배타적이며 함께 주면 400입니다. 각 경기에는 세트(games) 식별자 목록이 포함됩니다. utcOffset(분)을 주면 from/around 날짜 해석과 응답의 date·scheduledTime이 그 오프셋 기준이 됩니다. 커서를 이어받을 때도 같은 utcOffset을 보내세요. 시즌 필터 옵션은 /api/mobile/schedules/filters 응답의 seasons에서 가져옵니다.",
         "operationId": "getMatches",
         "parameters": [
           {
@@ -5128,7 +6545,7 @@
           {
             "name": "from",
             "in": "query",
-            "description": "이 날짜(KST) 00:00 이후 경기만. 지정하면 오름차순(과거→미래)",
+            "description": "이 날짜(utcOffset 기준, 기본 KST) 00:00 이후 경기만. 지정하면 오름차순(과거→미래)",
             "required": false,
             "schema": {
               "type": "string",
@@ -5139,7 +6556,7 @@
           {
             "name": "around",
             "in": "query",
-            "description": "이 날짜(KST) 00:00 기준 과거 절반+미래 절반을 한 번에. 응답은 과거→미래 순이고 prevCursor/hasPrev가 함께 내려갑니다",
+            "description": "이 날짜(utcOffset 기준, 기본 KST) 00:00 기준 과거 절반+미래 절반을 한 번에. 응답은 과거→미래 순이고 prevCursor/hasPrev가 함께 내려갑니다",
             "required": false,
             "schema": {
               "type": "string",
@@ -5155,6 +6572,17 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "utcOffset",
+            "in": "query",
+            "description": "UTC 기준 오프셋(분, 동쪽 +). 날짜·시각을 이 기준으로 해석·표시. 생략하면 540(KST). 범위 -720~840",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 540
           }
         ],
         "responses": {
@@ -5189,6 +6617,17 @@
               "type": "string"
             },
             "example": 113990000000000001
+          },
+          {
+            "name": "utcOffset",
+            "in": "query",
+            "description": "UTC 기준 오프셋(분, 동쪽 +). date·scheduledTime을 이 기준으로 표시. 생략하면 540(KST). 범위 -720~840",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 540
           }
         ],
         "responses": {
@@ -5913,7 +7352,7 @@
                 "examples": {
                   "DATA_INTEGRITY_ERROR": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:13.438525531",
+                      "timestamp": "2026-12-08T01:20:32.950335431",
                       "status": 500,
                       "error": "INTERNAL_SERVER_ERROR",
                       "code": "DATA_INTEGRITY_ERROR",
@@ -5930,7 +7369,7 @@
                 "examples": {
                   "MATCH_NOT_FOUND": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:13.438519531",
+                      "timestamp": "2026-12-08T01:20:32.950314765",
                       "status": 404,
                       "error": "NOT_FOUND",
                       "code": "MATCH_NOT_FOUND",
@@ -5980,7 +7419,7 @@
                 "examples": {
                   "INVALID_COMBINATION_ID": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:13.445281485",
+                      "timestamp": "2026-12-08T01:20:32.958776969",
                       "status": 400,
                       "error": "BAD_REQUEST",
                       "code": "INVALID_COMBINATION_ID",
@@ -5997,7 +7436,7 @@
                 "examples": {
                   "COMBINATION_NOT_FOUND": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:13.445301026",
+                      "timestamp": "2026-12-08T01:20:32.958800677",
                       "status": 404,
                       "error": "NOT_FOUND",
                       "code": "COMBINATION_NOT_FOUND",
@@ -6150,7 +7589,7 @@
                 "examples": {
                   "INVALID_INPUT_VALUE": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:13.45640709",
+                      "timestamp": "2026-12-08T01:20:32.973755241",
                       "status": 400,
                       "error": "BAD_REQUEST",
                       "code": "INVALID_INPUT_VALUE",
@@ -6159,7 +7598,7 @@
                   },
                   "INVALID_MATCHUP_REQUEST": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:13.456413382",
+                      "timestamp": "2026-12-08T01:20:32.973774741",
                       "status": 400,
                       "error": "BAD_REQUEST",
                       "code": "INVALID_MATCHUP_REQUEST",
@@ -6176,7 +7615,7 @@
                 "examples": {
                   "DATA_INTEGRITY_ERROR": {
                     "value": {
-                      "timestamp": "2026-10-01T09:31:13.456415132",
+                      "timestamp": "2026-12-08T01:20:32.973777283",
                       "status": 500,
                       "error": "INTERNAL_SERVER_ERROR",
                       "code": "DATA_INTEGRITY_ERROR",
@@ -6396,7 +7835,7 @@
           {
             "name": "year",
             "in": "query",
-            "description": "연도",
+            "description": "연도(무시됨)",
             "required": false,
             "schema": {
               "type": "integer",
@@ -6429,13 +7868,13 @@
           "8. 인증 / 로그인"
         ],
         "summary": "온보딩용 선수 목록 조회",
-        "description": "온보딩 화면의 2026 LCK 선수 목록을 조회합니다. teamId를 전달하면 해당 팀 선수만 조회합니다.",
+        "description": "온보딩 화면의 선수 목록을 조회합니다(LCK 1군 현재 소속 ∪ 솔랭 계정 보유자). teamId를 전달하면 해당 팀 소속만 조회합니다.",
         "operationId": "getOnboardingPlayers",
         "parameters": [
           {
             "name": "year",
             "in": "query",
-            "description": "연도",
+            "description": "연도(무시됨)",
             "required": false,
             "schema": {
               "type": "integer",
@@ -6490,6 +7929,31 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/OnboardingLeagueOptionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ads": {
+      "get": {
+        "tags": [
+          "Mobile. 광고"
+        ],
+        "summary": "노출 중인 광고",
+        "description": "active 이고 기간 안인 광고 전부(순서 = sortOrder). placement(home|match_list|match_detail|splash|popup)별로 앱이 첫 건을 쓴다.",
+        "operationId": "ads",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdResponse"
                   }
                 }
               }
@@ -7544,6 +9008,28 @@
         }
       }
     },
+    "/api/admin/player-page/queue": {
+      "get": {
+        "tags": [
+          "Admin. 선수 페이지 검수"
+        ],
+        "summary": "검수 대기 목록",
+        "description": "위키 삭제·신고(위키 수정·응원 한마디)·정보 수정 신청·팬 일정 제보. 종류별 오래된 순 200건.",
+        "operationId": "queue",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerFanQueue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/members": {
       "get": {
         "tags": [
@@ -7938,6 +9424,132 @@
         }
       }
     },
+    "/api/admin/cheers/summary": {
+      "get": {
+        "tags": [
+          "admin-cheer-controller"
+        ],
+        "operationId": "summary",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheerSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cheers/players": {
+      "get": {
+        "tags": [
+          "admin-cheer-controller"
+        ],
+        "operationId": "players_1",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageCheerPlayerRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cheers/members": {
+      "get": {
+        "tags": [
+          "admin-cheer-controller"
+        ],
+        "operationId": "members_1",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "playerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageCheerMemberRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/players/images": {
       "delete": {
         "tags": [
@@ -7960,13 +9572,47 @@
         }
       }
     },
+    "/api/mobile/players/{playerId}/cheer-messages/{messageId}": {
+      "delete": {
+        "tags": [
+          "Mobile. 선수 페이지 · 팬 위키"
+        ],
+        "summary": "내 응원 한마디 삭제",
+        "operationId": "deleteMessage",
+        "parameters": [
+          {
+            "name": "playerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/mobile/me/notifications/{notificationId}": {
       "delete": {
         "tags": [
           "Mobile. 마이구독 알림"
         ],
         "summary": "알림 단건 삭제",
-        "operationId": "delete_5",
+        "operationId": "delete_6",
         "parameters": [
           {
             "name": "notificationId",
@@ -8173,6 +9819,171 @@
   },
   "components": {
     "schemas": {
+      "PlayerWikiSaveRequest": {
+        "required": [
+          "baseVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "baseVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WikiSectionInput"
+            }
+          }
+        }
+      },
+      "WikiParagraphInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "WikiSectionInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WikiParagraphInput"
+            }
+          }
+        }
+      },
+      "PlayerBasicInfo": {
+        "type": "object",
+        "properties": {
+          "realName": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string"
+          },
+          "nationality": {
+            "type": "string"
+          },
+          "birthplace": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "PlayerWikiResponse": {
+        "required": [
+          "editBlocked",
+          "info",
+          "pendingInfoFields",
+          "playerId",
+          "revisionCount",
+          "sections",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "info": {
+            "$ref": "#/components/schemas/PlayerBasicInfo"
+          },
+          "pendingInfoFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WikiSection"
+            }
+          },
+          "revisionCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "editBlocked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WikiParagraph": {
+        "required": [
+          "id",
+          "pendingDelete",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "pendingDelete": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WikiSection": {
+        "required": [
+          "basic",
+          "id",
+          "paragraphs",
+          "pendingDelete",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "basic": {
+            "type": "boolean"
+          },
+          "pendingDelete": {
+            "type": "boolean"
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WikiParagraph"
+            }
+          }
+        }
+      },
       "LocalTime": {
         "type": "object",
         "properties": {
@@ -8574,6 +10385,9 @@
             "type": "integer",
             "format": "int64"
           },
+          "clearCurrentTeam": {
+            "type": "boolean"
+          },
           "unlockGameAccounts": {
             "type": "boolean"
           },
@@ -8623,6 +10437,37 @@
           },
           "gameAccountsLocked": {
             "type": "boolean"
+          },
+          "riotAccounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiotAccountRow"
+            }
+          }
+        }
+      },
+      "RiotAccountRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "riotId": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "primaryAccount": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
           }
         }
       },
@@ -8644,6 +10489,12 @@
           },
           "published": {
             "type": "boolean"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "actionUrl": {
+            "type": "string"
           }
         }
       },
@@ -8678,6 +10529,12 @@
           "viewCount": {
             "type": "integer",
             "format": "int64"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "actionUrl": {
+            "type": "string"
           }
         }
       },
@@ -8709,6 +10566,78 @@
           },
           "syncEnabled": {
             "type": "boolean"
+          }
+        }
+      },
+      "AdSaveRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "linkUrl": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AdRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "linkUrl": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -8877,6 +10806,143 @@
             "type": "string"
           },
           "status": {
+            "type": "string"
+          }
+        }
+      },
+      "SoloRankCheerRequest": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "이번에 보내는 응원 수. 1~30",
+            "format": "int32",
+            "example": 5
+          }
+        },
+        "description": "솔랭 응원 전송. 앱이 짧은 시간의 탭을 모아 한 번에 보낸다"
+      },
+      "SoloRankCheerResponse": {
+        "type": "object",
+        "properties": {
+          "cheerTotal": {
+            "type": "integer",
+            "description": "이 판의 전체 응원 수",
+            "format": "int64"
+          },
+          "cheerMine": {
+            "type": "integer",
+            "description": "이 판에 내가 보낸 응원 수",
+            "format": "int64"
+          }
+        }
+      },
+      "FanEventReportRequest": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "time": {
+            "$ref": "#/components/schemas/LocalTime"
+          },
+          "place": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "InfoChangeRequest": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "proposedValue": {
+            "type": "string"
+          },
+          "evidenceUrl": {
+            "type": "string"
+          },
+          "memo": {
+            "type": "string"
+          }
+        }
+      },
+      "CheerRequest": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CheerRank": {
+        "required": [
+          "count",
+          "memberId",
+          "rank"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PlayerCheerSummary": {
+        "required": [
+          "ranking",
+          "weekStart",
+          "weekTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "weekTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ranking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheerRank"
+            }
+          },
+          "me": {
+            "$ref": "#/components/schemas/CheerRank"
+          }
+        }
+      },
+      "CheerMessageRequest": {
+        "type": "object",
+        "properties": {
+          "body": {
             "type": "string"
           }
         }
@@ -9685,6 +11751,27 @@
         },
         "description": "Cloudinary 프로필 이미지 서명 업로드 파라미터. 앱은 이 값으로 Cloudinary에 직접 업로드한다."
       },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matched": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updatedRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "riotCalls": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SoloRankAccountRequest": {
         "type": "object",
         "properties": {
@@ -9695,6 +11782,17 @@
             "type": "string"
           },
           "imageUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "ExtraRiotAccountRequest": {
+        "type": "object",
+        "properties": {
+          "riotId": {
+            "type": "string"
+          },
+          "region": {
             "type": "string"
           }
         }
@@ -10425,9 +12523,6 @@
               "$ref": "#/components/schemas/TeamScatterPointDto"
             }
           },
-          "xaxisLabel": {
-            "type": "string"
-          },
           "yaxisLabel": {
             "type": "string"
           },
@@ -10438,6 +12533,9 @@
           "yleagueAverage": {
             "type": "number",
             "format": "double"
+          },
+          "xaxisLabel": {
+            "type": "string"
           }
         }
       },
@@ -10801,14 +12899,14 @@
           "sort": {
             "$ref": "#/components/schemas/SortObject"
           },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
           "paged": {
             "type": "boolean"
           },
           "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
             "type": "integer",
             "format": "int32"
           },
@@ -10976,6 +13074,68 @@
           }
         }
       },
+      "Bracket": {
+        "type": "object",
+        "properties": {
+          "swiss": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SwissRow"
+            }
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Round"
+            }
+          }
+        }
+      },
+      "BracketMatch": {
+        "type": "object",
+        "properties": {
+          "teamA": {
+            "$ref": "#/components/schemas/BracketTeam"
+          },
+          "teamB": {
+            "$ref": "#/components/schemas/BracketTeam"
+          },
+          "status": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "scheduledTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isFinal": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BracketTeam": {
+        "type": "object",
+        "properties": {
+          "teamCode": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "gameWins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "won": {
+            "type": "boolean"
+          }
+        }
+      },
       "Group": {
         "type": "object",
         "properties": {
@@ -10986,6 +13146,20 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Row"
+            }
+          }
+        }
+      },
+      "Round": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BracketMatch"
             }
           }
         }
@@ -11066,6 +13240,49 @@
             "items": {
               "$ref": "#/components/schemas/Group"
             }
+          },
+          "bracket": {
+            "$ref": "#/components/schemas/Bracket"
+          }
+        }
+      },
+      "SwissRow": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "type": "string"
+          },
+          "teamCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SwissTeam"
+            }
+          },
+          "advanced": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "SwissTeam": {
+        "type": "object",
+        "properties": {
+          "teamCode": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
           }
         }
       },
@@ -11528,6 +13745,9 @@
           "publishedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "actionUrl": {
+            "type": "string"
           }
         }
       },
@@ -11627,11 +13847,13 @@
           },
           "date": {
             "type": "string",
-            "description": "경기 일자(KST)",
+            "description": "경기 일자(utcOffset 기준, 기본 KST)",
             "example": "2026-04-01"
           },
           "scheduledTime": {
-            "type": "string"
+            "type": "string",
+            "description": "경기 시작 시각 HH:mm(utcOffset 기준, 기본 KST)",
+            "example": "17:00"
           },
           "matchStatus": {
             "type": "string"
@@ -11747,6 +13969,20 @@
           },
           "name": {
             "type": "string"
+          },
+          "standings": {
+            "type": "boolean",
+            "description": "홈 순위표 칩. null=칩 없음 / false=점선 비활성 / true=선택 가능",
+            "nullable": true
+          },
+          "alarm": {
+            "type": "boolean",
+            "description": "경기 카드 알림 벨 노출"
+          },
+          "iconUrl": {
+            "type": "string",
+            "description": "리그 아이콘 PNG. null 이면 앱 번들 아이콘으로 폴백",
+            "nullable": true
           }
         }
       },
@@ -11844,7 +14080,9 @@
         "type": "object",
         "properties": {
           "date": {
-            "type": "string"
+            "type": "string",
+            "description": "경기 일자(utcOffset 기준, 기본 KST)",
+            "example": "2026-04-01"
           },
           "matchCount": {
             "type": "integer",
@@ -12007,6 +14245,866 @@
         },
         "description": "모든 경기의 최근 한줄평 목록 응답 (한줄평이 달린 평가만, 최신순)"
       },
+      "LastGame": {
+        "type": "object",
+        "properties": {
+          "championName": {
+            "type": "string"
+          },
+          "championImageUrl": {
+            "type": "string"
+          },
+          "win": {
+            "type": "boolean"
+          },
+          "kills": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "deaths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assists": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "마지막으로 끝난 솔랭 1판(결과 수집된 판만). 없으면 null"
+      },
+      "Live": {
+        "type": "object",
+        "properties": {
+          "championName": {
+            "type": "string"
+          },
+          "championImageUrl": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-25T21:03:12+09:00"
+          },
+          "platform": {
+            "type": "string",
+            "example": "NA1"
+          },
+          "cheerTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cheerMine": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "지금 솔랭 중인 판. 아니면 null"
+      },
+      "MatchTeam": {
+        "type": "object",
+        "properties": {
+          "teamCode": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "teamImageUrl": {
+            "type": "string"
+          },
+          "wins": {
+            "type": "integer",
+            "description": "이 대회 스위스 전적. 스위스가 아니면 null",
+            "format": "int32"
+          },
+          "losses": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "NextMatch": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "leagueName": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "description": "표시용 스테이지",
+            "example": "스위스 4라운드"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bestOf": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "team": {
+            "$ref": "#/components/schemas/MatchTeam"
+          },
+          "opponent": {
+            "$ref": "#/components/schemas/MatchTeam"
+          },
+          "stakeLabel": {
+            "type": "string",
+            "description": "이 경기의 의미. 없으면 null",
+            "example": "이기면 8강 진출"
+          }
+        },
+        "description": "소속 팀의 다음 경기. 팀이 없거나 예정 경기가 없으면 null"
+      },
+      "PlayerPageResponse": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "playerImageUrl": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "teamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "teamCode": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "teamImageUrl": {
+            "type": "string"
+          },
+          "subscribed": {
+            "type": "boolean",
+            "description": "내 구독 여부. 비회원은 false"
+          },
+          "startEnabled": {
+            "type": "boolean"
+          },
+          "endEnabled": {
+            "type": "boolean"
+          },
+          "live": {
+            "$ref": "#/components/schemas/Live"
+          },
+          "lastGame": {
+            "$ref": "#/components/schemas/LastGame"
+          },
+          "nextMatch": {
+            "$ref": "#/components/schemas/NextMatch"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/Stats"
+          }
+        },
+        "description": "선수 페이지 상단 — 프로필·지금 솔랭·마지막 솔랭·다음 경기·지표 줄"
+      },
+      "Rating": {
+        "type": "object",
+        "properties": {
+          "average": {
+            "type": "number",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "이번 월즈 팬 평점. 없으면 null"
+      },
+      "Stats": {
+        "type": "object",
+        "properties": {
+          "subscriberCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cheers7d": {
+            "type": "integer",
+            "description": "최근 7일 이 선수가 받은 솔랭 응원 합",
+            "format": "int64"
+          },
+          "worldsRating": {
+            "$ref": "#/components/schemas/Rating"
+          }
+        }
+      },
+      "Champion": {
+        "type": "object",
+        "properties": {
+          "championName": {
+            "type": "string"
+          },
+          "championImageUrl": {
+            "type": "string"
+          },
+          "soloWins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "soloLosses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "worldsWins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "worldsLosses": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "솔랭(최근 20판)·월즈 챔피언 합집합. 정렬은 앱이 한다"
+      },
+      "Game": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "win": {
+            "type": "boolean"
+          },
+          "stage": {
+            "type": "string",
+            "description": "스테이지. 스위스면 이 선수 팀 기준 라운드. 평점 없는 세트는 모름(null)",
+            "example": "스위스 3라운드"
+          },
+          "opponentTeamCode": {
+            "type": "string",
+            "description": "해외 팀은 CSV 에 코드·로고가 없기도 하다. 그때는 팀 이름으로 그린다"
+          },
+          "opponentTeamName": {
+            "type": "string"
+          },
+          "opponentTeamImageUrl": {
+            "type": "string"
+          },
+          "championName": {
+            "type": "string"
+          },
+          "championImageUrl": {
+            "type": "string"
+          },
+          "kills": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "deaths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assists": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "damage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/Rating"
+          }
+        },
+        "description": "세트별 기록, 최신순"
+      },
+      "PlayerWorldsResponse": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "stats": {
+            "type": "array",
+            "description": "KDA·KP·DPM·CSPM·GD15·VSPM 순. 기록 없으면 빈 배열",
+            "items": {
+              "$ref": "#/components/schemas/Stat"
+            }
+          },
+          "games": {
+            "type": "array",
+            "description": "세트별 기록, 최신순",
+            "items": {
+              "$ref": "#/components/schemas/Game"
+            }
+          },
+          "champions": {
+            "type": "array",
+            "description": "솔랭(최근 20판)·월즈 챔피언 합집합. 정렬은 앱이 한다",
+            "items": {
+              "$ref": "#/components/schemas/Champion"
+            }
+          },
+          "rating": {
+            "$ref": "#/components/schemas/Rating"
+          }
+        },
+        "description": "선수 페이지 월즈 탭. 경기 기록은 Oracle's Elixir CSV 라 실제 경기보다 늦게 찬다"
+      },
+      "Record": {
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "losses": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "ratingId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gameId": {
+            "type": "string",
+            "description": "라이브 게임 id. 평점 상세(/api/mobile/live/games/{gameId}/participants/{participantId}/ratings)로 간다"
+          },
+          "participantId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "teamSide": {
+            "type": "string",
+            "description": "그 세트 진영",
+            "example": "Blue"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "opponentTeamCode": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "example": "스위스 3라운드"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "최신 한줄평 최대 3개"
+      },
+      "Stat": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "KDA"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "positionAvg": {
+            "type": "number",
+            "description": "같은 포지션 선수 평균",
+            "format": "double"
+          },
+          "positionRank": {
+            "type": "integer",
+            "description": "같은 포지션 안 순위(1 = 최고)",
+            "format": "int32"
+          },
+          "positionCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "KDA·KP·DPM·CSPM·GD15·VSPM 순. 기록 없으면 빈 배열"
+      },
+      "ReviewPage": {
+        "type": "object",
+        "properties": {
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "description": "한줄평 전체 보기 — 최신순 페이지"
+      },
+      "WikiRevisionItem": {
+        "required": [
+          "addedChars",
+          "createdAt",
+          "id",
+          "kind",
+          "pendingDeletes",
+          "removedChars",
+          "reportedByMe",
+          "sectionTitles",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sectionTitles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "addedChars": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "removedChars": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pendingDeletes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reportedByMe": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WikiRevisionPage": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WikiRevisionItem"
+            }
+          },
+          "nextCursor": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "WikiRevisionDetail": {
+        "required": [
+          "after",
+          "before",
+          "hidden",
+          "revisionId"
+        ],
+        "type": "object",
+        "properties": {
+          "revisionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "before": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WikiSection"
+            }
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WikiSection"
+            }
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "example": "NA1"
+          },
+          "region": {
+            "type": "string",
+            "example": "NA"
+          },
+          "riotId": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "description": "솔랭 티어 문자열(Riot league-v4, 아직 못 받았으면 크롤링 값). 언랭·모르면 null",
+            "example": "Ch 2,256LP"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "이 계정으로 지금 솔랭 중"
+          }
+        }
+      },
+      "MetPlayer": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "playerImageUrl": {
+            "type": "string"
+          },
+          "teamCode": {
+            "type": "string"
+          },
+          "teamImageUrl": {
+            "type": "string"
+          },
+          "sameTeamGames": {
+            "type": "integer",
+            "description": "같은 편으로 한 판수·그중 이긴 판수",
+            "format": "int32"
+          },
+          "sameTeamWins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "opponentGames": {
+            "type": "integer",
+            "description": "상대로 만난 판수와 이 선수 기준 승·패",
+            "format": "int32"
+          },
+          "opponentWins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "opponentLosses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastMetAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "최근 7일 솔랭에서 같은 판에 들어온 추적 선수. 함께한 판수 많은 순, 최대 10명"
+      },
+      "PlayerSoloRankResponse": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Account"
+            }
+          },
+          "recent": {
+            "$ref": "#/components/schemas/Recent"
+          },
+          "champions": {
+            "type": "array",
+            "description": "최근 20판 모스트 상위 5",
+            "items": {
+              "$ref": "#/components/schemas/Champion"
+            }
+          },
+          "games": {
+            "type": "array",
+            "description": "최근 20판, 최신순. 결과 미수집 판은 뺀다",
+            "items": {
+              "$ref": "#/components/schemas/Game"
+            }
+          },
+          "metPlayers": {
+            "type": "array",
+            "description": "최근 7일 솔랭에서 같은 판에 들어온 추적 선수. 함께한 판수 많은 순, 최대 10명",
+            "items": {
+              "$ref": "#/components/schemas/MetPlayer"
+            }
+          }
+        },
+        "description": "선수 페이지 솔랭 탭 — 계정·최근 20판·모스트·판별 기록"
+      },
+      "Recent": {
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "losses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "avgKills": {
+            "type": "number",
+            "format": "double"
+          },
+          "avgDeaths": {
+            "type": "number",
+            "format": "double"
+          },
+          "avgAssists": {
+            "type": "number",
+            "format": "double"
+          },
+          "kda": {
+            "type": "number",
+            "format": "double"
+          },
+          "gamesPerDay": {
+            "type": "number",
+            "description": "최근 7일 판수 / 7",
+            "format": "double"
+          },
+          "avgDurationSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "results": {
+            "type": "array",
+            "description": "승패, 오래된→최신",
+            "items": {
+              "type": "boolean",
+              "description": "승패, 오래된→최신"
+            }
+          }
+        }
+      },
+      "PlayerScheduleResponse": {
+        "required": [
+          "from",
+          "items",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleItem"
+            }
+          }
+        }
+      },
+      "ScheduleItem": {
+        "required": [
+          "date",
+          "id",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "time": {
+            "$ref": "#/components/schemas/LocalTime"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "match": {
+            "$ref": "#/components/schemas/ScheduleMatch"
+          }
+        }
+      },
+      "ScheduleMatch": {
+        "type": "object",
+        "properties": {
+          "blueTeamCode": {
+            "type": "string"
+          },
+          "blueTeamName": {
+            "type": "string"
+          },
+          "blueTeamImageUrl": {
+            "type": "string"
+          },
+          "redTeamCode": {
+            "type": "string"
+          },
+          "redTeamName": {
+            "type": "string"
+          },
+          "redTeamImageUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "CheerMessage": {
+        "required": [
+          "body",
+          "createdAt",
+          "id",
+          "likeCount",
+          "likedByMe",
+          "memberId",
+          "memberName",
+          "mine"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "memberProfileImageUrl": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "likeCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "likedByMe": {
+            "type": "boolean"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CheerMessagePage": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheerMessage"
+            }
+          },
+          "nextCursor": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "FinishedPlayer": {
         "type": "object",
         "properties": {
@@ -12022,6 +15120,10 @@
           },
           "teamCode": {
             "type": "string"
+          },
+          "teamImageUrl": {
+            "type": "string",
+            "description": "팀 로고. 해외 팀은 앱 로고 사전(LCK 팀만)에 없어 이 값으로 그린다"
           },
           "championName": {
             "type": "string"
@@ -12054,6 +15156,11 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-09-25T21:35:12+09:00"
+          },
+          "cheerTotal": {
+            "type": "integer",
+            "description": "그 판의 전체 응원 수",
+            "format": "int64"
           }
         },
         "description": "최근 24시간 안에 끝난 게임, 선수당 마지막 1판. 최근 종료순. 노출 기간·인원 상한은 앱이 정한다"
@@ -12074,6 +15181,10 @@
           "teamCode": {
             "type": "string"
           },
+          "teamImageUrl": {
+            "type": "string",
+            "description": "팀 로고. 해외 팀은 앱 로고 사전(LCK 팀만)에 없어 이 값으로 그린다"
+          },
           "championName": {
             "type": "string"
           },
@@ -12085,6 +15196,21 @@
             "description": "게임 시작 시각. 로딩 화면에 감지돼 실제 시작을 아직 모르면 감지 시각",
             "format": "date-time",
             "example": "2026-09-25T21:03:12+09:00"
+          },
+          "platform": {
+            "type": "string",
+            "description": "이 판을 하는 계정의 플랫폼. KR 주계정이면 KR, 월즈 부트캠프 계정이면 NA1 등",
+            "example": "NA1"
+          },
+          "cheerTotal": {
+            "type": "integer",
+            "description": "이 판의 전체 응원 수(화력)",
+            "format": "int64"
+          },
+          "cheerMine": {
+            "type": "integer",
+            "description": "이 판에 내가 보낸 응원 수",
+            "format": "int64"
           }
         },
         "description": "지금 솔랭 중. 최근 시작순"
@@ -12108,6 +15234,84 @@
           }
         },
         "description": "구독 선수의 솔로 랭크 상태 — 지금 하는 중인 선수와 최근 24시간 안에 끝낸 선수"
+      },
+      "League": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "teamCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "리그 필터 칩 — 리그 순서(LCK → LPL → LEC → LCS → LCP → CBLOL), 리그 안 팀은 월즈 시드(리그 순위) 순. 명단에 없는 팀도 실린다"
+      },
+      "TodayRecord": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "games": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "losses": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "선수별 오늘 전적(최근 24시간, finished 와 같은 창). 판수는 지금 하는 판을 포함한다. 한 판도 없는 선수는 빠진다"
+      },
+      "WorldsSoloRankResponse": {
+        "type": "object",
+        "properties": {
+          "players": {
+            "type": "array",
+            "description": "명단 전체(지금 안 하는 선수 포함). 내 구독 여부·알림 토글이 실린다. 역할·이름순",
+            "items": {
+              "$ref": "#/components/schemas/PlayerSubscriptionResponse"
+            }
+          },
+          "live": {
+            "type": "array",
+            "description": "지금 솔랭 중. 최근 시작순",
+            "items": {
+              "$ref": "#/components/schemas/LivePlayer"
+            }
+          },
+          "finished": {
+            "type": "array",
+            "description": "최근 24시간 안에 끝난 게임, 선수당 마지막 1판. 최근 종료순",
+            "items": {
+              "$ref": "#/components/schemas/FinishedPlayer"
+            }
+          },
+          "today": {
+            "type": "array",
+            "description": "선수별 오늘 전적(최근 24시간, finished 와 같은 창). 판수는 지금 하는 판을 포함한다. 한 판도 없는 선수는 빠진다",
+            "items": {
+              "$ref": "#/components/schemas/TodayRecord"
+            }
+          },
+          "leagues": {
+            "type": "array",
+            "description": "리그 필터 칩 — 리그 순서(LCK → LPL → LEC → LCS → LCP → CBLOL), 리그 안 팀은 월즈 시드(리그 순위) 순. 명단에 없는 팀도 실린다",
+            "items": {
+              "$ref": "#/components/schemas/League"
+            }
+          }
+        },
+        "description": "월즈 솔랭 — 월즈 부트캠프 계정이 등록된 선수 전체의 솔로 랭크 상태"
       },
       "MyRatingListResponse": {
         "type": "object",
@@ -12744,46 +15948,6 @@
           "percentage": {
             "type": "number",
             "format": "double"
-          }
-        }
-      },
-      "Review": {
-        "type": "object",
-        "properties": {
-          "ratingId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "nickname": {
-            "type": "string"
-          },
-          "profileImageUrl": {
-            "type": "string"
-          },
-          "favoriteTeamId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "teamImageUrl": {
-            "type": "string"
-          },
-          "rating": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "comment": {
-            "type": "string"
-          },
-          "mine": {
-            "type": "boolean"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
@@ -14840,6 +18004,24 @@
         },
         "description": "온보딩 리그 선택 옵션"
       },
+      "AdResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "placement": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "linkUrl": {
+            "type": "string"
+          }
+        }
+      },
       "PageTeamRow": {
         "type": "object",
         "properties": {
@@ -15588,6 +18770,113 @@
           }
         }
       },
+      "PlayerFanQueue": {
+        "required": [
+          "fanEvents",
+          "infoRequests",
+          "reports",
+          "wikiDeletions"
+        ],
+        "type": "object",
+        "properties": {
+          "wikiDeletions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueItem"
+            }
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportQueueItem"
+            }
+          },
+          "infoRequests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueItem"
+            }
+          },
+          "fanEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueItem"
+            }
+          }
+        }
+      },
+      "QueueItem": {
+        "required": [
+          "createdAt",
+          "id",
+          "playerId",
+          "playerName",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReportQueueItem": {
+        "required": [
+          "firstReportedAt",
+          "reportCount",
+          "targetId",
+          "targetType"
+        ],
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reportCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reasons": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "string"
+          },
+          "firstReportedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "PageNoticeRow": {
         "type": "object",
         "properties": {
@@ -15710,6 +18999,40 @@
           }
         }
       },
+      "CheerPlayerRow": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gameCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lastCheeredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "MemberDetail": {
         "type": "object",
         "properties": {
@@ -15753,6 +19076,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RatingRow"
+            }
+          },
+          "cheers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheerPlayerRow"
             }
           }
         }
@@ -15821,6 +19150,157 @@
           },
           "description": {
             "type": "string"
+          }
+        }
+      },
+      "CheerSummary": {
+        "type": "object",
+        "properties": {
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "memberCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gameCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PageCheerPlayerRow": {
+        "type": "object",
+        "properties": {
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheerPlayerRow"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CheerMemberRow": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gameCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "topPlayerName": {
+            "type": "string"
+          },
+          "firstCheeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastCheeredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PageCheerMemberRow": {
+        "type": "object",
+        "properties": {
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheerMemberRow"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "empty": {
+            "type": "boolean"
           }
         }
       }

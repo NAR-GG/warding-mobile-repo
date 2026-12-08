@@ -131,6 +131,18 @@ export async function deleteJson(
   return res;
 }
 
+/**
+ * 본문이 있는 DELETE — 응답 본문을 읽어야 하는 삭제(좋아요 취소가 바뀐 개수를 돌려준다)용이다.
+ * [deleteJson] 은 본문을 버린다. 쓰기라 캐시하지 않는다.
+ */
+export async function deleteJsonBody<T>(
+  url: string,
+  parse: (json: unknown) => T,
+  options: RequestOptions = {},
+): Promise<Result<T>> {
+  return request('DELETE', url, parse, options);
+}
+
 async function request<T>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   url: string,

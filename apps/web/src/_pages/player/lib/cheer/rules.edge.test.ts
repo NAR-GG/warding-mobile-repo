@@ -23,8 +23,8 @@ test('validateMessage: 개행 뭉치(여러 줄·앞뒤 공백)는 공백 하나
 });
 
 test('withReported: 원본을 바꾸지 않고 새 집합을 돌려준다', () => {
-  const s = new Set(['a']);
-  const n = withReported(s, 'b');
-  assert.deepEqual([...n].sort(), ['a', 'b']);
+  const s = new Set([1]);
+  const n = withReported(s, 2);
+  assert.deepEqual([...n].sort(), [1, 2]);
   assert.equal(s.size, 1);
 });

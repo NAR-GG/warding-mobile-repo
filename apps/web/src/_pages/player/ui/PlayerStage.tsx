@@ -27,6 +27,7 @@ import type { PlayerTab } from '../lib/tabs';
 import { PlayerHeader } from './PlayerHeader';
 import { PlayerHero } from './PlayerHero';
 import { PlayerTabs } from './PlayerTabs';
+import { TabSelectionProvider } from './TabSelection';
 import { SubscribeSheet } from './SubscribeSheet';
 
 /** 안내 문구가 떠 있는 시간. */
@@ -66,8 +67,8 @@ export function PlayerStage({
   initialNow: Date;
   host: string;
   loggedIn: boolean;
-  /** 히어로 메타 줄의 "이번 주 응원" — 데이터 소스 경계가 서버에서 준 값. */
-  weeklyCheer: number;
+  /** 히어로 메타 줄의 "이번 주 응원" — 서버가 응원 API 에서 받아 준 값. 못 받았으면 null. */
+  weeklyCheer: number | null;
   /** 서버가 `?tab=` 으로 그린 탭. */
   activeTab: PlayerTab;
   /** 하단 네비 탭의 루트다 — 헤더에 뒤로가기를 그리지 않는다. */
@@ -372,10 +373,10 @@ export function PlayerStage({
           ) : null}
         </div>
       ) : null}
-      <PlayerTabs active={activeTab} />
-      <div className="pl-body" id="pl-tabpanel" role="tabpanel" aria-labelledby={`pl-tab-${activeTab}`}>
-        {children}
-      </div>
+      <TabSelectionProvider active={activeTab}>
+        <PlayerTabs />
+        <div className="pl-body">{children}</div>
+      </TabSelectionProvider>
 
       <SubscribeSheet
         open={subOpen}

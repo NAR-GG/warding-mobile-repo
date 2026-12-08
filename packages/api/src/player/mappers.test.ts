@@ -13,6 +13,7 @@ import { serverDate } from '../json';
 import {
   toPlayerDetail,
   toPlayerSoloRank,
+  toPlayerWorlds,
 } from './mappers';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -281,4 +282,190 @@ test('솔랭: 모든 하위 목록을 채워 옮긴다', () => {
     opponentLosses: 0,
     lastMetAt: null,
   });
+});
+
+test('월즈: 전적·세트 기록을 옮기고, null 은 "모름"으로 둔다', () => {
+  const w = toPlayerWorlds(fx('player-worlds'));
+  assert.deepEqual(w.record, { games: 22, wins: 15, losses: 7 });
+  assert.equal(w.games.length, 6);
+  const [g0, g1, g2] = w.games;
+  // 실측: 평점·스테이지가 없는 세트는 null.
+  assert.equal(g0?.rating, null);
+  assert.equal(g0?.stage, null);
+  assert.equal(g0?.win, false);
+  assert.ok(g0?.playedAt instanceof Date);
+  assert.equal(g0?.opponentTeamCode, 'T1');
+  // 평점·스테이지가 있으면 평균과 문자열.
+  assert.equal(g1?.rating, 3.5);
+  assert.equal(g1?.stage, '스위스 3라운드');
+  // 해외 팀처럼 코드가 없으면 null, 이름은 남는다.
+  assert.equal(g2?.opponentTeamCode, null);
+  assert.ok((g2?.opponentTeamName ?? '').length > 0);
+});
+
+test('월즈: 빈 응답·깨진 값에도 던지지 않는다', () => {
+  assert.deepEqual(toPlayerWorlds({}), { record: { games: 0, wins: 0, losses: 0 }, games: [], rating: null });
+  const w = toPlayerWorlds({ games: [{ win: 'x', rating: 'bad' }, 3, null] });
+  assert.equal(w.games.length, 1);
+  assert.equal(w.games[0]?.win, false);
+  assert.equal(w.games[0]?.rating, null);
+});
+
+// ── 선수 페이지 팬 기능(응원·일정·위키) ─────────────────────────────────────
+import {
+  toHm,
+  toPlayerCheerMessagePage,
+  toPlayerCheerSummary,
+  toPlayerSchedule,
+  toPlayerWiki,
+  toPlayerWikiRevisionDetail,
+  toPlayerWikiRevisionPage,
+} from './mappers';
+import { playerFailureCode } from './failureCode';
+
+test('응원(실서버, 비어 있음): 합계 0·랭킹 없음·내 순위 null', () => {
+  const c = toPlayerCheerSummary(fx('player-cheers'));
+  assert.equal(c.weekStart, '2026-12-07');
+  assert.equal(c.weekTotal, 0);
+  assert.deepEqual(c.ranking, []);
+  assert.equal(c.me, null);
+});
+
+test('위키(실서버): 기본 섹션 3개·값 없는 기본 정보는 null·소속은 값이 있다', () => {
+  const w = toPlayerWiki(fx('player-wiki'));
+  assert.equal(w.playerId, 339);
+  assert.deepEqual(w.sections.map((s) => s.id), ['career', 'playstyle', 'episode']);
+  assert.ok(w.sections.every((s) => s.basic && !s.pendingDelete && s.paragraphs.length === 0));
+  assert.equal(w.info.realName, null);
+  assert.equal(w.info.teamName, 'Karmine Corp');
+  assert.equal(w.version, 0);
+  assert.equal(w.editBlocked, false);
+  assert.deepEqual(w.pendingInfoFields, []);
+});
+
+test('응원 랭킹·한마디(스펙 예시): 이름이 없으면 빈 문자열, 시각이 offset 없으면 KST', () => {
+  const f = fx('player-fan-populated');
+  const c = toPlayerCheerSummary(f.cheers);
+  assert.equal(c.weekTotal, 1234);
+  assert.equal(c.ranking[1]?.memberName, '');
+  assert.equal(c.me?.rank, 18);
+  const p = toPlayerCheerMessagePage(f.messages);
+  assert.equal(p.total, 214);
+  assert.equal(p.nextCursor, 7);
+  assert.equal(p.items[0]?.likedByMe, true);
+  assert.equal(p.items[0]?.memberProfileImageUrl, null);
+  assert.equal(p.items[1]?.mine, true);
+  // "2026-12-07T10:00:00"(offset 없음) = KST 10:00 = 01:00Z
+  assert.equal(p.items[1]?.createdAt?.toISOString(), '2026-12-07T01:00:00.000Z');
+});
+
+test('한마디 페이지: total 이 없으면 항목 수, 항목이 깨져도 터지지 않는다', () => {
+  const p = toPlayerCheerMessagePage({ items: [{}, 'x', null] });
+  assert.equal(p.total, 1);
+  assert.equal(p.items[0]?.body, '');
+  assert.equal(p.nextCursor, null);
+});
+
+test('시각: 문자열·배열·객체를 모두 HH:mm 으로, 범위 밖·이상한 값은 null', () => {
+  assert.equal(toHm('17:00:00'), '17:00');
+  assert.equal(toHm('9:05'), '09:05');
+  assert.equal(toHm([9, 30]), '09:30');
+  assert.equal(toHm({ hour: 14, minute: 5, second: 0, nano: 0 }), '14:05');
+  assert.equal(toHm('24:00'), null);
+  assert.equal(toHm({ hour: 1 }), null);
+  assert.equal(toHm(null), null);
+  assert.equal(toHm('abc'), null);
+});
+
+test('일정(스펙 예시): 경기는 팀 정보, 팬 일정은 상태·링크, 날짜 없는 항목은 뺀다', () => {
+  const s = toPlayerSchedule(fx('player-fan-populated').schedule);
+  assert.deepEqual(s.items.map((i) => i.id), ['m-5', 'f-2', 'f-3', 'f-4']);
+  const [m, f2, f3, f4] = s.items;
+  assert.equal(m?.type, 'MATCH');
+  assert.equal(m?.time, '17:00');
+  assert.equal(m?.match?.red.name, 'Gen.G');
+  assert.equal(m?.match?.red.imageUrl, null);
+  assert.equal(f2?.type, 'FAN');
+  assert.equal(f2?.time, '14:05');
+  assert.equal(f2?.status, 'PENDING');
+  assert.equal(f2?.match, null);
+  assert.equal(f3?.time, '09:30');
+  assert.equal(f4?.time, null);
+});
+
+test('일정(실서버, 비어 있음)', () => {
+  const s = toPlayerSchedule({ from: '2026-12-08', to: '2027-01-05', items: [] });
+  assert.deepEqual(s, { from: '2026-12-08', to: '2027-01-05', items: [] });
+});
+
+test('위키 이력·상세(스펙 예시)', () => {
+  const f = fx('player-fan-populated');
+  const r = toPlayerWikiRevisionPage(f.revisions);
+  assert.equal(r.items[0]?.id, 3);
+  assert.deepEqual(r.items[0]?.sectionTitles, ['커리어']);
+  assert.equal(r.items[0]?.pendingDeletes, 1);
+  assert.equal(r.nextCursor, null);
+  const d = toPlayerWikiRevisionDetail(f.revision);
+  assert.equal(d.before[0]?.paragraphs[0]?.text, '옛 문단');
+  assert.equal(d.after[0]?.paragraphs[0]?.pendingDelete, true);
+  assert.equal(d.hidden, false);
+});
+
+test('위키: 빈 문자열 기본 정보는 null, 섹션 id 가 숫자여도 문자열', () => {
+  const w = toPlayerWiki({ info: { realName: '  ', teamName: 'T1' }, sections: [{ id: 5, title: 'x', paragraphs: [{ id: 7, text: 'a' }] }] });
+  assert.equal(w.info.realName, null);
+  assert.equal(w.sections[0]?.id, '5');
+  assert.equal(w.sections[0]?.paragraphs[0]?.id, '7');
+});
+
+test('서버 오류 코드: 본문에 든 코드를 찾고, 없으면 null', () => {
+  assert.equal(playerFailureCode({ kind: 'unauthorized', cause: '{"code":"PLAYER_FAN_EDIT_BLOCKED"}' }), 'PLAYER_FAN_EDIT_BLOCKED');
+  assert.equal(playerFailureCode({ kind: 'server', statusCode: 409, cause: 'PLAYER_WIKI_CONFLICT' }), 'PLAYER_WIKI_CONFLICT');
+  assert.equal(playerFailureCode({ kind: 'unauthorized', cause: 'expired' }), null);
+  assert.equal(playerFailureCode({ kind: 'network' }), null);
+});
+
+// ── 월즈 팬 평점·한줄평 ─────────────────────────────────────────────────────
+import { toPlayerWorldsReviewPage } from './mappers';
+
+test('월즈 팬 평점(실서버): 평균·참여 수·분포 5→1, 한줄평은 비어 있다', () => {
+  const w = toPlayerWorlds(fx('player-worlds'));
+  assert.ok(w.rating !== null);
+  assert.equal(w.rating?.average, 4.2);
+  assert.equal(w.rating?.count, 13);
+  assert.deepEqual(w.rating?.distribution.map((d) => d.rating), [5, 4, 3, 2, 1]);
+  assert.equal(w.rating?.distribution[0]?.percentage, 61.5);
+  assert.deepEqual(w.rating?.reviews, []);
+  assert.equal(w.rating?.reviewCount, 0);
+});
+
+test('월즈 팬 평점: rating 이 없으면 null, 한줄평이 있으면 옮긴다(스펙 예시)', () => {
+  assert.equal(toPlayerWorlds({ record: {}, games: [] }).rating, null);
+  const w = toPlayerWorlds({
+    rating: {
+      average: 4,
+      count: 2,
+      distribution: [],
+      reviewCount: 5,
+      reviews: [
+        { ratingId: 1, gameId: 'g-9', participantId: 3, teamSide: 'Blue', rating: 5, comment: '굿', opponentTeamCode: 'T1', stage: '스위스 3라운드', createdAt: '2026-12-07T10:00:00' },
+        { ratingId: 2, gameId: 77, rating: 3 },
+      ],
+    },
+  });
+  assert.equal(w.rating?.reviewCount, 5);
+  const [a, b] = w.rating?.reviews ?? [];
+  assert.equal(a?.stage, '스위스 3라운드');
+  assert.equal(a?.opponentTeamCode, 'T1');
+  assert.equal(a?.createdAt?.toISOString(), '2026-12-07T01:00:00.000Z'); // offset 없음 → KST
+  assert.equal(b?.gameId, '77'); // 숫자 id 도 문자열
+  assert.equal(b?.participantId, null);
+  assert.equal(b?.comment, null);
+});
+
+test('월즈 한줄평 페이지(실서버, 비어 있음)', () => {
+  assert.deepEqual(toPlayerWorldsReviewPage(fx('player-worlds-reviews')), { reviews: [], totalCount: 0, hasNext: false });
+  const p = toPlayerWorldsReviewPage({ reviews: [{ ratingId: 1, gameId: 'g', rating: 4 }], hasNext: true });
+  assert.equal(p.totalCount, 1);
+  assert.equal(p.hasNext, true);
 });

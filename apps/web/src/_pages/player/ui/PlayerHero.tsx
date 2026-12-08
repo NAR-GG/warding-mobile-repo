@@ -20,8 +20,8 @@ export function PlayerHero({
 }: {
   detail: PlayerDetail;
   host: string;
-  /** 이번 주 응원 수 — 데이터 소스 경계(`lib/hero/weeklyCheer`)가 준 값. */
-  weeklyCheer: number;
+  /** 이번 주 응원 수 — `GET .../cheers` 의 `weekTotal`(응원 탭과 같은 값). 못 받았으면 null 이라 그 칸을 그리지 않는다. */
+  weeklyCheer: number | null;
 }) {
   const t = useTranslations('player');
   const photo = resolveImageUrl(detail.playerImageUrl, host);
@@ -47,8 +47,12 @@ export function PlayerHero({
         <h1 className="pl-hero2__name">{detail.playerName}</h1>
         <p className="pl-hero2__meta">
           {t('statSubscribers')} {formatCount(detail.stats.subscriberCount)}
-          <i aria-hidden="true" />
-          {t('weeklyCheer')} <b data-testid="weekly-cheer">{formatCount(weeklyCheer)}</b>
+          {weeklyCheer === null ? null : (
+            <>
+              <i aria-hidden="true" />
+              {t('weeklyCheer')} <b data-testid="weekly-cheer">{formatCount(weeklyCheer)}</b>
+            </>
+          )}
         </p>
       </div>
     </section>

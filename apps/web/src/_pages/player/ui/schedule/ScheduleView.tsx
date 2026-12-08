@@ -7,6 +7,7 @@ import { Chip, ChipRow } from 'warding-ui';
 import { requestNavigate } from '@/shared/bridge';
 import { useSnack } from '@/shared/ui';
 
+import { reportScheduleAction } from '../../api/scheduleActions';
 import {
   UPCOMING_WEEKS,
   daysFromToday,
@@ -64,13 +65,16 @@ function Groups({ events, todayKey }: { events: readonly ScheduleEvent[]; todayK
 /**
  * 일정 탭의 클라이언트 경계 — 필터 칩·"더 보기"·지난 일정·제보 시트만 상태를 가진다.
  * 초기 목록은 서버(`ScheduleTab`)가 그려 넘긴 데이터라 첫 화면은 SSR 이다.
- * 제보는 서버로 가지 않고 **이 화면의 상태에만** "내 제보 · 검토 중" 카드로 얹는다(백엔드 설계 전).
+ * 제보는 서버 액션으로 보내고, 접수되면 **이 화면의 상태에** "내 제보 · 검토 중" 카드를 바로 얹는다 — 서버도 운영 승인 전에는
+ * 제보한 본인에게만 보여 주므로 다시 받아도 같은 카드다(새로고침하면 서버 쪽 카드로 바뀐다).
  */
 export function ScheduleView({
+  playerId,
   events,
   todayKey,
   loggedIn,
 }: {
+  playerId: number;
   events: ScheduleEvent[];
   todayKey: string;
   loggedIn: boolean;
@@ -81,6 +85,7 @@ export function ScheduleView({
   const [showLater, setShowLater] = useState(false);
   const [showPast, setShowPast] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sending, setSending] = useState(false);
   const seq = useRef(0);
   const snack = useSnack();
 
@@ -98,13 +103,32 @@ export function ScheduleView({
     setSheetOpen(true);
   };
 
-  const submit = (report: ScheduleReport) => {
-    seq.current += 1;
-    const e = reportToEvent(report, `local-${seq.current}`, todayKey);
+  const submit = async (report: ScheduleReport) => {
+    if (sending) return;
+    const e = reportToEvent(report, `local-${seq.current + 1}`, todayKey);
     if (e === null) return;
-    setMine((prev) => [...prev, e]);
-    setSheetOpen(false);
-    snack.show(t('submitted'));
+    setSending(true);
+    try {
+      const r = await reportScheduleAction(playerId, report);
+      if (r.kind === 'unauthorized') {
+        // 만료·로그아웃 — 시트를 닫고 로그인으로 보낸다(다른 쓰기 화면과 같은 규칙).
+        setSheetOpen(false);
+        requestNavigate('login');
+        return;
+      }
+      if (r.kind === 'failed') {
+        snack.show(t('submitFailed')); // 시트는 열어 둬 입력을 잃지 않는다.
+        return;
+      }
+      seq.current += 1;
+      setMine((prev) => [...prev, e]);
+      setSheetOpen(false);
+      snack.show(t('submitted'));
+    } catch {
+      snack.show(t('submitFailed'));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -159,6 +183,7 @@ export function ScheduleView({
       <ScheduleReportSheet
         open={sheetOpen}
         todayKey={todayKey}
+        busy={sending}
         onClose={() => setSheetOpen(false)}
         onSubmit={submit}
       />

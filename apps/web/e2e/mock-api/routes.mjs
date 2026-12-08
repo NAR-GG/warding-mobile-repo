@@ -7,6 +7,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { handleWiki, patchWiki, resetWiki } from './wiki.mjs';
+
+import { handleSchedule } from './scheduleRoutes.mjs';
+
+import { handleCheer, resetCheer } from './cheerRoutes.mjs';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const pkg = (rel) => JSON.parse(readFileSync(join(here, '../../../../packages/api/src', rel), 'utf8'));
 
@@ -15,6 +21,8 @@ const unauthorized = { status: 401, body: { message: 'unauthorized' } };
 /** 테스트 사이에 초기화되는 상태. */
 let state;
 export function resetState() {
+  resetWiki();
+  resetCheer();
   state = {
     /** 내 평점 — `PUT/DELETE my-rating` 이 쓰고, 평점 상세 응답의 `myRating` 으로 되돌려 준다. */
     myRatings: new Map(),
@@ -54,6 +62,9 @@ const PLAYER_339 = JSON.parse(
   readFileSync(join(here, 'recorded/GET_api_mobile_players_339___649bc639.json'), 'utf8'),
 );
 
+/** 위키 상태 주입 — `POST /__e2e/wiki`(`wiki.mjs`). */
+export { patchWiki };
+
 /** 테스트가 프로필 상태(응원팀 변경 잠금 등)를 바꿀 때 쓴다 — `POST /__e2e/profile`. */
 export function patchProfile(patch) {
   state.profile = { ...state.profile, ...patch };
@@ -69,6 +80,18 @@ const noContent = () => ({ status: 204, body: undefined });
 export async function handle({ method, path, query, body, loggedIn }) {
   const p = path.replace(/^\/api/, '');
   let m;
+
+  // 선수 페이지 응원 탭(상태가 있는 목) — recorded/ 보다 먼저.
+  const cheer = handleCheer({ method, path, query, body, loggedIn });
+  if (cheer) return cheer;
+
+  // 선수 일정(조회·제보) — 상대 날짜라 녹화본이 아니라 핸들러다.
+  const schedule = handleSchedule({ method, path, query, body, loggedIn }, state);
+  if (schedule) return schedule;
+
+  // 선수 페이지 위키 — 상태 있는 합성 응답(`wiki.mjs`). 실서버는 위키·이력이 비어 있어 녹화본으로 못 탄다.
+  const wikiReply = handleWiki({ method, path: p, query, body, loggedIn });
+  if (wikiReply) return wikiReply;
 
   // ── 인증 필요한 것들 ───────────────────────────────────────────
   const needsAuth = /^\/(auth\/me|mobile\/me\/)/.test(p) || /^\/mobile\/community\/(blocks|reports)/.test(p);
@@ -99,11 +122,25 @@ export async function handle({ method, path, query, body, loggedIn }) {
   }
   if (p === '/mobile/me/solo-rank') return ok(pkg('solo-rank/fixtures/my-solo-rank.json'));
   if (p === '/mobile/me/ratings') return ok(pkg('rating/fixtures/my-ratings.json'));
-  // 선수 페이지 피드 탭 팬 평점(실데이터 경로) — 선수 상세 녹화가 339 하나뿐이라, 최근 평점의 첫 건을 339 의 것으로 바꿔 준다.
-  // 이 목록에 선수가 없으면 피드가 예시 데이터로 떨어진다(다른 선수 id 로 그 경로를 본다).
-  if (p === '/mobile/ratings/recent') {
-    const recent = pkg('rating/fixtures/recent.json');
-    return ok({ ...recent, ratings: [{ ...recent.ratings[0], playerId: 339 }] });
+  // 선수 페이지 피드 탭 팬 평점 — 월즈 응답의 `rating`(선수 339 녹화에는 한줄평이 없다). 한줄평·링크 케이스를 보려고
+  // 339 에 한해 한줄평 2개를 얹는다(스펙 `Review` 모양: 작성자 없이 스테이지·상대). 다른 선수는 녹화/미녹화 그대로다.
+  if (p === '/mobile/players/339/worlds' && method === 'GET') {
+    const rec = JSON.parse(readFileSync(join(here, 'recorded', 'GET_api_mobile_players_339_worlds___dab0f651.json'), 'utf8'));
+    const review = (ratingId, rating, comment) => ({
+      ratingId,
+      gameId: '115660540726095137',
+      participantId: 8,
+      teamSide: 'Blue',
+      rating,
+      comment,
+      opponentTeamCode: 'T1',
+      stage: '스위스 3라운드',
+      createdAt: '2026-12-07T10:00:00+09:00',
+    });
+    return ok({
+      ...rec,
+      rating: { ...rec.rating, reviews: [review(2, 4, '한타 이니시 좋았다'), review(1, 5, '라인전 최고')], reviewCount: 5 },
+    });
   }
   if (p === '/mobile/live/games/115660540726095137/participants/8/ratings') {
     return ok(pkg('rating/fixtures/player-rating-detail.json'));
@@ -139,6 +176,17 @@ export async function handle({ method, path, query, body, loggedIn }) {
 
   // 구독
   if (p === '/mobile/players/3784') return ok({ ...PLAYER_339, playerId: 3784, playerName: 'Deft' });
+  // 기록 탭도 첫 렌더에 함께 받는다(탭 전환에 서버 왕복이 없다) — 3784 는 만난 선수가 있는 솔랭(합성), 월즈는 평점 없음으로 준다.
+  if (p === '/mobile/players/3784/solo-rank') {
+    // 만난 선수가 있는 경우 — 녹화·fixture 모두 비어 있어 합성한다(필드는 `PlayerMet` 매퍼가 읽는 것).
+    const base = pkg('player/fixtures/player-solo-rank.json');
+    const met = (id, name) => ({ playerId: id, playerName: name, playerImageUrl: null, teamCode: 'T1', teamImageUrl: null, sameTeamGames: 1, sameTeamWins: 1, opponentGames: 2, opponentWins: 1, opponentLosses: 1, lastMetAt: '2026-12-07T10:00:00Z' });
+    return ok({ ...base, metPlayers: [met(339, 'Canna'), met(3785, 'Faker')] });
+  }
+  if (p === '/mobile/players/3784/worlds') {
+    const rec = JSON.parse(readFileSync(join(here, 'recorded', 'GET_api_mobile_players_339_worlds___dab0f651.json'), 'utf8'));
+    return ok({ ...rec, rating: null });
+  }
   if (p === '/mobile/me/notification-subscriptions') {
     if (method === 'GET') return ok(state.teamSubs);
     if (method === 'POST') return ok({ ...(body ?? {}) });

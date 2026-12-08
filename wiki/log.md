@@ -1,5 +1,13 @@
 # Bundle Update Log
 
+## 2026-12-08 (선수 페이지 API 연결 — 응원·일정·위키·팬 평점)
+
+* 스펙 재수신(159→175 경로, 삭제 없음)에 맞춰 선수 페이지의 목 데이터를 전부 실제 API 로 교체했다. 응원(`lib/cheer/source`·`weeklyCheer`)·위키(`lib/wiki/mock`·`source`)·선수별 일정·팬 평점 샘플을 지웠다. 상세는 [선수 페이지](/features/player-page.md) "웹 연결 현황".
+* `packages/api`: 응원·일정·위키·월즈 리뷰 함수와 매퍼, `deleteJsonBody`, `playerFailureCode`. 라이브 응답 픽스처 4종과 스펙에서 만든 채운 픽스처 1종(`player-fan-populated.json`, 스펙 기반임을 표시)을 더했다.
+* 구독 시트 버튼을 공용 `CommonButton`(구독 `primary` / 해제 `light`)으로 통일했다.
+* `main` 의 i18n 생성 구조(`packages/i18n`)에 맞춰 새 문구를 소스에 넣고, `endpoints.parity.test.ts` 의 스펙 미등재 예외 목록을 비웠다(전부 스펙에 생겼다).
+* 검증: 단위 api 401·web 1027·i18n 12, e2e 547 통과(chromium·webkit). 쓰기 요청의 실서버 형태는 확인하지 못했다.
+
 ## 2026-12-08 (디자인 토큰 Dart 를 경로 의존성 패키지로, 쌍 컴포넌트 수치를 토큰으로)
 
 * **토큰 Dart 패키지화**: `packages/design-tokens/` 에 `pubspec.yaml`(`warding_tokens`)을 두고 생성물을 `lib/app_colors.dart` 로 낸다. `apps/mobile/pubspec.yaml` 이 `path: ../../packages/design-tokens` 로 읽고, import 78개를 `package:warding_tokens/app_colors.dart` 로 바꿨다. `apps/mobile/lib/core/theme/app_colors.dart`·`build/app_colors.dart`(이중 보관)·`sync-dart.mjs`·turbo `sync:dart` 태스크를 지웠다. Dart 가 패키지 안에만 쓰이므로 turbo `outputs` 에 `lib/**` 를 두면 캐시가 복원한다(`turbo-cache-test.sh` 가 3건 통과).
@@ -58,6 +66,24 @@
 * **웹으로 이식한 테스트**: 닫은 공지 id 파싱(`home/lib/dismissedNotice.parity.test.ts`), 순위표 그룹명(`standingsGroupLabel.parity.test.ts`), 뉴스 매퍼·서버 시각(`packages/api` `news/mappers.parity.test.ts`·`solo-rank/serverTime.parity.test.ts`), 솔랭·한줄평 매핑, 응원 분할·병합(`widgets/solo-cheer/lib/cheer.parity.test.ts`).
 * **웹에 규칙 추가**: 솔랭 핀 고정 우선 정렬(`pinnedFirst`)·`soloHiddenCount`·스와이프 위치 되돌림(`clampSwipeIndex`)을 `home/lib/rules.ts` 에 넣고 `soloViewModel.parity.test.ts` 로 Dart 테스트와 같은 결과를 확인했다. 스와이프 되돌림만 `SoloSection` 에 연결했다. 핀 고정·숨김 수는 네이티브에서도 UI 가 호출하지 않아 웹에도 화면을 만들지 않았다.
 * **Dart 와 웹이 다른 곳(고치지 않음)**: 공지 배너는 웹이 첫 공지만 보고(닫으면 다음 공지로 안 넘어감), 쇼츠 팀 필터는 서버 결과를 그대로 쓰고, 홈 커뮤니티 요약은 조회 실패 시 빈 목록이며, 순위표 그룹명은 영숫자 한 글자 → "그룹 A" 변환과 공백 제거가 웹에 없다.
+
+## 2026-12-07 (선수 페이지 탭 스와이프·슬라이드)
+
+* 선수 페이지 탭(피드·일정·위키·기록·응원) 전환에 경기 상세와 같은 슬라이드(`TabSlide`)를 넣고, 좌우 스와이프로도 탭이 넘어가게 했다(`useTabSwipe`, `PlayerTabs`). 탭 상태는 그대로 URL `?tab=` 이다. e2e `player-tab-swipe.spec.ts`(chromium·webkit 64 통과, 터치는 합성 이벤트). 실기기·시뮬레이터 확인은 하지 않았다.
+* 후속(2026-12-08): 탭 전환이 느렸다 — 누를 때마다 서버가 페이지 전체를 다시 그렸다(로그인은 API 왕복이 매번). 다섯 탭 내용을 첫 렌더에 `Suspense` 로 한꺼번에 내려 보내고 탭 전환은 클라이언트 상태(`TabSelection`)+`hidden`+`history.replaceState` 로만 하도록 바꿨다(`TabSlide`·`TabPending`, 서버 왕복 0). 응원 탭 한마디 좋아요를 `♥/♡` 문자에서 기존 `heart.svg`/`heart-empty.svg` 로 바꿨다.
+
+## 2026-12-07 (OpenAPI 스펙 동기화 + 선수 페이지 기록 탭 "경기" 연결)
+
+* 스펙 재수신: 144→159 경로, 168→186 엔드포인트(선수 페이지 4종·선수 구독·광고·어드민 등 추가).
+* 선수 페이지 기록 탭 "경기" 칩의 목(`mockRecordSource`)을 실제 `GET /api/mobile/players/{id}/worlds` 의 `games` 로 교체했다. 월즈 한 대회만 나오며(목에 있던 "LCK 2026" 섹션은 대응 API 가 없어 사라졌다), 챔피언 아이콘은 서버 이미지 URL 을 쓴다. 응원·위키·선수별 일정은 대응 API 가 없어 목 그대로다.
+* 검증: `packages/api` 352, 웹 단위 992, e2e smoke·player-page·my-player-tab 80 통과(chromium·webkit). 시뮬레이터·실기기 확인은 하지 않았다.
+
+## 2026-12-07 (내 선수 목록 행 → 내 선수 탭의 그 선수)
+
+* 웹 `/my-players` 행(`PlayerRow`)이 보기 전용에서 **버튼**으로 바뀌었다. 누르면 `navigate('tab-myPlayer?id=<선수 id>')` 를 보내고, 네이티브가 내 선수 탭으로 전환하면서 그 탭의 웹뷰를 `/my-player?id=` 로 새로 로드한다. 새 브리지 메시지는 없다(기존 `navigate` 의 `route` 문자열에 쿼리를 실었다).
+* 네이티브: `WebViewWarmup.openWith(query)`(웹뷰가 없으면 쿼리를 맡겨 두었다가 첫 로드가 쓴다), `showTab`/`replaceWithTabScreen` 의 `query`, `TabShellController.select(reenter:)`, `tabEntryQuery`(`id` 는 양의 정수 문자열만, 다른 키·탭은 버린다).
+* 폴백: 브라우저·`navigate` 능력 없음 → `/player/<id>` push. 이 기능이 없는 구앱 → `tab-myPlayer` 만 처리돼 탭만 바뀐다. **새 앱 빌드가 필요하다.**
+* 검증: Dart 단위·위젯 테스트, Playwright `my-players-open.spec.ts`(chromium·webkit). 실기기·시뮬레이터 확인은 하지 않았다.
 
 ## 2026-12-07 (3차 정리: 브리지 감소·분석 `track`·네이티브 화면 추가 삭제·웹 규칙 이식)
 

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { applyDraft, blankParagraph, blankSection, isDirty, isEvidenceUrl, moveItem, toDraft } from './edit';
-import { mockWikiSource } from './mock';
+import { fixtureSections } from './edit.fixture';
 import type { WikiSection } from './types';
 
 const opts = { summary: '', fallbackTitle: '새 섹션', fallbackSummary: '내용 수정' };
-const load = async (): Promise<WikiSection[]> => (await mockWikiSource.load(1, { team: 'T1 · 탑' })).sections;
+const load = async (): Promise<WikiSection[]> => fixtureSections();
 
 describe('applyDraft', () => {
   it('바뀐 것이 없으면 revision 이 null 이다', async () => {

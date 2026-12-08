@@ -4,7 +4,7 @@
 요청/응답 스키마 등 전체 상세는 원본 스펙 `wiki/references/openapi_spec.json`을 참고한다 (이 문서는 요약).
 
 - 스펙 버전: `v3.0.0`
-- 총 144개 경로, 168개 엔드포인트
+- 총 175개 경로, 206개 엔드포인트
 - 갱신 방법: 리포지토리 루트 README의 "API 스펙 갱신" 참고
 
 ## Mobile. 마이구독 알림
@@ -51,6 +51,14 @@
 
 - **GET** `/api/games` — 최근 게임 목록 검색
 
+## Mobile. 선수 페이지
+홈 솔랭 카드에서 들어가는 선수 페이지 API. 비회원도 부를 수 있다
+
+- **GET** `/api/mobile/players/{playerId}` — 선수 페이지 상단
+- **GET** `/api/mobile/players/{playerId}/solo-rank` — 선수 페이지 솔랭 탭
+- **GET** `/api/mobile/players/{playerId}/worlds` — 선수 페이지 월즈 탭
+- **GET** `/api/mobile/players/{playerId}/worlds/reviews` — 선수 페이지 한줄평 전체
+
 ## Mobile. 경기 일정
 모바일 앱 경기일정/경기리스트 전용 API
 
@@ -72,6 +80,24 @@ Flutter FCM 기기 토큰 관리 API
 
 - **POST** `/api/mobile/me/devices` — FCM 기기 토큰 등록 또는 갱신
 - **DELETE** `/api/mobile/me/devices/{deviceId}` — 현재 기기 알림 등록 해제
+
+## Mobile. 선수 페이지 · 팬 위키
+위키·정보 수정 신청·일정 제보·이번 주 응원·응원 한마디
+
+- **GET** `/api/mobile/players/{playerId}/cheer-messages` — 응원 한마디 목록
+- **POST** `/api/mobile/players/{playerId}/cheer-messages` — 응원 한마디 쓰기
+- **DELETE** `/api/mobile/players/{playerId}/cheer-messages/{messageId}` — 내 응원 한마디 삭제
+- **PUT** `/api/mobile/players/{playerId}/cheer-messages/{messageId}/like` — 응원 한마디 좋아요
+- **DELETE** `/api/mobile/players/{playerId}/cheer-messages/{messageId}/like` — 응원 한마디 좋아요 취소
+- **GET** `/api/mobile/players/{playerId}/cheers` — 이번 주 응원
+- **POST** `/api/mobile/players/{playerId}/cheers` — 상시 응원
+- **POST** `/api/mobile/players/{playerId}/info-requests` — 기본 정보 수정 신청
+- **GET** `/api/mobile/players/{playerId}/schedule` — 일정 탭
+- **POST** `/api/mobile/players/{playerId}/schedule-reports` — 일정 제보
+- **GET** `/api/mobile/players/{playerId}/wiki` — 위키 탭
+- **PUT** `/api/mobile/players/{playerId}/wiki` — 팬 위키 저장
+- **GET** `/api/mobile/players/{playerId}/wiki/revisions` — 위키 수정 이력
+- **GET** `/api/mobile/players/{playerId}/wiki/revisions/{revisionId}` — 위키 수정 이력 상세
 
 ## 8. 인증 / 로그인
 소셜 로그인과 JWT 기반 사용자 인증 API
@@ -119,6 +145,7 @@ Flutter FCM 기기 토큰 관리 API
 앱 공지 목록·캘린더 띠배너 공지 조회 (인증 불필요)
 
 - **GET** `/api/notices` — 공지 목록
+- **GET** `/api/notices/by-slug/{slug}` — 전용 페이지 조회
 - **GET** `/api/notices/promoted` — 띠배너 공지 목록
 - **POST** `/api/notices/{id}/view` — 공지 조회수 증가
 
@@ -180,6 +207,20 @@ iOS 잠금화면 실시간 경기 카드의 ActivityKit 푸시 토큰 관리 API
 - **PUT** `/api/mobile/me/player-subscriptions/{playerId}` — 선수 알림 토글 변경
 - **DELETE** `/api/mobile/me/player-subscriptions/{playerId}` — 선수 구독 해제
 - **GET** `/api/mobile/me/solo-rank` — 구독 선수 솔랭 상태 조회
+- **GET** `/api/mobile/me/solo-rank/worlds` — 월즈 솔랭 상태 조회
+- **POST** `/api/mobile/solo-rank/players/{playerId}/cheers` — 솔랭 응원 보내기
+
+## Mobile. 선수 구독
+모바일 구독 선수 솔로 랭크 상태 API
+
+- **GET** `/api/mobile/me/player-subscriptions` — 내 구독 선수 목록 조회
+- **POST** `/api/mobile/me/player-subscriptions` — 선수 구독 추가
+- **GET** `/api/mobile/me/player-subscriptions/available-players` — 구독 가능한 2026 LCK 선수 검색
+- **PUT** `/api/mobile/me/player-subscriptions/{playerId}` — 선수 알림 토글 변경
+- **DELETE** `/api/mobile/me/player-subscriptions/{playerId}` — 선수 구독 해제
+- **GET** `/api/mobile/me/solo-rank` — 구독 선수 솔랭 상태 조회
+- **GET** `/api/mobile/me/solo-rank/worlds` — 월즈 솔랭 상태 조회
+- **POST** `/api/mobile/solo-rank/players/{playerId}/cheers` — 솔랭 응원 보내기
 
 ## 6. Home API
 홈 화면용 데이터 제공 API (경기 일정, 커뮤니티, 뉴스, 챔피언/선수 통계)
@@ -198,6 +239,11 @@ iOS 잠금화면 실시간 경기 카드의 ActivityKit 푸시 토큰 관리 API
 - **GET** `/api/mobile/me/notification-subscriptions/available-teams` — 구독 가능한 LCK 팀 목록 조회
 - **PUT** `/api/mobile/me/notification-subscriptions/{teamId}` — 팀별 알림 설정 변경
 - **DELETE** `/api/mobile/me/notification-subscriptions/{teamId}` — 팀 알림 구독 삭제
+
+## Mobile. 광고
+현재 노출 중인 광고 배너 (인증 불필요)
+
+- **GET** `/api/ads` — 노출 중인 광고
 
 ## 4. 게임 기록 (상세)
 특정 게임의 세부 전적, 밴픽, 인게임 지표를 조회합니다.
@@ -235,6 +281,31 @@ iOS 잠금화면 실시간 경기 카드의 ActivityKit 푸시 토큰 관리 API
 - **PUT** `/api/mobile/me/player-subscriptions/{playerId}` — 선수 알림 토글 변경
 - **DELETE** `/api/mobile/me/player-subscriptions/{playerId}` — 선수 구독 해제
 - **GET** `/api/mobile/me/solo-rank` — 구독 선수 솔랭 상태 조회
+- **GET** `/api/mobile/me/solo-rank/worlds` — 월즈 솔랭 상태 조회
+- **POST** `/api/mobile/solo-rank/players/{playerId}/cheers` — 솔랭 응원 보내기
+
+## Admin. 선수 페이지 검수
+- **POST** `/api/admin/player-page/fan-events/{id}/{decision}` — 팬 일정 제보 승인/거절
+- **POST** `/api/admin/player-page/info-requests/{id}/{decision}` — 정보 수정 신청 승인/거절
+- **POST** `/api/admin/player-page/players/{playerId}/profile-unlock` — 선수 프로필 잠금 해제
+- **GET** `/api/admin/player-page/queue` — 검수 대기 목록
+- **POST** `/api/admin/player-page/reports/{targetType}/{targetId}/{decision}` — 신고 확정/기각
+- **POST** `/api/admin/player-page/wiki-deletions/{id}/{decision}` — 위키 삭제 승인/거절
+
+## admin-ad-controller
+- **GET** `/api/admin/ads`
+- **POST** `/api/admin/ads`
+- **GET** `/api/admin/ads/{id}`
+- **PUT** `/api/admin/ads/{id}`
+- **DELETE** `/api/admin/ads/{id}`
+
+## admin-cheer-controller
+- **GET** `/api/admin/cheers/members`
+- **GET** `/api/admin/cheers/players`
+- **GET** `/api/admin/cheers/summary`
+
+## admin-solo-rank-controller
+- **POST** `/api/admin/solo-rank/team-backfill`
 
 ## app-store-webhook-controller
 - **POST** `/api/webhooks/appstore`
@@ -257,6 +328,7 @@ iOS 잠금화면 실시간 경기 카드의 ActivityKit 푸시 토큰 관리 API
 - **POST** `/api/admin/players/solo-rank`
 - **PUT** `/api/admin/players/{id}`
 - **DELETE** `/api/admin/players/{id}`
+- **POST** `/api/admin/players/{id}/extra-riot-accounts`
 - **POST** `/api/admin/players/{id}/image`
 - **POST** `/api/admin/players/{id}/solo-rank-account`
 - **GET** `/api/admin/ratings`
