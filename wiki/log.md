@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-08 (CLAUDE.md 를 영역별로 분리)
+
+* **분리**: 루트 `CLAUDE.md` 763줄을 루트(307줄)·`apps/mobile/CLAUDE.md`(MVVM·폴더 구조·UI·브리지 네이티브 쪽)·`apps/web/CLAUDE.md`(FSD·e2e)·`packages/CLAUDE.md`(토큰·ui·api) 로 나눴다. 하위 폴더의 `CLAUDE.md` 는 그 폴더 파일을 읽을 때 불러와서 컨텍스트가 줄어든다. 내용은 옮기기만 했고 고치지 않았다(상대 링크와 "위 ..." 참조만 수정).
+* **참조 갱신**: `CONTRIBUTING.md`·`INDEX.md`·`AGENTS.md` 와 wiki 아키텍처·색상 문서의 출처 링크.
+
 ## 2026-12-08 (디자인 토큰: 양쪽에서 안 쓰는 색 9개 삭제)
 
 * **삭제**: `packages/design-tokens/source/theme.json` 에서 Dart(`lib`·`test`·`integration_test`)와 웹(`apps/web`·`packages/ui`·`packages/api` 의 `var(--…)`·이름 참조) 모두 참조 0 인 토큰 9개(`chzzkBrand`·`soopBrand`·`narTextTertiarySub`·`narSearchSelectShadow`·`narBuildStatsBg`·`narWhiteBorder62`·`narWhite14`·`narGray600`·그라데이션 `narTimelineLine`). 99개가 90개가 됐고 생성물(`build/`·`apps/mobile/lib/core/theme/app_colors.dart`)을 `pnpm tokens:build` 로 다시 만들었다.

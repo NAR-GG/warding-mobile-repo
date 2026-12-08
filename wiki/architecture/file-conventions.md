@@ -65,4 +65,4 @@ import '../../model/community_remote_post.dart';
 
 # Citations
 
-[1] [CLAUDE.md — 파일 생성 규칙](../../CLAUDE.md)
+[1] [CLAUDE.md — 파일 생성 규칙](../../apps/mobile/CLAUDE.md)
