@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-08 (공유 자산 packages 결정 문서)
+
+* **추가**: `architecture/shared-packages.md` — 토큰(Dart 패키지화+치수 생성)·l10n(단일 소스 생성)·API(경로 대조 테스트)·공통 UI(수치만 공유)의 결정, 근거 수치·출처, 버린 대안, 출처를 `apps/web` 이 아니라 `packages/` 에 두는 이유, 확인하지 못한 것. l10n 은 조사 보고서의 추천(분리 유지)과 다른 결정이라는 점을 문서에 적었다. CLAUDE.md 는 구현 PR 이 고친다.
+
 ## 2026-12-08 (죽은 Dart 심볼 정리: DI 전용 repository 4개)
 
 * **삭제**: 웹이 대체해 `di_container` 에만 등록돼 있던 MyReview·QuietHours·Standings·Rating repository 와 그것만 쓰던 도메인·DTO·매퍼 15개, 테스트 6개와 `fake_rating_repository`. `main.dart` 에서 닿지 않는 Dart 파일이 0개가 됐다(`lib` 242개). 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.

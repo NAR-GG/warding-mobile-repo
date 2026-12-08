@@ -9,7 +9,7 @@ LCK 등 e스포츠 팬을 위한 Flutter 모바일 앱 `warding`의 지식 번�
 
 # 아키텍처
 
-* [Architecture](architecture/) - MVVM 패턴, 폴더 구조, 파일 생성 규칙
+* [Architecture](architecture/) - MVVM 패턴, 폴더 구조, 파일 생성 규칙, 공유 자산 packages 결정
 
 # 디자인
 

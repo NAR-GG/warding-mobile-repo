@@ -72,7 +72,7 @@ Spec을 승인(머지)할 때, 그 설계가 아키텍처·기능 구조를 바�
 따릅니다.
 
 - [overview.md](./wiki/overview.md): 시작점, 기술 스택
-- [architecture/](./wiki/architecture/): MVVM, 폴더 구조, 파일 생성 규칙
+- [architecture/](./wiki/architecture/): MVVM, 폴더 구조, 파일 생성 규칙, 공유 자산 packages 결정
 - [design/](./wiki/design/): 색상 토큰, UI 스케일 규칙
 - [features/](./wiki/features/): 기능별 지식(로그인·온보딩·경기·라이브 알림 등)
 - [playbooks/](./wiki/playbooks/): 반복 작업 절차(새 기능 추가, Clean Architecture 전환, 뮤테이션 테스트)
