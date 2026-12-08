@@ -25,12 +25,6 @@ class ApiConfig {
   /// 로그인 회원 정보 조회 (인증 필요).
   static String get meUrl => '$apiBaseUrl/auth/me';
 
-  /// 프로필 이미지 Cloudinary 서명 업로드용 파라미터 발급 (POST, 인증 필요).
-  /// 응답값으로 Cloudinary 에 직접 업로드한 뒤 받은 secure_url 을
-  /// [meUrl] PUT 의 profileImageUrl 로 저장한다.
-  static String get profileImageSignatureUrl =>
-      '$apiBaseUrl/auth/me/profile-image/signature';
-
   /// 네이버 access token을 백엔드로 보내 검증·자체 JWT 발급 (모바일 전용).
   static String get naverLoginUrl => '$apiBaseUrl/auth/mobile/naver';
 
@@ -227,11 +221,6 @@ class ApiConfig {
   static String categoriesTreeUrl({required int year}) =>
       '$apiBaseUrl/categories/tree?year=$year';
 
-  // ── 알림 잠자기 (인증 필요) ───────────────────────────────────────
-
-  /// 알림 잠자기 설정 조회(GET) / 변경(PUT).
-  static String get quietHoursUrl => '$apiBaseUrl/mobile/me/quiet-hours';
-
   // ── 선수 구독 (인증 필요) ─────────────────────────────────────────
 
   /// 내 구독 선수 목록 조회 / 선수 구독 추가(POST {playerId}).
@@ -316,30 +305,6 @@ class ApiConfig {
   /// 알림 전체 삭제(DELETE).
   static String get notificationsDeleteAllUrl =>
       '$apiBaseUrl/mobile/me/notifications';
-
-  // ── 선수 평점 (인증 필요) ─────────────────────────────────────────
-
-  /// 세트(게임) 전체 선수 평점 목록.
-  static String gameRatingsUrl(String gameId, {String teamSide = 'ALL'}) =>
-      '$apiBaseUrl/mobile/live/games/$gameId/ratings?teamSide=$teamSide';
-
-  /// 선수 평점 상세 + 리뷰 (페이지네이션).
-  static String playerRatingUrl(
-    String gameId,
-    int participantId, {
-    int page = 0,
-    int size = 20,
-  }) =>
-      '$apiBaseUrl/mobile/live/games/$gameId/participants/$participantId/ratings'
-      '?page=$page&size=$size';
-
-  /// 내 평가 작성·수정(PUT) / 삭제(DELETE).
-  static String myRatingUrl(String gameId, int participantId) =>
-      '$apiBaseUrl/mobile/live/games/$gameId/participants/$participantId/my-rating';
-
-  /// 내가 작성한 평가 전체 목록 (페이지네이션, 인증 필요).
-  static String myRatingsUrl({int page = 0, int size = 20}) =>
-      '$apiBaseUrl/mobile/me/ratings?page=$page&size=$size';
 
   // ── 경기 상세: 세트(게임)·챔피언 픽·라이브 이벤트 (인증 불필요) ──────────
 
@@ -495,30 +460,8 @@ class ApiConfig {
   static String communityBlockUrl(int memberId) =>
       '$apiBaseUrl/mobile/community/blocks/$memberId';
 
-  static String _meCommunityUrl(String path, {int? cursor, int size = 20}) {
-    final query = StringBuffer('size=$size');
-    if (cursor != null) query.write('&cursor=$cursor');
-    return '$apiBaseUrl/mobile/me/community/$path?$query';
-  }
-
-  /// 내 스크랩 목록(GET, 최신순, 커서 = scrapId).
-  static String meCommunityScrapsUrl({int? cursor, int size = 20}) =>
-      _meCommunityUrl('scraps', cursor: cursor, size: size);
-
-  /// 내가 쓴 글 목록(GET, 최신순, 커서 = 글 id).
-  static String meCommunityPostsUrl({int? cursor, int size = 20}) =>
-      _meCommunityUrl('posts', cursor: cursor, size: size);
-
-  /// 좋아요한 글 목록(GET, 최신순, 커서 = likeId).
-  static String meCommunityLikesUrl({int? cursor, int size = 20}) =>
-      _meCommunityUrl('likes', cursor: cursor, size: size);
-
-  /// 내가 쓴 댓글 목록(GET, 최신순, 커서 = 댓글 id).
-  static String meCommunityCommentsUrl({int? cursor, int size = 20}) =>
-      _meCommunityUrl('comments', cursor: cursor, size: size);
-
   /// 커뮤니티 사진 Cloudinary 서명 업로드용 파라미터 발급(POST, 인증 필요).
-  /// [profileImageSignatureUrl]과 달리 이미지 1장마다 새 publicId가 발급된다.
+  /// 이미지 1장마다 새 publicId가 발급된다.
   static String get communityImageSignatureUrl =>
       '$apiBaseUrl/auth/me/community-image/signature';
 
@@ -552,18 +495,6 @@ class ApiConfig {
   /// 개인정보처리방침. [termsUrl] 과 같은 이유로 우리 도메인을 쓴다.
   static const String privacyUrl = '$webHost/privacy';
 
-  /// 로그아웃 — Refresh Token 폐기. [deviceId] 전달 시 해당 FCM 기기도 비활성화.
-  static String logoutUrl({String? deviceId}) {
-    final base = '$apiBaseUrl/auth/logout';
-    return deviceId == null ? base : '$base?deviceId=$deviceId';
-  }
-
-  // ── 순위표 (인증 불필요) ─────────────────────────────────────────
-
-  /// 리그 순위표 조회. 현재 서버는 LCK만 준다.
-  static String standingsUrl({required String league}) =>
-      '$apiBaseUrl/standings?league=${Uri.encodeQueryComponent(league)}';
-
   // ── 유튜브 쇼츠 (인증 불필요) ───────────────────────────────────────
 
   /// 쇼츠 목록. 백엔드 `YoutubeController`의 `GET /api/story/videos`
@@ -581,28 +512,4 @@ class ApiConfig {
         : '&teamCode=${Uri.encodeQueryComponent(teamCode)}';
     return '$apiBaseUrl/story/videos?category=shorts&sort=$sort&size=$size&page=$page$team';
   }
-
-  // ── 홈 (솔랭·뉴스) ───────────────────────────────────────────────────
-
-  /// 구독 선수 솔랭 상태 (로그인 필수). `live`·`finished` 두 목록을 준다.
-  static String get soloRankUrl => '$apiBaseUrl/mobile/me/solo-rank';
-
-  /// 솔랭 응원 전송 (POST, 로그인 필수). body `{"count": 1..30}`.
-  static String soloRankCheerUrl(int playerId) =>
-      '$apiBaseUrl/mobile/solo-rank/players/$playerId/cheers';
-
-  /// 선수 페이지 헤더·다음 경기·지표 (비로그인 가능, 로그인 시 개인화 필드).
-  static String playerUrl(int playerId) =>
-      '$apiBaseUrl/mobile/players/$playerId';
-
-  /// 선수 페이지 솔랭 탭.
-  static String playerSoloRankUrl(int playerId) =>
-      '$apiBaseUrl/mobile/players/$playerId/solo-rank';
-
-  /// 홈 뉴스 최신 TOP 5 (인증 불필요). nar.kr 웹과 같은 API.
-  static String get homeNewsUrl => '$apiBaseUrl/home/news';
-
-  /// 최근 한줄평 목록 (인증 불필요, 로그인이면 차단 회원 평가를 뺀다).
-  static String recentRatingsUrl({int size = 20}) =>
-      '$apiBaseUrl/mobile/ratings/recent?size=$size';
 }
