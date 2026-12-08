@@ -1,5 +1,11 @@
 # Bundle Update Log
 
+## 2026-12-08 (선수 전체 평점 API 연결 + 일정 기본 시즌 보정)
+
+* 백엔드가 `GET /players/{id}/ratings`·`/ratings/reviews` 를 배포했다(리그·시즌 구분 없는 평균·분포·한줄평). 피드 탭 팬 평점을 이번 월즈 것에서 이 전체 평점으로 바꿨다(`packages/api` `fetchPlayerRatings`·`fetchPlayerRatingReviews`, 월즈 `rating` 매퍼 공유, 한줄평 `leagueName` 추가). 실서버(선수 339)에는 한줄평이 아직 없어 한줄평 모양은 스펙 설명 기반 합성 데이터로만 검증했다.
+* 로컬 `openapi_spec.json` 에는 두 경로가 아직 없다 — `endpoints.parity.test.ts` 의 `UNDOCUMENTED_IN_SPEC` 에 임시로 올려 뒀고, `sync-api-docs` 로 스펙을 받으면 지운다.
+* `schedules/filters` 가 12월부터 다음 해(2027 Split 1) 시즌을 미리 넣는다. 웹은 시즌 최댓값을 기본으로 써서 기본 일정이 빈 2027 로 열릴 뻔했다 — `latestSeason` 을 "올해 이하 중 최근"으로 바꿨다. 2027 은 필터에서 직접 고를 수 있고, 일정이 올라오기 전까지 목록·팀 칩이 비는 것은 에러가 아니다.
+
 ## 2026-12-08 (선수 페이지 API 연결 — 응원·일정·위키·팬 평점)
 
 * 스펙 재수신(159→175 경로, 삭제 없음)에 맞춰 선수 페이지의 목 데이터를 전부 실제 API 로 교체했다. 응원(`lib/cheer/source`·`weeklyCheer`)·위키(`lib/wiki/mock`·`source`)·선수별 일정·팬 평점 샘플을 지웠다. 상세는 [선수 페이지](/features/player-page.md) "웹 연결 현황".
