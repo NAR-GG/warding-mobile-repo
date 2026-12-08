@@ -1,24 +1,19 @@
 # Bundle Update Log
 
-<<<<<<< HEAD
 ## 2026-12-08 (API 경로 대조 테스트)
 
 * **추가**: `packages/api/src/endpoints.parity.test.ts`(+`endpoints.parity.helpers.ts`). `api_config.dart`·`packages/api` 소스·`openapi_spec.json` 의 경로를 읽어 오타(편집거리 2 이하)와 스펙 누락을 잡는다. 스펙에 없는 경로 5개(`/ads`·`/notices/by-slug`·선수 페이지 2개·솔랭 응원)는 알려진 예외이며 목록이 어긋나면 실패한다.
 * **문서**: 네이티브가 직접 부르는 경로 표를 `wiki/references/native-api-endpoints.md` 로 옮겼다(PR #453 본문의 표). `CLAUDE.md` 의 `packages/api` 절에 경로 대조 규칙을 한 줄 추가했다.
 * **CI·캐시**: 이 테스트가 Dart·스펙 파일을 읽으므로 `turbo.json` 의 `warding-api#test` 입력에 두 파일을 넣어 캐시가 낡지 않게 했고, `ci-web-build.yml` 의 트리거에도 두 경로를 넣었다(Dart 만 고친 PR 도 대조가 돈다).
 
-=======
 ## 2026-12-08 (디자인 토큰: 양쪽에서 안 쓰는 색 9개 삭제)
 
 * **삭제**: `packages/design-tokens/source/theme.json` 에서 Dart(`lib`·`test`·`integration_test`)와 웹(`apps/web`·`packages/ui`·`packages/api` 의 `var(--…)`·이름 참조) 모두 참조 0 인 토큰 9개(`chzzkBrand`·`soopBrand`·`narTextTertiarySub`·`narSearchSelectShadow`·`narBuildStatsBg`·`narWhiteBorder62`·`narWhite14`·`narGray600`·그라데이션 `narTimelineLine`). 99개가 90개가 됐고 생성물(`build/`·`apps/mobile/lib/core/theme/app_colors.dart`)을 `pnpm tokens:build` 로 다시 만들었다.
 * **남김**: Dart 에서만 참조 0 이고 웹이 쓰는 20개는 JSON 에 둔다. 웹 CSS 가 같은 JSON 에서 나오므로 지울 수 없고, Dart 생성만 빼려면 `build.mjs` 에 플랫폼 표시를 도입해야 해 이번에는 하지 않았다.
->>>>>>> origin/main
 ## 2026-12-08 (ApiConfig 죽은 URL 빌더 삭제)
 
 * **삭제**: `apps/mobile/lib/core/config/api_config.dart` 에서 lib·test·integration_test 어디서도 부르지 않는 멤버 18개 — 프로필 이미지 서명, 잠자기, 평점 4개, 내 커뮤니티 목록 4개(+헬퍼), 로그아웃, 순위표, 솔랭·선수 페이지·뉴스·한줄평 6개. 608줄 → 515줄. 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.
 * **남김**: 인증·기기·구독·알림·라이브 액티비티·온보딩·일정·커뮤니티(쓰기·상세)·공지·광고·쇼츠·경기 상세 URL 과 `API_HOST`·`WEBVIEW_HOST`. 호출하는 repository 가 아직 살아 있다.
-<<<<<<< HEAD
-=======
 ## 2026-12-08 (l10n 참조 0 키 삭제)
 
 * **삭제**: `app_ko.arb`·`app_en.arb` 에서 `lib`·`test`·`integration_test` 어디에서도 `.키` 로 읽히지 않는 키 370개와 그 `@키` 메타. 646개 → 276개. 두 파일의 키 집합은 처음부터 같았다(줄 수 차이는 en 쪽 `@키` 메타가 적어서다). 생성물(`app_localizations*.dart`)은 레포가 커밋하므로 `fvm flutter gen-l10n` 으로 다시 만들어 함께 올렸다.
@@ -29,7 +24,6 @@
 * **홈 커뮤니티 요약**: 조회 실패 시 마지막 목록을 유지한다(`posts` 가 실패면 null, 클라이언트 `KeepLastOnFailure` 가 직전 렌더를 보여 준다).
 * **순위표 그룹명**: 영숫자 한 글자는 "그룹 A"(`groupLabel`), 앞뒤 공백은 뗀다. "더보기" 라벨이 아는 코드가 아닌 그룹(`A`·`B`)에 "라이즈 그룹" 을 쓰던 것도 서버 이름 기준으로 고쳤다.
 * **고치지 않은 것**: 스위스 대진의 "진행 중" 판정(웹은 ELIMINATED 가 아니면 진행 중, Dart 의 `isActive` 는 `status == 'ACTIVE'` 인데 호출하는 UI 가 없어 기준을 알 수 없다).
->>>>>>> origin/main
 
 ## 2026-12-08 (죽은 Dart 심볼 정리: DI 전용 repository 4개)
 
