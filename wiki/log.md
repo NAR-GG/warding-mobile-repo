@@ -1,5 +1,13 @@
 # Bundle Update Log
 
+## 2026-12-08 (홈: Dart 와 웹의 동작 차이 4건을 Dart 기준으로 맞춤)
+
+* **공지 배너**: 서버가 준 공지 목록을 그대로 내려 클라이언트가 닫지 않은 첫 공지를 고른다(`pickBannerNotice`). 닫으면 다음 공지가 이어서 뜬다(전에는 첫 공지만 보고 닫으면 끝이었다).
+* **쇼츠 "응원 팀"**: 30개를 받아(`SHORTS_TEAM_FETCH_SIZE`) 응답의 `teamCode` 로 한 번 더 거르고 10개로 자른다(`teamShorts`). 팀 코드 없는 공식 채널은 "전체"에만 나온다. 전체화면 피드가 이어 받는 크기도 팀 필터는 30이다. 목 API 녹화본에 `size=30` 팀 쇼츠 2건을 추가했다.
+* **홈 커뮤니티 요약**: 조회 실패 시 마지막 목록을 유지한다(`posts` 가 실패면 null, 클라이언트 `KeepLastOnFailure` 가 직전 렌더를 보여 준다).
+* **순위표 그룹명**: 영숫자 한 글자는 "그룹 A"(`groupLabel`), 앞뒤 공백은 뗀다. "더보기" 라벨이 아는 코드가 아닌 그룹(`A`·`B`)에 "라이즈 그룹" 을 쓰던 것도 서버 이름 기준으로 고쳤다.
+* **고치지 않은 것**: 스위스 대진의 "진행 중" 판정(웹은 ELIMINATED 가 아니면 진행 중, Dart 의 `isActive` 는 `status == 'ACTIVE'` 인데 호출하는 UI 가 없어 기준을 알 수 없다).
+
 ## 2026-12-08 (죽은 Dart 심볼 정리: DI 전용 repository 4개)
 
 * **삭제**: 웹이 대체해 `di_container` 에만 등록돼 있던 MyReview·QuietHours·Standings·Rating repository 와 그것만 쓰던 도메인·DTO·매퍼 15개, 테스트 6개와 `fake_rating_repository`. `main.dart` 에서 닿지 않는 Dart 파일이 0개가 됐다(`lib` 242개). 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.
