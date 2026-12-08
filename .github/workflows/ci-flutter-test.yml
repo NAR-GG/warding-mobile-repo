@@ -8,8 +8,8 @@ on:
     #
     # `packages/design-tokens/` 는 제외하지 않는다 — 앱이 그 패키지를 경로 의존성
     # (`warding_tokens`)으로 읽으므로 토큰을 고치면 앱 코드가 바뀐다.
-    # `packages/ui`·`packages/api` 는 TS 전용이라 Flutter 가 읽지 못한다(CLAUDE.md "packages/ 는
-    # TS 전용") — 웹 검증(`ci-web-build`·`ci-web-e2e`)이 맡는다. `pnpm-lock.yaml`·`turbo.json` 도
+    # `packages/ui`·`packages/api` 는 TS 전용이라 Flutter 가 읽지 못한다(packages/CLAUDE.md
+    # "packages/ui·packages/api 는 TS 전용") — 웹 검증(`ci-web-build`·`ci-web-e2e`)이 맡는다. `pnpm-lock.yaml`·`turbo.json` 도
     # JS 쪽 파일이다.
     #
     # 주의: 이 워크플로우를 브랜치 보호의 required check 로 걸면, 위 경로만 바꾼 PR 은 잡이
