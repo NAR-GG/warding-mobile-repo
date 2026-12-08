@@ -3,7 +3,7 @@
 ## 2026-12-08 (디자인 토큰: 양쪽에서 안 쓰는 색 9개 삭제)
 
 * **삭제**: `packages/design-tokens/source/theme.json` 에서 Dart(`lib`·`test`·`integration_test`)와 웹(`apps/web`·`packages/ui`·`packages/api` 의 `var(--…)`·이름 참조) 모두 참조 0 인 토큰 9개(`chzzkBrand`·`soopBrand`·`narTextTertiarySub`·`narSearchSelectShadow`·`narBuildStatsBg`·`narWhiteBorder62`·`narWhite14`·`narGray600`·그라데이션 `narTimelineLine`). 99개가 90개가 됐고 생성물(`build/`·`apps/mobile/lib/core/theme/app_colors.dart`)을 `pnpm tokens:build` 로 다시 만들었다.
-* **남김**: Dart 에서만 참조 0 이고 웹이 쓰는 21개는 JSON 에 둔다. 웹 CSS 가 같은 JSON 에서 나오므로 지울 수 없고, Dart 생성만 빼려면 `build.mjs` 에 플랫폼 표시를 도입해야 해 이번에는 하지 않았다.
+* **남김**: Dart 에서만 참조 0 이고 웹이 쓰는 20개는 JSON 에 둔다. 웹 CSS 가 같은 JSON 에서 나오므로 지울 수 없고, Dart 생성만 빼려면 `build.mjs` 에 플랫폼 표시를 도입해야 해 이번에는 하지 않았다.
 
 ## 2026-12-08 (죽은 Dart 심볼 정리: DI 전용 repository 4개)
 
