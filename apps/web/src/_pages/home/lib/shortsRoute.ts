@@ -1,5 +1,7 @@
 import type { ShortsVideo } from 'warding-api';
 
+import { SHORTS_TEAM_FETCH_SIZE } from './rules';
+
 /** 홈이 받은 쇼츠 한 페이지의 크기(Dart `HomeViewModel.shortsFetchSize`) — 피드가 같은 크기로 이어 받는다. */
 export const SHORTS_FETCH_SIZE = 10;
 
@@ -38,7 +40,7 @@ export function shortsFeedRoute({
     data,
     start: String(start),
     filter: team ? 'team' : 'all',
-    size: String(SHORTS_FETCH_SIZE),
+    size: String(team ? SHORTS_TEAM_FETCH_SIZE : SHORTS_FETCH_SIZE),
     team: teamCode ?? '',
   });
   return `shorts?${q}`;

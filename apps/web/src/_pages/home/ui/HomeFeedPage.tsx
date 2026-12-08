@@ -8,6 +8,7 @@ import { CommunitySection, ReviewSection } from './FeedSections';
 import { ContentSection } from './ContentSection';
 import { HomeHeader } from './HomeHeader';
 import { HomePopups } from './HomePopups';
+import { KeepLastOnFailure } from './KeepLastOnFailure';
 import { NoticeBanner } from './NoticeBanner';
 import { ResumeRefresh } from './ResumeRefresh';
 import { SoloSection } from './SoloSection';
@@ -47,7 +48,7 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
       <TeamLogosProvider logos={data.teamLogos}>
       <div className="hm-fixed">
         <HomeHeader unreadCount={data.unreadCount} />
-        {data.notice !== null ? <NoticeBanner id={data.notice.id} title={data.notice.title} /> : null}
+        {data.notices.length > 0 ? <NoticeBanner notices={data.notices} /> : null}
       </div>
 
       <div className="hm-body">
@@ -55,7 +56,9 @@ export async function HomeFeedPage({ searchParams }: { searchParams: Promise<Sea
       <TodayMatches matches={data.todayMatches} now={now} />
       <StandingsSection standings={data.standings} year={year} />
       <AdBanner ad={data.ads.home} />
-      <CommunitySection posts={data.posts} now={now} />
+      <KeepLastOnFailure failed={data.posts === null}>
+        <CommunitySection posts={data.posts ?? []} now={now} />
+      </KeepLastOnFailure>
       <ReviewSection reviews={data.reviews} now={now} />
       <ContentSection news={data.news} shorts={data.shorts} now={now} loggedIn={data.loggedIn} />
       </div>
