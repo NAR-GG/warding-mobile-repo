@@ -33,7 +33,8 @@ for (const path of ROUTES) {
         scrollToBottom();
         await new Promise((r) => setTimeout(r, 400));
         const h = document.documentElement.scrollHeight;
-        stable = h === prevHeight ? stable + 1 : 0;
+        const atBottom = window.scrollY + window.innerHeight >= h - 2;
+        stable = h === prevHeight && atBottom ? stable + 1 : 0;
         prevHeight = h;
       }
       const all = Array.from(document.querySelectorAll<HTMLElement>('*'));
