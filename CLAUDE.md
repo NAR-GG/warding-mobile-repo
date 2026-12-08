@@ -151,6 +151,11 @@ Dart 로 뽑을 경로가 없다. 대신 **Dart 쪽 모델의 널 판단을 복�
   여부를 따르고, 어긋나면 매퍼 테스트가 잡는다.
 - **매퍼 회귀 테스트가 PR마다 돈다**(`pnpm test`). 타입 체크는 런타임 응답을 보지
   않아서, `viewer` 를 null 가능으로 잘못 설계한 것을 실측 응답으로 잡았다.
+- **서버 경로는 Dart 와 따로 두고 대조 테스트로 묶는다.** `packages/api` 의 경로와
+  `apps/mobile/lib/core/config/api_config.dart` 의 경로를 `endpoints.parity.test.ts` 가
+  읽어 정규화해 오타를 잡고, 둘 다 `wiki/references/openapi_spec.json` 에 있는지 본다
+  (스펙에 없는 5개는 알려진 예외). 네이티브가 직접 부르는 경로 표는
+  [wiki/references/native-api-endpoints.md](./wiki/references/native-api-endpoints.md) 가 단일 출처다.
 
 **웹(`apps/web`)은 FSD 를 쓴다.** 구조는
 [FSD 공식 Next.js 가이드](https://feature-sliced.design/docs/guides/tech/with-nextjs)를
@@ -552,8 +557,8 @@ AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/READ
 
 | 워크플로우 | 보는 것 | 트리거(`pull_request` → `main`) |
 |---|---|---|
-| `ci-web-build.yml` | `lint:fsd` · `typecheck` · `test`(매퍼 회귀) · `pnpm build`(토큰 → `next build`) | `apps/web/**` · `packages/**` · `turbo.json` · `package.json` · `pnpm-workspace.yaml` · `pnpm-lock.yaml` |
-| `ci-web-e2e.yml` | Playwright(Chromium·WebKit, 프로젝트별 2샤드)로 웹뷰 화면 전체 + 가짜 브리지. **draft PR 에서는 건너뛴다** — draft 로 올려 푸시하고 `ready for review` 로 바꿀 때부터 돈다 | 위와 같다 |
+| `ci-web-build.yml` | `lint:fsd` · `typecheck` · `test`(매퍼 회귀) · `pnpm build`(토큰 → `next build`) | `apps/web/**` · `packages/**` · `turbo.json` · `package.json` · `pnpm-workspace.yaml` · `pnpm-lock.yaml` · `apps/mobile/lib/core/config/api_config.dart` · `wiki/references/openapi_spec.json` |
+| `ci-web-e2e.yml` | Playwright(Chromium·WebKit, 프로젝트별 2샤드)로 웹뷰 화면 전체 + 가짜 브리지. **draft PR 에서는 건너뛴다** — draft 로 올려 푸시하고 `ready for review` 로 바꿀 때부터 돈다 | 위에서 `api_config.dart`·`openapi_spec.json` 을 뺀 것 |
 | `ci-tokens.yml` | 토큰 생성물이 커밋된 것과 같은지 + turbo 캐시 회귀 | `packages/design-tokens/**` · 생성물 · turbo/워크스페이스 설정 |
 
 - **배포 이미지는 토큰을 생성하지 않는다.** `Dockerfile.web` 의 빌드가 `next build` 하나라서 `packages/design-tokens/build/tokens.css` 를

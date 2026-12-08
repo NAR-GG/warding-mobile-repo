@@ -1,5 +1,11 @@
 # Bundle Update Log
 
+## 2026-12-08 (API 경로 대조 테스트)
+
+* **추가**: `packages/api/src/endpoints.parity.test.ts`(+`endpoints.parity.helpers.ts`). `api_config.dart`·`packages/api` 소스·`openapi_spec.json` 의 경로를 읽어 오타(편집거리 2 이하)와 스펙 누락을 잡는다. 스펙에 없는 경로 5개(`/ads`·`/notices/by-slug`·선수 페이지 2개·솔랭 응원)는 알려진 예외이며 목록이 어긋나면 실패한다.
+* **문서**: 네이티브가 직접 부르는 경로 표를 `wiki/references/native-api-endpoints.md` 로 옮겼다(PR #453 본문의 표). `CLAUDE.md` 의 `packages/api` 절에 경로 대조 규칙을 한 줄 추가했다.
+* **CI·캐시**: 이 테스트가 Dart·스펙 파일을 읽으므로 `turbo.json` 의 `warding-api#test` 입력에 두 파일을 넣어 캐시가 낡지 않게 했고, `ci-web-build.yml` 의 트리거에도 두 경로를 넣었다(Dart 만 고친 PR 도 대조가 돈다).
+
 ## 2026-12-08 (ApiConfig 죽은 URL 빌더 삭제)
 
 * **삭제**: `apps/mobile/lib/core/config/api_config.dart` 에서 lib·test·integration_test 어디서도 부르지 않는 멤버 18개 — 프로필 이미지 서명, 잠자기, 평점 4개, 내 커뮤니티 목록 4개(+헬퍼), 로그아웃, 순위표, 솔랭·선수 페이지·뉴스·한줄평 6개. 608줄 → 515줄. 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.
