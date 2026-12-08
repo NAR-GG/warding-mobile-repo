@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 
 /// 스포방지 전용 ON/OFF 토글 스위치 (경기리스트·경기 일정 헤더).
 ///

@@ -216,7 +216,28 @@ def prepare_workdir(base: Path, idx: int, ref: str | None = None) -> Path:
     for f in DART_TOOL_FILES:
         if (MOBILE / ".dart_tool" / f).exists():
             shutil.copy2(MOBILE / ".dart_tool" / f, wd / ".dart_tool" / f)
+    absolutize_local_packages(wd)
     return wd
+
+
+def absolutize_local_packages(wd: Path) -> None:
+    pubspec = wd / "pubspec.yaml"
+    if pubspec.exists():
+        text = pubspec.read_text(encoding="utf-8")
+        text = re.sub(
+            r"(?m)^(\s+path:\s*)(\.[^\s#]*)\s*$",
+            lambda m: m.group(1) + (MOBILE / m.group(2)).resolve().as_posix(),
+            text,
+        )
+        pubspec.write_text(text, encoding="utf-8")
+    config = wd / ".dart_tool" / "package_config.json"
+    if config.exists():
+        data = json.loads(config.read_text(encoding="utf-8"))
+        for pkg in data["packages"]:
+            uri = pkg["rootUri"]
+            if uri != "../" and "://" not in uri and not uri.startswith("file:"):
+                pkg["rootUri"] = (MOBILE / ".dart_tool" / uri).resolve().as_uri()
+        config.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
 def flutter_cmd() -> list[str]:

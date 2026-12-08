@@ -4,7 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:warding/core/ui/nar_spoiler_toggle.dart';
 import 'package:warding/features/onboarding/domain/team.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/util/app_image.dart';
 
 /// 경기 일정 페이지 상단 헤더.

@@ -7,7 +7,7 @@ import 'package:warding/app/bridge/webview_warmup.dart';
 import 'package:warding/app/navigation/tab_reload_policy.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/app_bottom_nav_dock.dart';
 import 'package:warding/core/util/analytics_events.dart';

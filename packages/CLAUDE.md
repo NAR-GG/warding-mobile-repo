@@ -4,13 +4,15 @@
 
 ## 토큰·UI·API
 
-**토큰 생성은 2단계다 — `build` 와 `sync:dart`.** turbo 의 `outputs` 는 패키지 밖을
-캐시하지 못한다. 생성기가 `apps/mobile/` 에 Dart 를 직접 쓰면, 캐시 적중 시 그 파일이
-복원되지 않는데 turbo 는 `FULL TURBO` 로 성공을 보고한다(실측으로 재현했다). 그래서
-생성은 패키지 안 `build/` 에 하고 — 그건 캐시된다 — Flutter 트리로의 복사만
-`cache: false` 로 매번 돈다. `build/app_colors.dart` 를 커밋하는 이유도 이것이다(캐시
-앵커). 이 함정은 눈에 보이지 않으므로 `.github/workflows/turbo-cache-test.sh` 가 PR마다
-회귀 검증한다.
+**토큰 Dart 는 `packages/design-tokens/` 안에 있고 앱이 경로 의존성으로 읽는다.**
+`apps/mobile/pubspec.yaml` 의 `warding_tokens: path: ../../packages/design-tokens` 이고,
+앱 코드는 `package:warding_tokens/app_colors.dart` 로 `AppColors` 를 가져온다. 예전에는 생성기가
+`apps/mobile/lib/core/theme/` 로 복사본을 따로 뒀다 — turbo 의 `outputs` 가 패키지 밖을
+캐시하지 못해서, 패키지 밖에 쓰면 캐시 적중 때 파일이 복원되지 않는데 `FULL TURBO` 로 성공이
+보고되기 때문이다(실측으로 재현했다). 지금은 Dart 가 패키지 안(`lib/`)에만 쓰이고 turbo
+`outputs` 에 `lib/**` 가 있어 복사 단계(`sync:dart`)가 필요 없다. 이 성질은
+`.github/workflows/turbo-cache-test.sh` 가 PR마다 회귀 검증한다(캐시 적중 후 `lib/app_colors.dart`
+복원 여부).
 
 **태스크 러너는 turbo 다.** `pnpm build` 가 토큰 → 웹 순서를 보장한다 —
 `apps/web` 이 `warding-design-tokens` 를 `workspace:*` 로 의존 선언해서 그래프가 잡힌다.
@@ -32,13 +34,25 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 자리에 두지 않는 규칙이 웹에서도 그대로다. 커뮤니티 목록의 `PostListItem` 이
 `_pages/community-list/ui/` 에 있는 이유가 이것이다(Dart 원본이 기능 폴더의 위젯이었다. 그 네이티브 화면은 웹으로 옮겨가며 지워졌다).
 
-**`packages/` 의 코드는 TS 전용이다. Flutter 는 `packages/ui`·`packages/api` 를 못 읽는다.**
+**쌍이 있는 컴포넌트의 수치는 `common.json` 의 `component.*` 토큰으로 공유한다.** `Badge`↔`nar_badge`·
+`Button`↔`nar_button`·`CommonButton`↔`common_button`·`DetailHeader`↔`nar_detail_header` 의 높이·패딩·반경·폰트 크기·
+아이콘 크기·간격을 한 곳에 두고, 웹은 CSS 변수(`calc(var(--component-badge-height) * var(--scale))`), Flutter 는
+`AppDimens.componentBadgeHeight * scale`(`package:warding_tokens/app_dimens.dart`)로 읽는다. 값은 375 기준 원시값이고
+`scale` 곱셈은 소비 지점 책임이다(토큰에 녹이지 않는다). `radius`·`space` 토큰과 같은 값은 그 토큰을 쓴다(예: 큰 버튼 반경 16 =
+`radius.lg`, 좌우 패딩 20 = `space.lg`). 컴포넌트 코드는 생성하지 않는다 — 공유하는 것은 수치뿐이고, 새 수치를 한쪽만 고치지 않게
+하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다.
+
+
+**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens` 하나이고, 문구(`i18n`)는 생성된 ARB 로 복사된다.**
 Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**과 `i18n` 의 **문구**뿐이고, 둘 다 코드가
-아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. 포맷터·컴포넌트·브리지 규약은
+아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. `design-tokens` 는 pnpm 패키지이면서
+Dart 패키지(`warding_tokens`, `pubspec.yaml`)라 `apps/mobile` 이 경로 의존성으로 가져온다 —
+생성물만 들어 있고 손으로 쓴 Dart 는 없다. 포맷터·컴포넌트·브리지 규약은
 전부 **복제**이고 주석으로 짝을 묶는다. 조사한 공개 레포 중 Flutter+Next 가
 한 레포에 공존하는 곳은 2건 찾았지만(`tutur3u/platform`·`MITOM06/platform`),
-**둘 다 `packages/` 에 Dart 가 읽는 것이 0개였다** — 코드 단위의 패키지 공유까지 간
-선례를 찾지 못했고, 그래서 이 레포도 값·문구만 생성물로 내린다.
+**둘 다 `packages/` 에 Dart 가 읽는 것이 0개였다.** 소규모 공개 pub 패키지 중에 토큰을 별도
+경로 의존성 패키지로 두는 선례(`fifty_tokens`)는 있으나 Flutter+Next 모노레포의 선례는 못 찾았다.
+그래서 이 레포도 값·문구만 생성물로 내린다.
 
 **문구는 `packages/i18n` 한 소스에서 Flutter ARB 와 웹 메시지를 생성한다.** 번역 문구가 ARB(네이티브)와
 next-intl JSON(웹) 두 벌로 갈라져 같은 문구를 두 곳에서 고치던 문제를 `design-tokens` 와 같은 방식으로 푼다 —

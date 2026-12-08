@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2026-12-08 (디자인 토큰 Dart 를 경로 의존성 패키지로, 쌍 컴포넌트 수치를 토큰으로)
+
+* **토큰 Dart 패키지화**: `packages/design-tokens/` 에 `pubspec.yaml`(`warding_tokens`)을 두고 생성물을 `lib/app_colors.dart` 로 낸다. `apps/mobile/pubspec.yaml` 이 `path: ../../packages/design-tokens` 로 읽고, import 78개를 `package:warding_tokens/app_colors.dart` 로 바꿨다. `apps/mobile/lib/core/theme/app_colors.dart`·`build/app_colors.dart`(이중 보관)·`sync-dart.mjs`·turbo `sync:dart` 태스크를 지웠다. Dart 가 패키지 안에만 쓰이므로 turbo `outputs` 에 `lib/**` 를 두면 캐시가 복원한다(`turbo-cache-test.sh` 가 3건 통과).
+* **뮤테이션 러너**: 임시 사본에서 상대 경로 의존성이 풀리지 않던 문제를 `mutate.py` 가 사본의 `pubspec.yaml` `path:` 와 `.dart_tool/package_config.json` `rootUri` 를 절대 경로로 고쳐 쓰게 해 해결했다(`jwt_expiry` 8개 전부 killed, `AppColors` 를 쓰는 테스트가 사본에서 통과).
+* **치수 토큰의 Dart 생성**: `build.mjs` 가 `common.json` 의 dimension 토큰을 `lib/app_dimens.dart`(`AppDimens`, `static const double`)로도 낸다. 쌍이 있는 `Badge`·`Button`·`CommonButton`·`DetailHeader` 의 같은 수치를 `common.json` 의 `component.*` 로 옮기고 웹 `styles.css`(CSS 변수)와 Dart `core/ui` 4개(`AppDimens`)가 읽게 했다. `radius.lg`·`space.*` 와 같은 값은 그 토큰을 쓴다.
+* **어긋난 값(바꾸지 않고 둠)**: LIVE 배지 점↔글자 간격(Dart 6, 웹 4), 큰 버튼 아이콘↔글자 간격(Dart 4, 웹 6), 큰 버튼 compact 글자 굵기(Dart 500, 웹 400), `NarBadge` 글자 굵기(Dart 600, 웹 미지정).
+* **CLAUDE.md**: "`packages/` 는 TS 전용" 을 `ui`·`api` 가 TS 전용이고 Flutter 가 읽는 것은 `design-tokens` 하나라고 고쳤고, "import 는 `package:warding/...`" 규칙에 토큰 예외를 적었다. 워크플로우(`ci-tokens.yml` 의 `GENERATED`·`paths`, `ci-flutter-test.yml` 문구)와 `wiki/architecture/folder-structure.md`·`wiki/design/color-tokens.md`·`INDEX.md` 를 맞췄다.
 ## 2026-12-08 (문구 단일 출처 packages/i18n)
 
 * **추가**: `packages/i18n` — `source/messages.json` 한 벌에서 Flutter ARB(`app_{ko,en}.arb`)와 웹 next-intl 메시지(`messages/{ko,en}.json`)를 생성한다(`pnpm i18n:build`). 항목마다 `scope`(shared·native·web), `arbKey`, `webPaths`, ARB 플레이스홀더 메타를 둔다. 생성은 `build`(캐시)와 `sync`(`cache: false`)로 나누고 설정은 `packages/i18n/turbo.json` 에 둔다. CI 는 `ci-i18n.yml`(재생성 diff · `flutter gen-l10n` diff)과 `turbo-cache-test-i18n.sh`.

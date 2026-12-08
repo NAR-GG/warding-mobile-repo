@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 상세 페이지 공용 헤더. 좌측 뒤로가기 + 가운데 타이틀 + (옵션) 우측 슬롯.
 ///
@@ -52,7 +53,7 @@ class NarDetailHeader extends StatelessWidget {
     final titleStyle = TextStyle(
       fontFamily: 'Pretendard',
       fontWeight: FontWeight.w700,
-      fontSize: 18 * scale,
+      fontSize: AppDimens.componentDetailHeaderFontSize * scale,
       height: 21 / 18,
       color: AppColors.narText,
     );
@@ -61,20 +62,20 @@ class NarDetailHeader extends StatelessWidget {
       onTap: onBack ?? () => Navigator.of(context).maybePop(),
       child: SvgPicture.asset(
         backIconAsset,
-        width: 24 * scale,
-        height: 24 * scale,
+        width: AppDimens.componentDetailHeaderIconSize * scale,
+        height: AppDimens.componentDetailHeaderIconSize * scale,
       ),
     );
 
     return Padding(
       padding: EdgeInsets.only(
-        top: 18.5 * scale,
-        left: 20 * scale,
-        right: 20 * scale,
-        bottom: 22 * scale,
+        top: AppDimens.componentDetailHeaderPaddingTop * scale,
+        left: AppDimens.spaceLg * scale,
+        right: AppDimens.spaceLg * scale,
+        bottom: AppDimens.componentDetailHeaderPaddingBottom * scale,
       ),
       child: SizedBox(
-        height: 34 * scale,
+        height: AppDimens.componentDetailHeaderHeight * scale,
         child: centerTitle
             ? Stack(
                 alignment: Alignment.center,
@@ -84,7 +85,7 @@ class NarDetailHeader extends StatelessWidget {
                   // 아이콘 위로 그대로 넘어가 겹친다.
                   Center(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 44 * scale),
+                      padding: EdgeInsets.symmetric(horizontal: AppDimens.componentDetailHeaderTitleInset * scale),
                       child: Text(
                         title,
                         maxLines: 1,
@@ -119,10 +120,10 @@ class NarDetailHeader extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         backButton,
-                        SizedBox(width: 16 * scale),
+                        SizedBox(width: AppDimens.componentDetailHeaderGapBack * scale),
                         if (titleLeading != null) ...[
                           titleLeading!,
-                          SizedBox(width: 6 * scale),
+                          SizedBox(width: AppDimens.componentDetailHeaderGapLeading * scale),
                         ],
                         Flexible(
                           child: Text(

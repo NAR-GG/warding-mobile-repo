@@ -110,4 +110,4 @@ Spec을 승인(머지)할 때, 그 설계가 아키텍처·기능 구조를 바�
 | [tools/discord-bridge/](./tools/discord-bridge/) | Discord `/intent` 슬래시 커맨드 → GitHub PR 자동 생성 브릿지 |
 | [tools/sync_github.py](./tools/sync_github.py) | GitHub 프로젝트 보드 → `wiki/references/github-project.md` 동기화 (`/sync-github`) |
 | [tools/fetch_api_spec.py](./tools/fetch_api_spec.py) · [generate_api_reference.py](./tools/generate_api_reference.py) | 백엔드 Swagger → `wiki/references/` 갱신 (`/sync-api-docs`) |
-| [packages/design-tokens/](./packages/design-tokens/) | 토큰 소스 → Dart·CSS 생성 (`pnpm tokens:build`) |
+| [packages/design-tokens/](./packages/design-tokens/) | 토큰 소스 → Dart 패키지(`warding_tokens`)·CSS 생성 (`pnpm tokens:build`) |

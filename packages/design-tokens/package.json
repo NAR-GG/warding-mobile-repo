@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "sync:dart": "node sync-dart.mjs"
+    "build": "node build.mjs"
   },
   "exports": {
     "./build/tokens.css": "./build/tokens.css",
-    "./build/app_colors.dart": "./build/app_colors.dart",
+    "./lib/app_colors.dart": "./lib/app_colors.dart",
+    "./lib/app_dimens.dart": "./lib/app_dimens.dart",
     "./build/colors.json": "./build/colors.json"
   }
 }

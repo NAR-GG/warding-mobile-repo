@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 공용 버튼 종류.
 enum CommonButtonVariant {
@@ -61,8 +62,8 @@ class CommonButton extends StatelessWidget {
           textColor: AppColors.narText,
           icon: SvgPicture.asset(
             'assets/icons/logout.svg',
-            width: 24 * scale,
-            height: 24 * scale,
+            width: AppDimens.componentCommonButtonIconSize * scale,
+            height: AppDimens.componentCommonButtonIconSize * scale,
           ),
         );
       case CommonButtonVariant.dark:
@@ -88,14 +89,14 @@ class CommonButton extends StatelessWidget {
       onTap: onPressed,
       child: Container(
         width: double.infinity,
-        height: 50 * scale,
+        height: AppDimens.componentCommonButtonHeight * scale,
         padding: EdgeInsets.symmetric(
-          horizontal: 26 * scale,
-          vertical: 1 * scale,
+          horizontal: AppDimens.componentCommonButtonPaddingX * scale,
+          vertical: AppDimens.componentCommonButtonPaddingY * scale,
         ),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16 * scale),
+          borderRadius: BorderRadius.circular(AppDimens.radiusLg * scale),
           color: enabled ? AppColors.narButton1Bg : AppColors.narDark600,
         ),
         child: Text(
@@ -104,7 +105,7 @@ class CommonButton extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Pretendard',
             fontWeight: FontWeight.w400,
-            fontSize: 18 * scale,
+            fontSize: AppDimens.componentCommonButtonFontSize * scale,
             height: 48 / 18,
             letterSpacing: 0,
             color: enabled ? AppColors.narButton1Text : AppColors.narDark300,
@@ -122,14 +123,14 @@ class CommonButton extends StatelessWidget {
       onTap: onPressed,
       child: Container(
         width: double.infinity,
-        height: 50 * scale,
+        height: AppDimens.componentCommonButtonHeight * scale,
         padding: EdgeInsets.symmetric(
-          horizontal: 26 * scale,
-          vertical: 1 * scale,
+          horizontal: AppDimens.componentCommonButtonPaddingX * scale,
+          vertical: AppDimens.componentCommonButtonPaddingY * scale,
         ),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16 * scale),
+          borderRadius: BorderRadius.circular(AppDimens.radiusLg * scale),
           gradient: enabled ? AppColors.narBg : null,
           color: enabled ? null : AppColors.narButtonDisabledBg,
         ),
@@ -139,7 +140,7 @@ class CommonButton extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Pretendard',
             fontWeight: FontWeight.w400,
-            fontSize: 18 * scale,
+            fontSize: AppDimens.componentCommonButtonFontSize * scale,
             height: 48 / 18,
             letterSpacing: 0,
             color: enabled ? AppColors.naverText : AppColors.narDark300,
@@ -159,16 +160,16 @@ class CommonButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        height: 35 * scale,
+        height: AppDimens.componentCommonButtonCompactHeight * scale,
         padding: EdgeInsets.symmetric(
-          horizontal: 20 * scale,
-          vertical: 5 * scale,
+          horizontal: AppDimens.spaceLg * scale,
+          vertical: AppDimens.componentCommonButtonCompactPaddingY * scale,
         ),
         // 내용 폭일 땐 영향 없고, Expanded 로 늘렸을 땐 내용을 가운데 정렬.
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(10 * scale),
+          borderRadius: BorderRadius.circular(AppDimens.componentCommonButtonCompactRadius * scale),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -180,7 +181,7 @@ class CommonButton extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Pretendard',
                 fontWeight: FontWeight.w500,
-                fontSize: 14 * scale,
+                fontSize: AppDimens.componentCommonButtonCompactFontSize * scale,
                 height: 25 / 14,
                 color: textColor,
               ),

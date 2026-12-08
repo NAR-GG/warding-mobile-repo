@@ -47,7 +47,6 @@ apps/mobile/lib/
 │   ├── util/               순수 함수·포맷터 15개
 │   ├── config/             앱 설정 (API URL, 키 등)
 │   ├── error/              Failure 계층, API 상태 예외
-│   ├── theme/              디자인 토큰 (app_colors)
 │   └── data/               예외 → Failure 매퍼
 ├── l10n/         생성물 (아래 참고)
 ├── main.dart     진입점
@@ -244,7 +243,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 | `domain/schedule_match`·`team`·`calendar_week_start`·`team_notification_subscription` | 각 소유 기능 | — |
 
 **`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 22 + webview 2) · `util`(순수 함수·포맷터 15) ·
-`config` · `error`(Failure·API 상태 예외) · `theme` · `data`(예외→Failure 매퍼).
+`config` · `error`(Failure·API 상태 예외) · `data`(예외→Failure 매퍼). 색 토큰은 `core/` 가 아니라 `packages/design-tokens`(`warding_tokens`)에 있다.
 
 - **순수 함수·포맷터는 도메인 이름이어도 `core/util/` 이다.** `match_status(String)` 는
   문자열 판정이고 `rating_mapping` 은 수치 변환이다 — 모델도 repository 도 없어서 성격이
@@ -263,6 +262,8 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 
 **import 는 `package:warding/...` 절대경로로 쓴다.** 상대경로(`../../model/...`)는 파일을
 옮길 때 대량으로 깨진다 — 이 전환에서 실측으로 540건이 났다. `export` 도 마찬가지다.
+**예외는 하나: 디자인 토큰은 `package:warding_tokens/app_colors.dart` 다**(`packages/design-tokens`
+경로 의존성, 위 "토큰 Dart" 참고).
 
 ## 파일 생성 규칙
 
@@ -287,7 +288,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
   화면이 아닌 규칙 파일은 `screens`가 아니라 `domain`에 둔다.
 - **공유되는 기술 코드는 `core/` 로 올린다.** 단 도메인 개념이면 소비처가 몇 곳이든 그
   도메인의 기능에 둔다(위 "소유자 판단 기준" 참고). 다른 기능이 참조하는 것은 허용한다.
-- **import·export 는 `package:warding/...` 절대경로.** 상대경로는 파일을 옮길 때 깨진다.
+- **import·export 는 `package:warding/...` 절대경로.** 상대경로는 파일을 옮길 때 깨진다. 토큰만 `package:warding_tokens/...`.
 - **repository 는 `domain/repositories/` 에 인터페이스를 두고 `Either<Failure, T>` 를
   돌려준다.** `try/catch` 없이 실패 분기가 컴파일 단계에서 강제되고, 테스트에서
   `mocktail` Mock 을 쓸 수 있다. 예외를 던지던 때는 `catch` 를 빠뜨려도 아무도 몰랐다.
@@ -318,7 +319,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 
 ## 색상 / 디자인 토큰
 
-모든 색은 `apps/mobile/lib/core/theme/app_colors.dart`의 `AppColors` 클래스에 정의한다.
+모든 색은 `packages/design-tokens/lib/app_colors.dart`(생성물, `package:warding_tokens/app_colors.dart`)의 `AppColors` 클래스에 정의한다. 원본은 `packages/design-tokens/source/theme.json` 이다.
 
 - 위젯에 색을 **하드코딩하지 않는다**. 항상 `AppColors.xxx`를 참조한다.
 - 디자인 시안의 토큰 이름을 그대로 쓴다 (`narText`, `narDark800`, `narButton1Bg` 등).

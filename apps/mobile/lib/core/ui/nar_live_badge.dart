@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/ui/nar_live_dot.dart';
 
 /// 라이브 진행중 표시 배지. 빨간 점 + LIVE 텍스트, 둥근 8.

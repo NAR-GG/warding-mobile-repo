@@ -6,7 +6,7 @@ import 'package:warding/core/ui/common_button.dart';
 import 'package:warding/core/ui/nar_detail_header.dart';
 import 'package:warding/app/di_container.dart';
 import 'package:warding/features/onboarding/domain/repositories/onboarding_repository.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:warding/features/onboarding/presentation/widgets/onboarding_progress_bar.dart';
 import 'package:warding/features/onboarding/presentation/screens/step/league_step.dart';

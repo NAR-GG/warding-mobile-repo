@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/schedule/presentation/widgets/league_icon.dart';
 
 /// 경기 리스트의 리그 그룹 헤더. 리그 로고 + 리그명.

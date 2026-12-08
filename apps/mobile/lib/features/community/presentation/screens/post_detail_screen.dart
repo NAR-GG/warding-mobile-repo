@@ -9,7 +9,7 @@ import 'package:warding/features/community/domain/community_post_block.dart';
 import 'package:warding/features/community/domain/community_remote_comment.dart';
 import 'package:warding/features/community/domain/community_remote_post.dart';
 import 'package:warding/features/community/domain/community_report.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/util/rating_mapping.dart';
 import 'package:warding/features/community/presentation/viewmodels/community_detail_viewmodel.dart';
 import 'package:warding/features/login/presentation/screens/login_screen.dart';

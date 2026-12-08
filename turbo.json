@@ -4,8 +4,7 @@
   "tasks": {
     "build": {
       "dependsOn": [
-        "^build",
-        "warding-design-tokens#sync:dart"
+        "^build"
       ],
       "outputs": [
         "build/**",
@@ -19,14 +18,9 @@
         "build.mjs"
       ],
       "outputs": [
-        "build/**"
+        "build/**",
+        "lib/**"
       ]
-    },
-    "warding-design-tokens#sync:dart": {
-      "dependsOn": [
-        "warding-design-tokens#build"
-      ],
-      "cache": false
     },
     "dev": {
       "cache": false,
@@ -34,7 +28,7 @@
     },
     "typecheck": {
       "dependsOn": [
-        "warding-design-tokens#sync:dart"
+        "warding-design-tokens#build"
       ],
       "outputs": []
     },

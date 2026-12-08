@@ -1,0 +1,9 @@
+name: warding_tokens
+description: Warding design tokens (generated Dart)
+publish_to: none
+environment:
+  sdk: ^3.11.5
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter

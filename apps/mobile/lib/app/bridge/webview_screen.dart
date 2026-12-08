@@ -12,7 +12,7 @@ import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_navigate.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/ui/webview/warding_webview.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';

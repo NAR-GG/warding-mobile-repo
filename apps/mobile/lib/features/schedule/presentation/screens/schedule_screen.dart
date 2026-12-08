@@ -5,7 +5,7 @@ import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/app_bottom_sheet.dart';
 import 'package:warding/core/ui/load_error.dart';
 import 'package:warding/l10n/app_localizations.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/match_list/presentation/viewmodels/match_list_viewmodel.dart';
 import 'package:warding/features/schedule/presentation/viewmodels/filter_viewmodel.dart';
 import 'package:warding/features/schedule/presentation/viewmodels/schedule_viewmodel.dart';

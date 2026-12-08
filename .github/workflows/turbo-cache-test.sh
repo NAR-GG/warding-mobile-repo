@@ -1,18 +1,15 @@
 #!/usr/bin/env bash
-# turbo 캐시가 Flutter 쪽 생성물을 잃지 않는지 검증한다.
+# turbo 캐시가 Dart 토큰 생성물을 잃지 않는지 검증한다.
 #
-# 왜 필요한가: turbo 의 `outputs` 는 패키지 밖을 캐시하지 못한다. 토큰 생성기가
-# `apps/mobile/lib/core/theme/app_colors.dart` 를 직접 쓰면, 캐시 적중 시 그
-# 파일이 복원되지 않는데 turbo 는 `FULL TURBO` 로 보고한다. 실제로 재현했다 —
-# 생성물이 사라진 채 "성공"이 찍히고, 그 뒤 `flutter analyze` 가 터진다.
-#
-# 그래서 생성은 패키지 안(`build/`)에 하고 복사만 `sync:dart`(cache:false)로
-# 분리했다. 이 스크립트는 그 분리가 유지되는지 본다.
+# 왜 필요한가: turbo 의 `outputs` 는 패키지 밖을 캐시하지 못한다. 생성기가 패키지 밖에
+# 쓰면 캐시 적중 시 그 파일이 복원되지 않는데 turbo 는 `FULL TURBO` 로 보고한다.
+# 그래서 Dart 를 패키지 안(`packages/design-tokens/lib/`)에 만들고 `outputs` 에 `lib/**` 를
+# 둔다. 이 스크립트는 그 설정이 유지되는지 본다.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-DART=apps/mobile/lib/core/theme/app_colors.dart
+DART=packages/design-tokens/lib/app_colors.dart
 PASS=0
 FAIL=0
 
@@ -30,7 +27,7 @@ pnpm build > /dev/null 2>&1
 if [ -f "$DART" ]; then
   ok "캐시 적중 상태에서 app_colors.dart 가 복원된다"
 else
-  bad "캐시 적중 후 app_colors.dart 가 없다 — sync:dart 가 cache:false 인지 확인"
+  bad "캐시 적중 후 app_colors.dart 가 없다 — turbo.json 의 design-tokens build outputs 에 lib/** 가 있는지 확인"
 fi
 
 # 2. build 태스크는 실제로 캐시되어야 한다 (안 되면 turbo 를 쓸 이유가 없다).

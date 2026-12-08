@@ -104,6 +104,27 @@ function buildDart() {
   return lines.join('\n');
 }
 
+function dartName(path) {
+  return path.map((p, i) => (i === 0 ? p : p[0].toUpperCase() + p.slice(1))).join('');
+}
+
+function buildDartDimens() {
+  const lines = [
+    '// GENERATED — packages/design-tokens/build.mjs 가 만든다. 직접 고치지 않는다.',
+    '// 값을 바꾸려면 packages/design-tokens/source/common.json 을 고치고 `pnpm tokens:build`.',
+    '',
+    'class AppDimens {',
+    '  AppDimens._();',
+    '',
+  ];
+  for (const [path, token] of flatten(common)) {
+    if (token.$type !== 'dimension') continue;
+    lines.push(`  static const double ${dartName(path)} = ${token.$value};`);
+  }
+  lines.push('}', '');
+  return lines.join('\n');
+}
+
 // ── CSS ─────────────────────────────────────────────────
 
 /** 토큰 트리를 `--path-to-leaf: value` 로 편다. */
@@ -205,12 +226,14 @@ function buildJson() {
 mkdirSync(join(root, 'build'), { recursive: true });
 writeFileSync(join(root, 'build', 'tokens.css'), buildCss());
 writeFileSync(join(root, 'build', 'colors.json'), buildJson());
-// Dart 는 패키지 안(build/)에만 낸다. Flutter 트리로의 복사는 `sync-dart.mjs` 가
-// 맡는다 — 이유는 그 파일 주석 참고(turbo 캐시가 패키지 밖을 복원하지 못한다).
-writeFileSync(join(root, 'build', 'app_colors.dart'), buildDart());
+// Dart 는 이 패키지의 `lib/` 에 낸다. `apps/mobile` 이 경로 의존성(`warding_tokens`)으로
+// 읽으므로 복사본이 없다. 패키지 밖에 쓰지 않아 turbo 가 `lib/**` 를 캐시·복원한다.
+writeFileSync(join(root, 'lib', 'app_colors.dart'), buildDart());
+writeFileSync(join(root, 'lib', 'app_dimens.dart'), buildDartDimens());
 
 const n = Object.keys(theme.color).length + Object.keys(theme.gradient).length;
 console.log(`생성 완료 — 색·그라데이션 ${n}개`);
-console.log('  packages/design-tokens/build/app_colors.dart');
+console.log('  packages/design-tokens/lib/app_colors.dart');
+console.log('  packages/design-tokens/lib/app_dimens.dart');
 console.log('  packages/design-tokens/build/tokens.css');
 console.log('  packages/design-tokens/build/colors.json');
