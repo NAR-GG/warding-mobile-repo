@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-08 (l10n 참조 0 키 삭제)
+
+* **삭제**: `app_ko.arb`·`app_en.arb` 에서 `lib`·`test`·`integration_test` 어디에서도 `.키` 로 읽히지 않는 키 370개와 그 `@키` 메타. 646개 → 276개. 두 파일의 키 집합은 처음부터 같았다(줄 수 차이는 en 쪽 `@키` 메타가 적어서다). 생성물(`app_localizations*.dart`)은 레포가 커밋하므로 `fvm flutter gen-l10n` 으로 다시 만들어 함께 올렸다.
+
 ## 2026-12-08 (죽은 Dart 심볼 정리: DI 전용 repository 4개)
 
 * **삭제**: 웹이 대체해 `di_container` 에만 등록돼 있던 MyReview·QuietHours·Standings·Rating repository 와 그것만 쓰던 도메인·DTO·매퍼 15개, 테스트 6개와 `fake_rating_repository`. `main.dart` 에서 닿지 않는 Dart 파일이 0개가 됐다(`lib` 242개). 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.
