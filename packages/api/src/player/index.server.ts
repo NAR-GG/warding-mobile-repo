@@ -20,6 +20,8 @@ import {
   toPlayerWikiRevisionDetail,
   toPlayerWikiRevisionPage,
   toPlayerWorlds,
+  toPlayerRatingReviewPage,
+  toPlayerRatings,
   toPlayerWorldsReviewPage,
 } from './mappers';
 import type {
@@ -32,6 +34,8 @@ import type {
   PlayerWikiRevisionDetail,
   PlayerWikiRevisionPage,
   PlayerWorlds,
+  PlayerRatingReviewPage,
+  PlayerRatings,
   PlayerWorldsReviewPage,
 } from './types';
 
@@ -90,6 +94,28 @@ export function fetchPlayerWorldsReviews(
   return getJson(
     `${base(playerId)}/worlds/reviews${qs === '' ? '' : `?${qs}`}`,
     object('worlds-reviews', toPlayerWorldsReviewPage),
+    options,
+  );
+}
+
+/** 선수 전체 평점(리그·시즌 구분 없음) — 평균·분포·최신 한줄평 3개·한줄평 수. 비회원도 부를 수 있다. */
+export function fetchPlayerRatings(playerId: number, options: RequestOptions = {}): Promise<Result<PlayerRatings>> {
+  return getJson(`${base(playerId)}/ratings`, object('ratings', toPlayerRatings), options);
+}
+
+/** 선수 전체 한줄평(최신순). `page` 는 0부터. 비회원도 부를 수 있다. */
+export function fetchPlayerRatingReviews(
+  playerId: number,
+  query: { page?: number; size?: number } = {},
+  options: RequestOptions = {},
+): Promise<Result<PlayerRatingReviewPage>> {
+  const q = new URLSearchParams();
+  if (query.page !== undefined) q.set('page', String(query.page));
+  if (query.size !== undefined) q.set('size', String(query.size));
+  const qs = q.toString();
+  return getJson(
+    `${base(playerId)}/ratings/reviews${qs === '' ? '' : `?${qs}`}`,
+    object('ratings-reviews', toPlayerRatingReviewPage),
     options,
   );
 }

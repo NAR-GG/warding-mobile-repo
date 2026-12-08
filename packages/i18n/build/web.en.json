@@ -427,7 +427,7 @@
     "recEmptyOfficial": "No match records",
     "tabEmpty": "You haven't subscribed to any players yet. Subscribe to follow their solo queue here",
     "tabSubscribe": "Subscribe to players",
-    "feedWorlds": "This Worlds"
+    "feedAllMatches": "All matches"
   },
   "timeAgo": {
     "justNow": "Just now",

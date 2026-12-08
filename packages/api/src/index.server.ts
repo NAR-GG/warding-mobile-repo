@@ -37,6 +37,8 @@ export {
   updatePlayerAlarm,
   fetchPlayerSoloRank,
   fetchPlayerWorlds,
+  fetchPlayerRatingReviews,
+  fetchPlayerRatings,
   fetchPlayerWorldsReviews,
 } from './player/index.server';
 export type {

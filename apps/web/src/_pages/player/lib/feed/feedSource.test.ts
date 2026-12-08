@@ -14,6 +14,7 @@ const review = (n: number, over: Partial<PlayerWorldsReview> = {}): PlayerWorlds
   comment: `c${n}`,
   opponentTeamCode: 'T1',
   stage: '스위스 3라운드',
+  leagueName: null,
   createdAt: new Date('2026-12-07T01:00:00Z'),
   ...over,
 });
@@ -57,6 +58,11 @@ test('한줄평: 작성자 자리에 스테이지·상대를 쓰고, 앞의 3개
   assert.equal(r?.reviews.length, 3);
   assert.equal(r?.reviews[0]?.label, '스위스 3라운드 · vs T1');
   assert.equal(r?.totalReviews, 9);
+});
+
+test('라벨: 리그명이 있으면 맨 앞에 붙는다(전체 평점은 리그가 섞인다)', () => {
+  const r = toFanRating(rating({ reviews: [review(1, { leagueName: 'LCK' }), review(2, { leagueName: 'LCK', stage: null })], reviewCount: 2 }));
+  assert.deepEqual(r?.reviews.map((v) => v.label), ['LCK · 스위스 3라운드 · vs T1', 'LCK · vs T1']);
 });
 
 test('라벨: 스테이지만/상대만/둘 다 없음', () => {

@@ -81,6 +81,8 @@ export {
   toPlayerDetail,
   toPlayerSoloRank,
   toPlayerWorlds,
+  toPlayerRatingReviewPage,
+  toPlayerRatings,
   toPlayerWorldsReviewPage,
 } from './player';
 export type {
@@ -100,6 +102,8 @@ export type {
   PlayerWorldsGame,
   PlayerWorldsRating,
   PlayerWorldsReview,
+  PlayerRatingReviewPage,
+  PlayerRatings,
   PlayerWorldsReviewPage,
   PlayerCheerMessage,
   PlayerCheerMessagePage,

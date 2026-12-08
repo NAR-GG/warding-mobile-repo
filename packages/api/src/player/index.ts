@@ -16,6 +16,8 @@ export type {
   PlayerWorldsGame,
   PlayerWorldsRating,
   PlayerWorldsReview,
+  PlayerRatingReviewPage,
+  PlayerRatings,
   PlayerWorldsReviewPage,
   PlayerCheerMessage,
   PlayerCheerMessagePage,
@@ -44,6 +46,8 @@ export {
   toPlayerDetail,
   toPlayerSoloRank,
   toPlayerWorlds,
+  toPlayerRatingReviewPage,
+  toPlayerRatings,
   toPlayerWorldsReviewPage,
 } from './mappers';
 export { playerFailureCode } from './failureCode';
