@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { WebLink } from '@/shared/ui';
 
-import { DISMISSED_NOTICE_KEY, parseDismissed } from '../lib/rules';
+import { DISMISSED_NOTICE_KEY, parseDismissed, pickBannerNotice } from '../lib/rules';
 
 /**
  * 공지 배너 — Flutter `NarBanner` + `NoticeBannerViewModel`. 누르면 공지 상세, ✕ 는
@@ -19,27 +19,28 @@ import { DISMISSED_NOTICE_KEY, parseDismissed } from '../lib/rules';
  * 서버 렌더에서는 닫힘을 모르므로 **처음엔 숨기고** 읽은 뒤에 보인다(이미 닫은 배너가 한
  * 프레임 보였다 사라지는 것보다 낫다 — Dart 주석과 같은 이유).
  */
-export function NoticeBanner({ id, title }: { id: number; title: string }) {
+export function NoticeBanner({ notices }: { notices: { id: number; title: string }[] }) {
   const t = useTranslations('home');
-  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState<Set<number> | null>(null);
 
   useEffect(() => {
-    let dismissed = new Set<number>();
+    let saved = new Set<number>();
     try {
-      dismissed = parseDismissed(localStorage.getItem(DISMISSED_NOTICE_KEY));
+      saved = parseDismissed(localStorage.getItem(DISMISSED_NOTICE_KEY));
     } catch {
       /* 저장소를 못 읽으면 빈 집합 */
     }
-    setVisible(!dismissed.has(id));
-  }, [id]);
+    setDismissed((prev) => new Set([...saved, ...(prev ?? [])]));
+  }, []);
 
-  if (!visible) return null;
+  const notice = dismissed === null ? null : pickBannerNotice(notices, dismissed);
+  if (notice === null) return null;
 
   const dismiss = () => {
-    setVisible(false);
+    setDismissed((prev) => new Set([...(prev ?? []), notice.id]));
     try {
       const next = parseDismissed(localStorage.getItem(DISMISSED_NOTICE_KEY));
-      next.add(id);
+      next.add(notice.id);
       localStorage.setItem(DISMISSED_NOTICE_KEY, JSON.stringify([...next]));
     } catch {
       /* 못 써도 이번 세션에서는 숨겨진 상태다 */
@@ -48,9 +49,9 @@ export function NoticeBanner({ id, title }: { id: number; title: string }) {
 
   return (
     <div className="hm-banner">
-      <WebLink className="hm-banner__link" href={`/notice/${id}`}>
+      <WebLink className="hm-banner__link" href={`/notice/${notice.id}`}>
         <span className="hm-banner__icon" aria-hidden="true">📢</span>
-        <span className="hm-banner__text">{title}</span>
+        <span className="hm-banner__text">{notice.title}</span>
       </WebLink>
       <button type="button" className="hm-banner__close" onClick={dismiss} aria-label={t('noticeClose')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">

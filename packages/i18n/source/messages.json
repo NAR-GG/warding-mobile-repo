@@ -346,6 +346,7 @@
   {"scope": "web", "webPaths": ["home.standingsTitle"], "ko": "순위표", "en": "Standings"},
   {"scope": "web", "webPaths": ["home.legendGroup"], "ko": "레전드 그룹", "en": "Legend Group"},
   {"scope": "web", "webPaths": ["home.riseGroup"], "ko": "라이즈 그룹", "en": "Rise Group"},
+  {"scope": "web", "webPaths": ["home.stageGroup"], "ko": "그룹", "en": "Group"},
   {"scope": "web", "webPaths": ["home.colWL"], "ko": "승-패", "en": "W-L"},
   {"scope": "web", "webPaths": ["home.colSetDiff"], "ko": "세트 득실", "en": "Set diff"},
   {"scope": "web", "webPaths": ["home.scopeLabel"], "ko": "정규시즌 통산", "en": "Regular season total"},
