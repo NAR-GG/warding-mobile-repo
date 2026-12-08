@@ -6,11 +6,11 @@
 
 상태와 로직은 ViewModel에, UI는 View에 둔다.
 
-- **Model** (`model/`, `repository/`): 데이터 모델 클래스와 데이터 소스(API).
-- **ViewModel** (`viewmodel/`): `ChangeNotifier`를 상속한다. 화면 상태와 비즈니스 로직을 담당하고 `notifyListeners()`로 변경을 통지한다.
+- **Model** (`domain/`, `data/`): 데이터 모델 클래스와 데이터 소스(API).
+- **ViewModel** (`presentation/viewmodels/`): `ChangeNotifier`를 상속한다. 화면 상태와 비즈니스 로직을 담당하고 `notifyListeners()`로 변경을 통지한다.
   - `BuildContext`에 의존하지 않는다.
   - 화면 전환은 생성 시 주입받은 콜백(`onFinish` 등)으로 View에 위임한다.
-- **View** (`screens/`): UI만 담당한다.
+- **View** (`presentation/screens/`): UI만 담당한다.
   - `ListenableBuilder`로 ViewModel을 구독한다.
   - 사용자 이벤트는 ViewModel 메서드 호출로 위임한다.
   - 화면 전환(`Navigator`)만 View에서 직접 처리한다.

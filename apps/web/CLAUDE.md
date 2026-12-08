@@ -25,7 +25,7 @@ packages/api              서버 호출 + 도메인 타입 + 매퍼
   바꿔라." 공식 린터(Steiger)도 그 이름만 인식하므로 **`views`·`screens` 로 바꾸면
   안 된다.** 회피책 3개(루트 `pages/`, 라우트를 `src/app` 으로 이동,
   `pageExtensions`)를 실측했고 **전부 빌드가 깨진다** — 근거는
-  [`_pages/README.md`](../../src/_pages/README.md).
+  [`_pages/README.md`](./src/_pages/README.md).
 - **세그먼트는 목적별(`config`·`layout`·`styles`·`api`·`model`·`lib`), 종류별
   (`components`·`hooks`·`providers`) 금지.** `_app/ui/` 를 만들었다가 린터가
   잡았다 — `app` 레이어에는 `ui` 세그먼트를 두지 않는다.
@@ -79,5 +79,5 @@ WebKit(`WKWebView`) 두 프로젝트로 띄워 검증한다. 서버가 API 를 �
 안전하다), 네이티브는 **가짜 `window.WardingBridge`** 하네스가 대신해 브리지 호출을 기록·단언한다. 쓰기 요청 본문은
 Dart repository 가 보내는 것과 대조한다. 새 웹뷰 화면을 만들면 `smoke.spec.ts` 의 `ROUTES` 에 넣는다 — 새
 엔드포인트를 부르는데 목에 없으면 마지막 테스트가 실패한다. 구조·근거·한계는
-[apps/web/e2e/README.md](../../e2e/README.md), CI 는 `ci-web-e2e.yml`(PR, Linux). 네이티브 e2e
+[apps/web/e2e/README.md](./e2e/README.md), CI 는 `ci-web-e2e.yml`(PR, Linux). 네이티브 e2e
 (`e2e-release-check.yml`, 시뮬레이터)와는 별개다.
