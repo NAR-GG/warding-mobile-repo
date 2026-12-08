@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-08 (디자인 토큰: 양쪽에서 안 쓰는 색 9개 삭제)
+
+* **삭제**: `packages/design-tokens/source/theme.json` 에서 Dart(`lib`·`test`·`integration_test`)와 웹(`apps/web`·`packages/ui`·`packages/api` 의 `var(--…)`·이름 참조) 모두 참조 0 인 토큰 9개(`chzzkBrand`·`soopBrand`·`narTextTertiarySub`·`narSearchSelectShadow`·`narBuildStatsBg`·`narWhiteBorder62`·`narWhite14`·`narGray600`·그라데이션 `narTimelineLine`). 99개가 90개가 됐고 생성물(`build/`·`apps/mobile/lib/core/theme/app_colors.dart`)을 `pnpm tokens:build` 로 다시 만들었다.
+* **남김**: Dart 에서만 참조 0 이고 웹이 쓰는 20개는 JSON 에 둔다. 웹 CSS 가 같은 JSON 에서 나오므로 지울 수 없고, Dart 생성만 빼려면 `build.mjs` 에 플랫폼 표시를 도입해야 해 이번에는 하지 않았다.
 ## 2026-12-08 (ApiConfig 죽은 URL 빌더 삭제)
 
 * **삭제**: `apps/mobile/lib/core/config/api_config.dart` 에서 lib·test·integration_test 어디서도 부르지 않는 멤버 18개 — 프로필 이미지 서명, 잠자기, 평점 4개, 내 커뮤니티 목록 4개(+헬퍼), 로그아웃, 순위표, 솔랭·선수 페이지·뉴스·한줄평 6개. 608줄 → 515줄. 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.
