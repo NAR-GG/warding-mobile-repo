@@ -58,8 +58,8 @@ apps/mobile/lib/
 │   ├── di_container.dart   인터페이스 ↔ 구현 등록
 │   └── app_hooks.dart      core 에 비워 둔 자리를 채우는 조립
 ├── core/         기술만 — 도메인 개념이 없다
-│   ├── ui/                 앱 전역 공용 위젯 27개(webview/ 2 포함)
-│   ├── util/               순수 함수·포맷터 17개
+│   ├── ui/                 앱 전역 공용 위젯 24개(webview/ 2 포함)
+│   ├── util/               순수 함수·포맷터 15개
 │   ├── config/             앱 설정 (API URL, 키 등)
 │   ├── error/              Failure 계층, API 상태 예외
 │   ├── theme/              디자인 토큰 (app_colors)
@@ -246,7 +246,7 @@ Dart repository 가 보내는 것과 대조한다. 새 웹뷰 화면을 만들�
 배포 채널**(Play/F-Droid) 문제였다 — aves 는 dimension 이름이 아예 `"store"` 다.
 flavor 를 넣으면 릴리즈 빌드 명령(`flutter build ipa`·`appbundle`)과 CI 여러 곳에
 `--flavor` 를 붙여야 하고 **그건 태그를 밀어야 검증된다.** 대신 Flutter 공식 CD 문서가 권하는
-`--dart-define` 을 쓴다 — `HOME_MOCKS` 가 이미 그 축이고, **기본값이 운영이라
+`--dart-define` 을 쓴다 — `WEBVIEW_HOST`·`API_HOST` 가 그 축이고, **기본값이 운영이라
 플래그를 빼먹어도 안전하다.**
 
 판별 기준 한 줄: **두 버전이 한 기기에 동시에 설치돼야 하면 flavor, 아니면
@@ -435,7 +435,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 | `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·calendar_setting·notice·match_list_setting·schedule·onboarding |
 | `domain/schedule_match`·`team`·`calendar_week_start`·`team_notification_subscription` | 각 소유 기능 | — |
 
-**`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 25 + webview 2) · `util`(순수 함수·포맷터 17) ·
+**`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 22 + webview 2) · `util`(순수 함수·포맷터 15) ·
 `config` · `error`(Failure·API 상태 예외) · `theme` · `data`(예외→Failure 매퍼).
 
 - **순수 함수·포맷터는 도메인 이름이어도 `core/util/` 이다.** `match_status(String)` 는

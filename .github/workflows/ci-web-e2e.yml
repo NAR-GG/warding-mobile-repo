@@ -29,6 +29,22 @@ jobs:
     # ubuntu-latest 가 26.04 로 바뀌어 Playwright 1.49.1 install-deps 가 깨졌다(libicu74 등)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium-mobile
+            browser: chromium
+            shard: 1/2
+          - project: chromium-mobile
+            browser: chromium
+            shard: 2/2
+          - project: webkit-iphone
+            browser: webkit
+            shard: 1/2
+          - project: webkit-iphone
+            browser: webkit
+            shard: 2/2
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -40,24 +56,29 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # 브라우저 바이너리 캐시. 키는 Playwright 버전(= 브라우저 빌드)이다.
+      # 브라우저 바이너리 캐시. 키는 브라우저 종류와 Playwright 버전(= 브라우저 빌드)이다.
       - name: Playwright 버전
         id: pw
         working-directory: apps/web
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         id: pw-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.pw.outputs.version }}
       - name: 브라우저 설치 (캐시 적중 시 시스템 의존성만)
         working-directory: apps/web
         run: |
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            pnpm exec playwright install-deps chromium webkit
+            pnpm exec playwright install-deps ${{ matrix.browser }}
           else
-            pnpm exec playwright install --with-deps chromium webkit
+            pnpm exec playwright install --with-deps ${{ matrix.browser }}
           fi
+      - uses: actions/cache/save@v4
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.pw.outputs.version }}
 
       # 토큰 CSS → 웹 프로덕션 빌드(`.next-e2e`). turbo 캐시 밖이다 — 목 API 주소는 런타임 환경변수라
       # 빌드 산출물이 같아도 e2e 는 매번 새로 빌드해 실제 번들을 본다.
@@ -65,7 +86,7 @@ jobs:
       - run: pnpm --filter warding-web e2e:build
 
       - name: e2e 실행
-        run: pnpm --filter warding-web e2e
+        run: pnpm --filter warding-web e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}
         env:
           CI: 'true'
 
@@ -74,8 +95,11 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: web-e2e-failure
+          name: web-e2e-failure-${{ matrix.project }}-${{ strategy.job-index }}
           path: |
             apps/web/e2e/.results
             apps/web/e2e/.report
+            apps/web/.next-e2e/server/app/**/page_client-reference-manifest.js
+          include-hidden-files: true
+          if-no-files-found: ignore
           retention-days: 7
