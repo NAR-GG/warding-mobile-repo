@@ -23,9 +23,6 @@ class AppColors {
   static const Color kakaoText = Color(0xD9000000);
   static const Color naverBg = Color(0xFF03C75A);
   static const Color naverText = Color(0xFFFFFFFF);
-  /// 중계 플랫폼 브랜드색 — 중계 채널 선택 시트의 로고 칩에 쓴다.
-  static const Color chzzkBrand = Color(0xFF00FFA3);
-  static const Color soopBrand = Color(0xFF6E9BFF);
   static const Color googleBg = Color(0xFFFFFFFF);
   static const Color appleBg = Color(0xFFFFFFFF);
   static const Color narButton1Bg = Color(0xFFDEE2E6);
@@ -66,9 +63,6 @@ class AppColors {
   static const Color narTextScore = Color(0xFFF03E3E); // nar_text_score
   static const Color narTextRed = Color(0xFFFF6B6B); // nar_text_red
   static const Color narRed500 = Color(0xFFFF6B6B); // nar_red_500
-  static const Color narTextTertiarySub = Color(0xFFA6A7AB);
-  /// #0000000A
-  static const Color narSearchSelectShadow = Color(0x0A000000);
   static const Color narChipSelectedBg = Color(0x807048E8);
   /// 활성 필터칩 보더·텍스트
   static const Color narChipActive = Color(0xFF7048E8);
@@ -113,12 +107,8 @@ class AppColors {
   static const Color narSpoilerTrackShadow = Color(0x24000000);
   static const Color narViolet3 = Color(0xFFB197FC); // mantine violet/3
   static const Color narGreenWin = Color(0xFF34C759);
-  /// rgba(20,21,23,0.4) — KDA·CS·GOLD 등 통계 바 배경.
-  static const Color narBuildStatsBg = Color(0x66141517);
   /// rgba(255,255,255,0.15) — 아이템·룬·능력치 칩 보더.
   static const Color narWhiteBorder15 = Color(0x26FFFFFF);
-  /// rgba(255,255,255,0.62) — 룬 트리 헤더(결의/영감 등) 왼쪽 보더.
-  static const Color narWhiteBorder62 = Color(0x9EFFFFFF);
   /// 솔랭 강조 테두리 — narBg 가운데 색(#C865C9) 60%.
   static const Color narSoloLine = Color(0x99C865C9);
   /// 솔랭 강조 글자 — narBg 가운데 색을 밝힌 핑크.
@@ -127,15 +117,11 @@ class AppColors {
   static const Color narSoloDot = Color(0xFFE9A0C8);
   /// 솔랭 히어로 카드 스플래시 아래 바탕 — 목업 #1B1C21.
   static const Color narSoloHeroBg = Color(0xFF1B1C21);
-  /// 쇼츠 "내 팀" 배지 배경 — 흰색 14%.
-  static const Color narWhite14 = Color(0x24FFFFFF);
   /// 블루 진영.
   static const Color matchTeamBlue = Color(0xFF1971C2);
   /// 레드 진영. [narTextScore] 와 같은 값이지만 의미가 달라 따로 둔다 —
   /// 점수 텍스트 색이 바뀌어도 진영 색은 그대로여야 한다.
   static const Color matchTeamRed = Color(0xFFF03E3E);
-  /// 라이브 이벤트 스켈레톤 흐름의 밝은 쪽. [narBgSecondary] 에서 밝아진다.
-  static const Color narGray600 = Color(0xFF727784);
 
   static const LinearGradient narBg = LinearGradient(
     begin: Alignment.centerLeft,
@@ -155,13 +141,6 @@ class AppColors {
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
     colors: [Color(0x33E87558), Color(0x33C865C9), Color(0x33791BB8)],
-    stops: [0.0076, 0.5153, 1],
-  );
-
-  static const LinearGradient narTimelineLine = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFE87558), Color(0xFFC865C9), Color(0xFF791BB8)],
     stops: [0.0076, 0.5153, 1],
   );
 
