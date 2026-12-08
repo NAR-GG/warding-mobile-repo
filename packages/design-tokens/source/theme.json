@@ -68,15 +68,6 @@
       "$value": "#FFFFFF",
       "$type": "color"
     },
-    "chzzkBrand": {
-      "$value": "#00FFA3",
-      "$type": "color",
-      "$description": "중계 플랫폼 브랜드색 — 중계 채널 선택 시트의 로고 칩에 쓴다."
-    },
-    "soopBrand": {
-      "$value": "#6E9BFF",
-      "$type": "color"
-    },
     "googleBg": {
       "$value": "#FFFFFF",
       "$type": "color"
@@ -211,15 +202,6 @@
       "$value": "#FF6B6B",
       "$type": "color",
       "$description": "nar_red_500"
-    },
-    "narTextTertiarySub": {
-      "$value": "#A6A7AB",
-      "$type": "color"
-    },
-    "narSearchSelectShadow": {
-      "$value": "#0000000A",
-      "$type": "color",
-      "$description": "#0000000A"
     },
     "narChipSelectedBg": {
       "$value": "#7048E880",
@@ -363,20 +345,10 @@
       "$value": "#34C759",
       "$type": "color"
     },
-    "narBuildStatsBg": {
-      "$value": "#14151766",
-      "$type": "color",
-      "$description": "rgba(20,21,23,0.4) — KDA·CS·GOLD 등 통계 바 배경."
-    },
     "narWhiteBorder15": {
       "$value": "#FFFFFF26",
       "$type": "color",
       "$description": "rgba(255,255,255,0.15) — 아이템·룬·능력치 칩 보더."
-    },
-    "narWhiteBorder62": {
-      "$value": "#FFFFFF9E",
-      "$type": "color",
-      "$description": "rgba(255,255,255,0.62) — 룬 트리 헤더(결의/영감 등) 왼쪽 보더."
     },
     "narSoloLine": {
       "$value": "#C865C999",
@@ -398,11 +370,6 @@
       "$type": "color",
       "$description": "솔랭 히어로 카드 스플래시 아래 바탕 — 목업 #1B1C21."
     },
-    "narWhite14": {
-      "$value": "#FFFFFF24",
-      "$type": "color",
-      "$description": "쇼츠 \"내 팀\" 배지 배경 — 흰색 14%."
-    },
     "matchTeamBlue": {
       "$value": "#1971C2",
       "$type": "color",
@@ -412,11 +379,6 @@
       "$value": "#F03E3E",
       "$type": "color",
       "$description": "레드 진영. [narTextScore] 와 같은 값이지만 의미가 달라 따로 둔다 —\n점수 텍스트 색이 바뀌어도 진영 색은 그대로여야 한다."
-    },
-    "narGray600": {
-      "$value": "#727784",
-      "$type": "color",
-      "$description": "라이브 이벤트 스켈레톤 흐름의 밝은 쪽. [narBgSecondary] 에서 밝아진다."
     }
   },
   "gradient": {
@@ -459,22 +421,6 @@
           "#E8755833",
           "#C865C933",
           "#791BB833"
-        ],
-        "stops": [
-          0.0076,
-          0.5153,
-          1.0
-        ]
-      },
-      "$type": "gradient"
-    },
-    "narTimelineLine": {
-      "$value": {
-        "angle": 180,
-        "colors": [
-          "#E87558",
-          "#C865C9",
-          "#791BB8"
         ],
         "stops": [
           0.0076,
