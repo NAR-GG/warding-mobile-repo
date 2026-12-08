@@ -736,6 +736,7 @@ PR을 만들거나 본문을 고칠 때는 **항상 먼저 `.github/pull_request
 (요약·관련 문서·테스트 방법·스크린샷·체크리스트)대로 본문을 쓴다. `gh pr create --body`로 본문을
 직접 지어내지 않는다.
 
+- **PR 은 draft 로 만든다**(`gh pr create --draft`). 웹 e2e 가 draft 에서는 돌지 않고 `gh pr ready` 로 전환할 때부터 돈다. `.claude/hooks/require-draft-pr.mjs` 가 Claude Code 세션에서 `--draft` 없는 `gh pr create` 를 막는다.
 - 체크박스는 실제로 한 것만 체크한다. 못 한 항목(예: 시뮬레이터 확인)은 체크하지 않고 사유를 적는다.
 - 해당 없는 섹션도 지우지 말고 "없음"으로 남긴다.
 - intent/spec을 올리는 PR은 `.github/PULL_REQUEST_TEMPLATE/intent.md`, `spec.md`를 쓴다.
