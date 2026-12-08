@@ -1,9 +1,7 @@
 /**
  * 평점 도메인 타입.
  *
- * Flutter `features/player_rating/domain/game_rating.dart` 와
- * `features/my_review/domain/entities/my_review_item.dart` 의 널 판단을
- * 복제한다. **스펙의 `required` 를 그대로 믿지 않는다** — Dart 가 실전
+ * Flutter 의 평점·내 리뷰 모델(삭제됨)이 갖던 널 판단을 복제했다. **스펙의 `required` 를 그대로 믿지 않는다** — Dart 가 실전
  * 응답 기준으로 정해 둔 것을 따르고, 어긋나면 매퍼 테스트가 잡는다.
  */
 

@@ -71,7 +71,7 @@ timestamp: 2026-10-01T00:00:00Z
 | 평점 한줄평 | `GET /api/mobile/ratings/recent` (`ApiReviewSource`, 인증 불필요) | 실데이터 |
 | 뉴스 | `GET /api/home/news` (`ApiNewsSource`, 최신 TOP 5, 썸네일 이미지 표시) | 실데이터 |
 
-**목업 게이트:** `kHomeMocks = bool.fromEnvironment('HOME_MOCKS')`(기본 꺼짐)가 켜져 있으면 `defaultSoloRankSource()`·`defaultReviewSource()`·`defaultNewsSource()`가 목업을 준다. 꺼져 있으면 셋 다 API 소스다. `HomeViewModel`·`MyPlayersViewModel`의 기본값이 이 함수들이다. 목업 화면은 `--dart-define=HOME_MOCKS=true`로만 본다. 월즈 순위표(`StandingsRepository.fetchWorldsStandings`)도 같은 `kHomeMocks`를 보고 목업을 반환하도록 구현돼 있지만, 리그 칩 자체가 `live: false`라 지금은 사용자가 이 경로에 도달할 수 없다 — 출시 보류 결정.
+**목업 게이트:** `kHomeMocks = bool.fromEnvironment('HOME_MOCKS')`(기본 꺼짐)가 켜져 있으면 `defaultSoloRankSource()`·`defaultReviewSource()`·`defaultNewsSource()`가 목업을 준다. 꺼져 있으면 셋 다 API 소스다. `HomeViewModel`·`MyPlayersViewModel`의 기본값이 이 함수들이다. 목업 화면은 `--dart-define=HOME_MOCKS=true`로만 본다. 월즈 순위표의 네이티브 repository 는 웹이 대체해 지웠다.
 
 솔랭 API 매핑 규칙:
 

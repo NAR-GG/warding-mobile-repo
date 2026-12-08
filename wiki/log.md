@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-08 (죽은 Dart 심볼 정리: DI 전용 repository 4개)
+
+* **삭제**: 웹이 대체해 `di_container` 에만 등록돼 있던 MyReview·QuietHours·Standings·Rating repository 와 그것만 쓰던 도메인·DTO·매퍼 15개, 테스트 6개와 `fake_rating_repository`. `main.dart` 에서 닿지 않는 Dart 파일이 0개가 됐다(`lib` 242개). 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.
+* **웹으로 이식한 테스트**: 잠자기 설정 매핑(`quiet-hours/mappers.parity.test.ts`), 내 리뷰 매핑(`rating/mappers.myreview.parity.test.ts`), 순위표 매핑(`standings/mappers.parity.test.ts`).
+
 ## 2026-12-08 (죽은 Dart 코드 47개 삭제·웹 parity 이식)
 
 * **삭제**: `main.dart` 에서 import 가 닿지 않던 파일 47개(홈·솔랭·뉴스·공지·평점 ViewModel, 데이터 소스, 도메인 모델, `home_mocks`, `nar_dropdown`·`nar_star_rating*`, `lane_asset`·`server_time`)와 그 테스트 26개. `core/ui` 24개·`core/util` 15개가 됐다. 삭제 뒤 `flutter analyze` 0건, `flutter test` 919개 통과.
