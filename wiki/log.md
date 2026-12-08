@@ -7,6 +7,24 @@
 * **치수 토큰의 Dart 생성**: `build.mjs` 가 `common.json` 의 dimension 토큰을 `lib/app_dimens.dart`(`AppDimens`, `static const double`)로도 낸다. 쌍이 있는 `Badge`·`Button`·`CommonButton`·`DetailHeader` 의 같은 수치를 `common.json` 의 `component.*` 로 옮기고 웹 `styles.css`(CSS 변수)와 Dart `core/ui` 4개(`AppDimens`)가 읽게 했다. `radius.lg`·`space.*` 와 같은 값은 그 토큰을 쓴다.
 * **어긋난 값(바꾸지 않고 둠)**: LIVE 배지 점↔글자 간격(Dart 6, 웹 4), 큰 버튼 아이콘↔글자 간격(Dart 4, 웹 6), 큰 버튼 compact 글자 굵기(Dart 500, 웹 400), `NarBadge` 글자 굵기(Dart 600, 웹 미지정).
 * **CLAUDE.md**: "`packages/` 는 TS 전용" 을 `ui`·`api` 가 TS 전용이고 Flutter 가 읽는 것은 `design-tokens` 하나라고 고쳤고, "import 는 `package:warding/...`" 규칙에 토큰 예외를 적었다. 워크플로우(`ci-tokens.yml` 의 `GENERATED`·`paths`, `ci-flutter-test.yml` 문구)와 `wiki/architecture/folder-structure.md`·`wiki/design/color-tokens.md`·`INDEX.md` 를 맞췄다.
+## 2026-12-08 (문구 단일 출처 packages/i18n)
+
+* **추가**: `packages/i18n` — `source/messages.json` 한 벌에서 Flutter ARB(`app_{ko,en}.arb`)와 웹 next-intl 메시지(`messages/{ko,en}.json`)를 생성한다(`pnpm i18n:build`). 항목마다 `scope`(shared·native·web), `arbKey`, `webPaths`, ARB 플레이스홀더 메타를 둔다. 생성은 `build`(캐시)와 `sync`(`cache: false`)로 나누고 설정은 `packages/i18n/turbo.json` 에 둔다. CI 는 `ci-i18n.yml`(재생성 diff · `flutter gen-l10n` diff)과 `turbo-cache-test-i18n.sh`.
+* **호출부 변경 없음**: 생성된 ARB·웹 JSON 은 기존 파일과 키·값·플레이스홀더가 같고(키 순서·들여쓰기만 다름, 영어 ARB 에 `@키` 메타 16개가 추가됨), `fvm flutter gen-l10n` 으로 `app_localizations*.dart` 는 그대로다.
+* **수치**: 소스 항목 982개 = shared 150 + native 126 + web 706. 웹 문구와 ko 값이 같은 네이티브 키 193개 중 150개만 합쳤다(웹 경로 201개가 shared 로 나간다). 일반 짧은 문구 등 43개는 맥락이 달라질 수 있어 각 쪽에 둔다.
+* **문서**: `CLAUDE.md` 의 packages 서술("TS 전용"의 범위, `packages/` 구성)과 `README.md`·`folder-structure.md` 를 고쳤다.
+## 2026-12-08 (API 경로 대조 테스트)
+
+* **추가**: `packages/api/src/endpoints.parity.test.ts`(+`endpoints.parity.helpers.ts`). `api_config.dart`·`packages/api` 소스·`openapi_spec.json` 의 경로를 읽어 오타(편집거리 2 이하)와 스펙 누락을 잡는다. 스펙에 없는 경로 5개(`/ads`·`/notices/by-slug`·선수 페이지 2개·솔랭 응원)는 알려진 예외이며 목록이 어긋나면 실패한다.
+* **문서**: 네이티브가 직접 부르는 경로 표를 `wiki/references/native-api-endpoints.md` 로 옮겼다(PR #453 본문의 표). `CLAUDE.md` 의 `packages/api` 절에 경로 대조 규칙을 한 줄 추가했다.
+* **CI·캐시**: 이 테스트가 Dart·스펙 파일을 읽으므로 `turbo.json` 의 `warding-api#test` 입력에 두 파일을 넣어 캐시가 낡지 않게 했고, `ci-web-build.yml` 의 트리거에도 두 경로를 넣었다(Dart 만 고친 PR 도 대조가 돈다).
+## 2026-12-08 (공유 자산 packages 결정 문서)
+
+* **추가**: `architecture/shared-packages.md` — 토큰(Dart 패키지화+치수 생성)·l10n(단일 소스 생성)·API(경로 대조 테스트)·공통 UI(수치만 공유)의 결정, 근거 수치·출처, 버린 대안, 출처를 `apps/web` 이 아니라 `packages/` 에 두는 이유, 확인하지 못한 것. l10n 은 조사 보고서의 추천(분리 유지)과 다른 결정이라는 점을 문서에 적었다. CLAUDE.md 는 구현 PR 이 고친다.
+## 2026-12-08 (CLAUDE.md 를 영역별로 분리)
+
+* **분리**: 루트 `CLAUDE.md` 763줄을 루트(307줄)·`apps/mobile/CLAUDE.md`(MVVM·폴더 구조·UI·브리지 네이티브 쪽)·`apps/web/CLAUDE.md`(FSD·e2e)·`packages/CLAUDE.md`(토큰·ui·api) 로 나눴다. 하위 폴더의 `CLAUDE.md` 는 그 폴더 파일을 읽을 때 불러와서 컨텍스트가 줄어든다. 내용은 옮기기만 했고 고치지 않았다(상대 링크와 "위 ..." 참조만 수정).
+* **참조 갱신**: `CONTRIBUTING.md`·`INDEX.md`·`AGENTS.md` 와 wiki 아키텍처·색상 문서의 출처 링크.
 
 ## 2026-12-08 (디자인 토큰: 양쪽에서 안 쓰는 색 9개 삭제)
 
@@ -16,6 +34,7 @@
 
 * **삭제**: `apps/mobile/lib/core/config/api_config.dart` 에서 lib·test·integration_test 어디서도 부르지 않는 멤버 18개 — 프로필 이미지 서명, 잠자기, 평점 4개, 내 커뮤니티 목록 4개(+헬퍼), 로그아웃, 순위표, 솔랭·선수 페이지·뉴스·한줄평 6개. 608줄 → 515줄. 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.
 * **남김**: 인증·기기·구독·알림·라이브 액티비티·온보딩·일정·커뮤니티(쓰기·상세)·공지·광고·쇼츠·경기 상세 URL 과 `API_HOST`·`WEBVIEW_HOST`. 호출하는 repository 가 아직 살아 있다.
+
 ## 2026-12-08 (l10n 참조 0 키 삭제)
 
 * **삭제**: `app_ko.arb`·`app_en.arb` 에서 `lib`·`test`·`integration_test` 어디에서도 `.키` 로 읽히지 않는 키 370개와 그 `@키` 메타. 646개 → 276개. 두 파일의 키 집합은 처음부터 같았다(줄 수 차이는 en 쪽 `@키` 메타가 적어서다). 생성물(`app_localizations*.dart`)은 레포가 커밋하므로 `fvm flutter gen-l10n` 으로 다시 만들어 함께 올렸다.

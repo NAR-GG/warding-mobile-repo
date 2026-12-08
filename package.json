@@ -8,6 +8,7 @@
     "build": "turbo run build",
     "e2e:web": "pnpm tokens:build && pnpm --filter warding-web e2e:build && pnpm --filter warding-web e2e",
     "e2e:web:record": "E2E_MODE=record pnpm --filter warding-web e2e",
+    "i18n:build": "turbo run build sync --filter=warding-i18n",
     "lint:fsd": "turbo run lint:fsd",
     "test": "turbo run test",
     "test:mutation": "node tools/mutation/run.mjs",

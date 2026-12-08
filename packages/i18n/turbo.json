@@ -1,0 +1,19 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": [],
+      "inputs": ["source/**", "lib.mjs", "build.mjs"],
+      "outputs": ["build/**"]
+    },
+    "sync": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "test": {
+      "dependsOn": [],
+      "inputs": ["source/**", "lib.mjs", "build.mjs", "test/**", "build/**"],
+      "outputs": []
+    }
+  }
+}

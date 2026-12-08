@@ -36,6 +36,15 @@
       "dependsOn": [],
       "outputs": []
     },
+    "warding-api#test": {
+      "dependsOn": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/mobile/lib/core/config/api_config.dart",
+        "$TURBO_ROOT$/wiki/references/openapi_spec.json"
+      ],
+      "outputs": []
+    },
     "lint:fsd": {
       "dependsOn": [],
       "outputs": []

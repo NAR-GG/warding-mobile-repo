@@ -1,0 +1,73 @@
+name: i18n
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/i18n/**'
+      - 'apps/mobile/lib/l10n/**'
+      - 'apps/mobile/l10n.yaml'
+      - 'apps/web/src/shared/i18n/messages/**'
+      - 'turbo.json'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/ci-i18n.yml'
+      - '.github/workflows/turbo-cache-test-i18n.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  generated-in-sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter warding-i18n test
+      - run: pnpm i18n:build
+      - name: 생성물이 커밋된 것과 같은지
+        run: |
+          GENERATED=(
+            packages/i18n/build
+            apps/mobile/lib/l10n/app_ko.arb
+            apps/mobile/lib/l10n/app_en.arb
+            apps/web/src/shared/i18n/messages/ko.json
+            apps/web/src/shared/i18n/messages/en.json
+          )
+          if ! git diff --exit-code --stat -- "${GENERATED[@]}"; then
+            echo "::error::i18n 생성물이 소스와 어긋난다. 'pnpm i18n:build' 후 커밋해라."
+            git diff -- "${GENERATED[@]}" | head -40
+            exit 1
+          fi
+          echo "생성물 일치 ✅"
+      - name: turbo 캐시 회귀 테스트
+        run: bash .github/workflows/turbo-cache-test-i18n.sh
+
+  gen-l10n-in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: 'stable'
+      - run: flutter pub get
+        working-directory: apps/mobile
+      - run: flutter gen-l10n
+        working-directory: apps/mobile
+      - name: 생성된 Dart 가 커밋된 것과 같은지
+        run: |
+          if ! git diff --exit-code --stat -- apps/mobile/lib/l10n; then
+            echo "::error::ARB 와 app_localizations*.dart 가 어긋난다. 'cd apps/mobile && flutter gen-l10n' 후 커밋해라."
+            git diff -- apps/mobile/lib/l10n | head -40
+            exit 1
+          fi
+          echo "gen-l10n 생성물 일치 ✅"

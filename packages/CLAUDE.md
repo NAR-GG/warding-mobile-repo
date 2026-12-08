@@ -1,0 +1,106 @@
+# packages 개발 가이드
+
+레포 전체 규칙은 [루트 CLAUDE.md](../CLAUDE.md)에 있다. 이 문서는 `packages/*`(`design-tokens`·`ui`·`api`)를 고칠 때 적용하는 규칙이다.
+
+## 토큰·UI·API
+
+**토큰 Dart 는 `packages/design-tokens/` 안에 있고 앱이 경로 의존성으로 읽는다.**
+`apps/mobile/pubspec.yaml` 의 `warding_tokens: path: ../../packages/design-tokens` 이고,
+앱 코드는 `package:warding_tokens/app_colors.dart` 로 `AppColors` 를 가져온다. 예전에는 생성기가
+`apps/mobile/lib/core/theme/` 로 복사본을 따로 뒀다 — turbo 의 `outputs` 가 패키지 밖을
+캐시하지 못해서, 패키지 밖에 쓰면 캐시 적중 때 파일이 복원되지 않는데 `FULL TURBO` 로 성공이
+보고되기 때문이다(실측으로 재현했다). 지금은 Dart 가 패키지 안(`lib/`)에만 쓰이고 turbo
+`outputs` 에 `lib/**` 가 있어 복사 단계(`sync:dart`)가 필요 없다. 이 성질은
+`.github/workflows/turbo-cache-test.sh` 가 PR마다 회귀 검증한다(캐시 적중 후 `lib/app_colors.dart`
+복원 여부).
+
+**태스크 러너는 turbo 다.** `pnpm build` 가 토큰 → 웹 순서를 보장한다 —
+`apps/web` 이 `warding-design-tokens` 를 `workspace:*` 로 의존 선언해서 그래프가 잡힌다.
+Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 같은 그래프를 탄다.
+`packages/` 에 JS 패키지가 더 쌓이고 서로 import 하기 시작하면 Nx 를 재검토할 지점이지만,
+지금은 turbo 로 충분하다.
+
+**`packages/ui` 는 빌드하지 않는다.** 소스(`.tsx`)를 그대로 내보내고 Next 가
+`transpilePackages` 로 컴파일한다 — 패키지마다 번들러를 두면 토큰 → UI → 웹으로 단계가
+늘고, 그 중간 산출물을 또 캐시 앵커로 관리해야 한다(토큰 쪽에서 겪은 문제다).
+
+**`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 넷이다.**
+웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
+만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
+`Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개가 있다.
+
+**`packages/ui` 는 `core/ui/` 의 짝이다.** Dart 원본이 `core/ui/` 면 올리고,
+`features/*/presentation/widgets/` 면 올리지 않는다 — 한 기능 전용 위젯을 공용
+자리에 두지 않는 규칙이 웹에서도 그대로다. 커뮤니티 목록의 `PostListItem` 이
+`_pages/community-list/ui/` 에 있는 이유가 이것이다(Dart 원본이 기능 폴더의 위젯이었다. 그 네이티브 화면은 웹으로 옮겨가며 지워졌다).
+
+**쌍이 있는 컴포넌트의 수치는 `common.json` 의 `component.*` 토큰으로 공유한다.** `Badge`↔`nar_badge`·
+`Button`↔`nar_button`·`CommonButton`↔`common_button`·`DetailHeader`↔`nar_detail_header` 의 높이·패딩·반경·폰트 크기·
+아이콘 크기·간격을 한 곳에 두고, 웹은 CSS 변수(`calc(var(--component-badge-height) * var(--scale))`), Flutter 는
+`AppDimens.componentBadgeHeight * scale`(`package:warding_tokens/app_dimens.dart`)로 읽는다. 값은 375 기준 원시값이고
+`scale` 곱셈은 소비 지점 책임이다(토큰에 녹이지 않는다). `radius`·`space` 토큰과 같은 값은 그 토큰을 쓴다(예: 큰 버튼 반경 16 =
+`radius.lg`, 좌우 패딩 20 = `space.lg`). 컴포넌트 코드는 생성하지 않는다 — 공유하는 것은 수치뿐이고, 새 수치를 한쪽만 고치지 않게
+하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다.
+
+
+**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens` 하나이고, 문구(`i18n`)는 생성된 ARB 로 복사된다.**
+Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**과 `i18n` 의 **문구**뿐이고, 둘 다 코드가
+아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. `design-tokens` 는 pnpm 패키지이면서
+Dart 패키지(`warding_tokens`, `pubspec.yaml`)라 `apps/mobile` 이 경로 의존성으로 가져온다 —
+생성물만 들어 있고 손으로 쓴 Dart 는 없다. 포맷터·컴포넌트·브리지 규약은
+전부 **복제**이고 주석으로 짝을 묶는다. 조사한 공개 레포 중 Flutter+Next 가
+한 레포에 공존하는 곳은 2건 찾았지만(`tutur3u/platform`·`MITOM06/platform`),
+**둘 다 `packages/` 에 Dart 가 읽는 것이 0개였다.** 소규모 공개 pub 패키지 중에 토큰을 별도
+경로 의존성 패키지로 두는 선례(`fifty_tokens`)는 있으나 Flutter+Next 모노레포의 선례는 못 찾았다.
+그래서 이 레포도 값·문구만 생성물로 내린다.
+
+**문구는 `packages/i18n` 한 소스에서 Flutter ARB 와 웹 메시지를 생성한다.** 번역 문구가 ARB(네이티브)와
+next-intl JSON(웹) 두 벌로 갈라져 같은 문구를 두 곳에서 고치던 문제를 `design-tokens` 와 같은 방식으로 푼다 —
+JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로 위 "TS 전용" 원칙은 그대로다.
+
+- **소스는 `packages/i18n/source/messages.json` 하나다.** 배열의 한 항목이 한 문구이고
+  `scope`(`shared` 는 ARB·웹 양쪽, `native` 는 ARB 만, `web` 은 웹만) · `arbKey`(ARB 평면 camelCase 키) ·
+  `webPaths`(웹 중첩 경로 — 한 문구가 여러 경로로 나갈 수 있다) · `ko` · `en` ·
+  `placeholders`(ARB `@키` 메타의 타입·format) · `description` 을 둔다. 생성물의 키 이름은 소스가 명시하는 이 두 필드로
+  보존하므로 **호출부(`l.키`, `useTranslations`)는 바뀌지 않는다.**
+- **고치는 곳은 소스뿐이다.** `pnpm i18n:build` 가 `packages/i18n/build/`(캐시 앵커)에 만들고
+  `apps/mobile/lib/l10n/app_{ko,en}.arb` 와 `apps/web/src/shared/i18n/messages/{ko,en}.json` 으로 복사한다 —
+  네 파일을 손으로 고치지 않는다. ARB 가 바뀌었으면 이어서 `cd apps/mobile && fvm flutter gen-l10n` 으로
+  `app_localizations*.dart` 도 갱신해 같이 커밋한다. `ci-i18n.yml` 이 둘 다 재생성해서 diff 가 비었는지 본다.
+- **생성이 2단계인 이유는 토큰과 같다.** turbo 의 `outputs` 는 패키지 밖을 캐시하지 못하므로 생성(`build`, 캐시됨)과
+  복사(`sync`, `cache: false`)를 나눴고, 설정은 루트 `turbo.json` 이 아니라 `packages/i18n/turbo.json`(패키지 설정)에 둔다.
+  이 분리를 `.github/workflows/turbo-cache-test-i18n.sh` 가 PR 마다 회귀 검증한다. 웹 배포 이미지는 생성하지 않고
+  **커밋된 `messages/*.json` 을 그대로 쓴다**(`Dockerfile.web` 의 `turbo prune` 이 웹 의존 패키지만 추리는데 웹은 `warding-i18n` 에 의존하지 않는다).
+- **`shared` 로 합치는 기준은 "ko·en 이 모두 같고 맥락도 같은 것"이다.** 이전에는 네이티브 276개 키 중 193개가 웹과 ko 값이 같았지만,
+  그중 150개만 `shared` 로 합쳤다. `전체`·`닫기`·`다시 시도`·`확인`·`취소`·`삭제` 같은 일반 짧은 문구는 화면마다 뜻이 갈라질 수 있어
+  각 쪽에 따로 둔다(한쪽을 고칠 때 다른 쪽이 따라 바뀌는 것이 오히려 사고다). 확실하지 않으면 합치지 않는다.
+- **새 문구는 `messages.json` 에 항목을 더하고 `pnpm i18n:build` 를 돌린다.** 웹 전용이면 `scope: "web"` +
+  `webPaths`, 네이티브 전용이면 `scope: "native"` + `arbKey` 다. 플레이스홀더 `{name}` 은 ARB 쪽에 `placeholders` 로
+  타입을 선언해야 하고(생성기가 검증한다), 영어 값은 ko 가 쓰는 이름 중 일부만 써도 된다(조사용 `{particle}` 이 영어에는 없는 것처럼. 영어 ARB 메타에는 값에 쓰인 이름만 나간다).
+
+**`packages/api` 는 웹 전용이다.** Flutter 와 타입을 공유하지 않는다 — 코드생성을
+쓰지 않아(`pubspec.yaml` 에 openapi·json_serializable·freezed 가 없다) 스키마 254개를
+Dart 로 뽑을 경로가 없다. 대신 **Dart 쪽 모델의 널 판단을 복제한다** — 같은 응답에서
+두 플랫폼이 다른 화면을 그리면 안 되기 때문이다.
+
+- `Result<T>` 를 돌려준다. Flutter 의 `Either<Failure, T>` 와 같은 계약이고,
+  `Failure` 분류(`server`·`network`·`parse`·`unauthorized`·`noData`)도 같다.
+- **OpenAPI 스펙의 `required` 를 그대로 믿지 않는다.** 커뮤니티 글 상세는 스펙상
+  required 가 0개지만 실제로는 대부분 온다. Dart 모델이 실전 기준으로 정해 둔 널
+  여부를 따르고, 어긋나면 매퍼 테스트가 잡는다.
+- **매퍼 회귀 테스트가 PR마다 돈다**(`pnpm test`). 타입 체크는 런타임 응답을 보지
+  않아서, `viewer` 를 null 가능으로 잘못 설계한 것을 실측 응답으로 잡았다.
+- **서버 경로는 Dart 와 따로 두고 대조 테스트로 묶는다.** `packages/api` 의 경로와
+  `apps/mobile/lib/core/config/api_config.dart` 의 경로를 `endpoints.parity.test.ts` 가
+  읽어 정규화해 오타를 잡고, 둘 다 `wiki/references/openapi_spec.json` 에 있는지 본다
+  (스펙에 없는 5개는 알려진 예외). 네이티브가 직접 부르는 경로 표는
+  [wiki/references/native-api-endpoints.md](../wiki/references/native-api-endpoints.md) 가 단일 출처다.
+
+**`packages/ui` 를 쓸 때 걸린 함정 3개를 적어 둔다 — 전부 빌드는 통과하고 실행해야
+드러난다.**
+
+| 함정 | 증상 | 규칙 |
+|---|---|---|
+| `calc(34px * var(--scale))` | 선언이 통째로 무효. 콘솔도 조용하다 | `--scale` 이 px 단위다. **단위 없이** `calc(34 * var(--scale))` |
+| 서버 컴포넌트가 `onClick` 전달 | 런타임 500 `Event handlers cannot be passed` | 경계는 **호출부**에 둔다. 라이브러리에 `'use client'` 를 붙여도 안 풀린다 |
+| 전역 `* { padding: 0 }` | 버튼 높이·여백이 무너진다 | `@import` 는 맨 앞으로 끌어올려지므로 순서로 못 이긴다. **리셋을 좁힌다** |
