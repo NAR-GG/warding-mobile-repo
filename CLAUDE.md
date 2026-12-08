@@ -553,7 +553,7 @@ AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/READ
 | 워크플로우 | 보는 것 | 트리거(`pull_request` → `main`) |
 |---|---|---|
 | `ci-web-build.yml` | `lint:fsd` · `typecheck` · `test`(매퍼 회귀) · `pnpm build`(토큰 → `next build`) | `apps/web/**` · `packages/**` · `turbo.json` · `package.json` · `pnpm-workspace.yaml` · `pnpm-lock.yaml` |
-| `ci-web-e2e.yml` | Playwright(Chromium·WebKit)로 웹뷰 화면 전체 + 가짜 브리지 | 위와 같다 |
+| `ci-web-e2e.yml` | Playwright(Chromium·WebKit, 프로젝트별 2샤드)로 웹뷰 화면 전체 + 가짜 브리지. **draft PR 에서는 건너뛴다** — draft 로 올려 푸시하고 `ready for review` 로 바꿀 때부터 돈다 | 위와 같다 |
 | `ci-tokens.yml` | 토큰 생성물이 커밋된 것과 같은지 + turbo 캐시 회귀 | `packages/design-tokens/**` · 생성물 · turbo/워크스페이스 설정 |
 
 - **배포 이미지는 토큰을 생성하지 않는다.** `Dockerfile.web` 의 빌드가 `next build` 하나라서 `packages/design-tokens/build/tokens.css` 를
