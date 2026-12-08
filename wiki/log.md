@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-08 (API 경로 대조 테스트)
+
+* **추가**: `packages/api/src/endpoints.parity.test.ts`(+`endpoints.parity.helpers.ts`). `api_config.dart`·`packages/api` 소스·`openapi_spec.json` 의 경로를 읽어 오타(편집거리 2 이하)와 스펙 누락을 잡는다. 스펙에 없는 경로 5개(`/ads`·`/notices/by-slug`·선수 페이지 2개·솔랭 응원)는 알려진 예외이며 목록이 어긋나면 실패한다.
+* **문서**: 네이티브가 직접 부르는 경로 표를 `wiki/references/native-api-endpoints.md` 로 옮겼다(PR #453 본문의 표). `CLAUDE.md` 의 `packages/api` 절에 경로 대조 규칙을 한 줄 추가했다.
+* **CI·캐시**: 이 테스트가 Dart·스펙 파일을 읽으므로 `turbo.json` 의 `warding-api#test` 입력에 두 파일을 넣어 캐시가 낡지 않게 했고, `ci-web-build.yml` 의 트리거에도 두 경로를 넣었다(Dart 만 고친 PR 도 대조가 돈다).
 ## 2026-12-08 (공유 자산 packages 결정 문서)
 
 * **추가**: `architecture/shared-packages.md` — 토큰(Dart 패키지화+치수 생성)·l10n(단일 소스 생성)·API(경로 대조 테스트)·공통 UI(수치만 공유)의 결정, 근거 수치·출처, 버린 대안, 출처를 `apps/web` 이 아니라 `packages/` 에 두는 이유, 확인하지 못한 것. l10n 은 조사 보고서의 추천(분리 유지)과 다른 결정이라는 점을 문서에 적었다. CLAUDE.md 는 구현 PR 이 고친다.

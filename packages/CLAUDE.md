@@ -52,6 +52,11 @@ Dart 로 뽑을 경로가 없다. 대신 **Dart 쪽 모델의 널 판단을 복�
   여부를 따르고, 어긋나면 매퍼 테스트가 잡는다.
 - **매퍼 회귀 테스트가 PR마다 돈다**(`pnpm test`). 타입 체크는 런타임 응답을 보지
   않아서, `viewer` 를 null 가능으로 잘못 설계한 것을 실측 응답으로 잡았다.
+- **서버 경로는 Dart 와 따로 두고 대조 테스트로 묶는다.** `packages/api` 의 경로와
+  `apps/mobile/lib/core/config/api_config.dart` 의 경로를 `endpoints.parity.test.ts` 가
+  읽어 정규화해 오타를 잡고, 둘 다 `wiki/references/openapi_spec.json` 에 있는지 본다
+  (스펙에 없는 5개는 알려진 예외). 네이티브가 직접 부르는 경로 표는
+  [wiki/references/native-api-endpoints.md](../wiki/references/native-api-endpoints.md) 가 단일 출처다.
 
 **`packages/ui` 를 쓸 때 걸린 함정 3개를 적어 둔다 — 전부 빌드는 통과하고 실행해야
 드러난다.**
