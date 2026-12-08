@@ -93,6 +93,16 @@ class WebViewWarmup {
   /// 이 탭이 보여 주는 웹 경로(탭에 고정).
   final WebRoute route;
 
+  /// 웹뷰를 아직 만들지 않았을 때 [openWith] 가 맡겨 둔 쿼리. 첫 로드가 한 번 쓰고 비운다.
+  Map<String, String>? _pendingQuery;
+
+  /// 이 탭의 주소 + [query]. 쿼리는 값을 URL 인코딩해 붙인다.
+  String _urlWith(Map<String, String>? query) {
+    final base = route.url();
+    if (query == null || query.isEmpty) return base;
+    return '$base?${query.entries.map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}').join('&')}';
+  }
+
   WebViewController? _controller;
 
   /// 첫 로드가 끝났는가. 가림막을 걷는 기준이다.
@@ -198,17 +208,44 @@ class WebViewWarmup {
     await _loadWithAuth(controller);
   }
 
-  Future<void> _loadWithAuth(WebViewController controller) async {
+  Future<void> _loadWithAuth(
+    WebViewController controller, {
+    Map<String, String>? query,
+  }) async {
+    // 웹뷰를 만들기 전에 맡겨 둔 쿼리는 첫 로드가 한 번만 쓴다.
+    final effective = query ?? _pendingQuery;
+    _pendingQuery = null;
     try {
       await WebViewAuth().applyFresh(webHost: ApiConfig.webViewHost);
       _loadedKey = await _authKey();
-      await controller.loadRequest(Uri.parse(route.url()));
+      await controller.loadRequest(Uri.parse(_urlWith(effective)));
     } catch (e) {
       debugPrint('[Warmup:${tab.name}] 쿠키·로드 시작 실패: $e');
       _loadedKey = null;
       _failed = true;
       _notify();
     }
+  }
+
+  /// 이 탭을 [query] 가 붙은 주소로 연다(`/my-player?id=7`). 다른 화면에서 "이 선수를 내 선수 탭으로
+  /// 보여 줘" 처럼 **탭 안의 대상**을 정해 건너올 때 쓴다.
+  ///
+  /// 웹뷰가 아직 없으면(워밍업 전·콜드 스타트) 쿼리만 맡겨 두고, 첫 로드가 그 주소로 연다.
+  /// 이미 떠 있으면 쿠키를 다시 확인한 뒤 그 주소를 새로 받는다 — 문서가 살아 있어 웹이 이 요청을
+  /// 알 방법이 없으므로 다시 받는 것이 가장 단순하고 확실하다.
+  Future<void> openWith(Map<String, String> query) async {
+    final override = debugOpenWithOverride;
+    if (override != null) return override(this, query);
+    final c = _controller;
+    if (c == null) {
+      _pendingQuery = Map.of(query);
+      return;
+    }
+    _loaded = false;
+    _painted = false;
+    _failed = false;
+    _notify();
+    await _loadWithAuth(c, query: query);
   }
 
   /// 탭에 (다시) 들어왔다. [reload] 면 이미 떠 있는 문서를 다시 받는다 — 문서가 살아
@@ -376,11 +413,22 @@ class WebViewWarmup {
   static Future<void> Function(WebViewWarmup warmup, {required bool reload})?
   debugEnterOverride;
 
+  /// 테스트가 [openWith] 호출(쿼리)을 관찰·대체하는 통로. 실제 [openWith] 는 인증 저장소·웹뷰를
+  /// 건드려 단위 테스트에서 못 돈다.
+  @visibleForTesting
+  static Future<void> Function(WebViewWarmup warmup, Map<String, String> query)?
+  debugOpenWithOverride;
+
+  /// 테스트가 [_urlWith] 가 만드는 주소를 확인하는 통로.
+  @visibleForTesting
+  String debugUrlWith(Map<String, String>? query) => _urlWith(query);
+
   /// 테스트 사이에 탭별 인스턴스를 비운다.
   @visibleForTesting
   static void debugReset() {
     _byTab.clear();
     debugEnterOverride = null;
+    debugOpenWithOverride = null;
   }
 
   /// 로드 시점의 인증·언어. [enter] 가 이것과 지금 값을 비교한다.

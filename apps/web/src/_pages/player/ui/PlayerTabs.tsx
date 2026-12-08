@@ -1,37 +1,31 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useOptimistic, useTransition } from 'react';
+import { useRef } from 'react';
 
-import { PLAYER_TABS, type PlayerTab } from '../lib/tabs';
+import { PLAYER_TABS } from '../lib/tabs';
+import { useTabSelection } from './TabSelection';
+import { useTabSwipe } from './useTabSwipe';
 
 /**
  * 탭 바 5개(피드·일정·위키·기록·응원). 화면 위쪽에 붙어 스크롤해도 남는다(`position: sticky`).
  *
- * **탭 상태는 URL(`?tab=`)이다.** 누르면 `router.replace` 로 검색 파라미터를 바꾸고, 서버가 그 탭을
- * 다시 SSR 로 그려 `children` 자리에 끼운다(이 컴포넌트는 막대만 쥔다). 서버 응답이 오기 전에도 눌린
- * 탭이 바로 켜지도록 낙관적으로 표시한다. `replace` 라 탭을 오가도 뒤로가기 기록이 쌓이지 않는다 —
- * 뒤로가기는 선수 페이지에서 나가는 것이다.
+ * 선택 상태(URL `?tab=` + 낙관적 표시)는 `TabSelection` 이 쥔다 — 이 컴포넌트는 막대와 입력만 맡는다.
+ *
+ * **좌우 스와이프로도 탭을 넘긴다**(`useTabSwipe` — 경기 상세와 같은 규칙). 옮기는 모션은 탭 내용 쪽
+ * `TabSlide` 가 낸다.
  */
-export function PlayerTabs({ active }: { active: PlayerTab }) {
+export function PlayerTabs() {
   const t = useTranslations('player');
-  const router = useRouter();
-  const pathname = usePathname();
-  const search = useSearchParams();
-  const [, startTransition] = useTransition();
-  const [shown, setShown] = useOptimistic(active);
+  const { shown, select } = useTabSelection();
 
-  function select(tab: PlayerTab) {
-    if (tab === shown) return;
-    startTransition(() => {
-      setShown(tab);
-      // 다른 검색 파라미터(`/my-player?id=` 의 선수)는 그대로 둔다 — 탭만 바꾼다.
-      const next = new URLSearchParams(search.toString());
-      next.set('tab', tab);
-      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-    });
-  }
+  // 연속으로 밀어도 낙관적으로 켜진 탭(`shown`) 기준으로 한 칸씩 옮긴다.
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+  useTabSwipe((delta) => {
+    const next = PLAYER_TABS[PLAYER_TABS.indexOf(shownRef.current) + delta];
+    if (next !== undefined) select(next);
+  });
 
   return (
     <div className="pl-ptabs" role="tablist" aria-label={t('tabsAria')}>
@@ -42,9 +36,11 @@ export function PlayerTabs({ active }: { active: PlayerTab }) {
           role="tab"
           id={`pl-tab-${tab}`}
           aria-selected={shown === tab}
-          aria-controls="pl-tabpanel"
+          aria-controls={`pl-tabpanel-${tab}`}
           className={`pl-ptabs__tab${shown === tab ? ' pl-ptabs__tab--on' : ''}`}
-          onClick={() => select(tab)}
+          onClick={() => {
+            if (tab !== shown) select(tab);
+          }}
         >
           {t(`tab.${tab}`)}
         </button>

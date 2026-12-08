@@ -3,7 +3,6 @@ import type {
   DraftSection,
   WikiDiffLine,
   WikiParagraph,
-  WikiRevision,
   WikiSection,
 } from './types';
 
@@ -19,7 +18,7 @@ import type {
  */
 
 let seq = 0;
-/** 화면 안에서만 쓰는 임시 id. 서버가 생기면 서버 id 로 바뀐다. */
+/** 편집 화면 안에서만 쓰는 임시 id. 저장 때 서버로는 `null` 로 나간다(`toSaveSections`). */
 export const newId = (prefix: string): string => `${prefix}-${Date.now().toString(36)}-${(seq += 1)}`;
 
 export function toDraft(sections: readonly WikiSection[]): DraftSection[] {
@@ -75,7 +74,7 @@ export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
 export type ApplyResult = {
   sections: WikiSection[];
   /** 바뀐 것이 없으면 null. */
-  revision: Omit<WikiRevision, 'id' | 'nick' | 'minutesAgo' | 'mine' | 'reverted'> | null;
+  revision: { summary: string; added: number; removed: number; pending: boolean; lines: WikiDiffLine[] } | null;
 };
 
 /**

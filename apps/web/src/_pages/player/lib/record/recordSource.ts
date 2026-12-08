@@ -1,14 +1,20 @@
+import type { PlayerWorlds } from 'warding-api';
+
 /**
- * 기록 탭 "경기" 칩의 대회별 경기 기록 데이터 소스 경계.
+ * 기록 탭 "경기" 칩의 대회별 경기 기록 — 실제 `GET /api/mobile/players/{id}/worlds` 의 `games`(세트별 기록)를
+ * 화면 모양으로 바꾼다.
  *
- * **백엔드 설계 전 — 서버 연동 시 이 소스만 교체한다.** 선수의 공식 경기 기록(챔피언·KDA·평점)을
- * 주는 엔드포인트가 아직 없어 지어내 호출하지 않는다. 솔랭 칩은 실제 `solo-rank` 응답을 쓴다.
+ * **월즈 한 대회만 나온다.** 선수의 LCK 등 다른 대회 기록을 주는 엔드포인트는 아직 없어(2026-12-07 스펙 기준)
+ * 지어내지 않는다 — 생기면 섹션을 더한다. 솔랭 칩은 `solo-rank` 응답을 쓴다.
  */
 export type OfficialGame = {
+  /** 세트 id — 목록 key. */
+  id: number;
   win: boolean;
   championName: string;
+  championImageUrl: string | null;
   opponent: string;
-  /** 예: "10.27 · 스위스". */
+  /** 예: "10.27 · 스위스". 스테이지를 모르면 날짜만. */
   note: string;
   kills: number;
   deaths: number;
@@ -24,29 +30,41 @@ export type OfficialSection = {
   games: OfficialGame[];
 };
 
-export interface RecordSource {
-  officialGames(playerId: number): Promise<OfficialSection[]>;
+/** `offset` 분을 더한 벽시계의 월·일·연. 서버(UTC)와 브라우저가 같은 값을 내도록 UTC 필드로 읽는다. */
+function wall(d: Date, offsetMinutes: number) {
+  const s = new Date(d.getTime() + offsetMinutes * 60_000);
+  return { year: s.getUTCFullYear(), month: s.getUTCMonth() + 1, day: s.getUTCDate() };
 }
 
-export const mockRecordSource: RecordSource = {
-  officialGames: async () => [
-    {
-      title: 'WORLDS 2026',
-      subtitle: null,
-      games: [
-        { win: true, championName: 'KSante', opponent: 'CFO', note: '10.27 · 스위스', kills: 4, deaths: 1, assists: 7, rating: 4.5 },
-        { win: false, championName: 'Renekton', opponent: 'DK', note: '10.25 · 스위스', kills: 1, deaths: 3, assists: 2, rating: 2.8 },
-        { win: true, championName: 'Rumble', opponent: 'LOS', note: '10.24 · 스위스', kills: 5, deaths: 2, assists: 6, rating: 4.1 },
-      ],
-    },
-    {
-      title: 'LCK 2026',
-      subtitle: '정규 시즌',
-      games: [
-        { win: true, championName: 'Gnar', opponent: 'GEN', note: '08.30 · 결승', kills: 3, deaths: 2, assists: 9, rating: 4.3 },
-      ],
-    },
-  ],
-};
+const two = (n: number) => String(n).padStart(2, '0');
 
-export const recordSource: RecordSource = mockRecordSource;
+/** 월즈 응답 → 기록 탭 섹션. 세트가 없으면 빈 배열(화면이 "기록 없음"을 그린다). */
+export function toOfficialSections(worlds: PlayerWorlds | null, utcOffset: number): OfficialSection[] {
+  if (worlds === null || worlds.games.length === 0) return [];
+  const newest = worlds.games.find((g) => g.playedAt !== null)?.playedAt ?? null;
+  const year = newest === null ? null : wall(newest, utcOffset).year;
+  return [
+    {
+      title: year === null ? 'WORLDS' : `WORLDS ${year}`,
+      subtitle: null,
+      games: worlds.games.map((g) => {
+        const date = g.playedAt === null ? null : wall(g.playedAt, utcOffset);
+        const day = date === null ? null : `${two(date.month)}.${two(date.day)}`;
+        const note = [day, g.stage].filter((x): x is string => x !== null && x !== '').join(' · ');
+        return {
+          id: g.gameId,
+          win: g.win,
+          championName: g.championName,
+          championImageUrl: g.championImageUrl,
+          // 해외 팀은 코드가 없기도 하다 — 이름으로 그린다.
+          opponent: g.opponentTeamCode ?? g.opponentTeamName ?? '-',
+          note,
+          kills: g.kills,
+          deaths: g.deaths,
+          assists: g.assists,
+          rating: g.rating,
+        };
+      }),
+    },
+  ];
+}

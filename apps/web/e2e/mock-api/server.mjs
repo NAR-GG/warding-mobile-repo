@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { handle, patchPlayerSubs, patchProfile, patchRecorded, resetState } from './routes.mjs';
+import { handle, patchPlayerSubs, patchProfile, patchRecorded, patchWiki, resetState } from './routes.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const RECORDED = join(here, 'recorded');
@@ -90,6 +90,10 @@ const server = createServer(async (req, res) => {
   }
   if (url.pathname === '/__e2e/player-subs' && method === 'POST') {
     patchPlayerSubs(await readBody(req));
+    return send(res, 200, { ok: true });
+  }
+  if (url.pathname === '/__e2e/wiki' && method === 'POST') {
+    patchWiki(await readBody(req));
     return send(res, 200, { ok: true });
   }
   if (url.pathname === '/__e2e/health') return send(res, 200, { ok: true });

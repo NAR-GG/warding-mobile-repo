@@ -415,8 +415,6 @@
     "feedHighlights": "하이라이트",
     "feedNews": "뉴스",
     "feedFanRating": "팬 평점",
-    "feedLatestSet": "최근 경기",
-    "feedSample": "예시 데이터",
     "feedVoters": "{count}명",
     "feedReviewsAll": "한줄평 전체 {count}개 보기",
     "recChipsAria": "기록 종류",
@@ -428,7 +426,8 @@
     "recSummary": "{games}경기 · {wins}승 {losses}패",
     "recEmptyOfficial": "경기 기록이 없어요",
     "tabEmpty": "아직 구독한 선수가 없어요. 선수를 구독하면 솔랭 소식을 여기서 볼 수 있어요",
-    "tabSubscribe": "선수 구독하기"
+    "tabSubscribe": "선수 구독하기",
+    "feedWorlds": "이번 월즈"
   },
   "timeAgo": {
     "justNow": "방금 전",
@@ -889,7 +888,15 @@
     "reported": "신고함",
     "historyMore": "이전 이력 {n}개 더 보기",
     "reportDone": "신고가 접수되었어요.",
-    "reportFailed": "신고하지 못했어요. 잠시 후 다시 시도해 주세요"
+    "reportFailed": "신고하지 못했어요. 잠시 후 다시 시도해 주세요",
+    "loadFailed": "위키를 불러오지 못했어요. 잠시 후 다시 시도해 주세요",
+    "conflict": "다른 사람이 먼저 저장했어요. 최신 내용으로 다시 불러왔어요",
+    "saveBlocked": "편집이 제한돼 저장하지 못했어요",
+    "requestDuplicate": "이미 검토 중인 항목이에요",
+    "moreFailed": "이력을 더 불러오지 못했어요",
+    "diffFailed": "바뀐 내용을 불러오지 못했어요",
+    "diffLoading": "불러오는 중…",
+    "revisionHidden": "신고가 확정돼 내용을 볼 수 없어요"
   },
   "withdraw": {
     "title": "회원 탈퇴",
@@ -965,7 +972,8 @@
     "notice": "선수의 이동 동선·숙소·사적인 장소는 받지 않아요. 공개 행사장만 적어 주세요.",
     "submit": "제보하기",
     "submitted": "제보했어요. 검토 후 공개돼요",
-    "required": "필수"
+    "required": "필수",
+    "submitFailed": "제보하지 못했어요. 잠시 후 다시 시도해 주세요"
   },
   "playerCheer": {
     "weeklyLabel": "이번 주 {name} 응원",
@@ -990,6 +998,16 @@
     "write": "한마디 남기기",
     "sheetTitle": "응원 한마디 남기기",
     "close": "닫기",
-    "warning": "선수에 대한 지나친 비방 및 부적절한 표현은 운영 정책에 따라 사전 안내 없이 삭제될 수 있습니다."
+    "warning": "선수에 대한 지나친 비방 및 부적절한 표현은 운영 정책에 따라 사전 안내 없이 삭제될 수 있습니다.",
+    "anonymous": "응원자",
+    "loadFailed": "응원 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "cheerFailed": "응원을 보내지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "rateLimited": "응원을 너무 빠르게 보내고 있어요. 잠시 후 다시 눌러 주세요.",
+    "blocked": "신고가 누적되어 한마디·위키 편집이 제한됐어요.",
+    "postFailed": "한마디를 남기지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "deleteFailed": "한마디를 지우지 못했어요.",
+    "likeFailed": "공감을 반영하지 못했어요.",
+    "loadMore": "한마디 더 보기",
+    "loadMoreFailed": "한마디를 더 불러오지 못했어요."
   }
 }

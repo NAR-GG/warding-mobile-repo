@@ -140,6 +140,18 @@ List<StoryVideo> parseShortsData(String? raw) {
 /// 아니라 [replaceWithTabScreen] 이라 하단 네비의 활성 표시와 스택이 맞는다.
 const String _tabPrefix = 'tab-';
 
+/// `tab-<탭>?...` 에 실려 온 값 중 **그 탭이 받는 것만** 골라 웹 쿼리로 돌려준다. 없으면 null.
+///
+/// 지금은 `tab-myPlayer?id=<선수 id>`(내 선수 탭에서 그 선수의 페이지를 연다)뿐이다. 웹이 보낸
+/// 값이라 그대로 믿지 않는다 — `id` 는 양의 정수 문자열만 받고, 그 밖의 키·값은 버린다.
+/// 구버전 앱은 이 쿼리를 모르고 탭만 바꾼다(기본 선수가 보인다).
+Map<String, String>? tabEntryQuery(AppNavTab tab, Map<String, String> params) {
+  if (tab != AppNavTab.myPlayer) return null;
+  final id = params['id'];
+  if (id == null || !RegExp(r'^[1-9][0-9]{0,8}$').hasMatch(id)) return null;
+  return {'id': id};
+}
+
 /// 이름으로 네이티브 화면을 연다. 모르는 이름이면 false.
 ///
 /// 이름 뒤에 `?key=value&...` 로 값을 실을 수 있다(`shorts?start=3`) — 새 브리지
@@ -164,7 +176,7 @@ Future<bool> openNativeRoute(BuildContext context, String target) async {
         .where((t) => t.name == name.substring(_tabPrefix.length))
         .firstOrNull;
     if (tab == null) return false;
-    replaceWithTabScreen(context, tab);
+    replaceWithTabScreen(context, tab, query: tabEntryQuery(tab, params));
     return true;
   }
 

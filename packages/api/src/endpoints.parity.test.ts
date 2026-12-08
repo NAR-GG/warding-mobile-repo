@@ -3,13 +3,7 @@ import { describe, it } from 'node:test';
 
 import { dartApiPaths, missingFrom, specPaths, tsApiPaths } from './endpoints.parity.helpers';
 
-const UNDOCUMENTED_IN_SPEC = [
-  '/ads',
-  '/mobile/players/{}',
-  '/mobile/players/{}/solo-rank',
-  '/mobile/solo-rank/players/{}/cheers',
-  '/notices/by-slug/{}',
-];
+const UNDOCUMENTED_IN_SPEC: string[] = [];
 
 const MAX_TYPO_DISTANCE = 2;
 

@@ -70,8 +70,18 @@ export { toMatchAlarmBody, toMatchIds, toMatchSubscriptionStatus } from './match
 export type { MatchAlarmFlags, MatchSubscriptionStatus } from './match-alarm';
 
 export {
+  toHm,
+  toPlayerCheerMessagePage,
+  toPlayerCheerSummary,
+  toPlayerSchedule,
+  toPlayerWiki,
+  toPlayerWikiRevisionDetail,
+  toPlayerWikiRevisionPage,
+  playerFailureCode,
   toPlayerDetail,
   toPlayerSoloRank,
+  toPlayerWorlds,
+  toPlayerWorldsReviewPage,
 } from './player';
 export type {
   PlayerDetail,
@@ -86,6 +96,27 @@ export type {
   PlayerSoloRank,
   PlayerSoloRecent,
   PlayerStats,
+  PlayerWorlds,
+  PlayerWorldsGame,
+  PlayerWorldsRating,
+  PlayerWorldsReview,
+  PlayerWorldsReviewPage,
+  PlayerCheerMessage,
+  PlayerCheerMessagePage,
+  PlayerCheerRank,
+  PlayerCheerSummary,
+  PlayerSchedule,
+  PlayerScheduleItem,
+  PlayerScheduleTeam,
+  PlayerScheduleType,
+  PlayerWiki,
+  PlayerWikiInfo,
+  PlayerWikiParagraph,
+  PlayerWikiRevision,
+  PlayerWikiRevisionDetail,
+  PlayerWikiRevisionPage,
+  PlayerWikiSection,
+  PlayerFailureCode,
 } from './player';
 
 export {

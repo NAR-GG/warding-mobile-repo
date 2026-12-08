@@ -415,8 +415,6 @@
     "feedHighlights": "Highlights",
     "feedNews": "News",
     "feedFanRating": "Fan rating",
-    "feedLatestSet": "Latest game",
-    "feedSample": "Sample data",
     "feedVoters": "{count} votes",
     "feedReviewsAll": "See all {count} reviews",
     "recChipsAria": "Record type",
@@ -428,7 +426,8 @@
     "recSummary": "{games} games · {wins}W {losses}L",
     "recEmptyOfficial": "No match records",
     "tabEmpty": "You haven't subscribed to any players yet. Subscribe to follow their solo queue here",
-    "tabSubscribe": "Subscribe to players"
+    "tabSubscribe": "Subscribe to players",
+    "feedWorlds": "This Worlds"
   },
   "timeAgo": {
     "justNow": "Just now",
@@ -889,7 +888,15 @@
     "reported": "Reported",
     "historyMore": "Show {n} older edits",
     "reportDone": "Report submitted.",
-    "reportFailed": "Couldn't report. Please try again later."
+    "reportFailed": "Couldn't report. Please try again later.",
+    "loadFailed": "Couldn't load the wiki. Please try again later.",
+    "conflict": "Someone else saved first. We reloaded the latest version.",
+    "saveBlocked": "Editing is restricted, so your changes weren't saved.",
+    "requestDuplicate": "This item is already under review.",
+    "moreFailed": "Couldn't load more history.",
+    "diffFailed": "Couldn't load the changes.",
+    "diffLoading": "Loading…",
+    "revisionHidden": "This edit was reported and its content is hidden."
   },
   "withdraw": {
     "title": "Delete Account",
@@ -965,7 +972,8 @@
     "notice": "We don't accept a player's travel routes, lodging or private places. Public venues only.",
     "submit": "Submit",
     "submitted": "Submitted. It will be published after review",
-    "required": "Required"
+    "required": "Required",
+    "submitFailed": "Could not submit. Please try again shortly"
   },
   "playerCheer": {
     "weeklyLabel": "This week's cheers for {name}",
@@ -990,6 +998,16 @@
     "write": "Leave a message",
     "sheetTitle": "Leave a cheer message",
     "close": "Close",
-    "warning": "Excessive slander or inappropriate remarks about players may be removed without notice under our policy."
+    "warning": "Excessive slander or inappropriate remarks about players may be removed without notice under our policy.",
+    "anonymous": "Fan",
+    "loadFailed": "Couldn't load cheers. Please try again later.",
+    "cheerFailed": "Couldn't send your cheer. Please try again later.",
+    "rateLimited": "You're cheering too fast. Try again in a moment.",
+    "blocked": "Posting messages and editing the wiki is restricted due to accumulated reports.",
+    "postFailed": "Couldn't post your message. Please try again later.",
+    "deleteFailed": "Couldn't delete the message.",
+    "likeFailed": "Couldn't save your like.",
+    "loadMore": "Show more messages",
+    "loadMoreFailed": "Couldn't load more messages."
   }
 }

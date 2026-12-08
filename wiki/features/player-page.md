@@ -12,7 +12,7 @@ timestamp: 2026-10-25T00:00:00Z
 
 # 구현됨 / 관련 코드
 
-- **하단 네비 '내 선수' 탭(웹 `/my-player`, 2026-11-30).** 구독 선수 중 `?id=`(없으면 목록의 첫 선수)의 선수
+- **하단 네비 '내 선수' 탭(웹 `/my-player`, 2026-11-30).** 구독 목록(`/my-players`)의 행을 누르면 `navigate('tab-myPlayer?id=')` 로 이 탭을 그 선수로 연다(2026-12-07, 네이티브 `tabEntryQuery` 가 양의 정수 `id` 만 받는다). 구독 선수 중 `?id=`(없으면 목록의 첫 선수)의 선수
   페이지를 탭 루트로 그린다. `_pages/player` 의 `PlayerPage` 를 `tabRoot` 로 재사용한다 — 뒤로가기 없음, 내 선수
   줄의 칩은 `/my-player?id=` 로 **replace** 이동(히스토리·웹 깊이를 쌓지 않는다), `?tab=` 전환은 `id` 를 보존한다.
   구독 0명(로그인)은 구독 안내 빈 상태(`MyPlayerEmpty`)다. **비회원은 선수 페이지 로딩 틀(`PlayerSkeleton`)을 블러 처리하고 "로그인해 응원하는 선수의 콘텐츠 및 경기 현황을 확인해보세요" 문구와 "로그인하기" 버튼을 얹는다**(`PlayerLock`, 2026-12-07). 서버가 토큰을 거절하면 `AuthRecover` 가 복구를 시도한다.
@@ -20,6 +20,8 @@ timestamp: 2026-10-25T00:00:00Z
   위반이고, 선수 페이지를 복제하면 두 벌이 어긋난다. 구독 목록은 `MyPlayerTabPage` 가 한 번만 받아 `PlayerPage` 에 넘긴다.
 
 - API 3개(비로그인 가능, 로그인 시 개인화 필드): `GET /api/mobile/players/{id}`, `/worlds`, `/solo-rank`.
+- **탭 전환은 서버를 부르지 않고 옆으로 민다(2026-12-08, 경기 상세와 같은 방식).** 예전에는 탭을 누를 때마다 `router.replace(?tab=)` 로 서버가 선수 상세·내 선수 줄·응원 수·탭 데이터를 전부 다시 받아 그렸다(로그인 상태는 `no-store` 라 매번 API 왕복 — 응답 한 번에 ~250ms 씩 겹쳐 로딩이 길었다). 지금은 `PlayerPage` 가 **다섯 탭 내용을 첫 렌더에 모두 내려 보내고**(탭마다 `Suspense` + `TabPending` 이라 느린 탭이 첫 화면·다른 탭을 막지 않는다) `TabSlide` 가 켜진 탭만 보이게 한다(`hidden`). 탭 선택은 `TabSelection`(클라이언트 상태)이 쥐고 URL `?tab=` 은 `history.replaceState` 로만 맞춘다(새로고침·공유용, 기록 안 쌓임; 서버는 `?tab=` 으로 **처음 켤 탭**을 정한다). 슬라이드는 경기 상세 `md-slide` 와 같은 250ms easeOut(모션 줄이기면 즉시). 좌우 스와이프로도 넘어간다(`useTabSwipe`, 경기 상세 규칙: 손을 뗄 때 방향·속도로 한 칸, 양 끝은 무시, 손가락을 따라 끌리지는 않는다). 가로 스크롤 영역·`data-no-tab-swipe`·`dialog`·입력 위에서 시작한 제스처와 왼쪽 가장자리 24px 시작(시스템 뒤로가기)은 무시한다. **대가:** 기록 탭의 솔랭·월즈 응답도 탭을 안 열어도 페이지를 열 때 함께 받는다(+2 호출), 숨은 탭도 하이드레이션된다. 새 데이터는 당겨서 새로고침(`router.refresh`)에서 다섯 탭이 함께 갱신된다.
+- **웹 연결 현황(2026-12-08 스펙 동기화 기준, 159→175 경로).** 목은 없다 — 실서비스라 예시·샘플 폴백을 두지 않고, 데이터가 없으면 섹션을 숨기거나 빈 상태를 그린다. 연결됨: 상세·`/solo-rank`·구독·알림 토글, **응원**(주간 응원 수·랭킹 `loadCheerSummary`, 한마디 목록·작성·삭제·공감, 항상 응원 전송은 800ms 모아 보낸다), **일정**(`GET /schedule` 한 번, 오늘 2주 전부터 최대 62일, 제보 `reportPlayerSchedule`), **위키**(조회·구간 저장·정보 수정 요청·이력/상세, 409 는 최신 내용으로 다시 불러온다), **기록 탭 "경기" = `/worlds` 의 `games`**, **피드 탭 팬 평점 = 같은 응답의 `rating`**(`loadWorlds` 가 `React.cache` 로 기록·피드 탭이 한 요청을 나눠 쓴다. 평가 수가 0 이면 섹션을 숨긴다). 쓰기는 서버 액션(`'use server'`)이고 403 은 `unauthorized` 로 매핑되므로 `playerFailureCode` 가 실패 본문에서 `PLAYER_WIKI_CONFLICT`·`PLAYER_FAN_EDIT_BLOCKED`·`PLAYER_INFO_REQUEST_PENDING` 을 찾는다. **아직 못 한 것:** 신고(한마디·위키 이력)는 대응 API 가 없어 클라이언트에서만 처리한다. 전체 경기(월즈 외) 선수별 평점 API 도 없다(백엔드 요청 필요). 실서버로 확인하지 못한 것: 일정 제보 `time` 형식("HH:mm" 가정), 한마디 작성·공감 응답의 키 이름(첫 숫자 값을 읽는다), 위키 이력 `status` 값(`REVERTED` 가정), 429 본문. 히어로의 주간 응원 수는 탭에서 응원해도 즉시 갱신되지 않는다(새로고침에서 갱신).
 - **네이티브 선수 페이지(`features/player/` 의 화면·ViewModel·repository·목업 소스, 라우트 `player_detail`)는 2026-12-07 에 지웠다.** 웹 `apps/web/src/_pages/player` 가 대체한다. 아래 "구현됨" 항목 중 네이티브 클래스(`HomeSoloHeroCard`·`NarCard`·`PlayerSectionTitle`·`player_parts.dart` 등)를 가리키는 서술은 지워진 구현의 기록이다.
 - 솔랭 중이면 홈 큰 카드(`HomeSoloHeroCard`)+`SoloCheerCard` 를 그대로 쓴다. 홈에서 들어오면
   **홈의 `SoloCheerController` 를 넘겨** 응원 수가 함께 움직인다(키는 선수 이름). 월즈 솔랭에서

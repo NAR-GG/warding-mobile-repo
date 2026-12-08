@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { overseasRegion } from 'warding-api';
 import type { PlayerDetail } from 'warding-api';
+import { CommonButton } from 'warding-ui';
 
 import { championSplashUrl, isSameDayAt, useUtcOffset } from '@/shared/lib';
 import { FadeImg, Sheet, Switch } from '@/shared/ui';
@@ -139,16 +140,18 @@ export function SubscribeSheet({
           </div>
         </div>
 
-        <button
-          type="button"
-          className={`pl-sub__cta${subscribed ? '' : ' pl-sub__cta--filled'}`}
-          onClick={() => {
-            onClose();
-            onToggleSubscribe(!subscribed, start, end);
-          }}
-        >
-          {subscribed ? t('unsubscribe') : t('subscribe')}
-        </button>
+        {/* 다른 바텀시트(경기 알림·일정 필터)와 같은 공용 버튼 — 구독하기는 그라데이션(primary), 해제는 회색 솔리드(light). */}
+        <div className="pl-sub__cta">
+          <CommonButton
+            variant={subscribed ? 'light' : 'primary'}
+            onClick={() => {
+              onClose();
+              onToggleSubscribe(!subscribed, start, end);
+            }}
+          >
+            {subscribed ? t('unsubscribe') : t('subscribe')}
+          </CommonButton>
+        </div>
         <p className="pl-sub__hint">{t('sheetHint')}</p>
       </div>
     </Sheet>

@@ -23,19 +23,21 @@ const KIND_KEY: Record<ReportKind, string> = {
 
 /**
  * 일정 제보 시트(목업 ⑤) — 종류는 화이트리스트, 제목·날짜·출처 링크 필수, 검토 뒤 공개.
- * **서버로 보내지 않는다** — 통과한 제보를 `onSubmit` 으로 올리면 부르는 쪽이 "내 제보 · 검토 중"
- * 카드로만 얹는다(백엔드 설계 전).
+ * 통과한 제보를 `onSubmit` 으로 올리면 부르는 쪽이 서버로 보내고 "내 제보 · 검토 중" 카드를 얹는다.
+ * 서버가 출처 링크를 필수로 요구하므로 링크는 필수 그대로다. 보내는 동안(`busy`)은 다시 못 누른다.
  */
 export function ScheduleReportSheet({
   open,
   todayKey,
+  busy = false,
   onClose,
   onSubmit,
 }: {
   open: boolean;
   todayKey: string;
+  busy?: boolean;
   onClose: () => void;
-  onSubmit: (report: ScheduleReport) => void;
+  onSubmit: (report: ScheduleReport) => void | Promise<void>;
 }) {
   const t = useTranslations('playerSchedule');
   const [kind, setKind] = useState<ReportKind | undefined>(undefined);
@@ -65,7 +67,7 @@ export function ScheduleReportSheet({
         className="ps-form"
         onSubmit={(ev) => {
           ev.preventDefault();
-          if (!valid || kind === undefined) return;
+          if (!valid || busy || kind === undefined) return;
           onSubmit({ kind, title, date, time, place, link });
         }}
       >
@@ -147,7 +149,7 @@ export function ScheduleReportSheet({
 
         <p className="ps-notice">{t('notice')}</p>
         <div className="ps-cta">
-          <CommonButton type="submit" disabled={!valid}>
+          <CommonButton type="submit" disabled={!valid || busy}>
             {t('submit')}
           </CommonButton>
         </div>

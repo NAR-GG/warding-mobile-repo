@@ -27,6 +27,25 @@ export function validateMessage(raw: string): { ok: true; text: string } | { ok:
  * 신고한 한마디 id 집합에 [id] 를 더한 새 집합. 신고 규칙(2회 확정 시 차단 등)은 서버 몫이라
  * 클라이언트는 "내가 신고한 것을 가린다" 만 한다.
  */
-export function withReported(set: ReadonlySet<string>, id: string): Set<string> {
+export function withReported(set: ReadonlySet<number>, id: number): Set<number> {
   return new Set([...set, id]);
+}
+
+/** 상시 응원 한 번에 보낼 수 있는 최대 개수 — 서버 `count` 는 1~30 이다. */
+export const CHEER_BATCH_MAX = 30;
+
+/**
+ * 모아 둔 응원 `n` 개를 서버가 받는 크기(1~30)로 나눈다. 연타를 한 번에 보내되 한 요청이 30 을 넘지 않게
+ * 한다. 0 이하·소수·NaN 은 빈 배열(보낼 것이 없다).
+ */
+export function cheerBatches(n: number): number[] {
+  if (!Number.isFinite(n) || n < 1) return [];
+  let left = Math.floor(n);
+  const out: number[] = [];
+  while (left > 0) {
+    const c = Math.min(left, CHEER_BATCH_MAX);
+    out.push(c);
+    left -= c;
+  }
+  return out;
 }

@@ -529,6 +529,50 @@ void reloadOnEnterTests() {
       await settle(tester);
     }
 
+    testWidgets('쿼리를 실은 탭 전환은 그 탭을 그 주소로 새로 열고 재진입 갱신은 건너뛴다', (tester) async {
+      final opened = <(AppNavTab, Map<String, String>)>[];
+      WebViewWarmup.debugOpenWithOverride = (w, q) async =>
+          opened.add((w.tab, q));
+      final nav = await pumpShell(tester);
+      // 이미 마운트된 탭으로 돌아오는 경로(첫 마운트는 탭 화면이 스스로 enter 를 한 번 부른다).
+      showTab(nav.currentState!, AppNavTab.myPlayer);
+      await settle(tester);
+      showTab(nav.currentState!, AppNavTab.home);
+      await settle(tester);
+      enters.clear();
+
+      showTab(nav.currentState!, AppNavTab.myPlayer, query: {'id': '7'});
+      await settle(tester);
+
+      expect(TabShellController.instance.currentTab, AppNavTab.myPlayer);
+      expect(opened, hasLength(1));
+      expect(opened.single.$1, AppNavTab.myPlayer);
+      expect(opened.single.$2, {'id': '7'});
+      expect(
+        enters.where((e) => e.$1 == AppNavTab.myPlayer),
+        isEmpty,
+        reason: '새로 연 문서를 재진입 갱신이 또 받으면 안 된다',
+      );
+    });
+
+    testWidgets('쿼리가 없으면 openWith 를 부르지 않고 기존처럼 재진입 갱신을 한다', (tester) async {
+      final opened = <(AppNavTab, Map<String, String>)>[];
+      WebViewWarmup.debugOpenWithOverride = (w, q) async =>
+          opened.add((w.tab, q));
+      final nav = await pumpShell(tester);
+      showTab(nav.currentState!, AppNavTab.myPlayer);
+      await settle(tester);
+      showTab(nav.currentState!, AppNavTab.home);
+      await settle(tester);
+      enters.clear();
+
+      showTab(nav.currentState!, AppNavTab.myPlayer);
+      await settle(tester);
+
+      expect(opened, isEmpty);
+      expect(enters.map((e) => e.$1), contains(AppNavTab.myPlayer));
+    });
+
     testWidgets('진입 때마다 정확히 한 번, 탭별 reload 값으로 부른다', (tester) async {
       await pumpShell(tester);
       expect(enters, [(AppNavTab.home, false)], reason: '홈은 웹이 가시성으로 스스로 갱신한다');

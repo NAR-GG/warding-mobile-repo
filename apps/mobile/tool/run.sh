@@ -51,8 +51,18 @@ if [ -n "$DEVICE" ]; then
   DEVICE_ARGS=(-d "$DEVICE")
 fi
 
+# fvm 이 있으면 fvm 으로, 없으면 PATH 의 flutter 로 돌린다.
+if command -v fvm >/dev/null 2>&1; then
+  FLUTTER=(fvm flutter)
+elif command -v flutter >/dev/null 2>&1; then
+  FLUTTER=(flutter)
+else
+  echo "fvm 도 flutter 도 PATH 에 없다. fvm 또는 Flutter SDK 를 설치해라." >&2
+  exit 1
+fi
+
 # bash 3.2(맥 기본)는 `set -u` 에서 빈 배열 전개를 오류로 본다. `+` 치환으로 피한다.
-exec fvm flutter run \
+exec "${FLUTTER[@]}" run \
   ${DEVICE_ARGS[@]+"${DEVICE_ARGS[@]}"} \
   ${DEFINES[@]+"${DEFINES[@]}"} \
   "$@"

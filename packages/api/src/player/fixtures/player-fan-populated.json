@@ -1,0 +1,39 @@
+{
+  "_note": "스펙(OpenAPI 2026-12-08)만 보고 만든 값이 있는 예시 — 실서버 응답이 아니다. 실서버(선수 339)는 응원·일정·이력이 전부 비어 있었다.",
+  "cheers": {
+    "weekStart": "2026-12-07", "weekTotal": 1234,
+    "ranking": [
+      { "rank": 1, "memberId": 11, "memberName": "탑신병자", "count": 412 },
+      { "rank": 2, "memberId": 12, "memberName": null, "count": 377 }
+    ],
+    "me": { "rank": 18, "memberId": 99, "memberName": "나", "count": 41 }
+  },
+  "messages": {
+    "total": 214, "nextCursor": 7,
+    "items": [
+      { "id": 9, "memberId": 11, "memberName": "탑신병자", "memberProfileImageUrl": null, "body": "스위스 3승 가즈아", "likeCount": 31, "likedByMe": true, "mine": false, "createdAt": "2026-12-08T01:10:00+09:00" },
+      { "id": 8, "memberId": 99, "memberName": "나", "body": "오늘 폼 미쳤다", "likeCount": 0, "likedByMe": false, "mine": true, "createdAt": "2026-12-07T10:00:00" }
+    ]
+  },
+  "schedule": {
+    "from": "2026-12-08", "to": "2027-01-05",
+    "items": [
+      { "type": "MATCH", "id": "m-5", "date": "2026-12-10", "time": "17:00:00", "title": "T1 vs GEN", "match": { "blueTeamCode": "T1", "blueTeamName": "T1", "blueTeamImageUrl": "/img/t1.png", "redTeamCode": "GEN", "redTeamName": "Gen.G", "redTeamImageUrl": null } },
+      { "type": "FAN", "id": "f-2", "date": "2026-12-12", "time": { "hour": 14, "minute": 5, "second": 0, "nano": 0 }, "title": "응원 상영회", "category": "FAN_SUPPORT", "place": "홍대", "sourceUrl": "https://example.com", "status": "PENDING" },
+      { "type": "FAN", "id": "f-3", "date": "2026-12-13", "time": [9, 30], "title": "방송 출연", "category": "BROADCAST" },
+      { "type": "FAN", "id": "f-4", "date": "2026-12-14", "time": null, "title": "시간 미정" },
+      { "type": "FAN", "id": "f-5", "date": "", "title": "날짜 없음" }
+    ]
+  },
+  "revisions": {
+    "nextCursor": null,
+    "items": [
+      { "id": 3, "memberId": 11, "memberName": "탑신병자", "kind": "EDIT", "summary": "커리어 보강", "sectionTitles": ["커리어"], "addedChars": 40, "removedChars": 3, "pendingDeletes": 1, "status": "ACTIVE", "reportedByMe": false, "createdAt": "2026-12-07T09:00:00+09:00" }
+    ]
+  },
+  "revision": {
+    "revisionId": 3, "hidden": false,
+    "before": [ { "id": "career", "title": "커리어", "basic": true, "pendingDelete": false, "paragraphs": [ { "id": "p1", "text": "옛 문단", "pendingDelete": false } ] } ],
+    "after": [ { "id": "career", "title": "커리어", "basic": true, "pendingDelete": false, "paragraphs": [ { "id": "p1", "text": "새 문단", "pendingDelete": true } ] } ]
+  }
+}

@@ -5,7 +5,7 @@ import { ChampionIcon, Kda, ResultRow, SectionTitle } from '../parts';
 import type { OfficialSection } from '../../lib/record/recordSource';
 import { gameKda, oneDecimal } from '../../lib/format';
 
-/** 기록 탭 "경기" 칩 — 대회별 경기 목록(예시 데이터 — `lib/record/recordSource`). 값이 없으면 "-". */
+/** 기록 탭 "경기" 칩 — 대회별 경기 목록(월즈 세트별 기록 — `lib/record/recordSource`). 값이 없으면 "-". */
 export function OfficialGames({ sections }: { sections: OfficialSection[] }) {
   const t = useTranslations('player');
   if (sections.length === 0) return <p className="pl-empty">{t('recEmptyOfficial')}</p>;
@@ -19,8 +19,8 @@ export function OfficialGames({ sections }: { sections: OfficialSection[] }) {
             <SectionTitle title={s.title} sub={sub} />
             <Card>
               {s.games.map((g, i) => (
-                <ResultRow key={`${g.opponent}${g.note}`} win={g.win} first={i === 0}>
-                  <ChampionIcon name={g.championName} url={null} size={34} />
+                <ResultRow key={g.id} win={g.win} first={i === 0}>
+                  <ChampionIcon name={g.championName} url={g.championImageUrl} size={34} />
                   <div className="pl-row__main">
                     <p className="pl-row__title pl-row__title--solo">vs {g.opponent}</p>
                     <p className="pl-row__sub">{g.note}</p>
