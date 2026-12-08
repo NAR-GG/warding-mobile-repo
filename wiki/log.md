@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-08 (ApiConfig 죽은 URL 빌더 삭제)
+
+* **삭제**: `apps/mobile/lib/core/config/api_config.dart` 에서 lib·test·integration_test 어디서도 부르지 않는 멤버 18개 — 프로필 이미지 서명, 잠자기, 평점 4개, 내 커뮤니티 목록 4개(+헬퍼), 로그아웃, 순위표, 솔랭·선수 페이지·뉴스·한줄평 6개. 608줄 → 515줄. 삭제 뒤 `flutter analyze` 0건, `flutter test` 894개 통과.
+* **남김**: 인증·기기·구독·알림·라이브 액티비티·온보딩·일정·커뮤니티(쓰기·상세)·공지·광고·쇼츠·경기 상세 URL 과 `API_HOST`·`WEBVIEW_HOST`. 호출하는 repository 가 아직 살아 있다.
 ## 2026-12-08 (l10n 참조 0 키 삭제)
 
 * **삭제**: `app_ko.arb`·`app_en.arb` 에서 `lib`·`test`·`integration_test` 어디에서도 `.키` 로 읽히지 않는 키 370개와 그 `@키` 메타. 646개 → 276개. 두 파일의 키 집합은 처음부터 같았다(줄 수 차이는 en 쪽 `@키` 메타가 적어서다). 생성물(`app_localizations*.dart`)은 레포가 커밋하므로 `fvm flutter gen-l10n` 으로 다시 만들어 함께 올렸다.
