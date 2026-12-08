@@ -205,12 +205,12 @@ function buildJson() {
 mkdirSync(join(root, 'build'), { recursive: true });
 writeFileSync(join(root, 'build', 'tokens.css'), buildCss());
 writeFileSync(join(root, 'build', 'colors.json'), buildJson());
-// Dart 는 패키지 안(build/)에만 낸다. Flutter 트리로의 복사는 `sync-dart.mjs` 가
-// 맡는다 — 이유는 그 파일 주석 참고(turbo 캐시가 패키지 밖을 복원하지 못한다).
-writeFileSync(join(root, 'build', 'app_colors.dart'), buildDart());
+// Dart 는 이 패키지의 `lib/` 에 낸다. `apps/mobile` 이 경로 의존성(`warding_tokens`)으로
+// 읽으므로 복사본이 없다. 패키지 밖에 쓰지 않아 turbo 가 `lib/**` 를 캐시·복원한다.
+writeFileSync(join(root, 'lib', 'app_colors.dart'), buildDart());
 
 const n = Object.keys(theme.color).length + Object.keys(theme.gradient).length;
 console.log(`생성 완료 — 색·그라데이션 ${n}개`);
-console.log('  packages/design-tokens/build/app_colors.dart');
+console.log('  packages/design-tokens/lib/app_colors.dart');
 console.log('  packages/design-tokens/build/tokens.css');
 console.log('  packages/design-tokens/build/colors.json');

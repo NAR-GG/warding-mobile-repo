@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 
 /// 공용 버튼 종류.
 enum CommonButtonVariant {

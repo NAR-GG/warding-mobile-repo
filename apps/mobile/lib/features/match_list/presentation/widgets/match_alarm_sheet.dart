@@ -13,7 +13,7 @@ import 'package:warding/features/live_activity/data/live_activity_logo_prefetche
 import 'package:warding/app/di_container.dart';
 import 'package:warding/features/match_detail/domain/repositories/match_subscription_repository.dart';
 import 'package:warding/features/my_subscription_setting/presentation/widgets/live_event_detail_card.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/util/app_image.dart';
 
 /// 경기 알림 설정 결과 — 켠 알림 종류. 확인으로 닫혀야만 반환된다.

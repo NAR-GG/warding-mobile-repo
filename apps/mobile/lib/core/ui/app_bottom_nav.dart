@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 
 /// 하단 네비 탭. 이름은 믹스패널 `tab_name`·`location_page` 값으로 그대로
 /// 쓰이므로(`AppNavTab.matchList` → `match_list`) 설계 문서의 값과 어긋나지

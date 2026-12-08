@@ -62,7 +62,6 @@ apps/mobile/lib/
 │   ├── util/               순수 함수·포맷터 15개
 │   ├── config/             앱 설정 (API URL, 키 등)
 │   ├── error/              Failure 계층, API 상태 예외
-│   ├── theme/              디자인 토큰 (app_colors)
 │   └── data/               예외 → Failure 매퍼
 ├── l10n/         생성물 (아래 참고)
 ├── main.dart     진입점
@@ -81,9 +80,10 @@ warding-mobile-repo/
 ├── packages/
 │   ├── design-tokens/               토큰 단일 출처 (값)
 │   │   ├── source/{common,theme}.json   사람이 고치는 곳
-│   │   ├── build/                   생성물 (tokens.css · app_colors.dart)
-│   │   ├── build.mjs                Dart·CSS 생성기
-│   │   └── sync-dart.mjs            생성된 Dart → apps/mobile 복사
+│   │   ├── build/                   생성물 (tokens.css · colors.json)
+│   │   ├── lib/app_colors.dart      생성물 (Dart 패키지 warding_tokens — 앱이 경로 의존성으로 읽는다)
+│   │   ├── pubspec.yaml             Dart 패키지 선언 (package.json 과 한 폴더에 공존)
+│   │   └── build.mjs                Dart·CSS·JSON 생성기
 │   ├── ui/                          웹 공용 React 컴포넌트
 │   │   └── src/                     빌드 없이 소스를 내보낸다 (Next 가 컴파일)
 │   └── api/                         웹용 API 클라이언트
@@ -99,17 +99,19 @@ warding-mobile-repo/
 pubspec 을 못 찾는다. 워크플로우도 그 스텝들에 `working-directory: apps/mobile` 이 붙어
 있다(16곳).
 
-`apps/mobile/lib/core/theme/app_colors.dart` 는 **생성물이다.** 색을 바꾸려면
-`packages/design-tokens/source/theme.json` 을 고치고 `pnpm tokens:build` 를 돌린 뒤 둘 다
+`packages/design-tokens/lib/app_colors.dart` 는 **생성물이다.** 색을 바꾸려면
+`packages/design-tokens/source/theme.json` 을 고치고 `pnpm tokens:build` 를 돌린 뒤 생성물까지
 커밋한다 — CI(`ci-tokens.yml`)가 재생성해서 diff 가 비었는지 본다.
 
-**토큰 생성은 2단계다 — `build` 와 `sync:dart`.** turbo 의 `outputs` 는 패키지 밖을
-캐시하지 못한다. 생성기가 `apps/mobile/` 에 Dart 를 직접 쓰면, 캐시 적중 시 그 파일이
-복원되지 않는데 turbo 는 `FULL TURBO` 로 성공을 보고한다(실측으로 재현했다). 그래서
-생성은 패키지 안 `build/` 에 하고 — 그건 캐시된다 — Flutter 트리로의 복사만
-`cache: false` 로 매번 돈다. `build/app_colors.dart` 를 커밋하는 이유도 이것이다(캐시
-앵커). 이 함정은 눈에 보이지 않으므로 `.github/workflows/turbo-cache-test.sh` 가 PR마다
-회귀 검증한다.
+**토큰 Dart 는 `packages/design-tokens/` 안에 있고 앱이 경로 의존성으로 읽는다.**
+`apps/mobile/pubspec.yaml` 의 `warding_tokens: path: ../../packages/design-tokens` 이고,
+앱 코드는 `package:warding_tokens/app_colors.dart` 로 `AppColors` 를 가져온다. 예전에는 생성기가
+`apps/mobile/lib/core/theme/` 로 복사본을 따로 뒀다 — turbo 의 `outputs` 가 패키지 밖을
+캐시하지 못해서, 패키지 밖에 쓰면 캐시 적중 때 파일이 복원되지 않는데 `FULL TURBO` 로 성공이
+보고되기 때문이다(실측으로 재현했다). 지금은 Dart 가 패키지 안(`lib/`)에만 쓰이고 turbo
+`outputs` 에 `lib/**` 가 있어 복사 단계(`sync:dart`)가 필요 없다. 이 성질은
+`.github/workflows/turbo-cache-test.sh` 가 PR마다 회귀 검증한다(캐시 적중 후 `lib/app_colors.dart`
+복원 여부).
 
 **태스크 러너는 turbo 다.** `pnpm build` 가 토큰 → 웹 순서를 보장한다 —
 `apps/web` 이 `warding-design-tokens` 를 `workspace:*` 로 의존 선언해서 그래프가 잡힌다.
@@ -131,13 +133,15 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 자리에 두지 않는 규칙이 웹에서도 그대로다. 커뮤니티 목록의 `PostListItem` 이
 `_pages/community-list/ui/` 에 있는 이유가 이것이다(Dart 원본이 기능 폴더의 위젯이었다. 그 네이티브 화면은 웹으로 옮겨가며 지워졌다).
 
-**`packages/` 는 TS 전용이다. Flutter 는 `packages/ui`·`packages/api` 를 못 읽는다.**
+**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 읽는 `packages/` 는 `design-tokens` 하나다.**
 Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**뿐이고, 그것도 코드가
-아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. 포맷터·컴포넌트·브리지 규약은
+아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. `design-tokens` 는 pnpm 패키지이면서
+Dart 패키지(`warding_tokens`, `pubspec.yaml`)라 `apps/mobile` 이 경로 의존성으로 가져온다 —
+생성물만 들어 있고 손으로 쓴 Dart 는 없다. 포맷터·컴포넌트·브리지 규약은
 전부 **복제**이고 주석으로 짝을 묶는다. 조사한 공개 레포 중 Flutter+Next 가
 한 레포에 공존하는 곳은 2건 찾았지만(`tutur3u/platform`·`MITOM06/platform`),
-**둘 다 `packages/` 에 Dart 가 읽는 것이 0개였다** — 패키지 레벨 공유까지 간
-선례를 찾지 못했다.
+**둘 다 `packages/` 에 Dart 가 읽는 것이 0개였다.** 소규모 공개 pub 패키지 중에 토큰을 별도
+경로 의존성 패키지로 두는 선례(`fifty_tokens`)는 있으나 Flutter+Next 모노레포의 선례는 못 찾았다.
 
 **`packages/api` 는 웹 전용이다.** Flutter 와 타입을 공유하지 않는다 — 코드생성을
 쓰지 않아(`pubspec.yaml` 에 openapi·json_serializable·freezed 가 없다) 스키마 254개를
@@ -436,7 +440,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 | `domain/schedule_match`·`team`·`calendar_week_start`·`team_notification_subscription` | 각 소유 기능 | — |
 
 **`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 22 + webview 2) · `util`(순수 함수·포맷터 15) ·
-`config` · `error`(Failure·API 상태 예외) · `theme` · `data`(예외→Failure 매퍼).
+`config` · `error`(Failure·API 상태 예외) · `data`(예외→Failure 매퍼). 색 토큰은 `core/` 가 아니라 `packages/design-tokens`(`warding_tokens`)에 있다.
 
 - **순수 함수·포맷터는 도메인 이름이어도 `core/util/` 이다.** `match_status(String)` 는
   문자열 판정이고 `rating_mapping` 은 수치 변환이다 — 모델도 repository 도 없어서 성격이
@@ -455,6 +459,8 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 
 **import 는 `package:warding/...` 절대경로로 쓴다.** 상대경로(`../../model/...`)는 파일을
 옮길 때 대량으로 깨진다 — 이 전환에서 실측으로 540건이 났다. `export` 도 마찬가지다.
+**예외는 하나: 디자인 토큰은 `package:warding_tokens/app_colors.dart` 다**(`packages/design-tokens`
+경로 의존성, 위 "토큰 Dart" 참고).
 
 ## 파일 생성 규칙
 
@@ -479,7 +485,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
   화면이 아닌 규칙 파일은 `screens`가 아니라 `domain`에 둔다.
 - **공유되는 기술 코드는 `core/` 로 올린다.** 단 도메인 개념이면 소비처가 몇 곳이든 그
   도메인의 기능에 둔다(위 "소유자 판단 기준" 참고). 다른 기능이 참조하는 것은 허용한다.
-- **import·export 는 `package:warding/...` 절대경로.** 상대경로는 파일을 옮길 때 깨진다.
+- **import·export 는 `package:warding/...` 절대경로.** 상대경로는 파일을 옮길 때 깨진다. 토큰만 `package:warding_tokens/...`.
 - **repository 는 `domain/repositories/` 에 인터페이스를 두고 `Either<Failure, T>` 를
   돌려준다.** `try/catch` 없이 실패 분기가 컴파일 단계에서 강제되고, 테스트에서
   `mocktail` Mock 을 쓸 수 있다. 예외를 던지던 때는 `catch` 를 빠뜨려도 아무도 몰랐다.
@@ -510,7 +516,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 
 ## 색상 / 디자인 토큰
 
-모든 색은 `apps/mobile/lib/core/theme/app_colors.dart`의 `AppColors` 클래스에 정의한다.
+모든 색은 `packages/design-tokens/lib/app_colors.dart`(생성물, `package:warding_tokens/app_colors.dart`)의 `AppColors` 클래스에 정의한다. 원본은 `packages/design-tokens/source/theme.json` 이다.
 
 - 위젯에 색을 **하드코딩하지 않는다**. 항상 `AppColors.xxx`를 참조한다.
 - 디자인 시안의 토큰 이름을 그대로 쓴다 (`narText`, `narDark800`, `narButton1Bg` 등).

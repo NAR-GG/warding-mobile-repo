@@ -8,7 +8,6 @@ on:
     branches: [main]
     paths:
       - 'packages/design-tokens/**'
-      - 'apps/mobile/lib/core/theme/app_colors.dart'
       # turbo 캐시 회귀 테스트(turbo-cache-test.sh)가 turbo 그래프·워크스페이스 설정에 걸려 있다.
       - 'turbo.json'
       - 'package.json'
@@ -38,9 +37,8 @@ jobs:
       - name: 생성물이 커밋된 것과 같은지
         run: |
           GENERATED=(
-            apps/mobile/lib/core/theme/app_colors.dart
             packages/design-tokens/build/tokens.css
-            packages/design-tokens/build/app_colors.dart
+            packages/design-tokens/lib/app_colors.dart
             packages/design-tokens/build/colors.json
           )
           if ! git diff --exit-code --stat -- "${GENERATED[@]}"; then

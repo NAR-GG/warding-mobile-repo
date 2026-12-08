@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/ui/nar_live_dot.dart';
 
 /// 공용 작은 배지 (높이 24, 둥근 8).

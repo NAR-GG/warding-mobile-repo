@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 
 /// LIVE·솔로 배지 안의 점. 진행 중임을 알리려 천천히 깜박인다.
 ///

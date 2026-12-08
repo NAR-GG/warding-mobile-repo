@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 
 /// 라벨 + 입력 위젯을 세로로 묶는 공용 래퍼.
 ///

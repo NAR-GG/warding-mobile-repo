@@ -2,14 +2,14 @@
 type: Design Convention
 title: 색상 / 디자인 토큰
 description: 모든 색은 AppColors에 정의하고 위젯에 하드코딩하지 않는다.
-resource: https://github.com/NAR-GG/warding-mobile-repo/blob/main/lib/core/theme/app_colors.dart
+resource: https://github.com/NAR-GG/warding-mobile-repo/blob/main/packages/design-tokens/lib/app_colors.dart
 tags: [design, colors, tokens]
 timestamp: 2026-06-21T00:00:00Z
 ---
 
 # 규칙
 
-모든 색은 `apps/mobile/lib/core/theme/app_colors.dart`의 `AppColors` 클래스에 정의한다.
+모든 색은 `packages/design-tokens/lib/app_colors.dart`(생성물, `package:warding_tokens/app_colors.dart`)의 `AppColors` 클래스에 정의한다. 원본은 `packages/design-tokens/source/theme.json` 이고 `pnpm tokens:build` 로 생성한다.
 
 - 위젯에 색을 **하드코딩하지 않는다.** 항상 `AppColors.xxx`를 참조한다.
 - 디자인 시안의 토큰 이름을 그대로 쓴다 (`narText`, `narDark800`, `narButton1Bg` 등).

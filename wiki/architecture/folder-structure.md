@@ -33,7 +33,6 @@ lib/
 │   ├── util/               순수 함수·포맷터 15개
 │   ├── config/             앱 설정 (API URL, 키 등) 5개
 │   ├── error/              Failure 계층, API 상태 예외 3개
-│   ├── theme/              디자인 토큰 (app_colors)
 │   └── data/               예외 → Failure 매퍼
 ├── l10n/         생성물 (아래 예외 참고)
 ├── main.dart     진입점
@@ -153,7 +152,7 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 
 | 대상 | 쓰는 곳 | 아는 기능 |
 |---|---|---|
-| `core/theme/app_colors` | 142파일 | 0개 |
+| `warding_tokens/app_colors` | 77파일 | 0개 |
 | `core/ui/nar_button` | 8파일 | 0개 |
 | `app/navigation/tab_navigation` | 4파일 | **6개** |
 | `app/app_hooks` | 2파일 | **3개** |
@@ -193,7 +192,8 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 
 **디자인 토큰은 2026-11-17에 패키지로 떼어냈다** — `packages/design-tokens/` 가 JSON
 소스에서 `app_colors.dart` 와 `tokens.css` 를 생성하고, 생성물이 소스와 어긋나면
-`ci-tokens.yml` 이 실패한다. 다만 이것은 **값의 단일 출처**를 만든 것이고, Dart 위젯
+`ci-tokens.yml` 이 실패한다. Dart 쪽은 같은 패키지의 `lib/` 에 생기고(`warding_tokens`) 앱이 경로 의존성으로
+읽는다 — `core/theme/` 는 없다. 다만 이것은 **값의 단일 출처**를 만든 것이고, Dart 위젯
 계층의 역참조를 컴파일 에러로 막는 것은 아니다(그러려면 `core/ui` 를 별도 Dart 패키지로
 떼어내야 한다). 배치와 캐시 함정은
 [웹뷰 전환 Spec](../../intent/hybrid-webview-monorepo/spec.md) 참고.

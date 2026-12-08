@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:warding/l10n/app_localizations.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 
 /// 앱 공용 '당겨서 새로고침'.
 ///

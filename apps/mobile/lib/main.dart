@@ -24,7 +24,7 @@ import 'package:warding/features/live_activity/data/live_match_activity_controll
 import 'package:warding/features/notification/data/live_match_notification_store.dart';
 import 'package:warding/features/notification/data/solo_rank_notification_store.dart';
 import 'package:warding/features/splash/presentation/screens/splash_screen.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
 import 'package:warding/core/util/api_client.dart' show loadAppVersion;

@@ -16,6 +16,8 @@ python3 tool/mutation/mutate.py --ref HEAD --out /tmp/before.json   # 특정 커
 - **Windows**: PowerShell 에서 `FLUTTER_CMD="fvm flutter"` 를 주고 돌린다(Git Bash 의 PATH 에는 fvm 이 없다).
   임시 사본에 `.fvmrc` 를 함께 복사해야 레포의 SDK 버전으로 돌고(없으면 다른 SDK 로 떨어져 모든 변이가
   `baseline-failed` 가 된다), flutter 출력은 UTF-8 로 디코딩한다(cp949 로 읽으면 스레드 예외).
+- 앱이 경로 의존성(`warding_tokens`)을 쓰므로, 사본의 `pubspec.yaml` 의 `path:` 와 `.dart_tool/package_config.json` 의 상대 `rootUri` 를
+  원본 기준 절대 경로로 고쳐 쓴다(고치지 않으면 임시 폴더에서 `../../packages/...` 가 풀리지 않는다).
 - **작업 트리는 건드리지 않는다.** `lib/`·`test/`·`pubspec*` 를 임시 폴더로 복사한 사본에만 변이를 쓰고,
   변이마다 원본 문자열로 되돌린다. 중간에 죽어도 레포에 변이가 남지 않는다.
 - `--workers N` 은 사본을 N 벌 만든다. **기본 4 지만 개발 머신이 바쁘면 `--workers 1`** 로 돌린다

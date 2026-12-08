@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 
 /// 상세 페이지 공용 헤더. 좌측 뒤로가기 + 가운데 타이틀 + (옵션) 우측 슬롯.
 ///

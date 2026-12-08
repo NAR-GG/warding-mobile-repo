@@ -19,7 +19,7 @@ import 'package:warding/app/di_container.dart';
 import 'package:warding/features/notice/domain/repositories/notice_repository.dart';
 import 'package:warding/features/schedule/data/filter_preference_repository.dart';
 import 'package:warding/features/schedule/domain/repositories/schedule_repository.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/app/deeplink/home_widget_service.dart';
 import 'package:warding/core/util/update_prompt.dart';
 import 'package:warding/features/login/presentation/screens/login_screen.dart';

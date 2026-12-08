@@ -12,7 +12,7 @@ import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/features/community/domain/community_draft.dart';
 import 'package:warding/features/community/domain/community_post_block.dart';
 import 'package:warding/features/community/domain/community_remote_post.dart';
-import 'package:warding/core/theme/app_colors.dart';
+import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/community/presentation/viewmodels/post_write_viewmodel.dart';
 import 'package:warding/features/community/presentation/widgets/community_draft_sheet.dart';
 import 'package:warding/features/community/presentation/widgets/community_image.dart';
