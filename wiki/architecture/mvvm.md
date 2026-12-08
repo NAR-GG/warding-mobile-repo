@@ -57,4 +57,4 @@ timestamp: 2026-06-21T00:00:00Z
 
 # Citations
 
-[1] [CLAUDE.md — 아키텍처: MVVM](../../CLAUDE.md)
+[1] [CLAUDE.md — 아키텍처: MVVM](../../apps/mobile/CLAUDE.md)

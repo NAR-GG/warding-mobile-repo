@@ -10,6 +10,8 @@ on:
       - 'package.json'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
+      - 'apps/mobile/lib/core/config/api_config.dart'
+      - 'wiki/references/openapi_spec.json'
       - '.github/workflows/ci-web-build.yml'
 
 permissions:

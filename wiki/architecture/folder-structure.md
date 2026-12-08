@@ -351,5 +351,5 @@ shorts_url.dart'` 하나가 테스트 10건을 깨뜨렸다).
 
 # Citations
 
-[1] [CLAUDE.md — 폴더 구조](../../CLAUDE.md)
+[1] [CLAUDE.md — 폴더 구조](../../apps/mobile/CLAUDE.md)
 [2] [웹뷰 전환 Spec — 레포 배치](../../intent/hybrid-webview-monorepo/spec.md)
