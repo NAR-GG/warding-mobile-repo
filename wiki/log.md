@@ -1,5 +1,8 @@
 # Bundle Update Log
 
+## 2026-12-08 (공유 자산 packages 결정 문서)
+
+* **추가**: `architecture/shared-packages.md` — 토큰(Dart 패키지화+치수 생성)·l10n(단일 소스 생성)·API(경로 대조 테스트)·공통 UI(수치만 공유)의 결정, 근거 수치·출처, 버린 대안, 출처를 `apps/web` 이 아니라 `packages/` 에 두는 이유, 확인하지 못한 것. l10n 은 조사 보고서의 추천(분리 유지)과 다른 결정이라는 점을 문서에 적었다. CLAUDE.md 는 구현 PR 이 고친다.
 ## 2026-12-08 (CLAUDE.md 를 영역별로 분리)
 
 * **분리**: 루트 `CLAUDE.md` 763줄을 루트(307줄)·`apps/mobile/CLAUDE.md`(MVVM·폴더 구조·UI·브리지 네이티브 쪽)·`apps/web/CLAUDE.md`(FSD·e2e)·`packages/CLAUDE.md`(토큰·ui·api) 로 나눴다. 하위 폴더의 `CLAUDE.md` 는 그 폴더 파일을 읽을 때 불러와서 컨텍스트가 줄어든다. 내용은 옮기기만 했고 고치지 않았다(상대 링크와 "위 ..." 참조만 수정).
