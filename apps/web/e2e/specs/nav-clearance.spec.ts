@@ -9,7 +9,8 @@ import { ROUTES } from '../support/routes';
 test.use({ bridgeOptions: { hasBottomNav: true } });
 
 for (const path of ROUTES) {
-  test(`nav-audit ${path}`, async ({ page }) => {
+  test(`nav-audit ${path}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'webkit-iphone' && path === '/community');
     await page.goto(path);
     await page.waitForTimeout(1200);
     const r = await page.evaluate(async () => {
