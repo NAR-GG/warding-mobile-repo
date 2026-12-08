@@ -6,7 +6,7 @@ import { hasBracket, type BracketMatch, type BracketRound, type BracketTeam, typ
 
 import { timeKeyAt, useUtcOffset } from '@/shared/lib';
 
-import { collapsedRest, effectiveBracketView, groupKey } from '../lib/rules';
+import { collapsedRest, effectiveBracketView, groupLabel } from '../lib/rules';
 
 import { Chevron, TeamBadge } from './parts';
 
@@ -17,12 +17,15 @@ function Table({ result }: { result: StandingsResult }) {
   if (!main) return <p className="hm-soon">{t('soon')}</p>;
   const { rest, restCount } = collapsedRest(result.groups);
   const groupName = (name: string): string => {
-    const k = groupKey(name);
-    return k === null ? name : t(k);
+    const l = groupLabel(name);
+    if (l === null) return '';
+    if ('key' in l) return t(l.key);
+    if ('symbol' in l) return `${t('stageGroup')} ${l.symbol}`;
+    return l.text;
   };
   const label =
     rest.length === 1
-      ? t('expandMore', { group: groupKey(rest[0]!.name) === null ? t('riseGroup') : groupName(rest[0]!.name), count: restCount })
+      ? t('expandMore', { group: groupLabel(rest[0]!.name) === null ? t('riseGroup') : groupName(rest[0]!.name), count: restCount })
       : t('expandMoreGroups', { groupCount: rest.length, count: restCount });
 
   const group = (g: typeof main, sub: boolean) => (
