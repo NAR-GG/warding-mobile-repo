@@ -42,9 +42,11 @@ import {
   COMMUNITY_POST_COUNT,
   REVIEW_COUNT,
   SHORTS_CARD_COUNT,
+  SHORTS_TEAM_FETCH_SIZE,
   liveFirst,
   pickLeague,
   standingsChips,
+  teamShorts,
 } from '../lib/rules';
 
 // **'use server' 가 아니다.** 서버 컴포넌트가 직접 부르는 함수라, 서버 액션으로
@@ -82,12 +84,12 @@ export type HomeShorts = {
 export type HomeData = {
   loggedIn: boolean;
   now: Date;
-  notice: Notice | null;
+  notices: Notice[];
   unreadCount: number;
   solo: HomeSolo;
   todayMatches: ScheduleMatch[];
   standings: HomeStandings;
-  posts: PostSummary[];
+  posts: PostSummary[] | null;
   reviews: RecentRating[];
   news: NewsArticle[];
   shorts: HomeShorts;
@@ -144,12 +146,12 @@ async function loadShorts(token: string | null): Promise<HomeShorts> {
     fetchShortsPage({ size: SHORTS_CARD_COUNT }, { revalidate: 60 }),
     teamCode === null
       ? null
-      : fetchShortsPage({ size: SHORTS_CARD_COUNT, teamCode }, { revalidate: 60 }),
+      : fetchShortsPage({ size: SHORTS_TEAM_FETCH_SIZE, teamCode }, { revalidate: 60 }),
   ]);
   return {
     all: all.ok ? all.value.videos : [],
     teamCode,
-    team: team !== null && team.ok ? team.value.videos : [],
+    team: teamCode !== null && team !== null && team.ok ? teamShorts(team.value.videos, teamCode) : [],
   };
 }
 
@@ -183,12 +185,12 @@ export async function loadHome({ league }: Query): Promise<HomeData> {
   return {
     loggedIn: token !== null,
     now,
-    notice: notices.ok ? (notices.value[0] ?? null) : null,
+    notices: notices.ok ? notices.value : [],
     unreadCount: unread !== null && unread.ok ? unread.value.unreadCount : 0,
     solo,
     todayMatches: today.ok ? liveFirst(today.value, isLiveMatchStatus) : [],
     standings,
-    posts: posts.ok ? posts.value.posts : [],
+    posts: posts.ok ? posts.value.posts : null,
     reviews: reviews.ok ? reviews.value.slice(0, REVIEW_COUNT) : [],
     news: news.ok ? news.value : [],
     shorts,

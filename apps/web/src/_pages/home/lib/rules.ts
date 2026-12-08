@@ -69,6 +69,20 @@ export const subscribedOnly = (players: readonly PlayerSubscription[]): PlayerSu
 /** 홈 쇼츠 카드 수(Dart `HomeViewModel.shortsCardCount`). */
 export const SHORTS_CARD_COUNT = 10;
 
+export const SHORTS_TEAM_FETCH_SIZE = 30;
+
+export function teamShorts<T extends { teamCode: string }>(
+  videos: readonly T[],
+  teamCode: string,
+  count: number = SHORTS_CARD_COUNT,
+): T[] {
+  return videos.filter((v) => v.teamCode === teamCode).slice(0, count);
+}
+
+export function pickBannerNotice<T extends { id: number }>(notices: readonly T[], dismissed: ReadonlySet<number>): T | null {
+  return notices.find((n) => !dismissed.has(n.id)) ?? null;
+}
+
 /** 홈 커뮤니티 글 수(Dart `CommunitySummaryViewModel.postCount`). */
 export const COMMUNITY_POST_COUNT = 4;
 
@@ -141,7 +155,7 @@ export function collapsedRest<G extends { rows: readonly unknown[] }>(
 
 /** 그룹 이름 키 — Dart `standingsGroupLabel`(LEGEND/RISE). 모르면 null. */
 export function groupKey(name: string): 'legendGroup' | 'riseGroup' | null {
-  switch (name.toUpperCase()) {
+  switch (name.trim().toUpperCase()) {
     case 'LEGEND':
       return 'legendGroup';
     case 'RISE':
@@ -149,6 +163,17 @@ export function groupKey(name: string): 'legendGroup' | 'riseGroup' | null {
     default:
       return null;
   }
+}
+
+export type GroupLabel = { key: 'legendGroup' | 'riseGroup' } | { symbol: string } | { text: string } | null;
+
+export function groupLabel(name: string): GroupLabel {
+  const trimmed = name.trim();
+  if (trimmed === '') return null;
+  const key = groupKey(trimmed);
+  if (key !== null) return { key };
+  if (/^[A-Za-z0-9]$/.test(trimmed)) return { symbol: trimmed.toUpperCase() };
+  return { text: trimmed };
 }
 
 /** 대진 뷰 — 한쪽만 있으면 있는 쪽, 둘 다 있으면 고른 쪽. */
