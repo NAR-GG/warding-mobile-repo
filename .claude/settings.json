@@ -10,5 +10,20 @@
         "repo": "snflkd/fluent-korean"
       }
     }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-draft-pr.mjs\"",
+            "timeout": 10,
+            "statusMessage": "PR draft 여부 확인"
+          }
+        ]
+      }
+    ]
   }
 }

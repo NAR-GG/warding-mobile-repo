@@ -15,8 +15,7 @@ const valid = (t: unknown): t is string =>
   typeof t === 'string' && /^([01]\d|2[0-3]):[0-5][05]$/.test(t);
 
 /**
- * 잠자기 설정 저장. 서버가 세 필드를 모두 요구하므로 항상 전체를 보낸다
- * (Dart `QuietHoursRepositoryImpl.update` 와 같다).
+ * 잠자기 설정 저장. 서버가 세 필드를 모두 요구하므로 항상 전체를 보낸다.
  *
  * **실서버에 쏴 보지 않았다** — 요청 모양은 Dart 에서 옮겼을 뿐이다.
  */

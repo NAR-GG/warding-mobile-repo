@@ -5,6 +5,7 @@ name: Web E2E
 # 외부 네트워크 없이 목 API 서버 + 가짜 브리지로 끝난다.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - 'apps/web/**'
@@ -26,6 +27,7 @@ concurrency:
 
 jobs:
   e2e:
+    if: github.event.pull_request.draft == false
     # ubuntu-latest 가 26.04 로 바뀌어 Playwright 1.49.1 install-deps 가 깨졌다(libicu74 등)
     runs-on: ubuntu-24.04
     timeout-minutes: 25

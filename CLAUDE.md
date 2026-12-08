@@ -553,7 +553,7 @@ AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/READ
 | 워크플로우 | 보는 것 | 트리거(`pull_request` → `main`) |
 |---|---|---|
 | `ci-web-build.yml` | `lint:fsd` · `typecheck` · `test`(매퍼 회귀) · `pnpm build`(토큰 → `next build`) | `apps/web/**` · `packages/**` · `turbo.json` · `package.json` · `pnpm-workspace.yaml` · `pnpm-lock.yaml` |
-| `ci-web-e2e.yml` | Playwright(Chromium·WebKit)로 웹뷰 화면 전체 + 가짜 브리지 | 위와 같다 |
+| `ci-web-e2e.yml` | Playwright(Chromium·WebKit, 프로젝트별 2샤드)로 웹뷰 화면 전체 + 가짜 브리지. **draft PR 에서는 건너뛴다** — draft 로 올려 푸시하고 `ready for review` 로 바꿀 때부터 돈다 | 위와 같다 |
 | `ci-tokens.yml` | 토큰 생성물이 커밋된 것과 같은지 + turbo 캐시 회귀 | `packages/design-tokens/**` · 생성물 · turbo/워크스페이스 설정 |
 
 - **배포 이미지는 토큰을 생성하지 않는다.** `Dockerfile.web` 의 빌드가 `next build` 하나라서 `packages/design-tokens/build/tokens.css` 를
@@ -736,6 +736,7 @@ PR을 만들거나 본문을 고칠 때는 **항상 먼저 `.github/pull_request
 (요약·관련 문서·테스트 방법·스크린샷·체크리스트)대로 본문을 쓴다. `gh pr create --body`로 본문을
 직접 지어내지 않는다.
 
+- **PR 은 draft 로 만든다**(`gh pr create --draft`). 웹 e2e 가 draft 에서는 돌지 않고 `gh pr ready` 로 전환할 때부터 돈다. `.claude/hooks/require-draft-pr.mjs` 가 Claude Code 세션에서 `--draft` 없는 `gh pr create` 를 막는다.
 - 체크박스는 실제로 한 것만 체크한다. 못 한 항목(예: 시뮬레이터 확인)은 체크하지 않고 사유를 적는다.
 - 해당 없는 섹션도 지우지 말고 "없음"으로 남긴다.
 - intent/spec을 올리는 PR은 `.github/PULL_REQUEST_TEMPLATE/intent.md`, `spec.md`를 쓴다.
