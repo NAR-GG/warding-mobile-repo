@@ -227,6 +227,8 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 | `apps/mobile/lib/firebase_options.dart` | `apps/mobile/firebase.json` 의 `flutter.platforms.dart` 키 |
 
 `firebase.json` 은 FlutterFire CLI 가 관리하므로 손으로 고치지 않는다.
+`apps/mobile/lib/l10n/app_{ko,en}.arb` 는 `packages/i18n` 의 생성물이라 손으로 고치지 않고
+([packages/CLAUDE.md](../../packages/CLAUDE.md) 의 "문구는 `packages/i18n` 한 소스에서…"), `app_localizations*.dart` 만 `flutter gen-l10n` 이 만든다.
 
 **`core/` 에 도메인 개념을 두지 않는다.** 소비처가 몇 곳이든 "경기·팀·선수·알림·인증"
 같은 이름이 붙으면 그 도메인의 기능으로 간다. 2026-11-16 에 `core/domain/`(모델 9) 과

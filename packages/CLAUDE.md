@@ -22,7 +22,7 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 `transpilePackages` 로 컴파일한다 — 패키지마다 번들러를 두면 토큰 → UI → 웹으로 단계가
 늘고, 그 중간 산출물을 또 캐시 앵커로 관리해야 한다(토큰 쪽에서 겪은 문제다).
 
-**`packages/` 는 `design-tokens`(값) + `ui`(React 컴포넌트) 둘이다.**
+**`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 넷이다.**
 웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
 만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
 `Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개가 있다.
@@ -32,13 +32,37 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 자리에 두지 않는 규칙이 웹에서도 그대로다. 커뮤니티 목록의 `PostListItem` 이
 `_pages/community-list/ui/` 에 있는 이유가 이것이다(Dart 원본이 기능 폴더의 위젯이었다. 그 네이티브 화면은 웹으로 옮겨가며 지워졌다).
 
-**`packages/` 는 TS 전용이다. Flutter 는 `packages/ui`·`packages/api` 를 못 읽는다.**
-Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**뿐이고, 그것도 코드가
+**`packages/` 의 코드는 TS 전용이다. Flutter 는 `packages/ui`·`packages/api` 를 못 읽는다.**
+Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**과 `i18n` 의 **문구**뿐이고, 둘 다 코드가
 아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. 포맷터·컴포넌트·브리지 규약은
 전부 **복제**이고 주석으로 짝을 묶는다. 조사한 공개 레포 중 Flutter+Next 가
 한 레포에 공존하는 곳은 2건 찾았지만(`tutur3u/platform`·`MITOM06/platform`),
-**둘 다 `packages/` 에 Dart 가 읽는 것이 0개였다** — 패키지 레벨 공유까지 간
-선례를 찾지 못했다.
+**둘 다 `packages/` 에 Dart 가 읽는 것이 0개였다** — 코드 단위의 패키지 공유까지 간
+선례를 찾지 못했고, 그래서 이 레포도 값·문구만 생성물로 내린다.
+
+**문구는 `packages/i18n` 한 소스에서 Flutter ARB 와 웹 메시지를 생성한다.** 번역 문구가 ARB(네이티브)와
+next-intl JSON(웹) 두 벌로 갈라져 같은 문구를 두 곳에서 고치던 문제를 `design-tokens` 와 같은 방식으로 푼다 —
+JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로 위 "TS 전용" 원칙은 그대로다.
+
+- **소스는 `packages/i18n/source/messages.json` 하나다.** 배열의 한 항목이 한 문구이고
+  `scope`(`shared` 는 ARB·웹 양쪽, `native` 는 ARB 만, `web` 은 웹만) · `arbKey`(ARB 평면 camelCase 키) ·
+  `webPaths`(웹 중첩 경로 — 한 문구가 여러 경로로 나갈 수 있다) · `ko` · `en` ·
+  `placeholders`(ARB `@키` 메타의 타입·format) · `description` 을 둔다. 생성물의 키 이름은 소스가 명시하는 이 두 필드로
+  보존하므로 **호출부(`l.키`, `useTranslations`)는 바뀌지 않는다.**
+- **고치는 곳은 소스뿐이다.** `pnpm i18n:build` 가 `packages/i18n/build/`(캐시 앵커)에 만들고
+  `apps/mobile/lib/l10n/app_{ko,en}.arb` 와 `apps/web/src/shared/i18n/messages/{ko,en}.json` 으로 복사한다 —
+  네 파일을 손으로 고치지 않는다. ARB 가 바뀌었으면 이어서 `cd apps/mobile && fvm flutter gen-l10n` 으로
+  `app_localizations*.dart` 도 갱신해 같이 커밋한다. `ci-i18n.yml` 이 둘 다 재생성해서 diff 가 비었는지 본다.
+- **생성이 2단계인 이유는 토큰과 같다.** turbo 의 `outputs` 는 패키지 밖을 캐시하지 못하므로 생성(`build`, 캐시됨)과
+  복사(`sync`, `cache: false`)를 나눴고, 설정은 루트 `turbo.json` 이 아니라 `packages/i18n/turbo.json`(패키지 설정)에 둔다.
+  이 분리를 `.github/workflows/turbo-cache-test-i18n.sh` 가 PR 마다 회귀 검증한다. 웹 배포 이미지는 생성하지 않고
+  **커밋된 `messages/*.json` 을 그대로 쓴다**(`Dockerfile.web` 의 `turbo prune` 이 웹 의존 패키지만 추리는데 웹은 `warding-i18n` 에 의존하지 않는다).
+- **`shared` 로 합치는 기준은 "ko·en 이 모두 같고 맥락도 같은 것"이다.** 이전에는 네이티브 276개 키 중 193개가 웹과 ko 값이 같았지만,
+  그중 150개만 `shared` 로 합쳤다. `전체`·`닫기`·`다시 시도`·`확인`·`취소`·`삭제` 같은 일반 짧은 문구는 화면마다 뜻이 갈라질 수 있어
+  각 쪽에 따로 둔다(한쪽을 고칠 때 다른 쪽이 따라 바뀌는 것이 오히려 사고다). 확실하지 않으면 합치지 않는다.
+- **새 문구는 `messages.json` 에 항목을 더하고 `pnpm i18n:build` 를 돌린다.** 웹 전용이면 `scope: "web"` +
+  `webPaths`, 네이티브 전용이면 `scope: "native"` + `arbKey` 다. 플레이스홀더 `{name}` 은 ARB 쪽에 `placeholders` 로
+  타입을 선언해야 하고(생성기가 검증한다), 영어 값은 ko 가 쓰는 이름 중 일부만 써도 된다(조사용 `{particle}` 이 영어에는 없는 것처럼. 영어 ARB 메타에는 값에 쓰인 이름만 나간다).
 
 **`packages/api` 는 웹 전용이다.** Flutter 와 타입을 공유하지 않는다 — 코드생성을
 쓰지 않아(`pubspec.yaml` 에 openapi·json_serializable·freezed 가 없다) 스키마 254개를

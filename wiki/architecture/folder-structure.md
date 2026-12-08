@@ -205,7 +205,7 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 
 | 대상 | 경로를 못박는 설정 |
 |---|---|
-| `apps/mobile/lib/l10n/` | `l10n.yaml` 의 `arb-dir`·`output-dir` |
+| `apps/mobile/lib/l10n/` | `l10n.yaml` 의 `arb-dir`·`output-dir` (ARB 는 `packages/i18n` 생성물, `app_localizations*.dart` 는 `flutter gen-l10n`) |
 | `apps/mobile/lib/firebase_options.dart` | `firebase.json` 의 `flutter.platforms.dart` 키 |
 | `apps/mobile/lib/main.dart` | 진입점 |
 | `apps/mobile/lib/app/` | 앱 셸. 의존 방향상 `core` 밖이어야 한다 (위 절) |

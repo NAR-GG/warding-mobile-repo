@@ -1,0 +1,498 @@
+{
+  "@@locale": "en",
+  "homeShortsFilterAll": "All",
+  "homeShortsFilterTeam": "Supported team",
+  "homeCheerAdTitle": "Advertise on Warding",
+  "homeCheerAdSubtitle": "Put your message up in the Warding app",
+  "homeShortsFilterEmpty": "No shorts match this filter yet",
+  "homeShortsTeamUnset": "Set your favorite team in My Page to see its shorts",
+  "homeShortsShowAll": "Show all",
+  "shortsFeedWatchOnYoutube": "Watch on YouTube",
+  "shortsFeedUnavailable": "This video can't be played",
+  "shortsFeedOpenYoutube": "Open in YouTube",
+  "shortsFeedRetry": "Try again",
+  "shortsFeedEnd": "You're all caught up",
+  "shortsFeedEndHint": "Check out more from Home",
+  "shortsFeedClose": "Close",
+  "matchList": "Match List",
+  "season": "Season",
+  "league": "League",
+  "loading": "Loading...",
+  "refreshDone": "Refreshed!",
+  "select": "Select",
+  "noMatches": "No matches found",
+  "setInProgress": "SET {setNumber} In Progress",
+  "@setInProgress": {
+    "placeholders": {
+      "setNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "today": "Today",
+  "yearMonthDay": "{month}/{day}/{year}",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "setStartAlarm": "Set Start Alarm",
+  "setEndAlarm": "Set End Alarm",
+  "liveEventAlarm": "Live Event Alarm",
+  "confirm": "OK",
+  "matchAlarmSettings": "Match Alarm Settings",
+  "matchAlarmRemoved": "Match alarm has been removed",
+  "matchAlarmRemoveFailed": "Failed to remove alarm. Please try again.",
+  "matchAlarmRegistered": "Match alarm has been registered",
+  "matchAlarmRegisterFailed": "Failed to register alarm. Please try again.",
+  "spoilerBlock": "Spoiler",
+  "clickToSeeScore": "Tap to reveal score",
+  "spoilerPrevention": "Spoiler",
+  "spoilerPreventionOn": "Spoiler ON",
+  "spoilerPreventionOff": "Spoiler OFF",
+  "weekdayMon": "Mon",
+  "weekdayTue": "Tue",
+  "weekdayWed": "Wed",
+  "weekdayThu": "Thu",
+  "weekdayFri": "Fri",
+  "weekdaySat": "Sat",
+  "weekdaySun": "Sun",
+  "filter": "Filter",
+  "team": "Team",
+  "sort": "Sort",
+  "all": "All",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "playerRating": "Player Rating",
+  "submit": "Submit",
+  "liveEvent": "Live Event",
+  "setLabel": "Set {order}",
+  "@setLabel": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      }
+    }
+  },
+  "matchDetail": "Match Detail",
+  "justNow": "Just now",
+  "minutesAgo": "{minutes}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{hours}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{days}d ago",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSwipe": "Delete",
+  "deleteFailed": "Failed to delete.",
+  "subscriptionSettings": "Subscription Settings",
+  "player": "Player",
+  "subscribing": "Subscribed",
+  "subscribe": "Subscribe",
+  "soloRank": "Solo Rank",
+  "rankStartTitle": "{playerName} started a ranked game",
+  "@rankStartTitle": {
+    "placeholders": {
+      "playerName": {
+        "type": "String"
+      }
+    }
+  },
+  "rankStartBody": "Playing {queueType} as {champion}",
+  "@rankStartBody": {
+    "placeholders": {
+      "champion": {
+        "type": "String"
+      },
+      "queueType": {
+        "type": "String"
+      }
+    }
+  },
+  "rankEndTitle": "{playerName} finished a ranked game",
+  "@rankEndTitle": {
+    "placeholders": {
+      "playerName": {
+        "type": "String"
+      }
+    }
+  },
+  "rankEndBodyResult": "{result} with {champion}",
+  "@rankEndBodyResult": {
+    "placeholders": {
+      "champion": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "rankEndBodyNoResult": "Game ended with {champion}",
+  "@rankEndBodyNoResult": {
+    "placeholders": {
+      "champion": {
+        "type": "String"
+      }
+    }
+  },
+  "rankEndWin": "Win",
+  "rankEndLose": "Loss",
+  "rankEndDurationMinutes": "{minutes}m",
+  "@rankEndDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "withdraw": "Delete Account",
+  "mySubscriptionSetting": "My Subscription Settings",
+  "matchListSetting": "Match List Settings",
+  "calendarSetting": "Calendar Settings",
+  "accountSetting": "Account Settings",
+  "notice": "Notices",
+  "adGuide": "Advertise",
+  "currentVersion": "(Version {version})",
+  "@currentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "logout": "Log Out",
+  "profileEdit": "Edit Profile",
+  "myCommunityActivity": "My Activity",
+  "loginFailed": "Login failed. Please try again later.",
+  "appleLogin": "Sign in with Apple",
+  "kakaoLogin": "Sign in with Kakao",
+  "naverLogin": "Sign in with Naver",
+  "googleLogin": "Sign in with Google",
+  "guestStart": "Continue as Guest",
+  "easyLogin": "Sign In",
+  "skipButton": "Skip",
+  "startWarding": "Start Warding",
+  "next": "Next",
+  "preferredLeague": "Preferred League",
+  "preferredTeam": "Preferred Team",
+  "preferredPlayer": "Preferred Player",
+  "notificationPermission": "Notifications",
+  "favoriteLeagueQuestion": "Which leagues do you watch?",
+  "leagueLoadFailed": "Failed to load leagues",
+  "favoriteTeamQuestion": "Select your favorite team",
+  "domesticTeamNote": "Based on LCK domestic teams.",
+  "teamLoadFailed": "Failed to load teams",
+  "favoritePlayerQuestion": "Select your favorite players",
+  "domesticPlayerNote": "Based on LCK domestic teams. (Multiple selection)",
+  "playerLoadFailed": "Couldn't load player",
+  "noPlayerInfo": "No player info available",
+  "teamSelect": "Select Team",
+  "notificationQuestion": "Would you like to receive events and notifications from Warding?",
+  "notificationConsentMessage": "By opting in, you can receive notifications about events, matches, teams, and players.",
+  "readyComplete": "All Set!",
+  "enjoyMessage": "Never miss a match from\nyour favorite teams and players.",
+  "deny": "Deny",
+  "allow": "Allow",
+  "retry": "Retry",
+  "selected": "Selected",
+  "matchLoadFailed": "Failed to load matches",
+  "navHome": "Home",
+  "navSchedule": "Schedule",
+  "navMatchList": "Matches",
+  "navMyPlayer": "My Players",
+  "navCommunity": "Community",
+  "navSubscription": "My Subs",
+  "navMyPage": "Me",
+  "defaultCancel": "Cancel",
+  "defaultConfirm": "OK",
+  "filterApply": "Apply",
+  "fallbackPlayer": "Player",
+  "fallbackChampionInfo": "Loading champion info",
+  "liveMatchNotification": "Live Match Notification",
+  "watchBroadcastFallback": "Watch",
+  "objectKill": "Kill",
+  "objectDragon": "Dragon",
+  "objectSubDragon": "{sub} Dragon",
+  "@objectSubDragon": {
+    "placeholders": {
+      "sub": {
+        "type": "String"
+      }
+    }
+  },
+  "objectBaron": "Baron",
+  "objectTower": "Tower",
+  "objectInhibitor": "Inhibitor",
+  "objectNexus": "Nexus",
+  "duplicateNickname": "This nickname is already in use",
+  "sortRecent": "Recent",
+  "sortOldest": "Oldest",
+  "sortUpcoming": "Upcoming",
+  "scheduleLoadFailed": "Failed to load schedule",
+  "filterLoadFailed": "Couldn't load filters. Please try again in a moment",
+  "notificationLoadFailed": "Failed to load notifications.",
+  "laneTop": "Top",
+  "laneJungle": "Jungle",
+  "laneMid": "Mid",
+  "laneBot": "ADC",
+  "laneSupport": "Support",
+  "weekRound": "Week {week}",
+  "@weekRound": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "nthRound": "Top {n}",
+  "@nthRound": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stagePlayIn": "Play-In",
+  "stagePlayInTournament": "Play-In Tournament Stage",
+  "stageGroup": "Group",
+  "stageSwiss": "Swiss",
+  "stageTournament": "Tournament Stage",
+  "stagePlayoff": "Playoff",
+  "stageFinal": "Final",
+  "updateAvailableTitle": "Update Available",
+  "updateAvailableMessage": "A new version is available.\nPlease update to the latest version.",
+  "updateNow": "Update",
+  "guideExit": "Exit guide",
+  "guide1Section": "My Subscription",
+  "guide1Headline": "Never miss your team's matches or your players' solo queue",
+  "guide1Description": "The teams and players you picked during onboarding are subscribed automatically.",
+  "guide1CalloutPage": "1. On the My Subscription page",
+  "guide1CalloutSettings": "2. Tap the settings icon!",
+  "guide2Description": "Want to follow more teams or players? Add them anytime in My Subscription settings.",
+  "guide3Section": "My Page",
+  "guide3Headline": "Customize your match and solo queue alerts",
+  "guide3Description": "Fine-tune notifications for the teams and players you follow.",
+  "guide5Headline": "Make Warding work the way you want",
+  "guide5Description": "Use Do Not Disturb, calendar start day, and more to tailor the app to you.",
+  "guide6Section": "Home screen & live widgets",
+  "guide6Headline": "Widgets for every screen",
+  "guide6Description": "Get the most out of Warding with calendar, live, and home screen widgets.",
+  "guide6Footnote": "(Image is for illustration only. Actual screens may differ.)",
+  "guide2CalloutAuto": "1. Teams you picked are subscribed",
+  "guide2CalloutAdd": "2. Add more teams anytime!",
+  "guide3CalloutMypage": "1. From My Page",
+  "guide3CalloutDisplay": "2. Display settings > My Subscription",
+  "communityTitle": "Community",
+  "communityCommentHint": "Write a comment",
+  "communityCommentLocked": "Only {team} fans can comment",
+  "@communityCommentLocked": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "communityCommentSubmit": "Post",
+  "communityCommentCount": "Comments {count}",
+  "@communityCommentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communityReplyCount": "{count} replies",
+  "@communityReplyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communityReply": "Reply",
+  "communityLike": "Like",
+  "communityScrap": "Save",
+  "communityViewCount": "Views {count}",
+  "@communityViewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "communityBoardAll": "All board",
+  "communityBoardTeam": "{team} board",
+  "@communityBoardTeam": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "communityWriteTitleHint": "Enter a title",
+  "communityWriteBodyHint": "Matches, cheers, questions — anything goes.\nAbuse and spam will be reported.",
+  "communityWriteSubmit": "Post",
+  "communityDraftSave": "Draft",
+  "communityDraftCount": "Saved {count}",
+  "@communityDraftCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communityDraftSaved": "Saved as draft.",
+  "communityDraftEmpty": "There's nothing to save.",
+  "communityDraftListTitle": "Drafts",
+  "communityDraftEmptyList": "No drafts yet.",
+  "communityDraftUntitled": "Untitled",
+  "communityDraftEditingBadge": "Editing",
+  "communityDraftLoadConfirmTitle": "You have unsaved content",
+  "communityDraftLoadConfirmMessage": "Loading this draft will replace what you're writing now. Continue?",
+  "communityDraftLoadConfirm": "Load",
+  "communityDraftLeaveTitle": "Save as draft?",
+  "communityDraftLeaveMessage": "Leaving now will discard what you're writing.",
+  "communityDraftLeaveDiscard": "Leave",
+  "communityDraftLeaveSave": "Save draft",
+  "communityAddLink": "Link",
+  "communityPollLabel": "Poll",
+  "communityPollQuestionHint": "Ask a question",
+  "communityPollOptionHint": "Option",
+  "communityPollAddOption": "Add option",
+  "communityPollParticipants": "{count} votes",
+  "@communityPollParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communityPollVoteToSee": "Vote to see the results",
+  "communityPollAllowMultiple": "Allow multiple choices",
+  "communityPollAlwaysShowResults": "Always show results",
+  "communityPollDeadlineHours": "{hours}h",
+  "@communityPollDeadlineHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "communityPollDeadlineDays": "{days}d",
+  "@communityPollDeadlineDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "communityPollClosed": "Closed",
+  "communityPollMultipleBadge": "Multiple choice",
+  "communityPollClosesIn": "Closes in {time}",
+  "@communityPollClosesIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "communityLinkDialogTitle": "Add a link",
+  "communityLinkHint": "Paste a URL",
+  "communityLinkConfirm": "Add",
+  "communityLinkInvalid": "That doesn't look like a valid link.",
+  "communityMoreReport": "Report",
+  "communityMoreBlock": "Block this user",
+  "communityReportTitle": "Reason",
+  "communityReportAbuse": "Abuse",
+  "communityReportObscene": "Sexual content",
+  "communityReportAd": "Advertising or selling",
+  "communityReportFraud": "Leaks, impersonation, scams",
+  "communityReportSpam": "Spam",
+  "communityReportEtc": "Other",
+  "communityReportEtcHint": "Tell us what the problem is",
+  "communityReportSubmit": "Report",
+  "communityReportDone": "Report submitted.",
+  "communityBlockDone": "You will no longer see this user's posts.",
+  "termsOfService": "Terms of Service",
+  "privacyPolicy": "Privacy Policy",
+  "loginConsentNotice": "By signing in you agree to the {terms} and {privacy}",
+  "@loginConsentNotice": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "communityGuestWrite": "Sign in and pick a team to start posting.",
+  "communityRulesTitle": "Community Rules",
+  "communityRulesSeeAll": "Read the full community rules",
+  "communityLoadFailed": "Couldn't load posts.",
+  "communityActionFailed": "Couldn't complete the request.",
+  "communityWriteFailed": "Couldn't post.",
+  "communityDeletedAuthor": "Deleted user",
+  "communityCommentDeleted": "This comment was deleted.",
+  "communityCommentBlocked": "Comment from a blocked user.",
+  "communityCommentHidden": "This comment is hidden.",
+  "communityBlockedPost": "Post from a blocked user.",
+  "notificationReadAll": "Mark all read",
+  "communityNotificationTitle": "Community notifications",
+  "notificationEmpty": "No notifications yet",
+  "communityNotificationOn": "Notifications on for this post",
+  "communityNotificationOff": "Notifications off for this post",
+  "communityMoreEdit": "Edit",
+  "communityEditingComment": "Editing comment",
+  "communityMoreDelete": "Delete",
+  "communityMoreComments": "Show more comments",
+  "communityEdited": "edited",
+  "communityWriteSubmitting": "Posting…",
+  "communityReplyingTo": "Replying to {nickname}",
+  "@communityReplyingTo": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "communityAttachPhoto": "Photo",
+  "communityPhotoCount": "{count}/5",
+  "@communityPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchAlarmOff": "Turn off alerts",
+  "matchAlarmUpdated": "Match alert settings updated",
+  "matchAlarmUpdateFailed": "Couldn't update alerts. Please try again"
+}

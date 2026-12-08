@@ -1,0 +1,11 @@
+{
+  "name": "warding-i18n",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "sync": "node sync.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

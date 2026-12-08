@@ -89,7 +89,7 @@ fvm flutter analyze      # 정적 분석
 ```
 apps/mobile/   Flutter 앱
 apps/web/      웹뷰용 Next.js 앱
-packages/      design-tokens · ui · api (웹 공용, TS 전용)
+packages/      design-tokens · i18n · ui · api (ui·api 는 웹 공용 TS 전용, 토큰·문구는 생성물로 앱·웹 공유)
 ```
 
 폴더 규칙의 전체는 `CLAUDE.md` 의 "폴더 구조" 를 참고하세요.

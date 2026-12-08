@@ -44,6 +44,11 @@ warding-mobile-repo/
 │   │   ├── build/                   생성물 (tokens.css · app_colors.dart)
 │   │   ├── build.mjs                Dart·CSS 생성기
 │   │   └── sync-dart.mjs            생성된 Dart → apps/mobile 복사
+│   ├── i18n/                        문구 단일 출처 (한국어·영어)
+│   │   ├── source/messages.json     사람이 고치는 곳
+│   │   ├── build/                   생성물 (app_{ko,en}.arb · web.{ko,en}.json)
+│   │   ├── build.mjs · lib.mjs      ARB·웹 메시지 생성기
+│   │   └── sync.mjs                 생성물 → apps/mobile/lib/l10n · apps/web/.../messages 복사
 │   ├── ui/                          웹 공용 React 컴포넌트
 │   │   └── src/                     빌드 없이 소스를 내보낸다 (Next 가 컴파일)
 │   └── api/                         웹용 API 클라이언트
