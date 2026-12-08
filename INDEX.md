@@ -14,7 +14,7 @@ status: living
 
 | 파일 | 역할 |
 |------|------|
-| [CLAUDE.md](./CLAUDE.md) | 실제 규칙 본문: 아키텍처, 폴더 구조, 색상·UI 규칙, 릴리즈 절차, intent/wiki 안내 |
+| [CLAUDE.md](./CLAUDE.md) | 레포 전체 규칙: 모노레포 배치, 릴리즈 절차, wiki·intent·PR 규칙. 영역별 규칙은 [apps/mobile](./apps/mobile/CLAUDE.md)·[apps/web](./apps/web/CLAUDE.md)·[packages](./packages/CLAUDE.md) 의 `CLAUDE.md` |
 | [AGENTS.md](./AGENTS.md) | `AGENTS.md`를 읽는 다른 코딩 에이전트용 포인터. 본문을 복제하지 않고 CLAUDE.md로 넘깁니다 — 규칙은 한 곳에서만 고치면 됩니다 |
 
 ## 레포 배치
@@ -33,7 +33,7 @@ status: living
 | [tools/](./tools/) | 운영 스크립트 + Discord 브릿지 + 뮤테이션 테스트 러너(`tools/mutation/`, `pnpm test:mutation`) |
 | [distribution/](./distribution/) | 스토어 패치노트 |
 
-구조의 근거와 폴더 규칙은 [CLAUDE.md](./CLAUDE.md)의 "폴더 구조" 절에 있습니다.
+구조의 근거와 폴더 규칙은 [apps/mobile/CLAUDE.md](./apps/mobile/CLAUDE.md)의 "폴더 구조" 절(웹은 [apps/web/CLAUDE.md](./apps/web/CLAUDE.md))에 있습니다.
 
 ## 왜 만드는가: `intent/`
 

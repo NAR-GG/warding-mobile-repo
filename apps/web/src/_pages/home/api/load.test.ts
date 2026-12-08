@@ -38,7 +38,10 @@ const wireAll = () => {
       { id: 10, code: '', imageUrl: 'https://img/none.png' },
       { id: 11, code: 'dk', imageUrl: '' },
     ]);
-  harness.impl.fetchShortsPage = (q) => okOf({ videos: [(q as { teamCode?: string }).teamCode ?? 'all'] });
+  harness.impl.fetchShortsPage = (q) => {
+    const teamCode = (q as { teamCode?: string }).teamCode;
+    return okOf({ videos: teamCode === undefined ? ['all'] : [{ videoId: 1, teamCode }] });
+  };
   harness.impl.fetchAds = () =>
     okOf([
       { id: 1, placement: 'home' },
@@ -94,14 +97,14 @@ test('홈: 로그인 상태의 모든 섹션을 조립한다', async () => {
   wireAll();
   const h = await loadHome({});
   assert.equal(h.loggedIn, true);
-  assert.deepEqual(h.notice, { id: 1 });
+  assert.deepEqual(h.notices, [{ id: 1 }, { id: 2 }]);
   assert.equal(h.unreadCount, 7);
   assert.deepEqual(h.solo, { subscribed: [{ id: 1, subscribed: true }], live: ['L'], finished: ['F'] });
   assert.deepEqual(h.todayMatches.map((m) => m.matchId), ['b', 'a', 'c']);
   assert.deepEqual(h.posts, ['p1', 'p2']);
   assert.deepEqual(h.reviews, ['r1', 'r2', 'r3', 'r4']);
   assert.deepEqual(h.news, ['n1']);
-  assert.deepEqual(h.shorts, { all: ['all'], teamCode: 'hle', team: ['hle'] });
+  assert.deepEqual(h.shorts, { all: ['all'], teamCode: 'hle', team: [{ videoId: 1, teamCode: 'hle' }] });
   assert.deepEqual(h.ads, { home: { id: 1, placement: 'home' }, popup: { id: 2, placement: 'popup' } });
   assert.deepEqual(h.teamLogos, { HLE: 'https://img/hle.png' });
   assert.equal(h.now.getTime(), new Date('2026-12-07T20:00:00Z').getTime());
@@ -205,10 +208,10 @@ test('홈: 한 섹션이 실패해도 나머지는 그려진다(실패 섹션은
     harness.impl[n] = () => failOf('server', 500);
   }
   const h = await loadHome({});
-  assert.equal(h.notice, null);
+  assert.deepEqual(h.notices, []);
   assert.equal(h.unreadCount, 0);
   assert.deepEqual(h.todayMatches, []);
-  assert.deepEqual(h.posts, []);
+  assert.equal(h.posts, null);
   assert.deepEqual(h.reviews, []);
   assert.deepEqual(h.news, []);
   assert.deepEqual(h.ads, { home: null, popup: null });
@@ -217,13 +220,13 @@ test('홈: 한 섹션이 실패해도 나머지는 그려진다(실패 섹션은
   assert.deepEqual(h.solo.live, ['L']);
 });
 
-test('홈: 공지가 비어 있으면 null, 광고에 해당 자리가 없으면 null', async () => {
+test('홈: 공지가 비어 있으면 빈 목록, 광고에 해당 자리가 없으면 null', async () => {
   const { loadHome } = await load();
   wireAll();
   harness.impl.fetchPromotedNotices = () => okOf([]);
   harness.impl.fetchAds = () => okOf([{ id: 1, placement: 'home' }]);
   const h = await loadHome({});
-  assert.equal(h.notice, null);
+  assert.deepEqual(h.notices, []);
   assert.deepEqual(h.ads, { home: { id: 1, placement: 'home' }, popup: null });
 });
 
@@ -250,8 +253,19 @@ test('홈: 쇼츠는 10개씩 받고 팀 쇼츠에는 teamCode 를 싣는다', a
   await loadHome({});
   assert.deepEqual(callsOf('fetchShortsPage').map((c) => c.args), [
     [{ size: 10 }, { revalidate: 60 }],
-    [{ size: 10, teamCode: 'hle' }, { revalidate: 60 }],
+    [{ size: 30, teamCode: 'hle' }, { revalidate: 60 }],
   ]);
+});
+
+test('홈: 팀 쇼츠는 응답의 teamCode 로 한 번 더 거르고 10개로 자른다', async () => {
+  const { loadHome } = await load();
+  wireAll();
+  const mk = (id: number, teamCode: string) => ({ videoId: id, teamCode });
+  harness.impl.fetchShortsPage = (q) =>
+    okOf({ videos: (q as { teamCode?: string }).teamCode === undefined ? [] : [mk(1, 'hle'), mk(2, ''), mk(3, 'dk'), ...Array.from({ length: 12 }, (_, i) => mk(10 + i, 'hle'))], last: true });
+  const h = await loadHome({});
+  assert.equal(h.shorts.team.length, 10);
+  assert.ok(h.shorts.team.every((v) => (v as unknown as { teamCode: string }).teamCode === 'hle'));
 });
 
 test('홈: 팀 조회가 실패하면 로고 맵은 빈 객체', async () => {
