@@ -35,8 +35,16 @@ jobs:
         include:
           - project: chromium-mobile
             browser: chromium
+            shard: 1/2
+          - project: chromium-mobile
+            browser: chromium
+            shard: 2/2
           - project: webkit-iphone
             browser: webkit
+            shard: 1/2
+          - project: webkit-iphone
+            browser: webkit
+            shard: 2/2
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -78,7 +86,7 @@ jobs:
       - run: pnpm --filter warding-web e2e:build
 
       - name: e2e 실행
-        run: pnpm --filter warding-web e2e --project=${{ matrix.project }}
+        run: pnpm --filter warding-web e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}
         env:
           CI: 'true'
 
@@ -87,10 +95,11 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: web-e2e-failure-${{ matrix.project }}
+          name: web-e2e-failure-${{ matrix.project }}-${{ strategy.job-index }}
           path: |
             apps/web/e2e/.results
             apps/web/e2e/.report
+            apps/web/.next-e2e/server/app/**/page_client-reference-manifest.js
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
