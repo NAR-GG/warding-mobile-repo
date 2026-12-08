@@ -87,6 +87,8 @@ importers:
 
   packages/design-tokens: {}
 
+  packages/i18n: {}
+
   packages/ui:
     dependencies:
       react:
