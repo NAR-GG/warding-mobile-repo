@@ -1,7 +1,5 @@
 import 'package:get_it/get_it.dart';
 
-import 'package:warding/features/match_list/data/repositories/category_repository_impl.dart';
-import 'package:warding/features/match_list/domain/repositories/category_repository.dart';
 import 'package:warding/features/notice/data/repositories/notice_repository_impl.dart';
 import 'package:warding/features/notice/domain/repositories/notice_repository.dart';
 import 'package:warding/features/notification/domain/repositories/member_notification_repository.dart';
@@ -48,9 +46,6 @@ void configureDependencies() {
   di.registerLazySingleton<MemberNotificationRepository>(
     MemberNotificationRepositoryImpl.new,
   );
-
-  // ── match_list ───────────────────────────────────────────────
-  di.registerLazySingleton<CategoryRepository>(CategoryRepositoryImpl.new);
 
   // ── notice ───────────────────────────────────────────────────
   di.registerLazySingleton<NoticeRepository>(NoticeRepositoryImpl.new);
