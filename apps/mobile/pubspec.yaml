@@ -114,12 +114,10 @@ flutter:
 
   assets:
     - assets/images/
-    - assets/images/3.0x/
     - assets/images/guide/
     - assets/images/guide/3.0x/
     - assets/images/cheer_ad/
     - assets/icons/
-    - assets/icons/leagues/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
