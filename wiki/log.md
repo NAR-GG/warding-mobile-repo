@@ -7,6 +7,12 @@
 * 넣지 않은 것: 웹만 참조하는 30쌍(Dart 가 쓰지 않는 앱 사본), 웹 `public/lanes/*` ↔ `icons/lane-*`(둘 다 참조돼 보고만), `closing.svg`(앱 사본은 미참조, 웹이 쓰는 쪽이 `currentColor` 로 맞다).
 * 확인하지 못한 것: 실제 CI(`ci-assets.yml`) 실행, 앱 빌드에 에셋이 그대로 들어가는지(경로가 같아 달라지지 않아야 한다).
 
+## 2026-12-09 (기능 폴더 합치기)
+
+* 소비처가 한 곳뿐인 기능 폴더를 합쳤다(기능 폴더 17 → 13개). `community` 의 사진 뷰어는 `core/ui/`, 목록 스켈레톤은 `app/bridge/` 로, `calendar_setting` 은 `schedule` 로, 스포일러 설정 저장소(`match_list_setting`)는 소비처인 `app/bridge/` 로 옮겼다.
+* DI 에만 등록되고 읽는 곳이 없던 `match_list`(카테고리 트리 저장소)는 합치지 않고 지웠다. `my_subscription_setting` 은 이미 지워져 있었다.
+* 테스트 폴더는 기능 단위까지만 거울로 두고, 파일이 5개 이하인 기능의 `data`·`domain`·`presentation` 중간 폴더를 평탄화했다. 테스트 수는 607개로 같다.
+
 ## 2026-12-09 (네이티브 알림함 화면 삭제)
 
 * 웹 `/notifications` 가 대체해 호출부가 없던 네이티브 `NotificationScreen` 과 `kNativeRoutes['notification']` 을 지웠다. 이 화면만 쓰던 구독 피드 위젯 5개·`subscription_feed_viewmodel`·`korean_particle` 과 테스트도 함께 지웠다.
