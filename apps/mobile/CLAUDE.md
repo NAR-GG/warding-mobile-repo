@@ -43,8 +43,8 @@ apps/mobile/lib/
 │   ├── di_container.dart   인터페이스 ↔ 구현 등록
 │   └── app_hooks.dart      core 에 비워 둔 자리를 채우는 조립
 ├── core/         기술만 — 도메인 개념이 없다
-│   ├── ui/                 앱 전역 공용 위젯 24개(webview/ 2 포함)
-│   ├── util/               순수 함수·포맷터 15개
+│   ├── ui/                 앱 전역 공용 위젯 22개(webview/ 2 포함)
+│   ├── util/               순수 함수·포맷터 14개
 │   ├── config/             앱 설정 (API URL, 키 등)
 │   ├── error/              Failure 계층, API 상태 예외
 │   └── data/               예외 → Failure 매퍼
@@ -241,11 +241,11 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 | `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·calendar_setting·notice·match_list_setting·schedule·onboarding |
 | `domain/schedule_match`·`team`·`calendar_week_start`·`team_notification_subscription` | 각 소유 기능 | — |
 
-**`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 22 + webview 2) · `util`(순수 함수·포맷터 15) ·
+**`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 20 + webview 2) · `util`(순수 함수·포맷터 14) ·
 `config` · `error`(Failure·API 상태 예외) · `data`(예외→Failure 매퍼). 색 토큰은 `core/` 가 아니라 `packages/design-tokens`(`warding_tokens`)에 있다.
 
 - **순수 함수·포맷터는 도메인 이름이어도 `core/util/` 이다.** `match_status(String)` 는
-  문자열 판정이고 `rating_mapping` 은 수치 변환이다 — 모델도 repository 도 없어서 성격이
+  문자열 판정이고 `shorts_url` 은 URL 변환이다 — 모델도 repository 도 없어서 성격이
   다르다. 단 1기능만 쓰면 내린다(`dragon_type`·`gold_format`·
   `standings_group_label`).
 - **공용 위젯은 도메인 이름이어도 `core/ui/` 다.** `team_logo_directory` 는 팀 로고 URL 캐시이고

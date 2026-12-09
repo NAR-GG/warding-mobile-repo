@@ -29,8 +29,8 @@ lib/
 │   ├── di_container.dart   인터페이스 ↔ 구현 등록 (기능 12개를 안다)
 │   └── app_hooks.dart      core 에 비워 둔 자리를 채우는 조립
 ├── core/         기술만 — 도메인 개념이 없다 (75파일)
-│   ├── ui/                 앱 전역 공용 위젯 24개(webview/ 2 포함)
-│   ├── util/               순수 함수·포맷터 15개
+│   ├── ui/                 앱 전역 공용 위젯 22개(webview/ 2 포함)
+│   ├── util/               순수 함수·포맷터 14개
 │   ├── config/             앱 설정 (API URL, 키 등) 5개
 │   ├── error/              Failure 계층, API 상태 예외 3개
 │   └── data/               예외 → Failure 매퍼
@@ -64,7 +64,7 @@ lib/
 ## core 에 남아도 되는 도메인 이름
 
 - **순수 함수·포맷터는 `core/util/`.** `match_status(String)` 는 문자열 판정이고
-  `rating_mapping` 은 수치 변환이다 — 모델도 repository 도 없어서 성격이 다르다. 단
+  `shorts_url` 은 URL 변환이다 — 모델도 repository 도 없어서 성격이 다르다. 단
   1기능만 쓰면 내린다(`dragon_type`·`gold_format`·`standings_group_label`
   이 그렇게 갔다. `live_elapsed` 도 그렇게 갔다가 화면과 함께 지워졌다).
 - **공용 위젯은 `core/ui/`.** `team_logo_directory` 는 팀 로고 URL 캐시다(그 캐시를 쓰던

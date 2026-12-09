@@ -67,13 +67,6 @@
    ]
   },
   {
-   "name": "rating_mapping",
-   "source": "lib/core/util/rating_mapping.dart",
-   "tests": [
-    "test/core/util/rating_mapping_test.dart"
-   ]
-  },
-  {
    "name": "shorts_url",
    "source": "lib/core/util/shorts_url.dart",
    "tests": [
