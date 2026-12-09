@@ -4,7 +4,7 @@ import { BoardBadge } from 'warding-ui';
 
 import { timeAgo } from '@/shared/lib';
 import { readUtcOffset } from '@/shared/lib/index.server';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 /**
  * "내가 쓴 댓글" 한 줄 — Flutter `my_comment_row.dart` 의 웹 구현.

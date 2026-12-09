@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { writeCooldownSeconds } from '../lib/writePermission';
 

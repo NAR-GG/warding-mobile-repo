@@ -1,4 +1,4 @@
-import { SkeletonBox } from '@/shared/ui';
+import { SkeletonBox } from 'warding-ui';
 
 import { MyReviewHeader } from './MyReviewHeader';
 

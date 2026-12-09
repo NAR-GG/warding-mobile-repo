@@ -6,7 +6,7 @@ import type { Ad, MatchGame, ScheduleMatch } from 'warding-api';
 import { isLiveMatchStatus } from 'warding-api';
 
 import { cloudinaryScaled } from '@/shared/lib';
-import { Sheet, usePullToRefresh } from '@/shared/ui';
+import { Sheet, usePullToRefresh } from 'warding-ui';
 
 import { RefreshPill } from './RefreshPill';
 import { AdBanner } from '@/widgets/cheer-ad-banner';

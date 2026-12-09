@@ -12,7 +12,7 @@ import {
 
 import { settingsSubscribePayload } from '@/shared/analytics';
 import { requestNavigate, track } from '@/shared/bridge';
-import { Sheet } from '@/shared/ui';
+import { Sheet } from 'warding-ui';
 
 import {
   fetchPlayersPageAction,

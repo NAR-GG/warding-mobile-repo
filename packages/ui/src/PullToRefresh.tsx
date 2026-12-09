@@ -1,9 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useTransition } from 'react';
 
+import { useUiLabels } from './labels';
 import { usePullToRefresh } from './usePullToRefresh';
 
 /**
@@ -15,7 +15,7 @@ import { usePullToRefresh } from './usePullToRefresh';
  */
 export function PullToRefresh({ silent = false }: { silent?: boolean } = {}) {
   const router = useRouter();
-  const t = useTranslations('common');
+  const { refreshDone } = useUiLabels();
   const [pending, start] = useTransition();
   const done = useRef<(() => void) | null>(null);
 
@@ -27,7 +27,7 @@ export function PullToRefresh({ silent = false }: { silent?: boolean } = {}) {
   }, [pending]);
 
   const { node } = usePullToRefresh({
-    doneLabel: t('refreshDone'),
+    doneLabel: refreshDone,
     showDone: !silent,
     onRefresh: () =>
       new Promise<void>((resolve) => {

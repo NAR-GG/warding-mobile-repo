@@ -3,11 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { Button } from 'warding-ui';
+import { Button, ReportSheet, Sheet, useSnack } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
 import { timeAgo, useUtcOffset } from '@/shared/lib';
-import { ReportSheet, Sheet, useSnack } from '@/shared/ui';
 import { RatingComposeSheet } from '@/widgets/rating-sheet';
 import { Avatar } from '@/widgets/review-card';
 import { ReviewSection, ReviewTile } from '@/widgets/review-list';

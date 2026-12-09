@@ -113,7 +113,7 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   **새 웹 라우트를 만들면 `PAGE_ROUTES` 에 항목을 넣는다** — `pages.test.ts` 가 Dart
   `webview_routes.dart` 의 모든 경로를 읽어 대조해, 빠지면 실패한다. 서버 컴포넌트(`PostCard`)가
   클릭 이벤트를 보내야 할 때는 핸들러 대신 직렬화 가능한 `trackOnClick` prop 을 `WebLink`
-  (`shared/ui`)에 넘긴다.
+  (`shared/web-link`)에 넘긴다.
 - **`env.hasBottomNav`** — 탭 웹뷰는 true, push 한 단독 화면은 false 로 앱이 알려 준다.
   웹의 `data-nav` 는 이 신호가 이기고, 구앱(필드 없음)은 경로·깊이 추정으로 떨어진다.
 - **탭 웹뷰는 보일 때만 활성이다.** 탭 셸이 `Offstage` 로 살려 둔 웹뷰는 안 보여도 `document.visibilityState` 가 `visible` 이라 폴링이 계속 돈다(실측: 숨은 홈이 30초에 요청 7개). 셸이 탭을 옮길 때 `WebViewWarmup.setActive` 로 `window.__wardingSetTabActive` 를 부르고, 웹 `shared/bridge/tabActive.ts` 가 `document.hidden`·`visibilityState` 를 덮어 `visibilitychange` 를 쏜다. **새 폴링·타이머는 `document.hidden` 을 보고 멈춘다.** 구앱은 안 부르므로 기존 동작이다.

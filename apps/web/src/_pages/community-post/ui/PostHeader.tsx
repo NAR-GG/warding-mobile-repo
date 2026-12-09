@@ -3,10 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { DetailHeader } from 'warding-ui';
+import { DetailHeader, useSnack } from 'warding-ui';
 
 import { goBack, pushWebDepth, requestNavigate } from '@/shared/bridge';
-import { useSnack } from '@/shared/ui';
 
 import { blockAction, deletePostAction, notificationAction, reportAction } from '../api/actions';
 import { MoreSheet, ReportSheet, type MoreAction } from './PostMenus';

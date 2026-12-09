@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import type { MemberNotification } from 'warding-api';
 
 import { useUtcOffset } from '@/shared/lib';
-import { useSnackBar } from '@/shared/ui';
+import { useSnackBar } from 'warding-ui';
 
 import { NotificationCard } from './NotificationCard';
 

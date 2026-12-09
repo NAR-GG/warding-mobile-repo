@@ -1,10 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { CommonButton, SettingHeader } from 'warding-ui';
+import { CommonButton, SettingHeader, SkeletonBox } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
-import { SkeletonBox } from '@/shared/ui';
 
 /**
  * 캘린더 설정 라우트 로딩. 설정값은 마운트 뒤 브리지로 읽는다 — 카드의 제목·설명·'완료' 는 고정

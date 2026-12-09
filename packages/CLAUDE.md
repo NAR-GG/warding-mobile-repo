@@ -27,7 +27,10 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 **`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `assets`(이미지·아이콘) · `api-contract`(API 경로 빌더) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 여섯이다.**
 웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
 만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
-`Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개가 있다.
+`Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개와, Dart 짝이 없는 도메인 무관 웹 공용 컴포넌트
+`Sheet`·`Switch`·`FadeImg`·`SkeletonBox`·`SkeletonLine`·`PrefCardSkeleton`·`useSnackBar`·`useSnack`·`usePullToRefresh`·`PullToRefresh`·`RouterPullRefresh`·`RetryButton`·`CircularProgress`·`SelectDropdownField`·`ReportSheet`
+(옛 `apps/web/src/shared/ui`)가 있다. 이들의 스타일(`.pl-sheet`·`.pref-switch`·`.skeleton`·`.nsf`·`.rs`·`.ptr`·`.snackbar`·`.wd-cpi`·`.fade-img`·`.post-retry`)은 `styles.css` 에 있다.
+`PullToRefresh`·`RetryButton` 은 `next/navigation` 을 써서 `next` 를 peerDependency 로 둔다. 문구는 `UiLabelsProvider` 로 받는다.
 
 **`packages/ui` 는 `core/ui/` 의 짝이다.** Dart 원본이 `core/ui/` 면 올리고,
 `features/*/presentation/widgets/` 면 올리지 않는다 — 한 기능 전용 위젯을 공용

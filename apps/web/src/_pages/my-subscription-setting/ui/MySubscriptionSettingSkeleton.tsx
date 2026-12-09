@@ -1,9 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { CommonButton } from 'warding-ui';
+import { CommonButton, SkeletonBox } from 'warding-ui';
 
-import { SkeletonBox } from '@/shared/ui';
 
 import { MySubscriptionSettingHeader } from './MySubscriptionSettingHeader';
 

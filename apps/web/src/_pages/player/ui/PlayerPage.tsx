@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { API_HOST, fetchPlayerDetail } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
-import { PullToRefresh } from '@/shared/ui';
+import { PullToRefresh } from 'warding-ui';
 
 import { loadCheerSummary } from '../api/cheerLoad';
 import { loadStoryPlayers, type StoryPlayer } from '../api/load';

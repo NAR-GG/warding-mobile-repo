@@ -1,5 +1,5 @@
 import { cloudinaryScaled } from '@/shared/lib';
-import { FadeImg } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
 
 /**
  * 작성자 아바타 — Flutter `review_card.dart` 의 `_Avatar` 와 같은 자리.

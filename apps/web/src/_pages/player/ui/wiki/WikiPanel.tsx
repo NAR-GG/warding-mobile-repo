@@ -3,10 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
-import { Button, Card } from 'warding-ui';
+import { Button, Card, ReportSheet, useSnack } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
-import { ReportSheet, useSnack } from '@/shared/ui';
 
 import {
   loadMoreRevisionsAction,

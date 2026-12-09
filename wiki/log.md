@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2026-12-09 (웹 shared/ui 를 packages/ui 로)
+
+* `apps/web/src/shared/ui` 의 도메인 무관 컴포넌트 15개를 `packages/ui` 로 옮기고 웹 96개 파일의 `@/shared/ui` import 를 `warding-ui` 로 바꿨다. `shared/ui` 는 없앴다.
+* `WebLink` 는 브리지·분석(`@/shared/bridge`·`@/shared/analytics`)에 묶여 있어 `shared/web-link` 로 옮겼다.
+* `PullToRefresh`·`RetryButton` 이 `next/navigation` 을 쓰므로 `packages/ui` 에 `next` peerDependency(+ 타입용 devDependency)를 추가했다. `refreshDone`·신고 시트 문구는 `UiLabels` 로 받는다(`RootLayout` 이 공급).
+* 컴포넌트 전용 CSS(`.pl-sheet`·`.pref-switch`·`.skeleton`·`.nsf`·`.rs`·`.ptr`·`.snackbar`·`.wd-cpi`·`.fade-img`·`.post-retry`, 클래스명 불변)를 `globals.css` 에서 `packages/ui/src/styles.css` 로 옮겼다. 확인하지 못한 것: 시각 회귀(캐스케이드 순서가 앞당겨졌다).
+
 ## 2026-12-09 (웹 i18n 런타임 packages/i18n 으로 이동)
 
 * `apps/web/src/shared/i18n/`(Lines·locale·tx·request·testing 헬퍼·메시지 JSON 사본)을 없애고 `packages/i18n/src/` 로 옮겼다. `warding-i18n`(`.`·`./request`·`./testing`·`./messages/{ko,en}`)이 TS 소스를 내보내고 웹은 `transpilePackages` 로 컴파일한다. `@/shared/i18n` import 는 전부 `warding-i18n` 으로 바꿨다.

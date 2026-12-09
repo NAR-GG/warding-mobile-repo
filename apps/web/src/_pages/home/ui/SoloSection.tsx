@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { LiveSoloPlayer } from 'warding-api';
 
 import { requestNavigate } from '@/shared/bridge';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 import { useCheers } from '@/widgets/solo-cheer';
 
 import { refreshSoloAction } from '../api/actions';

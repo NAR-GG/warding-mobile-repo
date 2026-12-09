@@ -1,9 +1,9 @@
 import { useTranslations } from 'next-intl';
+import { WebLink } from '@/shared/web-link';
 import type { MyReviewItem } from 'warding-api';
-import { StarRating } from 'warding-ui';
+import { StarRating, FadeImg } from 'warding-ui';
 
 import { cloudinaryScaled, timeAgoLocalized } from '@/shared/lib';
-import { WebLink, FadeImg } from '@/shared/ui';
 
 import { Avatar } from './Avatar';
 import { DeleteReviewButton } from './DeleteReviewButton';

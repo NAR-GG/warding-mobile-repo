@@ -3,11 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import type { Team, UserProfile } from 'warding-api';
-import { CommonButton, ConfirmDialog } from 'warding-ui';
+import { CommonButton, ConfirmDialog, FadeImg } from 'warding-ui';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
 import { formatDate, resizeImage, uploadToCloudinary, useUtcOffset } from '@/shared/lib';
-import { FadeImg } from '@/shared/ui';
 
 import { saveProfileAction, signProfileImageAction } from '../api/actions';
 import { selectTeam as pickTeam } from '../lib/teamSelect';

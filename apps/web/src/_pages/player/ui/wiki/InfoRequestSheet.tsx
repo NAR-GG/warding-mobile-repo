@@ -2,9 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Chip, ChipRow, CommonButton } from 'warding-ui';
+import { Chip, ChipRow, CommonButton, Sheet } from 'warding-ui';
 
-import { Sheet } from '@/shared/ui';
 
 import { isEvidenceUrl, type InfoField, type InfoRow } from '../../lib/wiki';
 

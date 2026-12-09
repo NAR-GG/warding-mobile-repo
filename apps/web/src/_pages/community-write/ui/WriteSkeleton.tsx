@@ -1,10 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { DetailHeader } from 'warding-ui';
+import { DetailHeader, SkeletonBox } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
-import { SkeletonBox } from '@/shared/ui';
 
 /**
  * 글쓰기 라우트 로딩(수정 모드는 기존 글을 받는 동안). 실제 `WriteForm` 과 같은 뼈대 —

@@ -3,7 +3,8 @@ import { fetchCommunityUnreadCount, fetchPosts } from 'warding-api/server';
 
 import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
-import { RetryButton, RouterPullRefresh, WebLink } from '@/shared/ui';
+import { RetryButton, RouterPullRefresh } from 'warding-ui';
+import { WebLink } from '@/shared/web-link';
 import { PostCard } from '@/widgets/post-card';
 
 import { canWrite } from '../lib/writePermission';

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { CircularProgress } from '@/shared/ui';
+import { CircularProgress } from 'warding-ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { loadMoreActivity } from '../api/loadMoreActivity';

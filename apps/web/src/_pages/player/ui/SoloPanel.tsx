@@ -19,7 +19,7 @@ import { ExpandList } from './ExpandList';
 import { ChampionIcon, FireIcon, Kda, ResultRow, SectionTitle, SoloFace } from './parts';
 import { Card } from 'warding-ui';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 const GAMES_PREVIEW = 5;
 

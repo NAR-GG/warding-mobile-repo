@@ -2,12 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { Button, ConfirmDialog, StarRating } from 'warding-ui';
+import { Button, ConfirmDialog, StarRating, FadeImg, useSnackBar } from 'warding-ui';
 
 import { reviewSubmitPayload } from '@/shared/analytics';
 import { requestNavigate, track } from '@/shared/bridge';
 import { cloudinaryScaled } from '@/shared/lib';
-import { FadeImg, useSnackBar } from '@/shared/ui';
 import { RatingComposeSheet } from '@/widgets/rating-sheet';
 import { Avatar } from '@/widgets/review-card';
 

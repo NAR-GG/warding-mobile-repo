@@ -1,4 +1,4 @@
-import { SkeletonBox, SkeletonLine } from '@/shared/ui';
+import { SkeletonBox, SkeletonLine } from 'warding-ui';
 
 import { LanguageButton } from './LanguageButton';
 import { useTranslations } from 'next-intl';

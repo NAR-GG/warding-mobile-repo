@@ -16,7 +16,7 @@ apps/web/
     │   ├── index.ts      공개 API
     │   └── ui/           화면 컴포넌트
     └── shared/           웹 전용 공용 코드 (브리지 등)
-packages/ui               여러 화면이 쓰는 공용 컴포넌트
+packages/ui               여러 화면이 쓰는 공용 컴포넌트 (도메인을 모르는 Sheet·Switch·스켈레톤 등 포함, `shared/ui` 는 없다)
 packages/api              서버 호출 + 도메인 타입 + 매퍼
 ```
 
@@ -56,8 +56,11 @@ packages/api              서버 호출 + 도메인 타입 + 매퍼
   서버 타입을 import 하지 말고 **전송 규격을 따로 적는다**
   (`CloudinarySignature`).
 - **`features` 는 아직 없다.** 필요해질 때 만든다.
-- `packages/ui` 로 올리는 기준은 **화면 2개 이상 + Dart 원본이 `core/ui/`**.
-  Dart 원본이 기능 폴더 안이면 `widgets` 로 간다.
+- `packages/ui` 로 올리는 기준은 **화면 2개 이상 + 도메인을 모름 + `@/`·브리지·분석에 의존하지 않음**.
+  Dart 원본이 기능 폴더 안인 도메인 위젯은 `widgets` 로 간다.
+- **브리지·분석에 묶인 `WebLink` 만 `shared/web-link` 에 남긴다**(`@/shared/bridge`·`@/shared/analytics` 를 부르므로 패키지가 못 가진다).
+  `packages/ui` 가 `next/navigation` 을 쓰는 `PullToRefresh`·`RetryButton` 은 `next` 를 peerDependency 로 둔다.
+  패키지가 직접 그리는 문구(`refreshDone`·신고 시트)는 `UiLabelsProvider`(`_app/layout/RootLayout.tsx`)로 내려 준다.
 
 **체감 속도를 볼 때는 `web:dev` 를 쓰면 안 된다.** dev 서버는 번들을 쪼개지
 않고 HMR·소스맵을 전부 싣는다 — 실측(2026-11-20) 같은 화면이 **dev 1,899KB /

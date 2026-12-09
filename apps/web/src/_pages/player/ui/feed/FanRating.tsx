@@ -3,7 +3,7 @@ import { Avatar } from '@/widgets/review-card';
 import { RatingDistribution } from '@/widgets/rating-distribution';
 import { ReviewSection, ReviewTile } from '@/widgets/review-list';
 import { timeAgoLocalized } from '@/shared/lib';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import type { FanRating as Rating } from '../../lib/feed/feedSource';
 import { formatCount } from '../../lib/format';

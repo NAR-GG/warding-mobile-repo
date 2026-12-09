@@ -1,12 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { WebLink } from '@/shared/web-link';
 import { useEffect, useRef, useState } from 'react';
 import type { PlayerSubscription, TeamSubscription } from 'warding-api';
-import { CommonButton } from 'warding-ui';
+import { CommonButton, useSnackBar, FadeImg } from 'warding-ui';
 
 import { goBack, requestNavigate } from '@/shared/bridge';
-import { WebLink, useSnackBar, FadeImg } from '@/shared/ui';
 
 import {
   loadMySubscriptionsAction,

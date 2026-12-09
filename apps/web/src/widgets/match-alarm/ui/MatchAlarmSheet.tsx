@@ -4,10 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { type MatchAlarmDraft, canConfirmMatchAlarm } from '../model/draft';
-import { CommonButton } from 'warding-ui';
+import { CommonButton, Sheet, Switch } from 'warding-ui';
 
 import { cloudinaryScaled } from '@/shared/lib';
-import { Sheet, Switch } from '@/shared/ui';
 
 /** 라이브 이벤트 세부 5종. 순서·라벨은 Dart `LiveEventKind` 와 같다. */
 const KINDS = ['kill', 'baron', 'dragon', 'tower', 'inhibitor'] as const;

@@ -2,9 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { ConfirmDialog } from 'warding-ui';
+import { ConfirmDialog, useSnack } from 'warding-ui';
 
-import { useSnack } from '@/shared/ui';
 
 import { deleteReview } from '../api/deleteReview';
 

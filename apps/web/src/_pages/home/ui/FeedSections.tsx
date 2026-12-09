@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { PostSummary, RecentRating } from 'warding-api';
 
 import { cloudinaryScaled } from '@/shared/lib';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { postAgo, type Ago } from '../lib/rules';
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { TabLink, type NativeTab } from './TabLink';
 

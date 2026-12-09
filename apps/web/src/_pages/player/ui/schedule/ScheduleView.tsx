@@ -2,10 +2,9 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
-import { Chip, ChipRow } from 'warding-ui';
+import { Chip, ChipRow, useSnack } from 'warding-ui';
 
 import { requestNavigate } from '@/shared/bridge';
-import { useSnack } from '@/shared/ui';
 
 import { reportScheduleAction } from '../../api/scheduleActions';
 import {

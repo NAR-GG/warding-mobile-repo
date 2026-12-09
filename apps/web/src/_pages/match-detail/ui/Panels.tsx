@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { Ad, ChampionTeam, GameRatings, MatchChampionPick, MatchLiveEvents, RatingPlayer, ScheduleMatch, TeamObjectives } from 'warding-api';
 import { StarRating } from 'warding-ui';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 import { AdBanner } from '@/widgets/cheer-ad-banner';
 
 import { championImage, laneKey } from '../lib/assets';

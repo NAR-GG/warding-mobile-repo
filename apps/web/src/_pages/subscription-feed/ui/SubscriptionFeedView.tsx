@@ -2,12 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { ConfirmDialog } from 'warding-ui';
+import { ConfirmDialog, Sheet, useSnackBar, usePullToRefresh } from 'warding-ui';
 import { type MemberNotification, type NotificationPage, matchId, opggUrl } from 'warding-api';
 
 import { pushWebDepth } from '@/shared/bridge';
 import { dateKeyAt, useUtcOffset } from '@/shared/lib';
-import { Sheet, useSnackBar, usePullToRefresh } from '@/shared/ui';
 import { NotificationSwipeRow } from '@/widgets/notification-card';
 
 import {

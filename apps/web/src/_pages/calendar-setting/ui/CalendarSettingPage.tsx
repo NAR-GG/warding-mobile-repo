@@ -2,10 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { CommonButton, SettingHeader } from 'warding-ui';
+import { CommonButton, SettingHeader, PrefCardSkeleton } from 'warding-ui';
 
 import { goBack, usePref } from '@/shared/bridge';
-import { PrefCardSkeleton } from '@/shared/ui';
 
 const OPTIONS = [
   { value: 'monday', labelKey: 'monday' },

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 /**
  * "내 선수" 탭의 빈 상태 — 보여 줄 선수가 없을 때 구독으로 안내한다.

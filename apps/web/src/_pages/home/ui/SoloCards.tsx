@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import type { LiveSoloPlayer } from 'warding-api';
 
 import { championSplashUrl } from '@/shared/lib';
-import { FadeImg } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
 
 import { formatElapsed, liveElapsedSeconds } from '../lib/rules';

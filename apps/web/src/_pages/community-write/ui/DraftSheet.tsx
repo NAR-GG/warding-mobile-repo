@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { dateKeyAt, timeKeyAt, useUtcOffset } from '@/shared/lib';
-import { Sheet } from '@/shared/ui';
+import { Sheet } from 'warding-ui';
 
 import type { PostDraft } from '../lib/postDraft';
 

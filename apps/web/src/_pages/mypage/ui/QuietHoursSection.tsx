@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { QuietHours } from 'warding-api';
 
 import { requestNavigate } from '@/shared/bridge';
-import { Switch } from '@/shared/ui';
+import { Switch } from 'warding-ui';
 
 import { saveQuietHoursAction } from '../api/actions';
 import { attemptQuietSave, guardQuietSave, settleQuietSave } from '../lib/quietHoursSave';

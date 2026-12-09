@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { resolveImageUrl } from '@/shared/lib';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import type { StoryPlayer } from '../api/load';
 

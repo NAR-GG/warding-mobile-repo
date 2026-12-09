@@ -27,6 +27,7 @@ const NAV_BOOT = `(function(){try{var r=['/','/home','/schedule','/community','/
 export async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const common = await getTranslations('common');
+  const report = await getTranslations('reportSheet');
   // 기기 시간대(쿠키 `warding_utc_offset`) — 클라이언트 컴포넌트가 SSR 과 같은 날짜 문자열을 내도록 내려 준다.
   const utcOffset = await readUtcOffset();
   return (
@@ -40,7 +41,24 @@ export async function RootLayout({ children }: { children: React.ReactNode }) {
         <PageViewTracker />
         <NextIntlClientProvider>
           {/* `packages/ui` 는 번역 라이브러리를 모른다 — 공용 컴포넌트의 기본 문구를 여기서 내려 준다. */}
-          <UiLabelsProvider labels={{ cancel: common('cancel'), confirm: common('confirm') }}>
+          <UiLabelsProvider
+            labels={{
+              cancel: common('cancel'),
+              confirm: common('confirm'),
+              refreshDone: common('refreshDone'),
+              reportSheet: {
+                title: report('title'),
+                abuse: report('abuse'),
+                obscene: report('obscene'),
+                ad: report('ad'),
+                fraud: report('fraud'),
+                spam: report('spam'),
+                etc: report('etc'),
+                etcHint: report('etcHint'),
+                submit: report('submit'),
+              },
+            }}
+          >
             <UtcOffsetProvider minutes={utcOffset}>
               <BridgeProvider>{children}</BridgeProvider>
             </UtcOffsetProvider>
