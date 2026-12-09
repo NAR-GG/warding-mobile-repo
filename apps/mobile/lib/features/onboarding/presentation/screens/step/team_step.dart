@@ -8,6 +8,7 @@ import 'package:warding/core/util/app_image.dart';
 import 'package:warding/features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:warding/features/onboarding/presentation/widgets/onboarding_select_card.dart';
 import 'package:warding/features/onboarding/presentation/widgets/onboarding_title.dart';
+import 'package:warding_tokens/app_motion.dart';
 
 /// 선호 팀 선택 단계 (View).
 ///
@@ -61,7 +62,7 @@ class TeamStep extends StatelessWidget {
             image: CachedNetworkImage(
               imageUrl: resolveImageUrl(team.imageUrl)!,
               fit: BoxFit.contain,
-              fadeInDuration: const Duration(milliseconds: 150),
+              fadeInDuration: AppMotion.fast,
               errorWidget: (_, _, _) =>
                   const Icon(Icons.shield_outlined, color: AppColors.narText2),
             ),

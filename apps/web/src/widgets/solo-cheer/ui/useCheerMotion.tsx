@@ -159,7 +159,7 @@ export function useCheerMotion({
 
   const glowStyle: CSSProperties = {
     boxShadow: `0 0 calc(${8 + 24 * heat} * var(--scale)) rgba(112, 72, 232, ${heat * 0.35}), 0 0 0 1px rgba(112, 72, 232, ${heat * 0.6})`,
-    transition: 'box-shadow 250ms linear',
+    transition: 'box-shadow var(--motion-base) linear',
   };
 
   const scale = readScale();

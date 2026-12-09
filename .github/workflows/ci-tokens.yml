@@ -40,6 +40,7 @@ jobs:
             packages/design-tokens/build/tokens.css
             packages/design-tokens/lib/app_colors.dart
             packages/design-tokens/lib/app_dimens.dart
+            packages/design-tokens/lib/app_motion.dart
             packages/design-tokens/build/colors.json
           )
           if ! git diff --exit-code --stat -- "${GENERATED[@]}"; then

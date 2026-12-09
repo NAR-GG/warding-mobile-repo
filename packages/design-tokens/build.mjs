@@ -127,6 +127,23 @@ function buildDartDimens() {
 
 // ── CSS ─────────────────────────────────────────────────
 
+function buildDartMotion() {
+  const lines = [
+    '// GENERATED — packages/design-tokens/build.mjs 가 만든다. 직접 고치지 않는다.',
+    '// 값을 바꾸려면 packages/design-tokens/source/common.json 을 고치고 `pnpm tokens:build`.',
+    '',
+    'class AppMotion {',
+    '  AppMotion._();',
+    '',
+  ];
+  for (const [path, token] of flatten(common)) {
+    if (token.$type !== 'duration') continue;
+    lines.push(`  static const Duration ${dartName(path.slice(1))} = Duration(milliseconds: ${token.$value});`);
+  }
+  lines.push('}', '');
+  return lines.join('\n');
+}
+
 /** 토큰 트리를 `--path-to-leaf: value` 로 편다. */
 function flatten(node, path = [], out = []) {
   for (const [key, value] of Object.entries(node)) {
@@ -230,10 +247,12 @@ writeFileSync(join(root, 'build', 'colors.json'), buildJson());
 // 읽으므로 복사본이 없다. 패키지 밖에 쓰지 않아 turbo 가 `lib/**` 를 캐시·복원한다.
 writeFileSync(join(root, 'lib', 'app_colors.dart'), buildDart());
 writeFileSync(join(root, 'lib', 'app_dimens.dart'), buildDartDimens());
+writeFileSync(join(root, 'lib', 'app_motion.dart'), buildDartMotion());
 
 const n = Object.keys(theme.color).length + Object.keys(theme.gradient).length;
 console.log(`생성 완료 — 색·그라데이션 ${n}개`);
 console.log('  packages/design-tokens/lib/app_colors.dart');
 console.log('  packages/design-tokens/lib/app_dimens.dart');
+console.log('  packages/design-tokens/lib/app_motion.dart');
 console.log('  packages/design-tokens/build/tokens.css');
 console.log('  packages/design-tokens/build/colors.json');

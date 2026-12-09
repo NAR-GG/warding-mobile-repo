@@ -460,12 +460,12 @@
  * 들어올 땐 `Curves.easeOut`, 나갈 땐 같은 곡선의 역방향이라 시간축으로 `ease-in`). 이동·확대는 없다. */
 .wd-dialog[open],
 .wd-dialog[open]::backdrop {
-  animation: wd-dialog-fade-in 150ms cubic-bezier(0, 0, 0.58, 1);
+  animation: wd-dialog-fade-in var(--motion-fast) cubic-bezier(0, 0, 0.58, 1);
 }
 
 .wd-dialog[open][data-closing],
 .wd-dialog[open][data-closing]::backdrop {
-  animation: wd-dialog-fade-out 150ms cubic-bezier(0.42, 0, 1, 1) forwards;
+  animation: wd-dialog-fade-out var(--motion-fast) cubic-bezier(0.42, 0, 1, 1) forwards;
 }
 
 @keyframes wd-dialog-fade-in {

@@ -10,6 +10,7 @@ import 'package:warding/features/shorts/presentation/viewmodels/shorts_feed_view
 import 'package:warding/features/shorts/presentation/widgets/shorts_embed.dart';
 import 'package:warding/features/shorts/presentation/widgets/shorts_info_sheet.dart';
 import 'package:warding_tokens/app_dimens.dart';
+import 'package:warding_tokens/app_motion.dart';
 
 /// 전체화면 세로 쇼츠 피드. 위로 스와이프하면 다음 영상, 소리는 항상 끈다.
 ///
@@ -66,7 +67,7 @@ class _ShortsFeedScreenState extends State<ShortsFeedScreen> {
     if (!mounted || !_pages.hasClients) return;
     _pages.animateToPage(
       page,
-      duration: const Duration(milliseconds: 250),
+      duration: AppMotion.base,
       curve: Curves.easeOut,
     );
   }
