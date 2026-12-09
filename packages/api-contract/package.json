@@ -1,0 +1,15 @@
+{
+  "name": "warding-api-contract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "exports": {
+    "./endpoints": "./build/endpoints.ts",
+    "./spec": "./source/endpoints.json",
+    "./lib/api_endpoints.dart": "./lib/api_endpoints.dart"
+  }
+}
