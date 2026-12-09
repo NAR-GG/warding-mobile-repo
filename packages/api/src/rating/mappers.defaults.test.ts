@@ -43,6 +43,8 @@ test('toRecentRating: 빈 객체는 null·빈 문자열·0 으로 떨어진다',
     teamCode: '',
     teamSide: null,
     createdAt: null,
+    matchId: null,
+    gameOrder: null,
   });
 });
 

@@ -64,6 +64,7 @@ export function RatingSheet({
   // 네이티브는 저장·삭제 실패를 `SnackBar` 로 알린다(시트는 이미 닫힌 뒤).
   const { snack, show } = useSnackBar();
   const lane = laneIconPath(position);
+  const leaveLabel = signedIn ? t('leave') : t('loginToRate');
 
   function openSheet() {
     if (!signedIn) {
@@ -157,14 +158,14 @@ export function RatingSheet({
           </div>
           <div className="sub-banner__btn">
             <Button variant="set1" onClick={openSheet} disabled={!rateable}>
-              {t('leave')}
+              {leaveLabel}
             </Button>
           </div>
         </div>
       ) : (
         <div className="rating-sheet__actions">
-          <Button variant="set1" onClick={openSheet} disabled={!rateable}>
-            {t('leave')}
+          <Button variant="set1" onClick={openSheet} disabled={signedIn && !rateable}>
+            {leaveLabel}
           </Button>
         </div>
       )}

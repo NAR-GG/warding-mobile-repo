@@ -615,6 +615,7 @@
   {"scope": "web", "webPaths": ["playerRating.closed"], "ko": "아직 평가할 수 없는 경기예요", "en": "This match can't be rated yet"},
   {"scope": "web", "webPaths": ["playerRating.edit"], "ko": "평점 수정하기", "en": "Edit rating"},
   {"scope": "web", "webPaths": ["playerRating.leave"], "ko": "평점 남기기", "en": "Rate"},
+  {"scope": "web", "webPaths": ["playerRating.loginToRate"], "ko": "평점을 남기려면 로그인", "en": "Log in to rate"},
   {"scope": "web", "webPaths": ["playerRating.remove"], "ko": "평점 삭제", "en": "Delete rating"},
   {"scope": "web", "webPaths": ["playerRating.placeholder"], "ko": "선수의 활약에 대한 의견을 남겨보세요.", "en": "Share your thoughts on the player's performance."},
   {"scope": "web", "webPaths": ["playerRating.submit"], "ko": "등록하기", "en": "Submit"},

@@ -209,8 +209,19 @@ export const pushWebDepth = (): void => setDepth(depth() + 1);
 /** 웹 안에서 한 단계 이상 들어왔는가 — 탭 웹뷰 안에서 열린 화면이면 true(탭 루트가 아닌데 깊이 0 이면 네이티브가 push 한 단독 화면). */
 export const hasWebDepth = (): boolean => depth() > 0;
 
+let backOverride: (() => void) | null = null;
+
+export const setBackOverride = (fn: (() => void) | null): void => {
+  backOverride = fn;
+};
+
 export const goBack = (): void => {
   if (typeof window === 'undefined') return;
+
+  if (backOverride !== null) {
+    backOverride();
+    return;
+  }
 
   if (depth() > 0) {
     setDepth(depth() - 1);

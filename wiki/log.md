@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-09 (홈 평점 → 세트 선택·경기 상세 복귀, 비로그인 평점 버튼)
+
+* 홈 한줄평 타일이 `?match=<matchId>&set=<세트>&from=home&highlight=` 를 싣고 평점 상세로 간다. 최근 평점 응답(`MyRatingItem.match`)의 `matchId`·`gameOrder` 를 `RecentRating` 에 매핑했다. 세트 드롭다운이 뜬다.
+* `from=home` 이면 평점 화면의 뒤로가기(헤더·스와이프·Android BACK)가 홈이 아니라 그 경기 상세(`/match/<id>`)로 `replace` 한다(`setBackOverride`). 경기 상세에서 한 번 더 뒤로 가면 홈이다.
+* 비로그인 평점 상세의 "평점 남기기" 버튼을 "평점을 남기려면 로그인" 으로 바꿨다(누르면 로그인 화면).
 ## 2026-12-09 (Android 탭 화면 시스템 뒤로가기)
 
 * Android 에서 탭 웹뷰 안의 상세(경기 상세 등)에서 BACK 을 누르면 앱이 종료되던 것을 고쳤다. `WebViewTabScreen` 에 `PopScope` 를 두고(Android 만), 활성 탭만 웹의 `__wardingSwipeBack` 을 부른다.

@@ -52,6 +52,7 @@ export async function PlayerRatingPage({
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const matchRaw = one(sp.match);
   const matchId = matchRaw !== undefined && /^[0-9]+$/.test(matchRaw) ? matchRaw : null;
+  const backToMatch = matchId !== null && one(sp.from) === 'home';
   const highlightRaw = one(sp.highlight);
   const highlightId = highlightRaw !== undefined && /^[0-9]+$/.test(highlightRaw) ? Number(highlightRaw) : null;
 
@@ -83,7 +84,7 @@ export async function PlayerRatingPage({
     const { kind } = result.failure;
     const message = kind === 'network' ? t('unstable') : t('loadFailed');
     return (
-      <RatingShell sets={sets} currentOrder={currentOrder} matchId={matchId} playerId={0}>
+      <RatingShell sets={sets} currentOrder={currentOrder} matchId={matchId} playerId={0} backToMatch={backToMatch}>
         <p className="activity-empty">{message}</p>
       </RatingShell>
     );
@@ -111,7 +112,13 @@ export async function PlayerRatingPage({
   const position = positionLabel(d.player.role, t);
 
   return (
-    <RatingShell sets={sets} currentOrder={currentOrder} matchId={matchId} playerId={d.player.playerId}>
+    <RatingShell
+      sets={sets}
+      currentOrder={currentOrder}
+      matchId={matchId}
+      playerId={d.player.playerId}
+      backToMatch={backToMatch}
+    >
       {/* 챔피언 스플래시 아트 카드. 네이티브 화면의 첫인상을 만드는 요소라
           텍스트 줄로 대체하지 않는다. */}
       <PlayedChampCard player={d.player} />

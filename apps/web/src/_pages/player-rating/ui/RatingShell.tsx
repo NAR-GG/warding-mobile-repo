@@ -2,10 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { DetailHeader, Sheet } from 'warding-ui';
 
-import { goBack } from '@/shared/bridge';
+import { goBack, setBackOverride } from '@/shared/bridge';
 
 import { selectSetAction } from '../api/ratingActions';
 
@@ -28,12 +28,14 @@ export function RatingShell({
   currentOrder,
   matchId,
   playerId,
+  backToMatch,
   children,
 }: {
   sets: RatingSetOption[];
   currentOrder: number | null;
   matchId: string | null;
   playerId: number;
+  backToMatch: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations('playerRating');
@@ -41,6 +43,12 @@ export function RatingShell({
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!backToMatch || matchId === null) return;
+    setBackOverride(() => router.replace(`/match/${matchId}`));
+    return () => setBackOverride(null);
+  }, [backToMatch, matchId, router]);
 
   const shown = picked ?? currentOrder;
   const label = shown === null ? '' : t('setLabel', { order: shown });
@@ -61,7 +69,7 @@ export function RatingShell({
       setError(t('setRatingLoadFailed'));
       return;
     }
-    router.replace(`/rating/${encodeURIComponent(game.gameId)}/${r.participantId}?match=${matchId}&set=${order}`);
+    router.replace(`/rating/${encodeURIComponent(game.gameId)}/${r.participantId}?match=${matchId}&set=${order}${backToMatch ? '&from=home' : ''}`);
   }
 
   return (
