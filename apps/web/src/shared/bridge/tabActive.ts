@@ -5,7 +5,7 @@ declare global {
   }
 }
 
-type TabDocument = Pick<Document, 'dispatchEvent'>;
+type TabDocument = Pick<Document, 'dispatchEvent'> & { documentElement?: Pick<Element, 'toggleAttribute'> };
 type TabWindow = {
   __wardingTabActive?: boolean;
   __wardingSetTabActive?: (active: boolean) => void;
@@ -21,6 +21,8 @@ export function installTabActive(
   if (hiddenGet === undefined || stateGet === undefined) return () => {};
 
   let active = win.__wardingTabActive !== false;
+  const markHidden = () => doc.documentElement?.toggleAttribute('data-tab-hidden', !active);
+  markHidden();
   Object.defineProperty(doc, 'hidden', {
     configurable: true,
     get: () => !active || (hiddenGet.call(doc) as boolean),
@@ -32,6 +34,7 @@ export function installTabActive(
   win.__wardingSetTabActive = (next) => {
     if (next === active) return;
     active = next;
+    markHidden();
     doc.dispatchEvent(new Event('visibilitychange'));
   };
 
@@ -39,5 +42,6 @@ export function installTabActive(
     delete (doc as { hidden?: boolean }).hidden;
     delete (doc as { visibilityState?: string }).visibilityState;
     delete win.__wardingSetTabActive;
+    doc.documentElement?.toggleAttribute('data-tab-hidden', false);
   };
 }

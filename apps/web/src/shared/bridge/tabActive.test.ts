@@ -56,6 +56,24 @@ describe('installTabActive', () => {
     assert.equal(e.doc.visibilityState, 'hidden');
   });
 
+  it('비활성이면 html 에 data-tab-hidden 을 붙이고 활성이면 뗀다', () => {
+    const e = fakeEnv(false);
+    const attrs = new Set<string>();
+    (e.doc as unknown as { documentElement: { toggleAttribute: (n: string, f?: boolean) => boolean } }).documentElement = {
+      toggleAttribute: (n, f) => {
+        if (f) attrs.add(n);
+        else attrs.delete(n);
+        return f ?? false;
+      },
+    };
+    installTabActive(e.doc, e.win, e.proto);
+    assert.equal(attrs.has('data-tab-hidden'), false);
+    e.win.__wardingSetTabActive?.(false);
+    assert.equal(attrs.has('data-tab-hidden'), true);
+    e.win.__wardingSetTabActive?.(true);
+    assert.equal(attrs.has('data-tab-hidden'), false);
+  });
+
   it('같은 값을 다시 알리면 이벤트를 쏘지 않는다', () => {
     const e = fakeEnv(false);
     installTabActive(e.doc, e.win, e.proto);
