@@ -1,13 +1,13 @@
 declare global {
   interface Window {
-    __wardingSwipeBack?: () => void;
+    __wardingSwipeBack?: () => boolean;
   }
 }
 
-type SwipeBackWindow = { __wardingSwipeBack?: () => void };
+type SwipeBackWindow = { __wardingSwipeBack?: () => boolean };
 
 export function installSwipeBack(
-  back: () => void,
+  back: () => boolean,
   win: SwipeBackWindow = window,
 ): () => void {
   win.__wardingSwipeBack = back;

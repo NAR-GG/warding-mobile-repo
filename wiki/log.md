@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-09 (Android 탭 화면 시스템 뒤로가기)
+
+* Android 에서 탭 웹뷰 안의 상세(경기 상세 등)에서 BACK 을 누르면 앱이 종료되던 것을 고쳤다. `WebViewTabScreen` 에 `PopScope` 를 두고(Android 만), 활성 탭만 웹의 `__wardingSwipeBack` 을 부른다.
+* 웹 `installSwipeBack` 콜백이 "실제로 뒤로 갔는가" 를 불리언으로 돌려준다(탭 루트라 아무것도 안 하면 `false`). 앱은 `false`(또는 함수 없음)면 화면을 닫거나 앱을 나간다. 구버전 웹(반환값 없음)에서는 BACK 이 곧바로 앱을 나가므로 **웹을 먼저 배포한 뒤 앱을 낸다.**
+
 ## 2026-12-09 (웹 shared/ui 를 packages/ui 로)
 
 * `apps/web/src/shared/ui` 의 도메인 무관 컴포넌트 15개를 `packages/ui` 로 옮기고 웹 96개 파일의 `@/shared/ui` import 를 `warding-ui` 로 바꿨다. `shared/ui` 는 없앴다.

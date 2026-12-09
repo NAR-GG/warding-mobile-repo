@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:warding_tokens/app_dimens.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -98,6 +99,33 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   /// 화면(웹 스켈레톤 포함)을 네이티브 가림막이 오래 가린다.
   bool _webReady = false;
 
+  bool _systemBackPending = false;
+
+  void _leaveTab() {
+    if (!mounted) return;
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      SystemNavigator.pop();
+    }
+  }
+
+  Future<void> _handleSystemBack() async {
+    if (!_warmup.active) return;
+    _systemBackPending = true;
+    Timer(const Duration(milliseconds: 500), () => _systemBackPending = false);
+    try {
+      final handled = await _warmup.controller!.runJavaScriptReturningResult(
+        kSystemBackScript,
+      );
+      if ('$handled' == 'true') return;
+    } on Object {
+      debugPrint('[Bridge] 시스템 뒤로가기 스크립트 실패');
+    }
+    _systemBackPending = false;
+    _leaveTab();
+  }
+
   void _rebuildSafely() {
     // 빌드 중에 불려도 안전하게 — 다음 프레임에 갱신한다.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -151,7 +179,11 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
       },
       // 탭 화면은 되돌아갈 네이티브 화면이 없다 — 웹이 자체 히스토리를
       // 먼저 쓰므로 여기 오는 것은 "웹에서도 되돌릴 곳이 없다" 는 뜻이다.
-      onBack: () {},
+      onBack: () {
+        if (!_systemBackPending) return;
+        _systemBackPending = false;
+        _leaveTab();
+      },
       onNavigate: (route) async {
         if (!mounted) return;
         final opened = await openNativeRoute(context, route);
@@ -291,10 +323,20 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
     );
 
     // 셸 안에서는 바를 그리지 않는다 — 바는 셸이 하나만 들고 있다.
-    if (widget.shell != null) {
-      return ColoredBox(color: AppColors.narDark800, child: web);
-    }
+    final Widget body = widget.shell != null
+        ? ColoredBox(color: AppColors.narDark800, child: web)
+        : _scaffold(web);
 
+    return PopScope(
+      canPop: !systemBackIntercepted,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_handleSystemBack());
+      },
+      child: body,
+    );
+  }
+
+  Widget _scaffold(Widget web) {
     return Scaffold(
       backgroundColor: AppColors.narDark800,
       body: Stack(
