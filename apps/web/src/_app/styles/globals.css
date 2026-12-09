@@ -6795,12 +6795,12 @@ span.ss-logo {
 .sc-fs__apply { padding: calc(24 * var(--scale)) calc(8 * var(--scale)) 0; }
 /* 라벨 + 셀렉트 박스 + 펼침 드롭다운 — Dart `LabeledField`·`AppSelectBox`·`NarSelectDropdownField`. */
 .nsf { display: flex; flex-direction: column; }
-.nsf__label { margin-bottom: calc(4 * var(--scale)); color: var(--color-nar-text-secondary); font-size: calc(16 * var(--scale)); font-weight: 500; line-height: calc(22 / 16); }
-.nsf__box { box-sizing: border-box; width: 100%; height: calc(45 * var(--scale)); padding: 0; border: 0; border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-last); text-align: left; }
-.nsf__box--selected { padding: calc(2 * var(--scale)); background: var(--gradient-nar-bg); }
-.nsf__boxin { display: flex; align-items: center; gap: calc(8 * var(--scale)); box-sizing: border-box; width: 100%; height: 100%; padding: 0 calc(16 * var(--scale)); border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-last); }
-.nsf__box--selected .nsf__boxin { border-radius: calc(8 * var(--scale)); }
-.nsf__text { flex: 1; min-width: 0; overflow: hidden; color: var(--color-nar-text3); font-size: calc(16 * var(--scale)); font-weight: 400; line-height: calc(22 / 16); text-overflow: ellipsis; white-space: nowrap; }
+.nsf__label { margin-bottom: calc(var(--component-select-field-label-gap) * var(--scale)); color: var(--color-nar-text-secondary); font-size: calc(var(--component-select-field-font-size) * var(--scale)); font-weight: 500; line-height: var(--component-select-field-line-height); }
+.nsf__box { box-sizing: border-box; width: 100%; height: calc(var(--component-select-field-box-height) * var(--scale)); padding: 0; border: 0; border-radius: calc(var(--component-select-field-box-radius) * var(--scale)); background: var(--color-nar-bg-last); text-align: left; }
+.nsf__box--selected { padding: calc(var(--component-select-field-box-border-width) * var(--scale)); background: var(--gradient-nar-bg); }
+.nsf__boxin { display: flex; align-items: center; gap: calc(var(--component-select-field-box-gap) * var(--scale)); box-sizing: border-box; width: 100%; height: 100%; padding: 0 calc(var(--component-select-field-box-padding-x) * var(--scale)); border-radius: calc(var(--component-select-field-box-radius) * var(--scale)); background: var(--color-nar-bg-last); }
+.nsf__box--selected .nsf__boxin { border-radius: calc((var(--component-select-field-box-radius) - var(--component-select-field-box-border-width)) * var(--scale)); }
+.nsf__text { flex: 1; min-width: 0; overflow: hidden; color: var(--color-nar-text3); font-size: calc(var(--component-select-field-font-size) * var(--scale)); font-weight: 400; line-height: var(--component-select-field-line-height); text-overflow: ellipsis; white-space: nowrap; }
 .nsf__chev { flex: none; width: calc(16 * var(--scale)); height: calc(16 * var(--scale)); background: url('/icons/chevron-down.svg') center / contain no-repeat; }
 .nsf__list { box-sizing: border-box; max-height: calc(45 * 5 * var(--scale)); margin: calc(4 * var(--scale)) 0 0; padding: 0; overflow-y: auto; border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-last); list-style: none; }
 .nsf__list { scrollbar-width: none; }

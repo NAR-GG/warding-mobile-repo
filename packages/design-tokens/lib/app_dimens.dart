@@ -55,6 +55,14 @@ class AppDimens {
   static const double componentTabBarCompactPaddingX = 12;
   static const double componentTabBarCompactGap = 4;
   static const double componentTabBarCompactLineHeight = 1.55;
+  static const double componentSelectFieldFontSize = 16;
+  static const double componentSelectFieldLineHeight = 1.375;
+  static const double componentSelectFieldLabelGap = 4;
+  static const double componentSelectFieldBoxHeight = 45;
+  static const double componentSelectFieldBoxRadius = 10;
+  static const double componentSelectFieldBoxPaddingX = 16;
+  static const double componentSelectFieldBoxBorderWidth = 2;
+  static const double componentSelectFieldBoxGap = 8;
   static const double componentDetailHeaderHeight = 34;
   static const double componentDetailHeaderPaddingTop = 18.5;
   static const double componentDetailHeaderPaddingBottom = 22;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 앱 공용 셀렉트 박스.
 ///
@@ -34,7 +35,7 @@ class AppSelectBox extends StatelessWidget {
   final double scale;
 
   /// 선택 시 그릴 그라데이션 테두리 두께.
-  static const _borderWidth = 2.0;
+  static const _borderWidth = AppDimens.componentSelectFieldBoxBorderWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -48,23 +49,28 @@ class AppSelectBox extends StatelessWidget {
       style: TextStyle(
         fontFamily: 'Pretendard',
         fontWeight: FontWeight.w400,
-        fontSize: 16 * scale,
-        height: 22 / 16, // line-height 22px / font-size 16px
+        fontSize: AppDimens.componentSelectFieldFontSize * scale,
+        height: AppDimens.componentSelectFieldLineHeight,
         letterSpacing: 0,
         color: AppColors.narText3, // #C1C2C5
       ),
     );
 
-    final outerRadius = BorderRadius.circular(10 * scale);
+    final outerRadius = BorderRadius.circular(
+      AppDimens.componentSelectFieldBoxRadius * scale,
+    );
     final content = Container(
       padding: EdgeInsets.symmetric(
         vertical: 8 * scale, // spacing/2
-        horizontal: 16 * scale, // spacing/4
+        horizontal: AppDimens.componentSelectFieldBoxPaddingX * scale,
       ),
       decoration: BoxDecoration(
         color: AppColors.narBgLast, // #25262B
         borderRadius: selected
-            ? BorderRadius.circular(10 * scale - _borderWidth * scale)
+            ? BorderRadius.circular(
+                AppDimens.componentSelectFieldBoxRadius * scale -
+                    _borderWidth * scale,
+              )
             : outerRadius,
       ),
       alignment: Alignment.center,
@@ -72,7 +78,7 @@ class AppSelectBox extends StatelessWidget {
           ? Row(
               children: [
                 Expanded(child: label),
-                SizedBox(width: 8 * scale),
+                SizedBox(width: AppDimens.componentSelectFieldBoxGap * scale),
                 trailing!,
               ],
             )
@@ -83,7 +89,7 @@ class AppSelectBox extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        height: 45 * scale,
+        height: AppDimens.componentSelectFieldBoxHeight * scale,
         // box-sizing: border-box — 테두리가 바깥으로 번지지 않고 45 높이 안에서
         // 그라데이션 배경을 2px 만 남기고 안쪽 배경으로 덮어 '이너 스트로크'로 그린다.
         padding: selected

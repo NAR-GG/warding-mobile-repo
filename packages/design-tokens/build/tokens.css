@@ -147,6 +147,14 @@
   --component-tab-bar-compact-padding-x: 12;
   --component-tab-bar-compact-gap: 4;
   --component-tab-bar-compact-line-height: 1.55;
+  --component-select-field-font-size: 16;
+  --component-select-field-line-height: 1.375;
+  --component-select-field-label-gap: 4;
+  --component-select-field-box-height: 45;
+  --component-select-field-box-radius: 10;
+  --component-select-field-box-padding-x: 16;
+  --component-select-field-box-border-width: 2;
+  --component-select-field-box-gap: 8;
   --component-detail-header-height: 34;
   --component-detail-header-padding-top: 18.5;
   --component-detail-header-padding-bottom: 22;

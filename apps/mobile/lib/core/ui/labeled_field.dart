@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 라벨 + 입력 위젯을 세로로 묶는 공용 래퍼.
 ///
@@ -35,13 +36,15 @@ class LabeledField extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Pretendard',
             fontWeight: FontWeight.w500,
-            fontSize: 16 * scale,
-            height: 22 / 16, // line-height 22px / font-size 16px
+            fontSize: AppDimens.componentSelectFieldFontSize * scale,
+            height: AppDimens.componentSelectFieldLineHeight,
             letterSpacing: 0,
             color: AppColors.narTextSecondary, // #FFFFFF
           ),
         ),
-        SizedBox(height: 4 * scale), // 라벨 ↔ child 간격 4
+        SizedBox(
+          height: AppDimens.componentSelectFieldLabelGap * scale,
+        ), // 라벨 ↔ child 간격 4
         child,
       ],
     );
