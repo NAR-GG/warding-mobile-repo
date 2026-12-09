@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2026-12-09 (앱·웹 공용 에셋 단일 출처 packages/assets)
+
+* 앱(`apps/mobile/assets`)과 웹(`apps/web/public`)에 같은 바이트로 들어 있던 파일 중 양쪽 코드가 모두 참조하는 19개(294KB)를 `packages/assets/source` 한 소스로 모으고, `pnpm assets:sync` 가 앱·웹의 같은 자리로 복사한다(`i18n` 방식, 사본 커밋). 앱·웹 파일·`pubspec.yaml` 은 바뀌지 않았다.
+* `manifest.json`(id·app·web[])이 이름이 다른 쌍을 잇는다(예: `cheer_ad` ↔ `cheer-ad`, `empty-heart` ↔ `heart-empty`). 검증은 `pnpm --filter warding-assets test`, PR 검사는 `ci-assets.yml`(`assets:sync` 후 사본 diff).
+* 넣지 않은 것: 웹만 참조하는 30쌍(Dart 가 쓰지 않는 앱 사본), 웹 `public/lanes/*` ↔ `icons/lane-*`(둘 다 참조돼 보고만), `closing.svg`(앱 사본은 미참조, 웹이 쓰는 쪽이 `currentColor` 로 맞다).
+* 확인하지 못한 것: 실제 CI(`ci-assets.yml`) 실행, 앱 빌드에 에셋이 그대로 들어가는지(경로가 같아 달라지지 않아야 한다).
+
 ## 2026-12-09 (네이티브 알림함 화면 삭제)
 
 * 웹 `/notifications` 가 대체해 호출부가 없던 네이티브 `NotificationScreen` 과 `kNativeRoutes['notification']` 을 지웠다. 이 화면만 쓰던 구독 피드 위젯 5개·`subscription_feed_viewmodel`·`korean_particle` 과 테스트도 함께 지웠다.
