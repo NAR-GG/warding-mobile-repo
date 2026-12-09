@@ -19,7 +19,7 @@ import { anchorDate } from '../lib/list';
 import type { DayChip } from './CalendarGrid';
 import { ScheduleStage } from './ScheduleStage';
 
-type Search = FilterSearch & { month?: string; date?: string };
+type Search = FilterSearch & { month?: string; date?: string; sheet?: string };
 
 /**
  * 일정(월 캘린더 + 이어지는 경기 목록) — Flutter `schedule_screen.dart` 의 웹 구현.
@@ -92,6 +92,7 @@ export async function SchedulePage({ searchParams }: { searchParams: Promise<Sea
       filter={filter}
       defaults={defaults}
       explicit={hasFilterParams(sp)}
+      openFilter={sp.sheet === 'filter'}
       leagues={leagues.map((l) => ({ code: l.code, name: l.name }))}
       leagueName={leagueName}
       teams={teams}

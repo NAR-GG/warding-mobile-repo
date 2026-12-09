@@ -43,6 +43,7 @@ export function ScheduleStage({
   filter,
   defaults,
   explicit,
+  openFilter,
   leagues,
   leagueName,
   teams,
@@ -60,6 +61,7 @@ export function ScheduleStage({
   defaults: ScheduleFilter;
   /** URL 에 필터 파라미터가 있었는가. 없으면 저장값을 되살린다. */
   explicit: boolean;
+  openFilter?: boolean;
   leagues: League[];
   leagueName: string | null;
   teams: FilterTeam[];
@@ -126,7 +128,7 @@ export function ScheduleStage({
     ro.observe(inner);
     return () => ro.disconnect();
   }, [syncCalHeight]);
-  const [filterOpen, setFilterOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(openFilter === true);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

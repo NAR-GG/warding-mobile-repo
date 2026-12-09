@@ -70,6 +70,13 @@ void main() {
       );
     });
 
+    test('홈 위젯 필터 버튼은 필터 시트가 열린 일정 경로를 연다', () {
+      expect(
+        scheduleFilterRoute.url(),
+        '${ApiConfig.webViewHost}/schedule?sheet=filter',
+      );
+    });
+
     test('브리지 단계가 c 인 화면은 계정·상세·설정 화면이다', () {
       final stageC = webviewRoutes
           .where((r) => r.stage == BridgeStage.c)

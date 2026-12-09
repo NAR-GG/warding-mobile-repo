@@ -203,8 +203,12 @@ class HomeWidgetService {
 
     openWebRoute(
       context,
-      route: target == null ? scheduleRoute : scheduleMonthRoute,
-      params: target == null
+      route: action == 'filter'
+          ? scheduleFilterRoute
+          : target == null
+              ? scheduleRoute
+              : scheduleMonthRoute,
+      params: action == 'filter' || target == null
           ? const {}
           : {'month': '${target.year}-${target.month.toString().padLeft(2, '0')}'},
       analyticsPage: AnalyticsPage.schedule,

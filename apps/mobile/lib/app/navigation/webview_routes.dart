@@ -202,6 +202,8 @@ const scheduleRoute = WebRoute(path: '/schedule', stage: BridgeStage.a);
 /// 홈 위젯 딥링크가 월을 정해 여는 [scheduleRoute]. 같은 화면이라 [webviewRoutes] 에는 따로 싣지 않는다.
 const scheduleMonthRoute = WebRoute(path: '/schedule?month=:month', stage: BridgeStage.a);
 
+const scheduleFilterRoute = WebRoute(path: '/schedule?sheet=filter', stage: BridgeStage.a);
+
 /// 경기 상세. `MatchDetailRouter` 가 여는 유일한 창구다 — 경기 목록·일정·알림·푸시·
 /// 라이브 위젯이 전부 여기로 온다.
 ///

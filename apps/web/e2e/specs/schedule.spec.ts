@@ -11,6 +11,11 @@ test.describe('경기 일정', () => {
     await expectNoBrokenImages(page);
   });
 
+  test('sheet=filter 로 들어오면 필터 시트가 열린 채로 그려진다', async ({ page }) => {
+    await page.goto('/schedule?month=2026-11&sheet=filter');
+    await expect(page.getByRole('dialog', { name: '필터' })).toBeVisible();
+  });
+
   test('필터 시트: 열기 → 시즌·리그·정렬 행 → 닫기(✕) / 배경 / 초기화 버튼', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
     await page.getByRole('button', { name: '필터' }).click();
