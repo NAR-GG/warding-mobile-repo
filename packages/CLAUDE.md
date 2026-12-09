@@ -67,16 +67,22 @@ next-intl JSON(웹) 두 벌로 갈라져 같은 문구를 두 곳에서 고치�
 JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로 위 "TS 전용" 원칙은 그대로다.
 
 - **소스는 `packages/i18n/source/messages.json` 하나다.** 배열의 한 항목이 한 문구이고
-  `scope`(`shared` 는 ARB·웹 양쪽, `native` 는 ARB 만, `web` 은 웹만) · `arbKey`(ARB 평면 camelCase 키) ·
-  `webPaths`(웹 중첩 경로 — 한 문구가 여러 경로로 나갈 수 있다) · `ko` · `en` ·
-  `placeholders`(ARB `@키` 메타의 타입·format) · `description` 을 둔다. 생성물의 키 이름은 소스가 명시하는 이 두 필드로
-  보존하므로 **호출부(`l.키`, `useTranslations`)는 바뀌지 않는다.**
-- **고치는 곳은 소스뿐이다.** `pnpm i18n:build` 가 `packages/i18n/build/`(캐시 앵커)에 만들고
-  `apps/mobile/lib/l10n/app_{ko,en}.arb` 와 `apps/web/src/shared/i18n/messages/{ko,en}.json` 으로 복사한다 —
-  네 파일을 손으로 고치지 않는다. ARB 가 바뀌었으면 이어서 `cd apps/mobile && fvm flutter gen-l10n` 으로
-  `app_localizations*.dart` 도 갱신해 같이 커밋한다. `ci-i18n.yml` 이 둘 다 재생성해서 diff 가 비었는지 본다.
+  `scope`(`shared` 는 ARB·웹 양쪽, `native` 는 ARB 만, `web` 은 웹만) · `webPaths`(웹 중첩 경로 — 한 문구가
+  여러 경로로 나갈 수 있다) · `arbKey`(`native` 는 필수) · `ko` · `en` ·
+  `placeholders`(ARB `@키` 메타의 타입·형식) · `description` 을 둔다. **`shared` 는 이름을 한 번만 적는다 —
+  ARB 키는 `webPaths[0]` 를 점마다 대문자로 이은 camelCase 로 정해진다**(`home.shortsAll` → `homeShortsAll`).
+  `webPaths` 의 나머지는 같은 문구를 다른 화면 경로로 내보내는 별칭이다. 다른 항목과 이름이 겹칠 때만 `arbKey` 로
+  덮어쓰고(지금 `matchLoadFailed` 하나), 규칙과 같은 `arbKey` 는 소스 검증이 막는다.
+- **고치는 곳은 소스뿐이다.** `pnpm i18n:build` 가 `packages/i18n/build/`(캐시 앵커)에 ARB·웹 JSON 을 만들고
+  웹 JSON 만 `apps/web/src/shared/i18n/messages/{ko,en}.json` 으로 복사한다. **앱 안에는 ARB 사본이 없다** —
+  `apps/mobile/l10n.yaml` 의 `arb-dir` 이 `../../packages/i18n/build` 를 직접 가리킨다. 문구를 바꿨으면 이어서
+  `cd apps/mobile && fvm flutter gen-l10n` 으로 `app_localizations*.dart` 를 갱신해 같이 커밋한다.
+  `ci-i18n.yml` 이 생성물 일치와 `gen-l10n` 결과를 각각 재생성해서 diff 가 비었는지 본다.
+- **`shared` 이름 규칙을 어긴 항목은 코드모드로 맞춘다.** `pnpm --filter warding-i18n unify-keys`
+  (`packages/i18n/tool/unify-arb-keys.mjs`)가 `arbKey` 를 가진 `shared` 항목의 `arbKey` 를 규칙 이름으로 바꾸고
+  `apps/mobile` 의 `l.`·`appStrings?.`·`AppLocalizations.of(context)!.` 호출부를 같이 고친다. 몇 번을 돌려도 같은 결과다.
 - **생성이 2단계인 이유는 토큰과 같다.** turbo 의 `outputs` 는 패키지 밖을 캐시하지 못하므로 생성(`build`, 캐시됨)과
-  복사(`sync`, `cache: false`)를 나눴고, 설정은 루트 `turbo.json` 이 아니라 `packages/i18n/turbo.json`(패키지 설정)에 둔다.
+  웹 복사(`sync`, `cache: false`)를 나눴고, 설정은 루트 `turbo.json` 이 아니라 `packages/i18n/turbo.json`(패키지 설정)에 둔다.
   이 분리를 `.github/workflows/turbo-cache-test-i18n.sh` 가 PR 마다 회귀 검증한다. 웹 배포 이미지는 생성하지 않고
   **커밋된 `messages/*.json` 을 그대로 쓴다**(`Dockerfile.web` 의 `turbo prune` 이 웹 의존 패키지만 추리는데 웹은 `warding-i18n` 에 의존하지 않는다).
 - **`shared` 로 합치는 기준은 "ko·en 이 모두 같고 맥락도 같은 것"이다.** 이전에는 네이티브 276개 키 중 193개가 웹과 ko 값이 같았지만,
