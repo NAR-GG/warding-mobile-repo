@@ -415,6 +415,8 @@
     "feedHighlights": "하이라이트",
     "feedNews": "뉴스",
     "feedFanRating": "팬 평점",
+    "feedHighlightsEmpty": "아직 하이라이트 영상이 없어요",
+    "feedFanRatingEmpty": "아직 팬 평점이 없어요",
     "feedVoters": "{count}명",
     "feedReviewsAll": "한줄평 전체 {count}개 보기",
     "recChipsAria": "기록 종류",
