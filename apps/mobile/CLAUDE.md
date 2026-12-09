@@ -335,5 +335,6 @@ ARB 도 `app_localizations*.dart` 도 앱 안에 없다 — `packages/i18n/l10n.
   final scale = width.clamp(320.0, 430.0) / 375;
   ```
   재사용 컴포넌트는 `scale` 파라미터를 받아 내부 수치에 곱한다.
-- **폰트**: 기본 `Pretendard`, 일부 `Open Sans` (pubspec에 폰트 등록 필요).
+- **폰트**: 기본 `Pretendard`, 일부 `Open Sans`. 폰트·이미지·아이콘은 앱이 아니라 `packages/assets`(`warding_assets` 경로 의존성)가 번들하므로 `fontFamily` 는 `WardingFonts.pretendard`·`WardingFonts.openSans`(`packages/warding_assets/…` 이름)로 쓴다. 문자열 `'Pretendard'` 는 이 앱에서 폰트를 못 찾는다.
+- **에셋 경로는 `package:warding_assets/warding_assets.dart` 의 상수(`WardingIcons`·`WardingImages`)로 쓴다.** `assets/…` 문자열을 코드에 쓰지 않는다. 상수가 `packages/warding_assets/source/…` 전체 키라 `SvgPicture.asset`·`Image.asset` 에 `package:` 인자를 따로 주지 않는다. `apps/mobile/assets/` 는 없다. 새 파일은 `packages/assets/source/` 에 넣고 상수를 더한다(`packages/assets/pubspec.yaml` 의 `assets:` 에 없는 디렉터리면 추가).
 - `line-height`가 폰트 크기보다 많이 작으면 `height` 대신 부모의 `alignment`로 정렬한다.

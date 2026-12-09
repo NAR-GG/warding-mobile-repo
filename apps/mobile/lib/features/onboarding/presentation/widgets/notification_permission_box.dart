@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:warding_i18n/app_localizations.dart';
 
 import 'package:warding/core/ui/nar_button.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -53,7 +54,7 @@ class NotificationPermissionBox extends StatelessWidget {
             mainTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Pretendard',
+              fontFamily: WardingFonts.pretendard,
               fontWeight: FontWeight.w500,
               fontSize: 18 * scale,
               height: 1.45,
@@ -66,7 +67,7 @@ class NotificationPermissionBox extends StatelessWidget {
             subTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Pretendard',
+              fontFamily: WardingFonts.pretendard,
               fontWeight: FontWeight.w500,
               fontSize: 16 * scale,
               height: 1.45,

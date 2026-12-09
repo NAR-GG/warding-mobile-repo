@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -18,7 +19,7 @@ class NarDetailHeader extends StatelessWidget {
     required this.title,
     this.onBack,
     this.trailing,
-    this.backIconAsset = 'assets/icons/back.svg',
+    this.backIconAsset = WardingIcons.back,
     this.scale = 1,
     this.centerTitle = true,
     this.titleLeading,
@@ -51,7 +52,7 @@ class NarDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleStyle = TextStyle(
-      fontFamily: 'Pretendard',
+      fontFamily: WardingFonts.pretendard,
       fontWeight: FontWeight.w700,
       fontSize: AppDimens.componentDetailHeaderFontSize * scale,
       height: 21 / 18,

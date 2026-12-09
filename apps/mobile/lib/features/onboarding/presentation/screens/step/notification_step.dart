@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:warding_i18n/app_localizations.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:warding/features/onboarding/presentation/widgets/notification_permission_box.dart';
@@ -51,7 +52,7 @@ class NotificationStep extends StatelessWidget {
           l.readyComplete,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: WardingFonts.pretendard,
             fontWeight: FontWeight.w500,
             fontSize: 21 * scale,
             height: 14 / 21,
@@ -64,7 +65,7 @@ class NotificationStep extends StatelessWidget {
           l.enjoyMessage,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: WardingFonts.pretendard,
             fontWeight: FontWeight.w500,
             fontSize: 16 * scale,
             height: 1.45,

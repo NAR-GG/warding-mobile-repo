@@ -6,6 +6,7 @@ import 'package:warding/core/ui/app_select_box.dart';
 import 'package:warding/core/ui/labeled_field.dart';
 import 'package:warding/core/ui/load_error.dart';
 import 'package:warding/features/onboarding/domain/team.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/util/app_image.dart';
 import 'package:warding/features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart';
@@ -275,7 +276,7 @@ class _TeamDropdownItem extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: WardingFonts.pretendard,
             fontWeight: FontWeight.w400,
             fontSize: 16 * scale,
             height: 22 / 16, // line-height 22px / font-size 16px

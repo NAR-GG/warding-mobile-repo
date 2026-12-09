@@ -4,6 +4,7 @@ import 'package:warding/core/ui/nar_tab_bar.dart';
 import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/shorts/domain/entities/story_video.dart';
 import 'package:warding/features/shorts/domain/repositories/shorts_repository.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/util/shorts_url.dart';
 import 'package:warding/features/shorts/presentation/viewmodels/shorts_feed_viewmodel.dart';
@@ -269,7 +270,7 @@ class _Message extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'Pretendard',
+                fontFamily: WardingFonts.pretendard,
                 fontWeight: FontWeight.w700,
                 fontSize: 16 * scale,
                 color: AppColors.narText,
@@ -281,7 +282,7 @@ class _Message extends StatelessWidget {
                 subtitle!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Pretendard',
+                  fontFamily: WardingFonts.pretendard,
                   fontSize: 13 * scale,
                   color: AppColors.narText2,
                 ),

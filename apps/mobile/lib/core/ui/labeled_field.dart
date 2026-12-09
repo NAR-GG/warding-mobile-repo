@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -34,7 +35,7 @@ class LabeledField extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: WardingFonts.pretendard,
             fontWeight: FontWeight.w500,
             fontSize: AppDimens.componentSelectFieldFontSize * scale,
             height: AppDimens.componentSelectFieldLineHeight,

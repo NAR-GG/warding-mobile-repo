@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_callout.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
+import 'package:warding_assets/warding_assets.dart';
 
 /// 1장 — 마이 구독.
 ///
@@ -14,7 +15,7 @@ import 'package:warding/features/guide/presentation/screens/guide_page_data.dart
 GuidePageData guidePage1(BuildContext context) {
   final l = AppLocalizations.of(context)!;
   return GuidePageData(
-    sectionIcon: 'assets/icons/empty-stars.svg',
+    sectionIcon: WardingIcons.emptyStars,
     sectionLabel: l.guide1Section,
     sectionIndex: 1,
     sectionTotal: 2,
@@ -50,7 +51,7 @@ class _Stage extends StatelessWidget {
               top: 108 * stageScale,
               left: (width - 260 * wScale) / 2,
               child: Image.asset(
-                'assets/images/guide/guide-1.png',
+                WardingImages.guide1,
                 width: 260 * wScale,
                 height: 440 * stageScale,
                 fit: BoxFit.fill,
@@ -61,7 +62,7 @@ class _Stage extends StatelessWidget {
               bottom: _navGap * stageScale,
               left: (width - 300 * wScale) / 2,
               child: Image.asset(
-                'assets/images/guide/guide-1-2.png',
+                WardingImages.guide1b,
                 width: 300 * wScale,
                 height: 65 * stageScale,
                 fit: BoxFit.fill,

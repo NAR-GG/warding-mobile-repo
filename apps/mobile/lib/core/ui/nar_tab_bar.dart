@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -133,7 +134,7 @@ class NarTabBar extends StatelessWidget {
                                         softWrap: false,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontFamily: 'Pretendard',
+                                          fontFamily: WardingFonts.pretendard,
                                           fontWeight: i == selectedIndex
                                               ? FontWeight.w700
                                               : FontWeight.w500,
@@ -215,7 +216,7 @@ class NarTabBar extends StatelessWidget {
                         tabs[i],
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontFamily: 'Pretendard',
+                          fontFamily: WardingFonts.pretendard,
                           fontWeight: i == selectedIndex
                               ? FontWeight.w700
                               : FontWeight.w500,

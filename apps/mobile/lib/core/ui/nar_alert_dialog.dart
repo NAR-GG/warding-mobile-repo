@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:warding_i18n/app_localizations.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 import 'package:warding/core/ui/nar_button.dart';
@@ -84,7 +85,7 @@ class NarAlertDialog extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'Pretendard',
+                fontFamily: WardingFonts.pretendard,
                 fontWeight: FontWeight.w500,
                 fontSize: AppDimens.componentConfirmDialogTitleFontSize * scale,
                 height: AppDimens.componentConfirmDialogLineHeight,
@@ -100,7 +101,7 @@ class NarAlertDialog extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'Pretendard',
+                fontFamily: WardingFonts.pretendard,
                 fontWeight: FontWeight.w500,
                 fontSize:
                     AppDimens.componentConfirmDialogMessageFontSize * scale,

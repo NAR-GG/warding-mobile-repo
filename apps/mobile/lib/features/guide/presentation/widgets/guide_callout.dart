@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 
 /// 말풍선 꼬리가 붙는 방향.
@@ -85,7 +86,7 @@ class GuideCallout extends StatelessWidget {
         text,
         maxLines: 1,
         style: TextStyle(
-          fontFamily: 'Pretendard',
+          fontFamily: WardingFonts.pretendard,
           fontWeight: FontWeight.w400,
           fontSize: 14 * wScale,
           color: AppColors.narTextTertiary,

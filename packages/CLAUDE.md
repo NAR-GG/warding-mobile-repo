@@ -94,30 +94,27 @@ JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로
   `webPaths`, 네이티브 전용이면 `scope: "native"` + `arbKey` 다. 플레이스홀더 `{name}` 은 ARB 쪽에 `placeholders` 로
   타입을 선언해야 하고(생성기가 검증한다), 영어 값은 ko 가 쓰는 이름 중 일부만 써도 된다(조사용 `{particle}` 이 영어에는 없는 것처럼. 영어 ARB 메타에는 값에 쓰인 이름만 나간다).
 
-**앱·웹이 같이 쓰는 이미지·아이콘은 `packages/assets` 한 소스에서 양쪽 자리로 복사한다.** `apps/mobile/assets` 와 `apps/web/public` 에
+**앱 에셋(폰트·이미지·아이콘) 전체는 `packages/assets` 가 갖고, 앱이 경로 의존성(`warding_assets`)으로 읽는다. 웹과 공유하는 19개만 `apps/web/public` 으로 복사한다.** 예전에는 `apps/mobile/assets` 와 `apps/web/public` 에
 같은 바이트의 파일이 따로 들어 있었고(측정: 앱 95개·웹 95개 중 49개가 blob 해시까지 같다), 한쪽만 고치면 조용히 갈라졌다
-(`closing.svg` 가 앱·웹에서 이미 달라져 있었다).
+(`closing.svg` 가 앱·웹에서 이미 달라져 있었다). 지금 `apps/mobile/assets/` 는 없다.
 
 - **대상은 "바이트가 같고 양쪽 코드가 모두 참조하는 것"뿐이다(19개, 294KB).** 아이콘 4·로고 1·오브젝티브 11·응원 광고 3.
-  한쪽만 참조하는 파일(웹이 쓰는 리그 로고 13개·앱에 남은 미참조 사본 등)은 넣지 않는다 — 소비자가 한쪽인 에셋을 공유 자산으로 올리면
+  웹만 참조하는 파일(웹이 쓰는 리그 로고 13개 등)은 매니페스트에 넣지 않는다 — 소비자가 한쪽인 에셋을 공유 자산으로 올리면
   쓰지도 않는 사본이 반대편에 계속 생긴다.
-- **소스는 `packages/assets/source/` 이고 사본은 커밋한다.** `pnpm assets:sync` 가 `manifest.json` 의 `app`·`web[]` 경로로 복사한다.
-  `i18n` 의 `sync` 와 같은 구조다. 앱·웹이 사본을 그 자리에서 그대로 읽으므로 호출부·`pubspec.yaml` 의 `assets:` 는 바뀌지 않는다.
-  Flutter 가 `packages/` 를 직접 읽게(패키지 에셋 `packages/…/assets/…`) 하면 `assets/…` 로 시작하는 Dart 참조가 수십 곳 바뀐다.
-- **고치는 곳은 소스뿐이다.** 에셋을 바꾸면 `packages/assets/source/<id>` 를 고치고 `pnpm assets:sync` 후 사본까지 커밋한다.
+- **소스는 `packages/assets/source/`(`fonts`·`icons`·`images`)다.** 앱은 복사 없이 거기서 바로 읽는다: `packages/assets/pubspec.yaml`(`warding_assets`, `package.json` 과 공존)이 `flutter: assets:`·`fonts:` 를 선언하고 `apps/mobile/pubspec.yaml` 이 `warding_assets: path: ../../packages/assets` 로 받는다. 웹은 Next `public/` 만 서빙하므로 `pnpm assets:sync` 가 `manifest.json` 의 `web[]` 경로로 복사본을 만들고 커밋한다(`i18n` 의 `sync` 와 같은 구조).
+- **Dart 경로·폰트는 `packages/assets/lib/warding_assets.dart` 의 상수로만 쓴다**(`WardingIcons`·`WardingImages`·`WardingFonts`). 값이 `packages/warding_assets/source/…` 전체 키라 `package:` 인자가 필요 없다. 패키지의 폰트는 `packages/warding_assets/<family>` 라는 이름으로 등록되므로 문자열 `'Pretendard'` 는 앱에서 폰트를 못 찾는다.
+- **고치는 곳은 소스뿐이다.** 에셋을 바꾸면 `packages/assets/source/<id>` 를 고치고, 웹과 공유하는 것이면 `pnpm assets:sync` 후 웹 사본까지 커밋한다.
   `pnpm assets:check` 는 쓰지 않고 어긋남만 보고한다. `ci-assets.yml` 이 PR 마다 `assets:sync` 후 `git status` 가 비었는지 본다.
-- **이름·경로를 맞추지 않고 매니페스트로 잇는다.** `id`(= 소스 상대 경로)·`app`·`web[]`: 예) 앱 `images/cheer_ad/banner.png` ↔
-  웹 `images/cheer-ad/banner.png`, 앱 `icons/empty-heart.svg` ↔ 웹 `icons/heart-empty.svg`. 파일명 통일은 호출부 변경이 커서 하지 않았다.
-- **검증**(`pnpm --filter warding-assets test`): id·목적지 중복, 상위 경로 이탈, 소스 누락, 매니페스트에 없는 소스,
-  **앱 경로가 `pubspec.yaml` `assets:` 가 선언한 디렉터리 안에 있는지**(Flutter 는 디렉터리 선언을 재귀하지 않는다)를 본다.
+- **웹과 공유하는 것만 매니페스트에 둔다.** `id`(= 소스 상대 경로)·`web[]`: 예) `images/cheer-ad/banner.png` → 웹 `images/cheer-ad/banner.png`, `icons/heart-empty.svg` → 웹 `icons/heart-empty.svg`. 앱 전용 파일은 `source/` 에 두되 매니페스트에는 넣지 않는다(앱 경로는 Dart 상수가 이어 준다).
+- **검증**(`pnpm --filter warding-assets test`): id·목적지 중복, 상위 경로 이탈, 소스 누락,
+  **`source/` 의 폰트 외 모든 파일(그리고 매니페스트 id)이 `packages/assets/pubspec.yaml` `assets:` 가 선언한 디렉터리 안에 있는지**(Flutter 는 디렉터리 선언을 재귀하지 않는다)를 본다.
 - **줄바꿈**: svg 는 텍스트라 Windows `core.autocrlf=true` 작업 트리에서 CRLF 지만 인덱스는 LF 다. 동기화 비교는 svg 의 줄바꿈 차이를
   무시하고 png 는 바이트 그대로 비교한다. `.gitattributes` 는 두지 않았다 — 레포 전체의 줄바꿈 정책이 바뀌기 때문이다.
 - **워크플로우를 따로 둔 이유**: `i18n`·`api-contract` 가 각각 `ci-i18n.yml`·`ci-api-contract.yml` 을 갖는 것과 같은 패턴이고, 경로 필터가
-  `apps/mobile/assets/**`·`apps/web/public/**` 라 `ci-tokens.yml` 에 넣으면 토큰 PR 이 에셋 변경에도 돈다. turbo 는 `packages/assets/turbo.json`
-  에 `sync`·`check`(캐시 없음 — 출력이 패키지 밖이라 turbo 가 복원하지 못한다)와 앱·웹 에셋을 입력으로 하는 `test` 를 둔다.
+  `packages/assets/**`·`apps/web/public/**` 라 `ci-tokens.yml` 에 넣으면 토큰 PR 이 에셋 변경에도 돈다. turbo 는 `packages/assets/turbo.json`
+  에 `sync`·`check`(캐시 없음 — 출력이 패키지 밖이라 turbo 가 복원하지 못한다)와 웹 에셋을 입력으로 하는 `test` 를 둔다.
 - **아직 넣지 않은 것(결정 대기)**: 웹 `public/lanes/*` 와 `public/icons/lane-*` 는 바이트가 같은데 둘 다 코드가 참조한다(`match-detail` 은
-  `/lanes/`, `player-rating` 은 `/icons/lane-`). 한쪽으로 모으려면 참조 경로를 바꿔야 한다. 앱에는 Dart 가 참조하지 않는 사본
-  (`bell*`·`leagues/*`·`nar-left/right` 등 웹과 같은 30개)이 남아 있고 지우는 것은 앱 에셋 정리 작업의 몫이다.
+  `/lanes/`, `player-rating` 은 `/icons/lane-`). 한쪽으로 모으려면 참조 경로를 바꿔야 한다. 앱 쪽의 미참조 사본(`bell*`·`leagues/*`·`nar-left/right` 등 웹과 같은 30개)은 `apps/mobile/assets` 를 패키지로 옮기며 따로 옮기지 않고 지웠다. 앱이 쓰지 않는 파일(`dragon.png`·`layout-list.svg`·`heart.svg`·`stars.svg` 등)은 패키지로 옮겼고 지우는 것은 후속 정리다.
 
 **`packages/api` 는 웹 전용이다.** Flutter 와 타입을 공유하지 않는다 — 코드생성을
 쓰지 않아(`pubspec.yaml` 에 openapi·json_serializable·freezed 가 없다) 스키마 254개를

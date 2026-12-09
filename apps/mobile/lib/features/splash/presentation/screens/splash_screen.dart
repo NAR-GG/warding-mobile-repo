@@ -19,6 +19,7 @@ import 'package:warding/app/di_container.dart';
 import 'package:warding/features/notice/domain/repositories/notice_repository.dart';
 import 'package:warding/features/schedule/data/filter_preference_repository.dart';
 import 'package:warding/features/schedule/domain/repositories/schedule_repository.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/app/deeplink/home_widget_service.dart';
 import 'package:warding/core/util/update_prompt.dart';
@@ -428,7 +429,7 @@ class _SplashScreenState extends State<SplashScreen>
           child: ImageFiltered(
             imageFilter: ui.ImageFilter.blur(sigmaX: 14.5, sigmaY: 14.5),
             child: SvgPicture.asset(
-              'assets/images/warding.svg',
+              WardingImages.warding,
               width: 240,
               height: 48,
               colorFilter: const ColorFilter.mode(
@@ -439,7 +440,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         ),
         // 앞의 선명한 로고
-        SvgPicture.asset('assets/images/warding.svg', width: 240, height: 48),
+        SvgPicture.asset(WardingImages.warding, width: 240, height: 48),
       ],
     );
   }

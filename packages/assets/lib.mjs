@@ -7,9 +7,8 @@ const root = dirname(fileURLToPath(import.meta.url));
 export const repoRoot = join(root, '..', '..');
 export const sourceDir = join(root, 'source');
 export const manifestPath = join(root, 'manifest.json');
-export const appRoot = join(repoRoot, 'apps', 'mobile', 'assets');
 export const webRoot = join(repoRoot, 'apps', 'web', 'public');
-export const pubspecPath = join(repoRoot, 'apps', 'mobile', 'pubspec.yaml');
+export const pubspecPath = join(root, 'pubspec.yaml');
 
 const TEXT_EXTENSIONS = new Set(['.svg', '.txt', '.json']);
 
@@ -20,10 +19,7 @@ export function loadManifest(path = manifestPath) {
 }
 
 export function targetsOf(entry) {
-  return [
-    ...(entry.app ? [{ kind: 'app', rel: entry.app, abs: join(appRoot, entry.app) }] : []),
-    ...(entry.web ?? []).map((rel) => ({ kind: 'web', rel, abs: join(webRoot, rel) })),
-  ];
+  return (entry.web ?? []).map((rel) => ({ kind: 'web', rel, abs: join(webRoot, rel) }));
 }
 
 export function sameBytes(a, b, text) {
@@ -41,7 +37,7 @@ export function pubspecAssetDirs(pubspec = readFileSync(pubspecPath, 'utf8')) {
       continue;
     }
     if (!inAssets) continue;
-    const item = line.match(/^\s{4}-\s+(assets\/\S+)\s*$/);
+    const item = line.match(/^\s{4}-\s+(source\/\S+)\s*$/);
     if (item) {
       dirs.push(item[1]);
     } else if (line.trim() !== '' && !line.trim().startsWith('#')) {
@@ -75,7 +71,6 @@ export function validate(manifest, { checkSources = true } = {}) {
     if (unsafe(entry.id)) errors.push(`${name}: id 가 안전한 상대 경로가 아니다`);
     if (ids.has(entry.id)) errors.push(`${name}: id 가 중복이다`);
     ids.add(entry.id);
-    if (unsafe(entry.app)) errors.push(`${name}: app 경로가 안전한 상대 경로가 아니다`);
     if (!Array.isArray(entry.web) || entry.web.length === 0) errors.push(`${name}: web 은 비어 있지 않은 배열이어야 한다`);
     for (const target of targetsOf(entry)) {
       if (unsafe(target.rel)) {
@@ -86,8 +81,8 @@ export function validate(manifest, { checkSources = true } = {}) {
       if (dests.has(key)) errors.push(`${name}: ${key} 가 ${dests.get(key)} 와 겹친다`);
       dests.set(key, name);
     }
-    if (!unsafe(entry.app) && !dirs.some((dir) => declaredDirHolds(dir, `assets/${entry.app}`))) {
-      errors.push(`${name}: pubspec 의 assets: 에 ${entry.app} 가 속한 디렉터리가 선언돼 있지 않다 — 앱이 번들에 넣지 못한다`);
+    if (!unsafe(entry.id) && !dirs.some((dir) => declaredDirHolds(dir, `source/${entry.id}`))) {
+      errors.push(`${name}: pubspec 의 assets: 에 ${entry.id} 가 속한 디렉터리가 선언돼 있지 않다 — 앱이 번들에 넣지 못한다`);
     }
     if (checkSources && !unsafe(entry.id) && !existsSync(join(sourceDir, entry.id))) errors.push(`${name}: source/${entry.id} 가 없다`);
   }
@@ -103,9 +98,10 @@ function listFiles(dir, base = dir, out = []) {
   return out;
 }
 
-export function orphanSources(manifest) {
-  const known = new Set(manifest.entries.map((entry) => entry.id));
-  return listFiles(sourceDir).filter((file) => !known.has(file));
+export function undeclaredSources(dirs = pubspecAssetDirs()) {
+  return listFiles(sourceDir).filter(
+    (file) => !file.startsWith('fonts/') && !dirs.some((dir) => declaredDirHolds(dir, `source/${file}`)),
+  );
 }
 
 export function plan(manifest) {

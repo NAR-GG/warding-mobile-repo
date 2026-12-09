@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/shorts/domain/entities/story_video.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/util/shorts_url.dart';
 
@@ -51,7 +52,7 @@ class ShortsInfoSheet extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontFamily: 'Pretendard',
+                    fontFamily: WardingFonts.pretendard,
                     fontWeight: FontWeight.w700,
                     fontSize: 13 * scale,
                     color: AppColors.narText,
@@ -66,7 +67,7 @@ class ShortsInfoSheet extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Pretendard',
+              fontFamily: WardingFonts.pretendard,
               fontSize: 14 * scale,
               height: 1.35,
               color: AppColors.narText,
@@ -78,7 +79,7 @@ class ShortsInfoSheet extends StatelessWidget {
               Text(
                 l.communityPostStatsViews(video.viewCount),
                 style: TextStyle(
-                  fontFamily: 'Pretendard',
+                  fontFamily: WardingFonts.pretendard,
                   fontSize: 12 * scale,
                   color: AppColors.narText2,
                 ),
@@ -95,7 +96,7 @@ class ShortsInfoSheet extends StatelessWidget {
                   child: Text(
                     l.shortsFeedWatchOnYoutube,
                     style: TextStyle(
-                      fontFamily: 'Pretendard',
+                      fontFamily: WardingFonts.pretendard,
                       fontSize: 12 * scale,
                       color: AppColors.narText2,
                       decoration: TextDecoration.underline,

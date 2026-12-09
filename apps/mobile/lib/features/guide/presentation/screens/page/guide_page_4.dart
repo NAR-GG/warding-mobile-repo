@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_shadowed_mock.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
+import 'package:warding_assets/warding_assets.dart';
 
 /// 4장 — 마이 페이지(알림 세부 설정).
 ///
@@ -11,7 +12,7 @@ import 'package:warding/features/guide/presentation/screens/guide_page_data.dart
 GuidePageData guidePage4(BuildContext context) {
   final l = AppLocalizations.of(context)!;
   return GuidePageData(
-    sectionIcon: 'assets/icons/user.svg',
+    sectionIcon: WardingIcons.user,
     sectionLabel: l.guide3Section,
     sectionIndex: 2,
     sectionTotal: 3,
@@ -37,7 +38,7 @@ class _Stage extends StatelessWidget {
           children: [
             // 알림 설정 목록 (시안 248.91×292, left 20, top 128).
             GuideShadowedMock(
-              asset: 'assets/images/guide/guide-4.png',
+              asset: WardingImages.guide4,
               designWidth: 248.91,
               designHeight: 292,
               designLeft: 20,
@@ -47,7 +48,7 @@ class _Stage extends StatelessWidget {
             ),
             // 세부 설정 시트 (시안 285×128, left 70, top 389).
             GuideShadowedMock(
-              asset: 'assets/images/guide/guide-4-2.png',
+              asset: WardingImages.guide4b,
               designWidth: 285,
               designHeight: 128,
               designLeft: 70,

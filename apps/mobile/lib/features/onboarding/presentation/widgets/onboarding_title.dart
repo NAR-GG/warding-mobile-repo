@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 
 /// 온보딩 단계의 메인·서브 타이틀.
@@ -33,7 +34,7 @@ class OnboardingTitle extends StatelessWidget {
             mainTitle,
             textAlign: TextAlign.left,
             style: TextStyle(
-              fontFamily: 'Pretendard',
+              fontFamily: WardingFonts.pretendard,
               fontWeight: FontWeight.w500,
               fontSize: 21 * scale,
               height: 14 / 21,
@@ -50,7 +51,7 @@ class OnboardingTitle extends StatelessWidget {
               subTitle!,
               textAlign: TextAlign.left,
               style: TextStyle(
-                fontFamily: 'Pretendard',
+                fontFamily: WardingFonts.pretendard,
                 fontWeight: FontWeight.w500,
                 fontSize: 14 * scale,
                 height: 1.0,

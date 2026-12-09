@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_shadowed_mock.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
+import 'package:warding_assets/warding_assets.dart';
 
 /// 5장 — 마이 페이지(일반 설정).
 ///
@@ -11,7 +12,7 @@ import 'package:warding/features/guide/presentation/screens/guide_page_data.dart
 GuidePageData guidePage5(BuildContext context) {
   final l = AppLocalizations.of(context)!;
   return GuidePageData(
-    sectionIcon: 'assets/icons/user.svg',
+    sectionIcon: WardingIcons.user,
     sectionLabel: l.guide3Section,
     sectionIndex: 3,
     sectionTotal: 3,
@@ -38,7 +39,7 @@ class _Stage extends StatelessWidget {
           children: [
             // 방해 금지 모드 (시안 305.15×68, left 20, top 163).
             GuideShadowedMock(
-              asset: 'assets/images/guide/guide-5.png',
+              asset: WardingImages.guide5,
               designWidth: 305.15,
               designHeight: 68,
               designLeft: 20,
@@ -48,7 +49,7 @@ class _Stage extends StatelessWidget {
             ),
             // 캘린더 시작 요일 (시안 292×68, left 64, top 248).
             GuideShadowedMock(
-              asset: 'assets/images/guide/guide-5-2.png',
+              asset: WardingImages.guide5b,
               designWidth: 292,
               designHeight: 68,
               designLeft: 64,
@@ -58,7 +59,7 @@ class _Stage extends StatelessWidget {
             ),
             // 설정 시트 (시안 292×123, left 15, top 333).
             GuideShadowedMock(
-              asset: 'assets/images/guide/guide-5-3.png',
+              asset: WardingImages.guide5c,
               designWidth: 292,
               designHeight: 123,
               designLeft: 15,

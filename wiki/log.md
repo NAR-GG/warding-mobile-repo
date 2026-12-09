@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2026-12-09 (앱 에셋 전체를 packages/assets 로)
+
+* `apps/mobile/assets/`(폰트·이미지·아이콘)를 없애고 `packages/assets` 를 Dart 패키지(`warding_assets`, `pubspec.yaml` 이 `package.json` 과 공존)로 만들어 앱이 경로 의존성으로 읽게 했다. 모든 파일을 `packages/assets/source/` 로 `git mv` 했고 앱·웹 중복 19개는 한 곳만 남겼다.
+* Dart 경로·폰트는 `packages/assets/lib/warding_assets.dart` 의 상수(`WardingIcons`·`WardingImages`·`WardingFonts`)로만 쓴다. 폰트는 `packages/warding_assets/Pretendard` 이름이라 `fontFamily` 문자열 41곳도 상수로 바꿨다. 앱 `pubspec.yaml` 의 `assets:`·`fonts:` 는 지웠다.
+* `manifest.json` 의 `app` 필드와 앱 복사를 없애고 웹 복사(19개)만 남겼다. 검증은 "source 의 폰트 외 모든 파일이 pubspec 의 assets 디렉터리에 선언됐는가"로 바꿨다. `ci-assets.yml` 에서 `apps/mobile` 경로를 뺐다.
+* `core/ui` 22개 위젯은 `main.dart` 에서 닿지 않는 파일이 0개였고 에셋 참조 외에 확실한 정리 대상이 없어 건드리지 않았다.
+
 ## 2026-12-09 (앱 l10n 생성물을 packages/i18n Dart 패키지로)
 
 * `apps/mobile/lib/l10n/app_localizations*.dart` 를 `packages/i18n/lib/` 로 옮기고 `packages/i18n` 을 Dart 패키지(`warding_i18n`, `pubspec.yaml`)로 만들었다(`design-tokens` 와 같은 방식). `l10n.yaml` 도 패키지로 이동해 `arb-dir: build` → `output-dir: lib` 이 한 패키지 안에서 닫힌다. 앱은 경로 의존성으로 받고 `package:warding_i18n/app_localizations.dart` 로 가져온다.

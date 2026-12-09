@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warding/features/match_detail/domain/match_live_event.dart';
+import 'package:warding_assets/warding_assets.dart';
 
 void main() {
   // objectiveLabel() 이 내부적으로 appStrings(→ navigatorKey.currentContext →
@@ -37,7 +38,7 @@ void main() {
         gameTimeSeconds: 1930,
       );
 
-      expect(event.objectiveAsset(), 'assets/images/nexus.png');
+      expect(event.objectiveAsset(), WardingImages.nexus);
     });
   });
 }
