@@ -6616,6 +6616,8 @@ span.ss-logo {
 .hm-ad__img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
 .hm-ad__frame--img::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-nar-line2) 60%, transparent); animation: hm-sk-pulse 1.1s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .hm-ad__frame--img::before { animation: none; } }
+.hm-ad__frame--img:not(:has(.fade-img--wait))::before { animation: none; }
+html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] *::after { animation-play-state: paused !important; }
 
 .hm-ad__badge { position: absolute; top: calc(8 * var(--scale)); right: calc(8 * var(--scale)); padding: calc(2 * var(--scale)) calc(6 * var(--scale)); border-radius: 999px; background: var(--color-nar-ad-badge-bg); color: var(--color-nar-ad-badge-text); font-size: calc(9 * var(--scale)); font-weight: 600; line-height: 1.2; letter-spacing: 0.3px; }
 .hm-ad__example { position: absolute; top: 0; right: 0; width: 45%; height: 100%; object-fit: cover; object-position: right center; opacity: 0.9; -webkit-mask-image: linear-gradient(to right, transparent, #000 50%); mask-image: linear-gradient(to right, transparent, #000 50%); }
