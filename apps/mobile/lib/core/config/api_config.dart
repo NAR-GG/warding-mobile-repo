@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:warding_api_contract/api_endpoints.dart';
 
 class ApiConfig {
   ApiConfig._();
@@ -23,7 +24,7 @@ class ApiConfig {
       '$apiBaseUrl/auth/refresh?refreshToken=${Uri.encodeQueryComponent(refreshToken)}';
 
   /// 로그인 회원 정보 조회 (인증 필요).
-  static String get meUrl => '$apiBaseUrl/auth/me';
+  static String get meUrl => '$apiBaseUrl${ApiEndpoints.authMe()}';
 
   /// 네이버 access token을 백엔드로 보내 검증·자체 JWT 발급 (모바일 전용).
   static String get naverLoginUrl => '$apiBaseUrl/auth/mobile/naver';
@@ -46,7 +47,8 @@ class ApiConfig {
       '$apiBaseUrl/auth/onboarding/leagues';
 
   /// 온보딩용 LCK 팀 목록 조회 (인증 불필요).
-  static String get onboardingTeamsUrl => '$apiBaseUrl/auth/onboarding/teams';
+  static String get onboardingTeamsUrl =>
+      '$apiBaseUrl${ApiEndpoints.onboardingTeams()}';
 
   /// 온보딩용 선수 목록 조회 (인증 불필요).
   /// [teamId] 를 주면 해당 팀 선수만 조회한다.
@@ -68,13 +70,7 @@ class ApiConfig {
     List<String> leagues = const ['LCK'],
     List<int>? teamIds,
   }) {
-    final query = StringBuffer('month=$month')
-      ..write(_repeatedParam('league', leagues));
-    if (teamIds != null && teamIds.isNotEmpty) {
-      query.write(_repeatedParam('teamId', teamIds));
-    }
-    query.write(_utcOffsetParam);
-    return '$apiBaseUrl/mobile/schedules/calendar?$query';
+    return '$apiBaseUrl${ApiEndpoints.scheduleCalendar(month: month, leagues: leagues, teamIds: teamIds, utcOffset: _utcOffsetMinutes)}';
   }
 
   /// `league=ALL` 치환에 쓸 리그 코드 — 서버 목록을 못 받았을 때의 폴백.
@@ -141,30 +137,14 @@ class ApiConfig {
     final effectiveLeagues = leagues.length == 1 && leagues.first == 'ALL'
         ? allRealLeagueCodes
         : leagues;
-    final query = StringBuffer('date=$date')
-      ..write(_repeatedParam('league', effectiveLeagues));
-    if (teamIds != null && teamIds.isNotEmpty) {
-      query.write(_repeatedParam('teamId', teamIds));
-    }
-    query.write(_utcOffsetParam);
-    return '$apiBaseUrl/mobile/schedules?$query';
+    return '$apiBaseUrl${ApiEndpoints.schedules(date: date, leagues: effectiveLeagues, teamIds: teamIds, utcOffset: _utcOffsetMinutes)}';
   }
 
   /// 기기 시간대의 UTC 오프셋(분). 일정 API 는 이 기준으로 날짜를 묶고 시각을
   /// 내려준다(없으면 KST). 해외 사용자가 경기 시각을 현지 시간으로 보게 한다.
   /// ponytail: 요청 시점 오프셋 하나만 보낸다 — 한 달 안에 서머타임이 바뀌면 경계 경기
   /// 하나가 1시간 어긋날 수 있다. 문제 되면 IANA 시간대 이름(네이티브 플러그인)으로 바꾼다.
-  static String get _utcOffsetParam =>
-      '&utcOffset=${DateTime.now().timeZoneOffset.inMinutes}';
-
-  /// [key] 를 반복하는 쿼리 파라미터 조각을 만든다. 예: `&league=LCK&league=LEC`.
-  static String _repeatedParam(String key, List<Object> values) {
-    final buffer = StringBuffer();
-    for (final value in values) {
-      buffer.write('&$key=${Uri.encodeQueryComponent(value.toString())}');
-    }
-    return buffer.toString();
-  }
+  static int get _utcOffsetMinutes => DateTime.now().timeZoneOffset.inMinutes;
 
   /// 모바일 경기 리스트 커서 페이지 조회 (인증 불필요).
   /// 단일 요청으로 최신 날짜부터 [size] 개씩 받는다. [cursor] 는 첫 페이지에서 생략.
@@ -192,30 +172,13 @@ class ApiConfig {
     String? around,
     String? before,
   }) {
-    final query = StringBuffer(
-      'league=${Uri.encodeQueryComponent(league)}&size=$size',
-    );
-    if (cursor != null && cursor.isNotEmpty) {
-      query.write('&cursor=${Uri.encodeQueryComponent(cursor)}');
-    }
-    if (teamId != null) query.write('&teamId=$teamId');
-    if (seasonYear != null) query.write('&seasonYear=$seasonYear');
-    if (split != null && split.isNotEmpty) {
-      query.write('&split=${Uri.encodeQueryComponent(split)}');
-    }
-    if (from != null && from.isNotEmpty) query.write('&from=$from');
-    if (around != null && around.isNotEmpty) query.write('&around=$around');
-    if (before != null && before.isNotEmpty) {
-      query.write('&before=${Uri.encodeQueryComponent(before)}');
-    }
-    query.write(_utcOffsetParam);
-    return '$apiBaseUrl/mobile/matches?$query';
+    return '$apiBaseUrl${ApiEndpoints.matches(league: league, size: size, cursor: cursor, teamId: teamId, seasonYear: seasonYear, split: split, from: from, around: around, before: before, utcOffset: _utcOffsetMinutes)}';
   }
 
   /// 모바일 일정/리스트 화면의 리그·팀 필터 옵션 조회 (인증 불필요).
   /// [league] 의 소속 팀 목록을 함께 내려준다.
   static String mobileScheduleFiltersUrl({String league = 'LCK'}) =>
-      '$apiBaseUrl/mobile/schedules/filters?league=$league';
+      '$apiBaseUrl${ApiEndpoints.scheduleFilters(league: league)}';
 
   /// 카테고리 트리(리그 > 시즌 > 팀) 조회 (인증 불필요).
   static String categoriesTreeUrl({required int year}) =>
@@ -225,11 +188,11 @@ class ApiConfig {
 
   /// 내 구독 선수 목록 조회 / 선수 구독 추가(POST {playerId}).
   static String get playerSubscriptionsUrl =>
-      '$apiBaseUrl/mobile/me/player-subscriptions';
+      '$apiBaseUrl${ApiEndpoints.playerSubscriptions()}';
 
   /// 선수 구독 해제 (DELETE).
   static String playerSubscriptionUrl(int playerId) =>
-      '$apiBaseUrl/mobile/me/player-subscriptions/$playerId';
+      '$apiBaseUrl${ApiEndpoints.playerSubscription(playerId: playerId)}';
 
   /// 구독 가능한 2026 LCK 선수 검색 (페이지네이션).
   static String availablePlayersUrl({
@@ -238,12 +201,7 @@ class ApiConfig {
     int page = 0,
     int size = 20,
   }) {
-    final q = StringBuffer('page=$page&size=$size');
-    if (query != null && query.isNotEmpty) {
-      q.write('&query=${Uri.encodeQueryComponent(query)}');
-    }
-    if (teamId != null) q.write('&teamId=$teamId');
-    return '$apiBaseUrl/mobile/me/player-subscriptions/available-players?$q';
+    return '$apiBaseUrl${ApiEndpoints.availablePlayers(page: page, size: size, query: query, teamId: teamId)}';
   }
 
   // ── 팀 알림 구독 (인증 필요) ───────────────────────────────────────
@@ -280,60 +238,53 @@ class ApiConfig {
     int page = 0,
     int size = 20,
   }) {
-    final params = <String, String>{'page': '$page', 'size': '$size'};
-    if (type != null) params['type'] = type;
-    if (group != null) params['group'] = group;
-    final query = params.entries
-        .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
-        .join('&');
-    return '$apiBaseUrl/mobile/me/notifications?$query';
+    return '$apiBaseUrl${ApiEndpoints.notifications(page: page, size: size, type: type, group: group)}';
   }
 
   /// 알림 전체 읽음 처리(POST). group 이 있으면 그 묶음만.
   static String notificationsReadAllUrl({String? group}) =>
-      '$apiBaseUrl/mobile/me/notifications/read'
-      '${group != null ? '?group=${Uri.encodeQueryComponent(group)}' : ''}';
+      '$apiBaseUrl${ApiEndpoints.notificationsReadAll(group: group)}';
 
   /// 알림 단건 읽음 처리(POST).
   static String notificationReadUrl(int id) =>
-      '$apiBaseUrl/mobile/me/notifications/$id/read';
+      '$apiBaseUrl${ApiEndpoints.notificationRead(id: id)}';
 
   /// 알림 단건 삭제(DELETE).
   static String notificationDeleteUrl(int id) =>
-      '$apiBaseUrl/mobile/me/notifications/$id';
+      '$apiBaseUrl${ApiEndpoints.notificationDelete(id: id)}';
 
   /// 알림 전체 삭제(DELETE).
   static String get notificationsDeleteAllUrl =>
-      '$apiBaseUrl/mobile/me/notifications';
+      '$apiBaseUrl${ApiEndpoints.notificationsDeleteAll()}';
 
   // ── 경기 상세: 세트(게임)·챔피언 픽·라이브 이벤트 (인증 불필요) ──────────
 
   /// 단일 경기 정보 조회 (인증 불필요).
   static String matchUrl(String matchId) =>
-      '$apiBaseUrl/mobile/matches/$matchId';
+      '$apiBaseUrl${ApiEndpoints.matchById(matchId: matchId)}';
 
   /// 경기(matchId)의 세트별 게임 목록 조회. 세트 순서 → gameId 해석에 쓴다.
   static String matchGamesUrl(String matchId) =>
-      '$apiBaseUrl/mobile/matches/$matchId/games';
+      '$apiBaseUrl${ApiEndpoints.matchGames(matchId: matchId)}';
 
   /// 세트(게임)의 챔피언 밴·픽 조회.
   static String gameChampionsUrl(String gameId) =>
-      '$apiBaseUrl/mobile/live/games/$gameId/champions';
+      '$apiBaseUrl${ApiEndpoints.gameChampions(gameId: gameId)}';
 
   /// 세트(게임)의 라이브 이벤트(킬·오브젝트) 조회. (최신순)
   static String gameEventsUrl(String gameId) =>
-      '$apiBaseUrl/mobile/live/games/$gameId/events';
+      '$apiBaseUrl${ApiEndpoints.gameEvents(gameId: gameId)}';
 
   // ── 공지사항 (인증 불필요) ─────────────────────────────────────────
 
   /// 공지사항 목록 (발행분만, 고정 공지 먼저, 최신순).
   static String noticesUrl({int page = 0, int size = 20}) =>
-      '$apiBaseUrl/notices?page=$page&size=$size';
+      '$apiBaseUrl${ApiEndpoints.notices(page: page, size: size)}';
 
   /// 앱 전용 고정 페이지 1건(예: slug=`ad-guide` 광고 안내). 공지 목록·띠배너에는
   /// 나오지 않는다. 발행분만, 없거나 임시저장이면 404.
   static String noticePageUrl(String slug) =>
-      '$apiBaseUrl/notices/by-slug/$slug';
+      '$apiBaseUrl${ApiEndpoints.noticeBySlug(slug: slug)}';
 
   /// 공지 조회수 +1 (POST, 본문 없음, 204). 목록 응답에 본문이 함께 오므로
   /// 상세 조회 요청이 없다 — 앱이 상세를 열 때 직접 알려줘야 조회수가 쌓인다.
@@ -341,10 +292,11 @@ class ApiConfig {
 
   /// 캘린더 상단 띠배너용 공지 1건 (`promote_until > now`인 최신 발행 공지).
   /// 없으면 204.
-  static String get promotedNoticeUrl => '$apiBaseUrl/notices/promoted';
+  static String get promotedNoticeUrl =>
+      '$apiBaseUrl${ApiEndpoints.noticesPromoted()}';
 
   /// 노출 중인 광고 배너 목록 (공개). 위치별 첫 건을 앱이 쓴다.
-  static String get adsUrl => '$apiBaseUrl/ads';
+  static String get adsUrl => '$apiBaseUrl${ApiEndpoints.ads()}';
 
   // ── Live Activity 푸시 토큰 (인증 필요) ──────────────────────────────
 
@@ -411,9 +363,6 @@ class ApiConfig {
     int page = 0,
     String? teamCode,
   }) {
-    final team = teamCode == null || teamCode.isEmpty
-        ? ''
-        : '&teamCode=${Uri.encodeQueryComponent(teamCode)}';
-    return '$apiBaseUrl/story/videos?category=shorts&sort=$sort&size=$size&page=$page$team';
+    return '$apiBaseUrl${ApiEndpoints.shorts(sort: sort, size: size, page: page, teamCode: teamCode)}';
   }
 }
