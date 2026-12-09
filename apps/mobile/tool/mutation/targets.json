@@ -5,7 +5,7 @@
    "name": "jwt_expiry",
    "source": "lib/features/auth/data/jwt_expiry.dart",
    "tests": [
-    "test/features/auth/data/jwt_expiry_test.dart"
+    "test/features/auth/jwt_expiry_test.dart"
    ]
   },
   {
@@ -77,15 +77,15 @@
    "name": "dragon_type",
    "source": "lib/features/match_detail/domain/dragon_type.dart",
    "tests": [
-    "test/features/match_detail/domain/dragon_type_test.dart"
+    "test/features/match_detail/dragon_type_test.dart"
    ],
    "equivalent": []
   },
   {
    "name": "calendar_week_start",
-   "source": "lib/features/calendar_setting/domain/calendar_week_start.dart",
+   "source": "lib/features/schedule/domain/calendar_week_start.dart",
    "tests": [
-    "test/features/calendar_setting/domain/calendar_week_start_test.dart"
+    "test/features/schedule/calendar_week_start_test.dart"
    ],
    "equivalent": [
     {
@@ -100,14 +100,14 @@
    "name": "solo_rank_notification",
    "source": "lib/features/notification/domain/solo_rank_notification.dart",
    "tests": [
-    "test/features/notification/domain/push_notification_models_test.dart"
+    "test/features/notification/push_notification_models_test.dart"
    ]
   },
   {
    "name": "live_match_notification",
    "source": "lib/features/notification/domain/live_match_notification.dart",
    "tests": [
-    "test/features/notification/domain/push_notification_models_test.dart"
+    "test/features/notification/push_notification_models_test.dart"
    ]
   },
   {
@@ -128,21 +128,21 @@
    "name": "fcm_notification_types",
    "source": "lib/features/notification/domain/fcm_notification_types.dart",
    "tests": [
-    "test/features/notification/domain/fcm_notification_types_test.dart"
+    "test/features/notification/fcm_notification_types_test.dart"
    ]
   },
   {
    "name": "team_notification_subscription",
    "source": "lib/features/subscription/domain/team_notification_subscription.dart",
    "tests": [
-    "test/features/subscription/domain/subscription_models_test.dart"
+    "test/features/subscription/subscription_models_test.dart"
    ]
   },
   {
    "name": "player_subscription",
    "source": "lib/features/subscription/domain/player_subscription.dart",
    "tests": [
-    "test/features/subscription/domain/subscription_models_test.dart"
+    "test/features/subscription/subscription_models_test.dart"
    ]
   },
   {
@@ -170,7 +170,7 @@
    "name": "shorts_mapper",
    "source": "lib/features/shorts/data/mappers/shorts_mapper.dart",
    "tests": [
-    "test/features/shorts/data/shorts_mapper_test.dart"
+    "test/features/shorts/shorts_mapper_test.dart"
    ]
   },
   {
