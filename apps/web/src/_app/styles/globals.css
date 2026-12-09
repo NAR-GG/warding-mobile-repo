@@ -6737,10 +6737,10 @@ span.ss-logo {
 .hm-chiprow::-webkit-scrollbar { display: none; }
 .hm-chiptab { flex: none; height: calc(34 * var(--scale)); padding: 0 calc(16 * var(--scale)); border: 1px solid var(--color-nar-line2); border-radius: 999px; background: var(--color-nar-bg-tertiary); color: var(--color-nar-text2); font-family: inherit; font-size: calc(14 * var(--scale)); font-weight: 500; line-height: 1; }
 .hm-chiptab--on { border-color: transparent; background: var(--color-nar-chip-selected-bg); color: var(--color-nar-text); }
-.hm-ctabs { display: flex; align-items: flex-end; gap: calc(4 * var(--scale)); padding: 0 calc(20 * var(--scale)) calc(8 * var(--scale)); }
-.hm-ctabs__tab { position: relative; padding: calc(3 * var(--scale)) calc(12 * var(--scale)); border: 0; background: none; color: var(--color-nar-text-tertiary); font-family: inherit; font-size: calc(16 * var(--scale)); font-weight: 500; line-height: 1.55; }
+.hm-ctabs { display: flex; align-items: flex-end; gap: calc(var(--component-tab-bar-compact-gap) * var(--scale)); padding: 0 calc(20 * var(--scale)) calc(8 * var(--scale)); }
+.hm-ctabs__tab { position: relative; padding: calc(var(--component-tab-bar-compact-padding-y) * var(--scale)) calc(var(--component-tab-bar-compact-padding-x) * var(--scale)); border: 0; background: none; color: var(--color-nar-text-tertiary); font-family: inherit; font-size: calc(var(--component-tab-bar-font-size) * var(--scale)); font-weight: 500; line-height: var(--component-tab-bar-compact-line-height); }
 .hm-ctabs__tab--on { font-weight: 700; }
-.hm-ctabs__tab--on::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(-2 * var(--scale)); height: calc(2 * var(--scale)); background: var(--gradient-nar-bg); }
+.hm-ctabs__tab--on::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--component-tab-bar-stroke-height) * var(--scale)); height: calc(var(--component-tab-bar-stroke-height) * var(--scale)); background: var(--gradient-nar-bg); }
 .hm-box--flush { margin-top: 0; }
 .hm-box--flush .hm-row { gap: calc(11 * var(--scale)); padding: calc(11 * var(--scale)) calc(13 * var(--scale)); }
 .hm-news__title { color: var(--color-nar-text-tertiary); font-size: calc(15 * var(--scale)); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -6951,7 +6951,7 @@ span.ss-logo {
 .nartabs {
   display: flex;
   box-sizing: border-box;
-  padding: 0 calc(27.5 * var(--scale));
+  padding: 0 calc(var(--component-tab-bar-padding-x) * var(--scale));
   border-bottom: 1px solid var(--color-nar-line2);
 }
 
@@ -6959,7 +6959,7 @@ span.ss-logo {
   display: flex;
   flex: 1;
   justify-content: center;
-  height: calc(45 * var(--scale));
+  height: calc(var(--component-tab-bar-height) * var(--scale));
   text-decoration: none;
 }
 
@@ -6974,16 +6974,16 @@ span.ss-logo {
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: 0 calc(6 * var(--scale));
+  padding: 0 calc(var(--component-tab-bar-label-padding-x) * var(--scale));
   color: var(--color-nar-text3);
-  font-size: calc(16 * var(--scale));
+  font-size: calc(var(--component-tab-bar-font-size) * var(--scale));
   font-weight: 500;
-  line-height: calc(25 / 16);
+  line-height: var(--component-tab-bar-line-height);
   white-space: nowrap;
 }
 
 .nartab__bar {
-  height: calc(2 * var(--scale));
+  height: calc(var(--component-tab-bar-stroke-height) * var(--scale));
 }
 
 .nartab--on .nartab__label {

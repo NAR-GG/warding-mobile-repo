@@ -45,6 +45,16 @@ class AppDimens {
   static const double componentConfirmDialogLetterSpacing = 0.21;
   static const double componentConfirmDialogMessageGap = 8;
   static const double componentConfirmDialogActionsGap = 16;
+  static const double componentTabBarHeight = 45;
+  static const double componentTabBarPaddingX = 27.5;
+  static const double componentTabBarLabelPaddingX = 6;
+  static const double componentTabBarStrokeHeight = 2;
+  static const double componentTabBarFontSize = 16;
+  static const double componentTabBarLineHeight = 1.5625;
+  static const double componentTabBarCompactPaddingY = 3;
+  static const double componentTabBarCompactPaddingX = 12;
+  static const double componentTabBarCompactGap = 4;
+  static const double componentTabBarCompactLineHeight = 1.55;
   static const double componentDetailHeaderHeight = 34;
   static const double componentDetailHeaderPaddingTop = 18.5;
   static const double componentDetailHeaderPaddingBottom = 22;

@@ -62,6 +62,20 @@
       "messageGap": { "$value": 8, "$type": "dimension" },
       "actionsGap": { "$value": 16, "$type": "dimension" }
     },
+    "tabBar": {
+      "height": { "$value": 45, "$type": "dimension" },
+      "paddingX": { "$value": 27.5, "$type": "dimension" },
+      "labelPaddingX": { "$value": 6, "$type": "dimension" },
+      "strokeHeight": { "$value": 2, "$type": "dimension" },
+      "fontSize": { "$value": 16, "$type": "dimension" },
+      "lineHeight": { "$value": 1.5625, "$type": "dimension" },
+      "compact": {
+        "paddingY": { "$value": 3, "$type": "dimension" },
+        "paddingX": { "$value": 12, "$type": "dimension" },
+        "gap": { "$value": 4, "$type": "dimension" },
+        "lineHeight": { "$value": 1.55, "$type": "dimension" }
+      }
+    },
     "detailHeader": {
       "height": { "$value": 34, "$type": "dimension" },
       "paddingTop": { "$value": 18.5, "$type": "dimension" },
