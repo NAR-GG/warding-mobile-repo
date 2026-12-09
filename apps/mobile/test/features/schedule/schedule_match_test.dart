@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warding/features/schedule/domain/schedule_match.dart';
 
-import '../../../support/l10n_test_setup.dart';
+import '../../support/l10n_test_setup.dart';
 
 void main() {
   Map<String, dynamic> baseJson() => {

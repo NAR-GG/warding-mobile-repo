@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warding/features/notification/domain/member_notification.dart';
 
-import '../../../support/l10n_test_setup.dart';
+import '../../support/l10n_test_setup.dart';
 
 void main() {
   test('fromJson: 솔랭 항목 타입·data 접근자 파싱', () {
