@@ -91,6 +91,8 @@ importers:
 
   packages/api-contract: {}
 
+  packages/assets: {}
+
   packages/design-tokens: {}
 
   packages/i18n: {}

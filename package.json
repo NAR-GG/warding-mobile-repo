@@ -6,6 +6,8 @@
     "api-contract:build": "turbo run build --filter=warding-api-contract",
     "app:local": "bash apps/mobile/tool/run.sh local",
     "app:prod": "bash apps/mobile/tool/run.sh prod",
+    "assets:check": "turbo run check --filter=warding-assets",
+    "assets:sync": "turbo run sync --filter=warding-assets",
     "build": "turbo run build",
     "e2e:web": "pnpm tokens:build && pnpm --filter warding-web e2e:build && pnpm --filter warding-web e2e",
     "e2e:web:record": "E2E_MODE=record pnpm --filter warding-web e2e",

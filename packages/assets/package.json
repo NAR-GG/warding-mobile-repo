@@ -1,0 +1,11 @@
+{
+  "name": "warding-assets",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node sync.mjs",
+    "check": "node sync.mjs --check",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
