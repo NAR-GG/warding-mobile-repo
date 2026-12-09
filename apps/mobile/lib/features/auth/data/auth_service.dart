@@ -14,7 +14,6 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/config/app_globals.dart';
-import 'package:warding/l10n/app_strings.dart';
 import 'package:warding/features/auth/domain/user_profile.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/sentry_logger.dart';
@@ -49,15 +48,6 @@ class RefreshResult {
 
   final String? token;
   final bool tokenInvalid;
-}
-
-/// `PUT /api/auth/me` 가 409 를 반환할 때 — 다른 회원이 같은 닉네임 사용 중.
-class NicknameConflictException implements Exception {
-  const NicknameConflictException();
-
-  @override
-  String toString() =>
-      appStrings?.duplicateNickname ?? 'This nickname is already in use';
 }
 
 class AuthService {
