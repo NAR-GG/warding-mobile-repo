@@ -6,6 +6,7 @@ import {
   type BroadcastMessage,
   type CallRequest,
   type CallResponse,
+  type HapticStyle,
   type NativeEnv,
   type OutgoingMessage,
 } from './protocol';
@@ -171,6 +172,14 @@ export const track = (event: AnalyticsEventName, props: TrackProps = {}): boolea
 };
 
 /**
+ * 햅틱을 울린다. 지원하지 않는 앱(능력 `haptic` 없음)이나 브라우저에서는 아무것도 하지 않는다.
+ */
+export const haptic = (style: HapticStyle = 'selection'): void => {
+  if (!isSupported('haptic')) return;
+  send({ stage: 'a', type: 'haptic', style });
+};
+
+/**
  * 뒤로가기.
  *
  * **웹 히스토리가 먼저다.** 목록 → 상세처럼 웹 안에서 이동한 경우 네이티브
@@ -215,7 +224,15 @@ export const setBackOverride = (fn: (() => void) | null): void => {
   backOverride = fn;
 };
 
-export const goBack = (): void => {
+export const goBack = (): void => back(true);
+
+/**
+ * 네이티브 가장자리 스와이프가 이미 화면을 밀어낸 뒤의 뒤로가기 — 웹의 역방향 전환을 또 하지 않는다.
+ * 클릭 핸들러로 바로 넘기는 [goBack] 이 이벤트를 인자로 받지 않게 따로 둔다.
+ */
+export const goBackFromSwipe = (): void => back(false);
+
+const back = (animate: boolean): void => {
   if (typeof window === 'undefined') return;
 
   if (backOverride !== null) {
@@ -226,7 +243,9 @@ export const goBack = (): void => {
   if (depth() > 0) {
     setDepth(depth() - 1);
     // 네이티브 pop 과 같은 역방향 슬라이드(`pageTransition.ts`).
-    runPageTransition('back', () => window.history.back());
+    // 네이티브 스와이프가 이미 화면을 밀어냈으면(`animate: false`) 전환을 또 하지 않는다.
+    if (animate) runPageTransition('back', () => window.history.back());
+    else window.history.back();
     return;
   }
 

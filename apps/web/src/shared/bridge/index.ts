@@ -10,6 +10,7 @@ export type {
   CallResponse,
   NativeEnv,
   NotifyMessage,
+  HapticStyle,
   OutgoingMessage,
 } from './protocol';
 
@@ -19,6 +20,8 @@ export {
   getNotificationPermission,
   getPref,
   goBack,
+  goBackFromSwipe,
+  haptic,
   hasWebDepth,
   setBackOverride,
   installBridgeReceiver,

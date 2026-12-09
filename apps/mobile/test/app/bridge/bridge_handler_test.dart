@@ -5,6 +5,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -151,6 +152,35 @@ void main() {
         expect(controller.scripts, isEmpty);
       },
     );
+  });
+
+  group('Stage A — 햅틱', () {
+    test('style 을 HapticFeedback 으로 옮긴다(모르는 값은 selection)', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final calls = <Object?>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            if (call.method == 'HapticFeedback.vibrate') {
+              calls.add(call.arguments);
+            }
+            return null;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      for (final style in ['light', 'medium', 'selection', 'weird']) {
+        await send({'stage': 'a', 'type': 'haptic', 'style': style});
+      }
+      expect(calls, [
+        'HapticFeedbackType.lightImpact',
+        'HapticFeedbackType.mediumImpact',
+        'HapticFeedbackType.selectionClick',
+        'HapticFeedbackType.selectionClick',
+      ]);
+      expect(controller.scripts, isEmpty, reason: '모르는 메시지로 되돌리면 안 된다');
+    });
   });
 
   group('Stage C — 알림 권한', () {
@@ -446,7 +476,6 @@ void main() {
       expect(script, contains('supports'));
       expect(script, contains('openPhotoViewer'));
     });
-
   });
 
   test('깨진 JSON 은 조용히 무시한다', () async {

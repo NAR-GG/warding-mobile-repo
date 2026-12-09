@@ -32,6 +32,36 @@
   outline: none;
 }
 
+/* 길게 눌러도 링크 미리보기·복사 메뉴·텍스트 선택이 뜨지 않게 한다 — 네이티브 화면은 글자가 선택되지 않았다
+ * (Dart 에 SelectableText 가 없었다). 입력창은 예외다. */
+html {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(input, textarea, [contenteditable]:not([contenteditable='false'])) {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 눌림 피드백 — 네이티브 하이라이트 자리. 누르는 순간 바로 옅어지고, 떼면 짧게 돌아온다.
+ * `:where` 라 특이도가 0 이어서 컴포넌트가 따로 정한 opacity·transition 이 이긴다.
+ * iOS 는 문서에 touchstart 리스너가 있어야 `:active` 를 건다(`BridgeProvider`). */
+:where(a[href], button:not(:disabled), [role='button'], [role='tab'], summary) {
+  transition: opacity var(--motion-fast) ease-out;
+}
+:where(a[href], button:not(:disabled), [role='button'], [role='tab'], summary):active {
+  opacity: 0.6;
+  transition: none;
+}
+
+/* 화면 높이에 고정하고 안쪽만 스크롤하는 화면은 문서 전체가 튕기지 않게 한다 — 캘린더를 끌면 화면이 통째로
+ * 흔들렸다. 안쪽 스크롤 영역의 바운스는 그대로다. */
+:root:has(.sc--stage) {
+  overscroll-behavior: none;
+}
+
 /* margin·padding 리셋은 문서 요소에만 건다. 버튼·입력처럼 자체 치수를 갖는
  * 폼 요소는 컴포넌트가 정한 값을 쓴다. */
 body,

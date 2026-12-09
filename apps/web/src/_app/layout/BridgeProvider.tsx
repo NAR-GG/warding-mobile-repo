@@ -2,9 +2,12 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { HAPTIC_EVENT, type HapticRequest } from 'warding-ui';
 
 import {
   goBack,
+  goBackFromSwipe,
+  haptic,
   hasWebDepth,
   installBridgeReceiver,
   installSoftRefresh,
@@ -30,13 +33,28 @@ export function BridgeProvider({ children }: { children: React.ReactNode }) {
     notifyReady(Date.now());
 
     const uninstallSoftRefresh = installSoftRefresh(() => router.refresh());
-    const uninstallSwipeBack = installSwipeBack(() => {
-      if (document.documentElement.dataset.nav === '1' && !hasWebDepth()) return false;
-      goBack();
-      return true;
+    const uninstallSwipeBack = installSwipeBack({
+      // 탭 루트(네비가 떠 있고 웹 깊이 0)에서는 되돌아갈 곳이 없다.
+      canBack: () => !(document.documentElement.dataset.nav === '1' && !hasWebDepth()),
+      back: ({ animate = true }) => (animate ? goBack() : goBackFromSwipe()),
     });
 
+    // 햅틱: 스위치·체크박스는 전역에서 잡고(화면마다 붙이지 않는다), 나머지는 `packages/ui` 가 이벤트로 요청한다.
+    const onToggleClick = (e: MouseEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest('[role="switch"], input[type="checkbox"], input[type="radio"]')) haptic('selection');
+    };
+    const onHapticRequest = (e: Event) => haptic((e as CustomEvent<HapticRequest>).detail);
+    document.addEventListener('click', onToggleClick, true);
+    // iOS WebKit 은 문서에 touchstart 리스너가 하나라도 있어야 `:active`(눌림 피드백, globals.css)를 건다.
+    const noop = () => undefined;
+    document.addEventListener('touchstart', noop, { passive: true });
+    window.addEventListener(HAPTIC_EVENT, onHapticRequest);
+
     return () => {
+      document.removeEventListener('click', onToggleClick, true);
+      document.removeEventListener('touchstart', noop);
+      window.removeEventListener(HAPTIC_EVENT, onHapticRequest);
       uninstallSwipeBack();
       uninstallSoftRefresh();
       uninstallTabActive();

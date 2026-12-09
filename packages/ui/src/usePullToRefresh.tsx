@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { requestHaptic } from './haptic';
 import { useSnackBar } from './SnackBar';
 
 /** 이 거리(손가락 이동 px)를 넘겨 놓으면 새로고침이 시작된다. */
@@ -51,6 +52,7 @@ export function usePullToRefresh({
     let startX = 0;
     let active = false;
     let armed = false;
+    let ticked = false;
 
     const down = (e: TouchEvent) => {
       const p = e.touches[0];
@@ -60,6 +62,7 @@ export function usePullToRefresh({
       startY = p.clientY;
       startX = p.clientX;
       armed = true;
+      ticked = false;
     };
     const move = (e: TouchEvent) => {
       const p = e.touches[0];
@@ -76,6 +79,13 @@ export function usePullToRefresh({
           return;
         }
         active = true;
+      }
+      // 놓으면 새로고침되는 지점을 넘는 순간 한 번 울린다(iOS 당겨서 새로고침과 같다).
+      if (!ticked && dy >= TRIGGER_PX) {
+        ticked = true;
+        requestHaptic('light');
+      } else if (ticked && dy < TRIGGER_PX) {
+        ticked = false;
       }
       setPull(Math.min(MAX_PULL_PX, Math.max(0, dy * DAMPING)));
       if (e.cancelable) e.preventDefault();

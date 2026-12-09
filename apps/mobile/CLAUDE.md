@@ -97,6 +97,14 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   안내 배너 — 영구 거부면 앱 설정으로). 웹 쪽은 `_app/layout/NavBridge.tsx`·
   `shared/bridge/useNotificationPermission.ts`. 네비가 없는 화면(`WebViewScreen`)은
   scroll·navVisible 을 **조용히 무시**한다(`unsupported` 로 되돌리지 않는다).
+- **햅틱은 `haptic`(Stage A, `style`: `selection`·`light`·`medium`)이다.** 웹 `BridgeProvider` 가
+  `[role="switch"]`·체크박스·라디오 클릭을 전역에서 잡아 `selection` 을 보내고, 브리지를 모르는
+  `packages/ui` 는 `warding:haptic` 이벤트(`requestHaptic`)만 쏜다(당겨서 새로고침이 발동 지점을 넘을 때 `light`).
+  구앱은 능력이 없어 웹이 보내지 않는다.
+- **iOS 가장자리 스와이프 뒤로가기는 `WebEdgeSwipeBack` 이 웹뷰를 감싸 손가락을 따라 민다.** 누르는 순간
+  `__wardingCanSwipeBack()` 으로 되돌아갈 곳이 있는지 묻고(없으면 밀리지 않는다), 화면 폭 35% 이상 끌거나
+  튕기면 끝까지 밀어낸 뒤 `__wardingSwipeBack({ animate: false })` 로 웹의 역방향 전환 없이 뒤로 가고, 화면
+  배경색으로 덮었다 걷는다. 웹뷰 하나라 이전 화면을 밑에 깔 수는 없다.
 - **분석 이벤트는 `track`(Stage A) 으로 네이티브에 넘긴다.** 식별·세션을 앱 한 곳에 두려고
   웹이 직접 분석 SDK 를 부르지 않는다. 웹 `shared/bridge` 의 `track(event, props)` 는 능력
   `track` 이 없으면(구앱·브라우저) 아무것도 보내지 않고 `false` 를 돌려준다. 네이티브
