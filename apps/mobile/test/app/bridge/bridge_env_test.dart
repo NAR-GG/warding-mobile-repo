@@ -52,7 +52,7 @@ void main() {
 
   test('Dart enum 이름이 웹 규약과 같다(웹 protocol.ts 의 type·method)', () {
     expect(BridgeNotify.values.map((e) => e.name), [
-      'height', 'ready', 'navigate', 'back', 'scroll', 'navVisible', 'track',
+      'height', 'ready', 'navigate', 'back', 'scroll', 'navVisible', 'track', 'haptic',
     ]);
     expect(BridgeCall.values.map((e) => e.name), [
       'openPhotoViewer', 'signOut', 'withdraw', 'getPref', 'setPref',

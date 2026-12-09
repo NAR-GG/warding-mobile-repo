@@ -54,3 +54,5 @@ export type { ChipProps } from './Chip';
 
 export { Card } from './Card';
 export type { CardProps } from './Card';
+export { HAPTIC_EVENT, requestHaptic } from './haptic';
+export type { HapticRequest } from './haptic';

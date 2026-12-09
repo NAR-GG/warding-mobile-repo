@@ -113,8 +113,6 @@ export function ScheduleStage({
   const [chipCache, setChipCache] = useState<Record<string, Record<string, DayChip[]>>>({
     [month]: chips,
   });
-  const chipCacheRef = useRef(chipCache);
-  chipCacheRef.current = chipCache;
   /** 사용자가 방금 고른 달이다 — 목록이 다른 달 경기를 보여 줘도 캘린더는 여기 머문다. */
   const pickedByUser = useRef(true);
 
@@ -227,11 +225,10 @@ export function ScheduleStage({
 
   /** 목록 맨 위 날짜로 캘린더를 맞춘다(네이티브 `_followListDate`). */
   const onVisibleDate = useCallback((date: string) => {
-    // 경기 없는 달을 보고 있으면 따라가지 않는다 — 목록엔 이전 달 내용이 남아 있어
-    // 따라가면 방금 넘긴 달에서 도로 끌려 나온다.
-    const shown = chipCacheRef.current[displayMonthRef.current];
-    if (shown !== undefined && Object.values(shown).every((d) => d.length === 0)) return;
-
+    // 경기 없는 달로 넘겨도 목록엔 다른 달 내용이 남는다 — 그 달에서 도로 끌려 나오지 않게 하는 것은
+    // 아래 `pickedByUser` 다. 전에는 "경기 없는 달이면 따라가지 않는다" 를 따로 걸었는데, 사용자가 목록을
+    // 직접 밀어도 풀리지 않아 비시즌(이번 달에 경기 없음)에는 목록을 몇 달 거슬러 올라가도 캘린더가
+    // 이번 달에 박혀 있었다.
     if (monthOf(date) !== displayMonthRef.current) {
       // 사용자가 방금 고른 달이면 그대로 둔다(그 달에 경기가 없어 목록이 다음 달을 보여 주는 경우).
       if (pickedByUser.current) return;

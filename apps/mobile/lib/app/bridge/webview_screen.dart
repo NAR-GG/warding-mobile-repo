@@ -201,23 +201,28 @@ class _WebViewScreenState extends State<WebViewScreen> {
                 bottom: false,
                 child: Stack(
                   children: [
-                    WardingWebView(
-                      initialUrl: widget.route.url(params: widget.params),
-                      webHost: ApiConfig.webViewHost,
-                      onControllerCreated: _onControllerCreated,
-                      onPageFinished: _onPageFinished,
-                      // 서버가 스트리밍한 첫 화면(웹 스켈레톤)이 그려지면 곧바로 가림막을 걷는다.
-                      // `onPageFinished` 는 데이터까지 다 받아야 와서, 웹이 스켈레톤을 그려 놓고도
-                      // 가림막이 그 위를 덮는다.
-                      onProgress: (p) {
-                        if (p >= _kRevealProgress && mounted && !_ready) {
-                          setState(() => _ready = true);
-                        }
-                      },
-                    ),
                     WebEdgeSwipeBack(
-                      onSwipeBack: () =>
+                      canSwipeBack: () async {
+                        final c = _controller;
+                        return c != null && await webCanSwipeBack(c);
+                      },
+                      onSwipeBack: () async =>
                           _controller?.runJavaScript(kSwipeBackScript),
+                      coverColor: AppColors.narDark800,
+                      child: WardingWebView(
+                        initialUrl: widget.route.url(params: widget.params),
+                        webHost: ApiConfig.webViewHost,
+                        onControllerCreated: _onControllerCreated,
+                        onPageFinished: _onPageFinished,
+                        // 서버가 스트리밍한 첫 화면(웹 스켈레톤)이 그려지면 곧바로 가림막을 걷는다.
+                        // `onPageFinished` 는 데이터까지 다 받아야 와서, 웹이 스켈레톤을 그려 놓고도
+                        // 가림막이 그 위를 덮는다.
+                        onProgress: (p) {
+                          if (p >= _kRevealProgress && mounted && !_ready) {
+                            setState(() => _ready = true);
+                          }
+                        },
+                      ),
                     ),
                     // 가림막은 **첫 HTML 이 그려지기 전**에만 덮는다
                     // (`onPageFinished` 에서 걷는다). 웹뷰 배경색이 이미

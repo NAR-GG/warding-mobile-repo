@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_protocol.dart';
@@ -184,6 +185,12 @@ class BridgeHandler {
         if (visible is bool) onNavVisible?.call(visible);
       case BridgeNotify.track:
         handleWebTrack(json['event'], json['props']);
+      case BridgeNotify.haptic:
+        await switch (json['style']) {
+          'light' => HapticFeedback.lightImpact(),
+          'medium' => HapticFeedback.mediumImpact(),
+          _ => HapticFeedback.selectionClick(),
+        };
       case null:
         // **조용히 삼키지 않는다.** 웹은 배포 즉시 전원에게 가지만 앱은
         // 업데이트를 기다리므로, 새 메시지를 모르는 구버전이 반드시 생긴다.

@@ -300,9 +300,13 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
       bottom: false,
       child: Stack(
         children: [
-          (WebViewTabScreen.debugWebViewBuilder ?? _realWebView)(controller),
           WebEdgeSwipeBack(
+            canSwipeBack: () => webCanSwipeBack(controller),
             onSwipeBack: () => controller.runJavaScript(kSwipeBackScript),
+            coverColor: AppColors.narDark800,
+            child: (WebViewTabScreen.debugWebViewBuilder ?? _realWebView)(
+              controller,
+            ),
           ),
           // 웹이 아직 안 떴으면 **네이티브 스켈레톤**을 덮는다.
           //

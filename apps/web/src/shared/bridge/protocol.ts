@@ -43,7 +43,11 @@ export type NotifyMessage =
    * 네이티브 Analytics 로 넘기는 이벤트. 네이티브가 허용 목록(`web_track.dart`)으로 검증하고
    * 위반은 버린다. 이름·값은 `analyticsNames.ts`(Dart `analytics_events.dart` 의 짝)를 쓴다. 능력 `track`.
    */
-  | { stage: 'a'; type: 'track'; event: string; props?: Record<string, string | number | boolean> };
+  | { stage: 'a'; type: 'track'; event: string; props?: Record<string, string | number | boolean> }
+  /** 햅틱. 토글·새로고침 발동처럼 손에 닿는 순간에 쓴다. 능력 `haptic`. */
+  | { stage: 'a'; type: 'haptic'; style: HapticStyle };
+
+export type HapticStyle = 'selection' | 'light' | 'medium';
 
 // ── Stage B — 네이티브가 뿌린다 ──────────────────────────
 

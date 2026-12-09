@@ -53,7 +53,11 @@ enum BridgeNotify {
   navVisible,
 
   /// 웹이 네이티브 Analytics 로 넘기는 이벤트(`event`, `props`). 허용 목록 밖은 버린다(`web_track.dart`).
-  track;
+  track,
+
+  /// 햅틱(`style`: `selection`·`light`·`medium`). 토글·당겨서 새로고침 발동처럼 손에 닿는 순간에 쓴다.
+  /// 모르는 style 은 `selection` 으로 친다.
+  haptic;
 
   static BridgeNotify? parse(String? raw) {
     for (final v in values) {
@@ -119,6 +123,8 @@ const List<String> kBridgeCapabilities = [
   'navVisible',
   // 웹 화면의 이벤트·page_view 를 네이티브 Analytics 로 넘긴다(식별·세션을 앱과 한 곳에 둔다).
   'track',
+  // 토글·새로고침 발동 같은 순간의 햅틱. 구앱은 없어 웹이 조용히 건너뛴다.
+  'haptic',
   // Stage C
   'openPhotoViewer',
   // 알림 권한 조회·요청(마이 구독 화면의 안내 배너).
