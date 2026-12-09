@@ -169,6 +169,15 @@ class _WebViewScreenState extends State<WebViewScreen> {
   }
 
   @override
+  void dispose() {
+    _bridge?.detach();
+    _bridge = null;
+    _controller?.loadRequest(Uri.parse('about:blank'));
+    _controller = null;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !edgeSwipeBackSupported,
