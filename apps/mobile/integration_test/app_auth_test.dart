@@ -7,7 +7,7 @@ import 'package:warding/app/bridge/webview_screen.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/secure_storage.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
-import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
+import 'package:warding/core/ui/community_photo_viewer.dart';
 import 'package:warding/features/guide/presentation/screens/guide_screen.dart';
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/main.dart' as app;

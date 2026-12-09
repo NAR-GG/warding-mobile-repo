@@ -19,8 +19,8 @@ import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/app_bottom_nav_dock.dart';
 import 'package:warding/core/ui/load_error.dart';
 import 'package:warding/l10n/app_localizations.dart';
-import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
-import 'package:warding/features/community/presentation/widgets/post_list_item_skeleton.dart';
+import 'package:warding/core/ui/community_photo_viewer.dart';
+import 'package:warding/app/bridge/post_list_item_skeleton.dart';
 
 /// 하단 탭이 붙은 웹뷰 화면.
 ///
