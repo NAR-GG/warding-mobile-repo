@@ -22,9 +22,12 @@ export function normalizePath(raw: string): string {
   return `/${segments.join('/')}`;
 }
 
-export function contractPaths(): string[] {
+export function contractPaths(usedIn?: { source: string; pattern: (name: string) => RegExp }): string[] {
   const spec = JSON.parse(readText(CONTRACT_SPEC)) as { endpoints: Record<string, { path: string }> };
-  return [...new Set(Object.values(spec.endpoints).map((e) => normalizePath(e.path)))].sort();
+  const entries = Object.entries(spec.endpoints).filter(
+    ([name]) => usedIn === undefined || usedIn.pattern(name).test(usedIn.source),
+  );
+  return [...new Set(entries.map(([, e]) => normalizePath(e.path)))].sort();
 }
 
 export function dartApiPaths(): string[] {
@@ -62,7 +65,7 @@ export function dartApiPaths(): string[] {
     if (path.startsWith('/')) found.add(normalizePath(path));
     from = src.indexOf(marker, i);
   }
-  for (const path of contractPaths()) found.add(path);
+  for (const path of contractPaths({ source: src, pattern: (name) => new RegExp('\\bApiEndpoints\\.' + name + '\\b') })) found.add(path);
   return [...found].sort();
 }
 
@@ -125,6 +128,7 @@ export function tsApiPaths(): string[] {
   const found = new Set<string>();
   for (const file of listServerSources(SRC)) {
     const src = stripComments(readText(file));
+    for (const path of contractPaths({ source: src, pattern: (name) => new RegExp('\\bendpoints\\.' + name + '\\b') })) found.add(path);
     const bindings = collectBindings(src);
     const literals = [...src.matchAll(TEMPLATE)];
     const chains: string[] = [];
@@ -151,7 +155,6 @@ export function tsApiPaths(): string[] {
       if (used && resolved.startsWith(BASE)) found.add(normalizePath(resolved.slice(BASE.length)));
     }
   }
-  for (const path of contractPaths()) found.add(path);
   return [...found].sort();
 }
 
