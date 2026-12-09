@@ -28,6 +28,8 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  warding_api_contract:
+    path: ../../packages/api-contract
   warding_tokens:
     path: ../../packages/design-tokens
   sentry_flutter: ^9.25.0
