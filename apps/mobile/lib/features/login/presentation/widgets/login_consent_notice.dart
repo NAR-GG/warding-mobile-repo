@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:warding/core/config/api_config.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_shadowed_mock.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
 

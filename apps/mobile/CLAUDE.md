@@ -48,7 +48,6 @@ apps/mobile/lib/
 │   ├── config/             앱 설정 (API URL, 키 등)
 │   ├── error/              Failure 계층, API 상태 예외
 │   └── data/               예외 → Failure 매퍼
-├── l10n/         생성물 (아래 참고)
 ├── main.dart     진입점
 └── firebase_options.dart   생성물
 ```
@@ -221,13 +220,13 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 
 | 대상 | 경로를 못박는 설정 |
 |---|---|
-| `apps/mobile/lib/l10n/` | `apps/mobile/l10n.yaml` 의 `output-dir`(ARB 는 `arb-dir` 이 `packages/i18n/build` 를 가리킨다) |
+| `packages/i18n/lib/` | `packages/i18n/l10n.yaml` 의 `output-dir`(ARB 는 같은 패키지의 `build/`). 앱은 `package:warding_i18n/app_localizations.dart` 로 읽는다 |
 | `apps/mobile/lib/firebase_options.dart` | `apps/mobile/firebase.json` 의 `flutter.platforms.dart` 키 |
 
 `firebase.json` 은 FlutterFire CLI 가 관리하므로 손으로 고치지 않는다.
-ARB 는 앱 안에 없다 — `l10n.yaml` 의 `arb-dir` 이 `packages/i18n/build/app_{ko,en}.arb`(생성물, 손으로 고치지 않는다)를
-직접 읽고([packages/CLAUDE.md](../../packages/CLAUDE.md) 의 "문구는 `packages/i18n` 한 소스에서…"),
-`lib/l10n/app_localizations*.dart` 만 `flutter gen-l10n` 이 만든다.
+ARB 도 `app_localizations*.dart` 도 앱 안에 없다 — `packages/i18n/l10n.yaml` 이 `packages/i18n/build/app_{ko,en}.arb`(생성물, 손으로 고치지 않는다)를
+읽고([packages/CLAUDE.md](../../packages/CLAUDE.md) 의 "문구는 `packages/i18n` 한 소스에서…"),
+`packages/i18n/lib/app_localizations*.dart` 를 `flutter gen-l10n` 이 만든다. `BuildContext` 없이 문구를 읽는 `appStrings` 헬퍼는 `navigatorKey` 에 의존하므로 앱의 `core/util/app_strings.dart` 에 있다.
 
 **`core/` 에 도메인 개념을 두지 않는다.** 소비처가 몇 곳이든 "경기·팀·선수·알림·인증"
 같은 이름이 붙으면 그 도메인의 기능으로 간다. 2026-11-16 에 `core/domain/`(모델 9) 과

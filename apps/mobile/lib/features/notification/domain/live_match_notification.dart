@@ -1,4 +1,4 @@
-import 'package:warding/l10n/app_strings.dart';
+import 'package:warding/core/util/app_strings.dart';
 
 /// 수신한 '라이브 경기' 푸시 한 건(세트 시작/종료/경기 이벤트).
 ///

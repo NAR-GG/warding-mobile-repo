@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
 
 /// 6장 — 위젯 소개.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_callout.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_progress_bar.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';

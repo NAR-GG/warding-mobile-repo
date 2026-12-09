@@ -1360,6 +1360,13 @@ packages:
       relative: true
     source: path
     version: "0.0.0"
+  warding_i18n:
+    dependency: "direct main"
+    description:
+      path: "../../packages/i18n"
+      relative: true
+    source: path
+    version: "0.0.0"
   warding_tokens:
     dependency: "direct main"
     description:

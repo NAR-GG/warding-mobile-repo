@@ -1,5 +1,11 @@
 # Bundle Update Log
 
+## 2026-12-09 (앱 l10n 생성물을 packages/i18n Dart 패키지로)
+
+* `apps/mobile/lib/l10n/app_localizations*.dart` 를 `packages/i18n/lib/` 로 옮기고 `packages/i18n` 을 Dart 패키지(`warding_i18n`, `pubspec.yaml`)로 만들었다(`design-tokens` 와 같은 방식). `l10n.yaml` 도 패키지로 이동해 `arb-dir: build` → `output-dir: lib` 이 한 패키지 안에서 닫힌다. 앱은 경로 의존성으로 받고 `package:warding_i18n/app_localizations.dart` 로 가져온다.
+* `app_strings.dart`(navigatorKey 의존)는 `apps/mobile/lib/core/util/` 로 옮겼고 `apps/mobile/lib/l10n/`·`apps/mobile/l10n.yaml` 은 없앴다. `ci-i18n.yml` 의 `gen-l10n-in-sync` 는 `packages/i18n` 에서 재생성해 `packages/i18n/lib` diff 를 본다. 변이 테스트 도구(`tool/mutation/mutate.py`)의 l10n.yaml 복사·경로 보정은 지웠다.
+* 확인하지 못한 것: 실제 CI 실행, `flutter build apk --debug`(`naver_secrets.xml` 없음).
+
 ## 2026-12-09 (앱·웹 공용 에셋 단일 출처 packages/assets)
 
 * 앱(`apps/mobile/assets`)과 웹(`apps/web/public`)에 같은 바이트로 들어 있던 파일 중 양쪽 코드가 모두 참조하는 19개(294KB)를 `packages/assets/source` 한 소스로 모으고, `pnpm assets:sync` 가 앱·웹의 같은 자리로 복사한다(`i18n` 방식, 사본 커밋). 앱·웹 파일·`pubspec.yaml` 은 바뀌지 않았다.

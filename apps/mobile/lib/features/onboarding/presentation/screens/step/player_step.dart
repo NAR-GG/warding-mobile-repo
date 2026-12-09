@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 
 import 'package:warding/core/ui/app_select_box.dart';
 import 'package:warding/core/ui/labeled_field.dart';

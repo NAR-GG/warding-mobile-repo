@@ -1,4 +1,4 @@
-import 'package:warding/l10n/app_strings.dart';
+import 'package:warding/core/util/app_strings.dart';
 
 /// 마이구독 알림 피드 한 건.
 ///

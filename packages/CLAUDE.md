@@ -51,7 +51,7 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 값이 같아도 의미가 다르면(마스크용 `#000`, 텍스트 그림자) 합치지 않는다. SVG `stroke="#..."` 속성은 `var()` 를 못 써서 리터럴로 남는다.
 
 
-**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens` 와 `api-contract` 둘이고, 문구(`i18n`)는 생성된 ARB 로 복사된다.**
+**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens`·`api-contract`·`i18n` 셋이다.**
 Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**과 `i18n` 의 **문구**뿐이고, 둘 다 코드가
 아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. `design-tokens` 는 pnpm 패키지이면서
 Dart 패키지(`warding_tokens`, `pubspec.yaml`)라 `apps/mobile` 이 경로 의존성으로 가져온다 —
@@ -75,8 +75,10 @@ JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로
   덮어쓰고(지금 `matchLoadFailed` 하나), 규칙과 같은 `arbKey` 는 소스 검증이 막는다.
 - **고치는 곳은 소스뿐이다.** `pnpm i18n:build` 가 `packages/i18n/build/`(캐시 앵커)에 ARB·웹 JSON 을 만들고
   웹 JSON 만 `apps/web/src/shared/i18n/messages/{ko,en}.json` 으로 복사한다. **앱 안에는 ARB 사본이 없다** —
-  `apps/mobile/l10n.yaml` 의 `arb-dir` 이 `../../packages/i18n/build` 를 직접 가리킨다. 문구를 바꿨으면 이어서
-  `cd apps/mobile && fvm flutter gen-l10n` 으로 `app_localizations*.dart` 를 갱신해 같이 커밋한다.
+  `packages/i18n/l10n.yaml`(`arb-dir: build`, `output-dir: lib`)이 같은 패키지 안에서 ARB 를 읽어 Dart 를 만든다. `i18n` 은
+  pnpm 패키지이면서 Dart 패키지(`warding_i18n`, `pubspec.yaml`)라 앱이 경로 의존성으로 읽고 `package:warding_i18n/app_localizations.dart` 로 가져온다.
+  문구를 바꿨으면 이어서 `cd packages/i18n && flutter gen-l10n`(앱과 같은 Flutter 버전, `.fvmrc` 는 `apps/mobile` 에만 있으니 그 SDK 로 돌린다)으로
+  `lib/app_localizations*.dart` 를 갱신해 같이 커밋한다. Flutter 가 `build/` 아래에 캐시(`.last_build_id`·해시 폴더)를 만들지만 `.gitignore` 로 걸렀다.
   `ci-i18n.yml` 이 생성물 일치와 `gen-l10n` 결과를 각각 재생성해서 diff 가 비었는지 본다.
 - **`shared` 이름 규칙을 어긴 항목은 코드모드로 맞춘다.** `pnpm --filter warding-i18n unify-keys`
   (`packages/i18n/tool/unify-arb-keys.mjs`)가 `arbKey` 를 가진 `shared` 항목의 `arbKey` 를 규칙 이름으로 바꾸고

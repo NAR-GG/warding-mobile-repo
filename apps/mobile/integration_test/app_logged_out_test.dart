@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:warding/core/config/secure_storage.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/main.dart' as app;
 
 /// 비로그인 스모크 — 토큰이 없으면 스플래시 뒤 로그인 화면이 뜬다.

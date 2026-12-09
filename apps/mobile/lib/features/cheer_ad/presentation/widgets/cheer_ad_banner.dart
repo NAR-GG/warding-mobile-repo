@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/cheer_ad/data/ad_repository.dart';
 import 'package:warding/app/navigation/webview_open.dart';
 import 'package:warding/app/navigation/webview_routes.dart';

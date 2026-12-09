@@ -1,4 +1,4 @@
-arb-dir: ../../packages/i18n/build
+arb-dir: build
 template-arb-file: app_ko.arb
 output-localization-file: app_localizations.dart
-output-dir: lib/l10n
+output-dir: lib

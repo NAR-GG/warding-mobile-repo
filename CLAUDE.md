@@ -49,7 +49,7 @@ warding-mobile-repo/
 │   │   ├── source/messages.json     사람이 고치는 곳
 │   │   ├── build/                   생성물 (app_{ko,en}.arb · web.{ko,en}.json)
 │   │   ├── build.mjs · lib.mjs      ARB·웹 메시지 생성기
-│   │   ├── sync.mjs                 웹 JSON → apps/web/.../messages 복사 (ARB 는 l10n.yaml 이 build/ 를 직접 읽는다)
+│   │   ├── sync.mjs                 웹 JSON → apps/web/.../messages 복사 (ARB 는 packages/i18n/l10n.yaml 이 build/ 를 직접 읽어 lib/ 에 Dart 를 만든다)
 │   │   └── tool/                    키 이름 이전 코드모드
 │   ├── assets/                      앱·웹 공용 이미지·아이콘 단일 출처
 │   │   ├── source/                  사람이 고치는 곳 (manifest.json 의 id 경로)

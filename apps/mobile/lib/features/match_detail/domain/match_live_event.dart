@@ -1,4 +1,4 @@
-import 'package:warding/l10n/app_strings.dart';
+import 'package:warding/core/util/app_strings.dart';
 import 'package:warding/core/util/champion_image.dart';
 import 'package:warding/features/match_detail/domain/dragon_type.dart';
 

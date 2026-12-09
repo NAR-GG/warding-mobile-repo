@@ -1,6 +1,6 @@
 import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 
 import 'package:warding/core/ui/common_button.dart';
 import 'package:warding/core/ui/nar_detail_header.dart';

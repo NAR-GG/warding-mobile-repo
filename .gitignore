@@ -94,3 +94,7 @@ apps/web/e2e/.report/
 reports/mutation/
 apps/mobile/mutation-result.json
 .stryker-tmp*/
+
+/packages/i18n/pubspec.lock
+/packages/i18n/build/.last_build_id
+/packages/i18n/build/*/

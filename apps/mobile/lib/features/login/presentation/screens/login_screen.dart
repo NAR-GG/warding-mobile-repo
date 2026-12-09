@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:warding/features/auth/data/auth_service.dart';

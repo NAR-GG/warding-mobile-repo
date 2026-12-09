@@ -30,6 +30,8 @@ environment:
 dependencies:
   warding_api_contract:
     path: ../../packages/api-contract
+  warding_i18n:
+    path: ../../packages/i18n
   warding_tokens:
     path: ../../packages/design-tokens
   sentry_flutter: ^9.25.0

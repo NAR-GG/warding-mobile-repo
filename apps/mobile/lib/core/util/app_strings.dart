@@ -1,4 +1,4 @@
-import 'app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 
 import 'package:warding/core/config/app_globals.dart';
 
