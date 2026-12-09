@@ -6,6 +6,7 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const SRC = fileURLToPath(new URL('./', import.meta.url));
 const DART_API_CONFIG = join(ROOT, 'apps/mobile/lib/core/config/api_config.dart');
 const OPENAPI_SPEC = join(ROOT, 'wiki/references/openapi_spec.json');
+const CONTRACT_SPEC = join(ROOT, 'packages/api-contract/source/endpoints.json');
 
 const BASE = '@API@';
 const PLACEHOLDER = '{}';
@@ -19,6 +20,11 @@ export function normalizePath(raw: string): string {
     .filter((s) => s !== '')
     .map((s) => (s.includes('{') || s.includes('$') ? PLACEHOLDER : s));
   return `/${segments.join('/')}`;
+}
+
+export function contractPaths(): string[] {
+  const spec = JSON.parse(readText(CONTRACT_SPEC)) as { endpoints: Record<string, { path: string }> };
+  return [...new Set(Object.values(spec.endpoints).map((e) => normalizePath(e.path)))].sort();
 }
 
 export function dartApiPaths(): string[] {
@@ -56,6 +62,7 @@ export function dartApiPaths(): string[] {
     if (path.startsWith('/')) found.add(normalizePath(path));
     from = src.indexOf(marker, i);
   }
+  for (const path of contractPaths()) found.add(path);
   return [...found].sort();
 }
 
@@ -144,6 +151,7 @@ export function tsApiPaths(): string[] {
       if (used && resolved.startsWith(BASE)) found.add(normalizePath(resolved.slice(BASE.length)));
     }
   }
+  for (const path of contractPaths()) found.add(path);
   return [...found].sort();
 }
 
