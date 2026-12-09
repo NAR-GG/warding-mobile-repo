@@ -1,8 +1,8 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:warding/features/calendar_setting/domain/calendar_week_start.dart';
-import 'package:warding/features/calendar_setting/data/calendar_week_start_preference_repository.dart';
+import 'package:warding/features/schedule/domain/calendar_week_start.dart';
+import 'package:warding/features/schedule/data/calendar_week_start_preference_repository.dart';
 
 class MockSecureStorage extends Mock implements FlutterSecureStorage {}
 

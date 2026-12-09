@@ -1,11 +1,11 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:warding/features/calendar_setting/data/calendar_week_start_preference_repository.dart';
-import 'package:warding/features/calendar_setting/domain/calendar_week_start.dart';
+import 'package:warding/features/schedule/data/calendar_week_start_preference_repository.dart';
+import 'package:warding/features/schedule/domain/calendar_week_start.dart';
 import 'package:warding/features/cheer_ad/data/cheer_ad_popup_preference_repository.dart';
 import 'package:warding/features/guide/data/guide_popup_preference_repository.dart';
-import 'package:warding/features/match_list_setting/data/spoiler_preference_repository.dart';
+import 'package:warding/app/bridge/spoiler_preference_repository.dart';
 
 Future<String?> _raw(String key) => const FlutterSecureStorage().read(key: key);
 

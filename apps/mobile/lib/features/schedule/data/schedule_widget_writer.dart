@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'package:warding/core/error/failure_exception.dart';
 import 'package:warding/core/config/api_config.dart';
-import 'package:warding/features/calendar_setting/domain/calendar_week_start.dart';
+import 'package:warding/features/schedule/domain/calendar_week_start.dart';
 import 'package:warding/features/schedule/domain/match_calendar_day.dart';
 import 'package:warding/features/schedule/domain/schedule_match.dart';
 import 'package:warding/features/onboarding/domain/team.dart';
@@ -16,7 +16,7 @@ import 'package:warding/features/auth/domain/user_profile.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/app/di_container.dart';
 import 'package:warding/features/onboarding/domain/repositories/onboarding_repository.dart';
-import 'package:warding/features/calendar_setting/data/calendar_week_start_preference_repository.dart';
+import 'package:warding/features/schedule/data/calendar_week_start_preference_repository.dart';
 import 'package:warding/features/schedule/data/filter_preference_repository.dart';
 import 'package:warding/features/onboarding/data/team_preference_repository.dart';
 import 'package:warding/features/schedule/domain/repositories/schedule_repository.dart';
