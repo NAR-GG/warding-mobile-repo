@@ -127,6 +127,8 @@
   --component-common-button-compact-padding-y: 5;
   --component-common-button-compact-radius: 10;
   --component-common-button-compact-font-size: 14;
+  --component-bottom-nav-height: 72;
+  --component-bottom-nav-bottom-gap: 26;
   --component-detail-header-height: 34;
   --component-detail-header-padding-top: 18.5;
   --component-detail-header-padding-bottom: 22;

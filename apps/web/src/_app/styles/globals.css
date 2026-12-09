@@ -6493,7 +6493,7 @@ span.ss-logo {
  * 그리므로 아래 여백(72 + 34)만 비워 둔다. */
 .hm {
   min-height: 100vh;
-  padding-bottom: calc(72 * var(--scale));
+  padding-bottom: calc(var(--component-bottom-nav-height) * var(--scale));
   background: var(--color-nar-dark800);
   color: var(--color-nar-text);
 }
@@ -7057,7 +7057,7 @@ span.ss-logo {
 .sc-handle--collapsed img { transform: none; }
 
 /* 목록 — 날짜 헤더(38, 16 패딩) · 리그 헤더(아이콘 50 + 이름 18/700 + 2px 페이드 선) · 카드(전폭). */
-.sc-listbox { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(72 * var(--scale)); }
+.sc-listbox { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--component-bottom-nav-height) * var(--scale)); }
 .sc-listbox::after { content: ''; display: block; height: 34px; }
 .sc-group { padding: 0; }
 .sc-date { display: flex; align-items: center; gap: calc(8 * var(--scale)); height: calc(38 * var(--scale)); margin: 0; padding: calc(8 * var(--scale)) calc(16 * var(--scale)); color: var(--color-nar-text-tertiary); font: 600 calc(14 * var(--scale)) / calc(22 / 14) 'Pretendard', var(--sc-sys); }
@@ -7107,7 +7107,7 @@ span.ss-logo {
   /* 탭 웹뷰 위에 떠 있는 네이티브 하단 네비 캡슐(`webview_tab_screen.dart`: 바닥에서 26 + 높이 72)이
    * 차지하는 높이. 같은 탭 안에서 열리는 화면(`WebLink`)의 바닥 고정 UI 는 이만큼 올려 가려지지 않게 한다. */
   /* 네이티브 하단 네비: `Positioned(bottom: 26)`(고정 px) + 높이 `72 * scale`. 26 은 scale 을 곱하지 않는다. */
-  --nav-gap: 26px;
+  --nav-gap: calc(var(--component-bottom-nav-bottom-gap) * 1px);
   --nav-clear: 0px;
   /* 선수 페이지 좌우 거터 — 홈(.hm-pad/.hm-box)·평점(.rating-dist/.review-card)·내 리뷰와 같은 20.
    * 선수 페이지 안의 패널·카드는 이 변수를 쓴다(임의 px 금지). */
@@ -7116,7 +7116,7 @@ span.ss-logo {
 
 /* 네비는 탭 웹뷰에서만 떠 있다 — `NavClearProvider`/`RootLayout` 이 `data-nav` 를 정한다. */
 :root[data-nav='1'] {
-  --nav-clear: calc(var(--nav-gap) + 72 * var(--scale));
+  --nav-clear: calc(var(--nav-gap) + var(--component-bottom-nav-height) * var(--scale));
 }
 
 /* 웹 시트·다이얼로그가 열려 있는 동안 앱이 네비를 숨겨 준다(Stage A `navVisible`, `NavBridge`) — 바닥 여백도 0 이다.

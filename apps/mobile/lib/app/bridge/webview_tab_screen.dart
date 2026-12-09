@@ -15,6 +15,7 @@ import 'package:warding/app/navigation/webview_navigate.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/app_bottom_nav_dock.dart';
 import 'package:warding/core/ui/load_error.dart';
@@ -297,7 +298,7 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
           Positioned(
             left: 0,
             right: 0,
-            bottom: 26,
+            bottom: AppDimens.componentBottomNavBottomGap,
             child: AppBottomNavDock(
               currentTab: widget.tab,
               shrink: _navShrink,

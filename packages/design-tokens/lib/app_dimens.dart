@@ -35,6 +35,8 @@ class AppDimens {
   static const double componentCommonButtonCompactPaddingY = 5;
   static const double componentCommonButtonCompactRadius = 10;
   static const double componentCommonButtonCompactFontSize = 14;
+  static const double componentBottomNavHeight = 72;
+  static const double componentBottomNavBottomGap = 26;
   static const double componentDetailHeaderHeight = 34;
   static const double componentDetailHeaderPaddingTop = 18.5;
   static const double componentDetailHeaderPaddingBottom = 22;

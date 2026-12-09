@@ -48,6 +48,10 @@
         "fontSize": { "$value": 14, "$type": "dimension" }
       }
     },
+    "bottomNav": {
+      "height": { "$value": 72, "$type": "dimension" },
+      "bottomGap": { "$value": 26, "$type": "dimension" }
+    },
     "detailHeader": {
       "height": { "$value": 34, "$type": "dimension" },
       "paddingTop": { "$value": 18.5, "$type": "dimension" },
