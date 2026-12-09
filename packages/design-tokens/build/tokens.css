@@ -129,6 +129,14 @@
   --component-common-button-compact-font-size: 14;
   --component-bottom-nav-height: 72;
   --component-bottom-nav-bottom-gap: 26;
+  --component-confirm-dialog-width: 285;
+  --component-confirm-dialog-padding: 24;
+  --component-confirm-dialog-title-font-size: 18;
+  --component-confirm-dialog-message-font-size: 12;
+  --component-confirm-dialog-line-height: 1.45;
+  --component-confirm-dialog-letter-spacing: 0.21;
+  --component-confirm-dialog-message-gap: 8;
+  --component-confirm-dialog-actions-gap: 16;
   --component-detail-header-height: 34;
   --component-detail-header-padding-top: 18.5;
   --component-detail-header-padding-bottom: 22;

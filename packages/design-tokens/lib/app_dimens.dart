@@ -37,6 +37,14 @@ class AppDimens {
   static const double componentCommonButtonCompactFontSize = 14;
   static const double componentBottomNavHeight = 72;
   static const double componentBottomNavBottomGap = 26;
+  static const double componentConfirmDialogWidth = 285;
+  static const double componentConfirmDialogPadding = 24;
+  static const double componentConfirmDialogTitleFontSize = 18;
+  static const double componentConfirmDialogMessageFontSize = 12;
+  static const double componentConfirmDialogLineHeight = 1.45;
+  static const double componentConfirmDialogLetterSpacing = 0.21;
+  static const double componentConfirmDialogMessageGap = 8;
+  static const double componentConfirmDialogActionsGap = 16;
   static const double componentDetailHeaderHeight = 34;
   static const double componentDetailHeaderPaddingTop = 18.5;
   static const double componentDetailHeaderPaddingBottom = 22;

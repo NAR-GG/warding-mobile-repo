@@ -52,6 +52,16 @@
       "height": { "$value": 72, "$type": "dimension" },
       "bottomGap": { "$value": 26, "$type": "dimension" }
     },
+    "confirmDialog": {
+      "width": { "$value": 285, "$type": "dimension" },
+      "padding": { "$value": 24, "$type": "dimension" },
+      "titleFontSize": { "$value": 18, "$type": "dimension" },
+      "messageFontSize": { "$value": 12, "$type": "dimension" },
+      "lineHeight": { "$value": 1.45, "$type": "dimension" },
+      "letterSpacing": { "$value": 0.21, "$type": "dimension" },
+      "messageGap": { "$value": 8, "$type": "dimension" },
+      "actionsGap": { "$value": 16, "$type": "dimension" }
+    },
     "detailHeader": {
       "height": { "$value": 34, "$type": "dimension" },
       "paddingTop": { "$value": 18.5, "$type": "dimension" },
