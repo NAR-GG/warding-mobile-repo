@@ -439,6 +439,8 @@ class WebViewWarmup {
 
   bool _active = true;
 
+  bool get active => _active;
+
   Future<void> setActive(bool active) {
     _active = active;
     return _pushActive();
