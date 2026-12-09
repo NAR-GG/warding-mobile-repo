@@ -151,9 +151,8 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   않는다 — 웹 배포가 막히면 이전 이미지 태그로 되돌리지 네이티브로 되돌리지
   않고, `main.dart` 에서 닿지 않는 코드는 import 정적 분석으로 쉽게 찾아진다.
   지우기 전에 Dart 테스트의 입력값을 웹 테스트로 옮겨 같은 결과인지 확인한다
-  (`*.parity.test.ts`). 단 웹에 대응 구현이 아직 없는 규칙은 남긴다 —
-  `community_permission.dart`·`community_list_viewmodel.dart`(팀 게시판 쓰기 권한,
-  작성 간격)가 그렇다. 다른 살아 있는 코드가 쓰는 repository·도메인 모델·설정 저장소도 남긴다.
+  (`*.parity.test.ts`). 단 웹에 대응 구현이 아직 없는 규칙은 남긴다.
+  다른 살아 있는 코드가 쓰는 repository·도메인 모델·설정 저장소도 남긴다.
 - **쿠키를 심기 전에는 로드하지 않는다.** 토큰 없이 로드되면 SSR 이 비로그인
   화면을 그려 버려 전환의 이점이 사라진다.
 - **쿠키에는 만료를 확인한 토큰만 심는다.** `AuthService.jwt` 는 저장값을 그대로
@@ -284,7 +283,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 - 한 화면에서만 쓰는 위젯은 그 기능의 `presentation/widgets/`에, 여러 기능에서 쓰면
   `apps/mobile/lib/core/ui/`에 둔다.
 - **`data` 와 `domain` 의 구분**: `domain`은 그 기능의 개념(모델·규칙·상수), `data`는 그것을
-  가져오는 수단(repository·API 예외)과 그 기능 전용 DTO다. `community_permission.dart`처럼
+  가져오는 수단(repository·API 예외)과 그 기능 전용 DTO다. `calendar_week_start.dart`처럼
   화면이 아닌 규칙 파일은 `screens`가 아니라 `domain`에 둔다.
 - **공유되는 기술 코드는 `core/` 로 올린다.** 단 도메인 개념이면 소비처가 몇 곳이든 그
   도메인의 기능에 둔다(위 "소유자 판단 기준" 참고). 다른 기능이 참조하는 것은 허용한다.

@@ -28,7 +28,7 @@ timestamp: 2026-11-10T00:00:00Z
 # 레이어 구분
 
 - **`domain`** — 그 기능의 개념. 모델, 규칙, 상수. 화면이 아닌 규칙 파일
-  (`community_permission.dart`, `community_rules.dart` 등)도 여기 둔다.
+  (`calendar_week_start.dart` 등)도 여기 둔다.
 - **`data`** — 개념을 가져오는 수단. repository, API 예외, 그 기능 전용 DTO.
 - **`presentation`** — 화면과 상태 관리.
 
@@ -51,10 +51,10 @@ timestamp: 2026-11-10T00:00:00Z
 
 ```dart
 // 쓴다
-import 'package:warding/features/community/domain/community_remote_post.dart';
+import 'package:warding/features/onboarding/domain/team.dart';
 
 // 쓰지 않는다
-import '../../model/community_remote_post.dart';
+import '../../model/team.dart';
 ```
 
 # 관련

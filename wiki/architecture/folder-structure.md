@@ -105,8 +105,6 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 | 파일 | 규칙 |
 |---|---|
 | `features/solo_rank/domain/solo_rank_rules.dart` | 솔랭 선수를 진행/종료로 분류, 정렬 순서, 구독 필터 |
-| `features/community/domain/community_permission.dart` | `canWriteToBoard` — 비로그인 금지, 전체 게시판 허용, 팀 게시판은 내 팀만 |
-| `features/community/domain/community_rules.dart` | 이용규칙 본문 + 버전(`2026.08`) |
 | `features/calendar_setting/domain/calendar_week_start.dart` | `leadingDays`·`weekCount`·`orderedWeekdayLabels` — 달력 격자 계산 |
 | `features/notification/domain/quiet_hours.dart` | `isSameTime` — 시작=종료면 24시간 |
 
@@ -336,7 +334,7 @@ shorts_url.dart'` 하나가 테스트 10건을 깨뜨렸다).
 # 비고
 
 - `data` 와 `domain` 의 구분: `domain`은 그 기능의 개념(모델·규칙·상수), `data`는 그것을
-  가져오는 수단(repository·API 예외)과 그 기능 전용 DTO다. `community_permission.dart`처럼
+  가져오는 수단(repository·API 예외)과 그 기능 전용 DTO다. `calendar_week_start.dart`처럼
   화면이 아닌 규칙 파일은 `screens`가 아니라 `domain`에 둔다.
 - 한 기능 소유가 아닌 것을 `features/` 안에 두면 다른 기능이 남의 폴더를 들여다봐야 한다.
   쓰는 기능이 둘 이상이면 `core/` 후보다.
