@@ -29,8 +29,6 @@ class Notice {
   /// 페이지만 값이 있고 일반 공지는 null 이다.
   final String? actionUrl;
 
-  bool get isDraft => publishedAt == null;
-
   factory Notice.fromJson(Map<String, dynamic> json) => Notice(
         id: (json['id'] as num).toInt(),
         title: json['title'] as String? ?? '',

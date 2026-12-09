@@ -64,7 +64,7 @@ timestamp: 2026-11-29T00:00:00Z
   탭 밖에서 같은 탭으로 건너오면(`force`) 본문을 새로 마운트해 예전의 `pushReplacement` 와 같게 한다.
 - **뒤로가기.** 탭 화면에는 `PopScope` 가 없고 탭 전환은 라우트를 쌓지 않았다(교체). 그대로다 — 탭
   루트에서 시스템 뒤로가기는 앱 종료. 상세에서 탭을 요청하면 셸까지 되돌아간다.
-- **네이티브 폴백.** 홈의 되돌리기 플래그 `kHomeUseWeb` 와 네이티브 `HomeScreen`, `tab_navigation` 의 `_shellCanShow` 분기는 2026-12-07 에 지웠고 `buildHomeScreen()` 은 항상 `MainTabShell` 이다. 셸 밖에서 자기 바를 그리는 네이티브 화면은 홈 위젯 딥링크가 쓰는 `ScheduleScreen` 등 일부뿐이며, 거기서 탭을 누르면 셸이 만들어진다.
+- **네이티브 폴백.** 홈의 되돌리기 플래그 `kHomeUseWeb` 와 네이티브 `HomeScreen`, `tab_navigation` 의 `_shellCanShow` 분기는 2026-12-07 에 지웠고 `buildHomeScreen()` 은 항상 `MainTabShell` 이다. 네이티브 `ScheduleScreen` 은 2026-12-09 에 지웠다 — 홈 위젯 딥링크는 이제 웹 `/schedule`(월이 있으면 `scheduleMonthRoute` 로 `?month=YYYY-MM`)을 연다.
 - 마이구독(바에 없는 탭)은 셸 안의 탭이다. pill 은 그 자리에서 사라진다.
 
 ## 한계

@@ -1,10 +1,10 @@
 {
   "@@locale": "ko",
-  "homeShortsFilterAll": "전체",
-  "homeShortsFilterTeam": "응원 팀",
+  "homeShortsAll": "전체",
+  "homeShortsTeam": "응원 팀",
   "homeCheerAdTitle": "와딩 광고 신청",
   "homeCheerAdSubtitle": "전하고 싶은 메시지를 와딩 앱에 올려보세요",
-  "homeShortsFilterEmpty": "조건에 맞는 쇼츠가 아직 없어요",
+  "homeShortsEmpty": "조건에 맞는 쇼츠가 아직 없어요",
   "homeShortsTeamUnset": "마이페이지에서 응원팀을 설정하면 내 팀 쇼츠를 볼 수 있어요",
   "homeShortsShowAll": "전체 보기",
   "shortsFeedWatchOnYoutube": "유튜브에서 보기",
@@ -17,114 +17,59 @@
   "matchList": "경기리스트",
   "season": "시즌",
   "league": "리그",
-  "loading": "불러오는 중...",
-  "refreshDone": "반영 완료!",
   "select": "선택",
-  "noMatches": "경기가 없어요",
-  "setInProgress": "SET {setNumber} 진행중",
-  "@setInProgress": {
-    "placeholders": {
-      "setNumber": {
-        "type": "int"
-      }
-    }
-  },
-  "today": "오늘",
-  "yearMonthDay": "{year}년 {month}월 {day}일",
-  "@yearMonthDay": {
-    "placeholders": {
-      "year": {
-        "type": "int"
-      },
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
-      }
-    }
-  },
-  "setStartAlarm": "세트 시작 알림",
-  "setEndAlarm": "세트 종료 알림",
-  "liveEventAlarm": "라이브 이벤트 알림",
   "confirm": "확인",
-  "matchAlarmSettings": "경기 알림 설정",
-  "matchAlarmRemoved": "경기 알림이 해제되었어요",
-  "matchAlarmRemoveFailed": "알림 해제에 실패했어요. 다시 시도해주세요",
-  "matchAlarmRegistered": "경기 알림이 등록되었어요",
-  "matchAlarmRegisterFailed": "알림 등록에 실패했어요. 다시 시도해주세요",
-  "spoilerBlock": "스포방지",
-  "clickToSeeScore": "클릭시 스코어 확인 가능",
   "spoilerPrevention": "스포방지",
-  "spoilerPreventionOn": "스포방지 ON",
-  "spoilerPreventionOff": "스포방지 OFF",
-  "weekdayMon": "월",
-  "weekdayTue": "화",
-  "weekdayWed": "수",
-  "weekdayThu": "목",
-  "weekdayFri": "금",
-  "weekdaySat": "토",
-  "weekdaySun": "일",
   "filter": "필터",
   "team": "팀",
   "sort": "정렬",
   "all": "전체",
   "cancel": "취소",
   "delete": "삭제",
-  "playerRating": "선수 평점",
-  "submit": "등록하기",
+  "playerRatingTitle": "선수 평점",
   "liveEvent": "라이브 이벤트",
-  "setLabel": "세트 {order}",
-  "@setLabel": {
-    "placeholders": {
-      "order": {
-        "type": "int"
-      }
-    }
-  },
-  "matchDetail": "경기 상세",
-  "justNow": "방금 전",
-  "minutesAgo": "{minutes}분 전",
-  "@minutesAgo": {
+  "matchDetailTitle": "경기 상세",
+  "myReviewTimeJustNow": "방금 전",
+  "playerMinutesAgo": "{minutes}분 전",
+  "@playerMinutesAgo": {
     "placeholders": {
       "minutes": {
         "type": "int"
       }
     }
   },
-  "hoursAgo": "{hours}시간 전",
-  "@hoursAgo": {
+  "playerHoursAgo": "{hours}시간 전",
+  "@playerHoursAgo": {
     "placeholders": {
       "hours": {
         "type": "int"
       }
     }
   },
-  "daysAgo": "{days}일 전",
-  "@daysAgo": {
+  "playerDaysAgo": "{days}일 전",
+  "@playerDaysAgo": {
     "placeholders": {
       "days": {
         "type": "int"
       }
     }
   },
-  "deleteSwipe": "삭제",
-  "deleteFailed": "삭제하지 못했습니다.",
-  "subscriptionSettings": "구독 설정",
+  "subscriptionFeedDeleteFailed": "삭제하지 못했습니다.",
+  "subscriptionSettingsTitle": "구독 설정",
   "player": "선수",
   "subscribing": "구독중",
   "subscribe": "구독",
   "soloRank": "솔로 랭크",
-  "rankStartTitle": "{playerName} 선수가 솔랭을 시작했어요",
-  "@rankStartTitle": {
+  "notificationsSoloStartTitle": "{playerName} 선수가 솔랭을 시작했어요",
+  "@notificationsSoloStartTitle": {
     "placeholders": {
       "playerName": {
         "type": "String"
       }
     }
   },
-  "rankStartBody": "{champion}{particle} {queueType} 플레이 중",
-  "@rankStartBody": {
+  "notificationsSoloStartBody": "{champion}{particle} {queueType} 플레이 중",
+  "@notificationsSoloStartBody": {
     "placeholders": {
       "champion": {
         "type": "String"
@@ -137,16 +82,16 @@
       }
     }
   },
-  "rankEndTitle": "{playerName} 선수가 솔랭을 끝냈어요",
-  "@rankEndTitle": {
+  "notificationsSoloEndTitle": "{playerName} 선수가 솔랭을 끝냈어요",
+  "@notificationsSoloEndTitle": {
     "placeholders": {
       "playerName": {
         "type": "String"
       }
     }
   },
-  "rankEndBodyResult": "{champion}{particle} {result}",
-  "@rankEndBodyResult": {
+  "notificationsSoloEndResult": "{champion}{particle} {result}",
+  "@notificationsSoloEndResult": {
     "description": "승패를 아는 종료 알림. result 는 승리/패배. KDA 는 위젯에서 ' · 18/1/11' 로 덧붙인다",
     "placeholders": {
       "champion": {
@@ -160,8 +105,8 @@
       }
     }
   },
-  "rankEndBodyNoResult": "{champion} 경기 종료",
-  "@rankEndBodyNoResult": {
+  "notificationsSoloEndNoResult": "{champion} 경기 종료",
+  "@notificationsSoloEndNoResult": {
     "description": "match-v5 결과를 못 읽어 승패를 모르는 종료 알림",
     "placeholders": {
       "champion": {
@@ -169,10 +114,10 @@
       }
     }
   },
-  "rankEndWin": "승리",
-  "rankEndLose": "패배",
-  "rankEndDurationMinutes": "{minutes}분",
-  "@rankEndDurationMinutes": {
+  "notificationsSoloWin": "승리",
+  "notificationsSoloLose": "패배",
+  "notificationsSoloMinutes": "{minutes}분",
+  "@notificationsSoloMinutes": {
     "description": "경기 길이. 본문 끝에 ' · 28분' 으로 덧붙는다. 초는 솔랭 결과에서 쓸모가 없어 분만 쓴다",
     "placeholders": {
       "minutes": {
@@ -181,14 +126,14 @@
     }
   },
   "withdraw": "회원탈퇴",
-  "mySubscriptionSetting": "마이 구독 설정",
-  "matchListSetting": "경기리스트 설정",
-  "calendarSetting": "캘린더 설정",
-  "accountSetting": "계정 설정",
+  "mySubscriptionSettingTitle": "마이 구독 설정",
+  "matchListSettingTitle": "경기리스트 설정",
+  "calendarSettingTitle": "캘린더 설정",
+  "accountSettingTitle": "계정 설정",
   "notice": "공지사항",
-  "adGuide": "광고 안내",
-  "currentVersion": "(현재 버전 {version})",
-  "@currentVersion": {
+  "adGuideTitle": "광고 안내",
+  "mypageCurrentVersion": "(현재 버전 {version})",
+  "@mypageCurrentVersion": {
     "placeholders": {
       "version": {
         "type": "String"
@@ -196,8 +141,8 @@
     }
   },
   "logout": "로그아웃",
-  "profileEdit": "프로필 수정",
-  "myCommunityActivity": "내 활동",
+  "profileEditTitle": "프로필 수정",
+  "myActivityTitle": "내 활동",
   "loginFailed": "로그인에 실패했습니다. 잠시 후 다시 시도해주세요.",
   "appleLogin": "Apple 로그인",
   "kakaoLogin": "카카오 로그인",
@@ -230,7 +175,6 @@
   "allow": "허용",
   "retry": "다시 시도",
   "selected": "선택됨",
-  "matchLoadFailed": "경기를 불러오지 못했어요",
   "navHome": "홈",
   "navSchedule": "경기일정",
   "navMatchList": "경기리스트",
@@ -240,60 +184,24 @@
   "navMyPage": "마이페이지",
   "defaultCancel": "취소",
   "defaultConfirm": "확인",
-  "filterApply": "조회하기",
   "fallbackPlayer": "선수",
   "fallbackChampionInfo": "챔피언 정보 확인 중",
   "liveMatchNotification": "라이브 경기 알림",
   "watchBroadcastFallback": "중계 보기",
-  "objectKill": "킬",
-  "objectDragon": "드래곤",
-  "objectSubDragon": "{sub}드래곤",
-  "@objectSubDragon": {
+  "matchAlarmDragon": "드래곤",
+  "matchDetailSubDragon": "{sub}드래곤",
+  "@matchDetailSubDragon": {
     "placeholders": {
       "sub": {
         "type": "String"
       }
     }
   },
-  "objectBaron": "바론",
-  "objectTower": "타워",
-  "objectInhibitor": "억제기",
-  "objectNexus": "넥서스",
-  "duplicateNickname": "이미 사용 중인 닉네임입니다",
-  "sortRecent": "최근순",
-  "sortOldest": "오래된 순",
-  "sortUpcoming": "오늘 이후",
-  "scheduleLoadFailed": "경기 일정을 불러오지 못했어요",
-  "filterLoadFailed": "필터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요",
-  "notificationLoadFailed": "알림을 불러오지 못했습니다.",
-  "laneTop": "탑",
-  "laneJungle": "정글",
-  "laneMid": "미드",
-  "laneBot": "원딜",
-  "laneSupport": "서폿",
-  "weekRound": "{week}주 차",
-  "@weekRound": {
-    "placeholders": {
-      "week": {
-        "type": "int"
-      }
-    }
-  },
-  "nthRound": "{n}강",
-  "@nthRound": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "stagePlayIn": "플레이-인",
-  "stagePlayInTournament": "플레이-인 토너먼트 스테이지",
-  "stageGroup": "그룹",
-  "stageSwiss": "스위스",
-  "stageTournament": "토너먼트 스테이지",
-  "stagePlayoff": "플레이오프",
-  "stageFinal": "결승",
+  "matchAlarmBaron": "바론",
+  "matchAlarmTower": "타워",
+  "matchAlarmInhibitor": "억제기",
+  "matchDetailNexus": "넥서스",
+  "subscriptionFeedLoadFailed": "알림을 불러오지 못했습니다.",
   "updateAvailableTitle": "업데이트 안내",
   "updateAvailableMessage": "새로운 버전이 출시되었습니다.\n최신 버전으로 업데이트해주세요.",
   "updateNow": "업데이트",
@@ -317,38 +225,10 @@
   "guide2CalloutAdd": "2. 원하는 팀 추가 구독 설정 가능!",
   "guide3CalloutMypage": "1. 마이페이지에서",
   "guide3CalloutDisplay": "2. 화면설정> 마이구독 클릭!",
-  "communityTitle": "커뮤니티",
-  "communityCommentHint": "댓글을 입력하세요",
-  "communityCommentLocked": "{team} 팬만 댓글을 쓸 수 있어요",
-  "@communityCommentLocked": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
-  "communityCommentSubmit": "등록",
-  "communityCommentCount": "댓글 {count}",
-  "@communityCommentCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityReplyCount": "답글 {count}개",
-  "@communityReplyCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityReply": "답글",
-  "communityLike": "추천",
-  "communityScrap": "스크랩",
-  "communityViewCount": "조회 {count}",
-  "@communityViewCount": {
+  "communityCommentReply": "답글",
+  "communityPostLike": "추천",
+  "communityPostStatsViews": "조회 {count}",
+  "@communityPostStatsViews": {
     "placeholders": {
       "count": {
         "type": "int",
@@ -356,101 +236,8 @@
       }
     }
   },
-  "communityBoardAll": "전체 게시판",
-  "communityBoardTeam": "{team} 게시판",
-  "@communityBoardTeam": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
-  "communityWriteTitleHint": "제목을 입력하세요",
-  "communityWriteBodyHint": "경기 이야기, 응원, 질문 무엇이든 좋아요.\n비방·도배는 신고 대상입니다.",
-  "communityWriteSubmit": "등록",
-  "communityDraftSave": "임시",
-  "communityDraftCount": "저장{count}",
-  "@communityDraftCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityDraftSaved": "임시저장했어요.",
-  "communityDraftEmpty": "저장할 내용이 없어요.",
-  "communityDraftListTitle": "임시저장한 글",
-  "communityDraftEmptyList": "임시저장한 글이 없어요.",
-  "communityDraftUntitled": "제목 없음",
-  "communityDraftEditingBadge": "수정 중",
-  "communityDraftLoadConfirmTitle": "작성 중인 내용이 있어요",
-  "communityDraftLoadConfirmMessage": "불러오면 지금 쓰던 내용은 사라져요. 계속할까요?",
-  "communityDraftLoadConfirm": "불러오기",
-  "communityDraftLeaveTitle": "임시저장하시겠어요?",
-  "communityDraftLeaveMessage": "지금 나가면 작성 중인 내용이 사라져요.",
-  "communityDraftLeaveDiscard": "나가기",
-  "communityDraftLeaveSave": "임시저장",
-  "communityAddLink": "링크",
-  "communityPollLabel": "투표",
-  "communityPollQuestionHint": "투표 질문을 입력하세요",
-  "communityPollOptionHint": "선택지",
-  "communityPollAddOption": "선택지 추가",
-  "communityPollParticipants": "{count}명 참여",
-  "@communityPollParticipants": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPollVoteToSee": "투표하면 결과를 볼 수 있어요",
-  "communityPollAllowMultiple": "복수 선택 허용",
-  "communityPollAlwaysShowResults": "결과 항상 공개",
-  "communityPollDeadlineHours": "{hours}시간",
-  "@communityPollDeadlineHours": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPollDeadlineDays": "{days}일",
-  "@communityPollDeadlineDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPollClosed": "마감됨",
-  "communityPollMultipleBadge": "복수 선택",
-  "communityPollClosesIn": "{time} 후 마감",
-  "@communityPollClosesIn": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "communityLinkDialogTitle": "링크 추가",
-  "communityLinkHint": "URL을 붙여넣으세요",
-  "communityLinkConfirm": "추가",
-  "communityLinkInvalid": "올바른 링크가 아니에요.",
-  "communityMoreReport": "신고하기",
-  "communityMoreBlock": "이 사용자 차단",
-  "communityReportTitle": "신고 사유",
-  "communityReportAbuse": "욕설·비방",
-  "communityReportObscene": "음란물 유포",
-  "communityReportAd": "상업적 광고 및 판매",
-  "communityReportFraud": "유출·사칭·사기",
-  "communityReportSpam": "도배",
-  "communityReportEtc": "기타",
-  "communityReportEtcHint": "어떤 점이 문제인지 알려주세요",
-  "communityReportSubmit": "신고하기",
-  "communityReportDone": "신고가 접수되었어요.",
-  "communityBlockDone": "이 사용자의 글이 보이지 않아요.",
-  "termsOfService": "이용약관",
-  "privacyPolicy": "개인정보처리방침",
+  "mypageTerms": "이용약관",
+  "mypagePrivacy": "개인정보처리방침",
   "loginConsentNotice": "로그인 시 {terms} 및 {privacy}에 동의합니다",
   "@loginConsentNotice": {
     "placeholders": {
@@ -462,46 +249,8 @@
       }
     }
   },
-  "communityGuestWrite": "로그인하고 응원팀을 정하면 글을 쓸 수 있어요.",
-  "communityRulesTitle": "커뮤니티 이용규칙",
-  "communityRulesSeeAll": "커뮤니티 이용규칙 전체 보기",
   "communityLoadFailed": "글을 불러오지 못했어요.",
-  "communityActionFailed": "요청을 처리하지 못했어요.",
-  "communityWriteFailed": "글을 등록하지 못했어요.",
-  "communityDeletedAuthor": "탈퇴한 사용자",
-  "communityCommentDeleted": "삭제된 댓글입니다.",
-  "communityCommentBlocked": "차단한 사용자의 댓글입니다.",
-  "communityCommentHidden": "숨김 처리된 댓글입니다.",
-  "communityBlockedPost": "차단한 사용자의 글입니다.",
-  "notificationReadAll": "모두 읽음",
-  "communityNotificationTitle": "커뮤니티 알림",
-  "notificationEmpty": "알림이 없어요",
-  "communityNotificationOn": "이 글의 알림을 켰어요",
-  "communityNotificationOff": "이 글의 알림을 껐어요",
-  "communityMoreEdit": "수정하기",
-  "communityEditingComment": "댓글 수정 중",
-  "communityMoreDelete": "삭제하기",
-  "communityMoreComments": "댓글 더 보기",
-  "communityEdited": "수정됨",
-  "communityWriteSubmitting": "등록 중…",
-  "communityReplyingTo": "{nickname}님에게 답글",
-  "@communityReplyingTo": {
-    "placeholders": {
-      "nickname": {
-        "type": "String"
-      }
-    }
-  },
-  "communityAttachPhoto": "사진",
-  "communityPhotoCount": "{count}/5",
-  "@communityPhotoCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "matchAlarmOff": "알림 끄기",
-  "matchAlarmUpdated": "경기 알림 설정을 바꿨어요",
-  "matchAlarmUpdateFailed": "알림 설정 변경에 실패했어요. 다시 시도해주세요"
+  "notificationsReadAll": "모두 읽음",
+  "notificationsTitle": "커뮤니티 알림",
+  "notificationsEmpty": "알림이 없어요"
 }

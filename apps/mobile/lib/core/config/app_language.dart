@@ -52,20 +52,4 @@ class AppLanguage extends ChangeNotifier {
     }
     notifyListeners();
   }
-
-  /// UI 표시용 라벨에서 [AppLang] 으로 변환.
-  static AppLang fromLabel(String label) {
-    if (label == 'English') return AppLang.en;
-    return AppLang.ko;
-  }
-
-  /// [AppLang] 을 UI 표시용 라벨로 변환.
-  static String toLabel(AppLang lang) {
-    switch (lang) {
-      case AppLang.ko:
-        return '한국어';
-      case AppLang.en:
-        return 'English';
-    }
-  }
 }

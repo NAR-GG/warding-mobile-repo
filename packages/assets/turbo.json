@@ -1,0 +1,23 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "sync": {
+      "dependsOn": [],
+      "cache": false
+    },
+    "check": {
+      "dependsOn": [],
+      "cache": false
+    },
+    "test": {
+      "dependsOn": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/mobile/assets/**",
+        "$TURBO_ROOT$/apps/mobile/pubspec.yaml",
+        "$TURBO_ROOT$/apps/web/public/**"
+      ],
+      "outputs": []
+    }
+  }
+}

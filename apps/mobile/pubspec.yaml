@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.44+97
+version: 1.0.44+98
 
 environment:
   sdk: ^3.11.5
@@ -28,6 +28,8 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  warding_api_contract:
+    path: ../../packages/api-contract
   warding_tokens:
     path: ../../packages/design-tokens
   sentry_flutter: ^9.25.0
@@ -39,7 +41,6 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
 
   flutter_svg: ^2.0.10+1
   url_launcher: ^6.3.1
@@ -113,13 +114,10 @@ flutter:
 
   assets:
     - assets/images/
-    - assets/images/3.0x/
     - assets/images/guide/
     - assets/images/guide/3.0x/
     - assets/images/cheer_ad/
-    - assets/images/tiers/
     - assets/icons/
-    - assets/icons/leagues/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

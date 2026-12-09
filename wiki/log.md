@@ -1,5 +1,67 @@
 # Bundle Update Log
 
+## 2026-12-09 (앱·웹 공용 에셋 단일 출처 packages/assets)
+
+* 앱(`apps/mobile/assets`)과 웹(`apps/web/public`)에 같은 바이트로 들어 있던 파일 중 양쪽 코드가 모두 참조하는 19개(294KB)를 `packages/assets/source` 한 소스로 모으고, `pnpm assets:sync` 가 앱·웹의 같은 자리로 복사한다(`i18n` 방식, 사본 커밋). 앱·웹 파일·`pubspec.yaml` 은 바뀌지 않았다.
+* `manifest.json`(id·app·web[])이 이름이 다른 쌍을 잇는다(예: `cheer_ad` ↔ `cheer-ad`, `empty-heart` ↔ `heart-empty`). 검증은 `pnpm --filter warding-assets test`, PR 검사는 `ci-assets.yml`(`assets:sync` 후 사본 diff).
+* 넣지 않은 것: 웹만 참조하는 30쌍(Dart 가 쓰지 않는 앱 사본), 웹 `public/lanes/*` ↔ `icons/lane-*`(둘 다 참조돼 보고만), `closing.svg`(앱 사본은 미참조, 웹이 쓰는 쪽이 `currentColor` 로 맞다).
+* 확인하지 못한 것: 실제 CI(`ci-assets.yml`) 실행, 앱 빌드에 에셋이 그대로 들어가는지(경로가 같아 달라지지 않아야 한다).
+
+## 2026-12-09 (기능 폴더 합치기)
+
+* 소비처가 한 곳뿐인 기능 폴더를 합쳤다(기능 폴더 17 → 13개). `community` 의 사진 뷰어는 `core/ui/`, 목록 스켈레톤은 `app/bridge/` 로, `calendar_setting` 은 `schedule` 로, 스포일러 설정 저장소(`match_list_setting`)는 소비처인 `app/bridge/` 로 옮겼다.
+* DI 에만 등록되고 읽는 곳이 없던 `match_list`(카테고리 트리 저장소)는 합치지 않고 지웠다. `my_subscription_setting` 은 이미 지워져 있었다.
+* 테스트 폴더는 기능 단위까지만 거울로 두고, 파일이 5개 이하인 기능의 `data`·`domain`·`presentation` 중간 폴더를 평탄화했다. 테스트 수는 607개로 같다.
+
+## 2026-12-09 (네이티브 알림함 화면 삭제)
+
+* 웹 `/notifications` 가 대체해 호출부가 없던 네이티브 `NotificationScreen` 과 `kNativeRoutes['notification']` 을 지웠다. 이 화면만 쓰던 구독 피드 위젯 5개·`subscription_feed_viewmodel`·`korean_particle` 과 테스트도 함께 지웠다.
+* `tool/mutation/targets.json` 에서 이미 지워진 파일을 가리키던 대상 14개를 뺐고, 아무 데서도 쓰지 않던 네이티브 문구 3개(`refreshDone`·`deleteSwipe`·`duplicateNickname`)를 지웠다.
+
+## 2026-12-09 (네이티브 일정 화면 삭제)
+
+* 홈 위젯 딥링크(`HomeWidgetService`)가 열던 네이티브 `ScheduleScreen`(약 975줄)을 웹 `/schedule` 로 바꾸고, 이 화면 전용이던 캘린더·필터·월 선택 위젯·ViewModel 과 경기 목록 위젯(`match_list/presentation`), 그 테스트를 지웠다. 위젯 데이터 기록(`schedule_widget_writer`)·일정 repository·도메인은 라이브 액티비티·알림이 써서 남겼다.
+* 위젯의 월 이동(`prev`·`next`·월 표시 탭)은 `scheduleMonthRoute`(`/schedule?month=YYYY-MM`)로 넘긴다 — 웹 `SchedulePage` 가 이미 `month` 쿼리를 받는다. 웹은 고치지 않았다.
+* 위젯 필터 버튼(`warding://widget/filter`)은 웹 `/schedule?sheet=filter` 로 열고, 웹 `ScheduleStage` 가 그 쿼리가 있으면 필터 시트를 연 채로 그린다(e2e `sheet=filter`).
+* 죽는 `core/ui` 위젯(`nar_badge`·`nar_toggle` 등)과 이미 죽어 있던 `rating_mapping.dart`(`nar_badge` 를 썼다)도 같이 지웠다. 문구 50개를 정리했다 — 웹에서 쓰는 33개는 `scope` 를 `web` 으로 바꿔 ARB 에서 빼고, 앱 전용 17개는 지웠다. `api_config.dart` 경로는 그대로다(안 쓰게 된 것이 없다).
+
+## 2026-12-09 (토큰 사용 현황 점검과 앱·웹 연결)
+
+* 웹 CSS 의 토큰과 같은 값 색 리터럴 21곳을 `var(--color-*)` 로, `border-radius: calc(N * var(--scale))` 38곳을 `radius-*` 토큰으로, animation·transition 의 150·250ms 22곳을 `var(--motion-*)` 로 바꿨다.
+* Dart 는 반경 리터럴 5곳을 `AppDimens.radius*`, `clamp(320.0, 430.0) / 375` 15곳을 `AppDimens.scale*`, `Duration(milliseconds: 150/250)` 7곳을 `AppMotion.fast/base` 로 바꿨다. `core/ui` 의 쌍 컴포넌트(ui-tokens·nav-tokens 영역)는 건드리지 않았다.
+* `design-tokens` 생성기: `--scale` 을 `common.json` 의 scale 값에서 만들고, 웹이 읽지 않는 `--scale-base/min/max` 는 내보내지 않는다. `duration` 토큰은 `lib/app_motion.dart`(`AppMotion`)로도 낸다. CI 생성물 검사에 추가했다.
+* 앱·웹 어디서도 쓰지 않던 `space.xs`·`space.md`·`font.weight` 토큰을 지웠다.
+* 확인하지 못한 것: 실기기 화면 비교(값이 같은 치환이라 달라지지 않아야 하지만 눈으로 보지 않았다). 색 alpha 는 8비트로 같은 값이다(예: 0.62 → 0x9E).
+
+## 2026-12-09 (공용 컴포넌트 수치 토큰화)
+
+* `common.json` 에 `component.confirmDialog`·`tabBar`·`selectField` 를 추가하고 `NarAlertDialog`·`NarTabBar`·`AppSelectBox`·`LabeledField`(Dart)와 `ConfirmDialog`(`packages/ui/styles.css`)·`.nartabs`·`.hm-ctabs`·`.nsf`(웹 `globals.css`)가 같은 값을 읽게 했다. 수치는 그대로다.
+* 이미 토큰이 있는 `Badge`·`Button`·`CommonButton`·`DetailHeader` 는 검증만 했다. `CommonButton` 아이콘 간격은 Dart 4·웹 6 으로 이미 어긋나 있어 화면을 바꾸지 않으려 그대로 두었다.
+
+## 2026-12-09 (하단 네비 수치 토큰화)
+
+* 하단 네비 높이 72·바닥 간격 26 을 `common.json` 의 `component.bottomNav.{height,bottomGap}` 로 모았다. Dart 는 `AppDimens.componentBottomNavHeight`·`componentBottomNavBottomGap`(`app_bottom_nav`·탭 셸·웹뷰 탭 화면·일정 화면), 웹은 `--component-bottom-nav-*` 로 `--nav-gap`·`--nav-clear`·`.hm`·`.sc-listbox` 를 읽는다. 값은 그대로다.
+* 스크롤 축소 임계 12px 는 Dart `BottomNavShrinkController` 에만 있고 웹은 원시 `y` 만 보내므로(`NavBridge`) 토큰으로 올리지 않았다.
+
+## 2026-12-09 (l10n: 앱 ARB 사본 제거·shared 키 이름 통일)
+
+* **ARB 사본 제거**: `apps/mobile/lib/l10n/app_{ko,en}.arb` 를 지우고 `l10n.yaml` 의 `arb-dir` 이 `packages/i18n/build` 를 직접 읽는다. `gen-l10n` 결과는 이전과 바이트 동일했다. `sync.mjs` 는 웹 JSON 만 복사한다. 뮤테이션 러너(`mutate.py`)는 사본의 `l10n.yaml` 상대 경로가 풀리지 않아 `arb-dir` 을 절대경로로 고친다.
+* **이름 한 번만 선언**: `shared` 문구의 ARB 키는 `webPaths[0]` 에서 규칙(`home.shortsAll` → `homeShortsAll`)으로 정해진다. 기존 67개를 코드모드(`packages/i18n/tool/unify-arb-keys.mjs`)로 옮겨 Dart 호출부 68곳(18개 파일)을 같이 고쳤고, 겹치는 1개(`matchLoadFailed`)만 `arbKey` 를 남겼다.
+
+## 2026-12-09 (API 경로 명세 한 벌 프로토타입)
+
+* `packages/api-contract/source/endpoints.json` 한 벌에서 Dart(`ApiEndpoints`)·TS(`endpoints`) 경로 빌더를 생성하는 프로토타입을 추가했다. 엔드포인트 23개(메서드 구분)이고 겹치는 경로 26개 중 21개를 덮는다.
+* `ApiConfig` 의 해당 메서드와 `packages/api` 의 일정·경기·알림·공지·구독 선수 호출부를 생성물로 바꿨다. 호스트는 붙이지 않는다.
+* 명세가 못 담는 것: `league=ALL` 치환·폴백 리그 코드, `utcOffset` 값 검증·기본값, 호출부별 기본값 차이(`availablePlayers` 의 size 20 vs 200).
+* 알려진 불일치: TS `shorts` 는 `category=shorts` 를 보내지 않는다(Dart 는 보낸다) — 명세에는 담았으나 TS 호출부는 아직 안 옮겼다.
+
+## 2026-12-09 (네이티브 커뮤니티 글 상세·글쓰기 삭제)
+
+* 커뮤니티 푸시·알림함 항목 탭이 열던 네이티브 `PostDetailScreen` 을 웹 `/community/post/:id`(`communityPostRoute`)로 바꾸고, 네이티브 글 상세·글쓰기 화면과 `features/community` 의 데이터·도메인·ViewModel·위젯(사진 뷰어·목록 스켈레톤 제외)과 그 테스트를 지웠다.
+* `api_config.dart` 의 커뮤니티 경로 18개를 지웠다(57 → 41개). 웹과 겹치는 경로는 40 → 26개다. `endpoints.parity.test.ts` 의 최소 개수 기준을 낮췄다.
+* 쓰는 곳이 사라진 `AppRefreshIndicator`·`NarPopupDialog`·`core/util/rating_mapping` 과 테스트를 지웠다(`core/ui` 위젯 22 → 20, `core/util` 15 → 14). 웹 `rating.ts`·`timeAgo.ts` 가 이제 단일 구현이다.
+* 확인하지 못한 것: 앱이 꺼진 상태에서 푸시로 진입할 때 웹뷰 인증 쿠키가 이미 심어져 있는지, 푸시 진입에서 사진 뷰어 브리지(Stage C)가 동작하는지.
+
 ## 2026-12-08 (선수 전체 평점 API 연결 + 일정 기본 시즌 보정)
 
 * 백엔드가 `GET /players/{id}/ratings`·`/ratings/reviews` 를 배포했다(리그·시즌 구분 없는 평균·분포·한줄평). 피드 탭 팬 평점을 이번 월즈 것에서 이 전체 평점으로 바꿨다(`packages/api` `fetchPlayerRatings`·`fetchPlayerRatingReviews`, 월즈 `rating` 매퍼 공유, 한줄평 `leagueName` 추가). 실서버(선수 339)에는 한줄평이 아직 없어 한줄평 모양은 스펙 설명 기반 합성 데이터로만 검증했다.

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
@@ -39,6 +40,7 @@ import 'package:warding/features/schedule/data/schedule_widget_writer.dart';
 @pragma('vm:entry-point')
 Future<void> _homeWidgetBackgroundCallback(Uri? uri) async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureDependencies();
   await HomeWidgetService.init();
   await ScheduleWidgetWriter.handleBackgroundWidgetAction(uri);
 }
@@ -249,6 +251,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
             scaffoldBackgroundColor: AppColors.narDark800,
+            pageTransitionsTheme: const PageTransitionsTheme(builders: {
+              TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+            }),
           ),
           home: const SplashScreen(),
           // 이 앱은 named route 를 쓰지 않고 `home:` + Navigator.push 로만

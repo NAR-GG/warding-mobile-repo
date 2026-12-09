@@ -98,17 +98,17 @@ abstract class AppLocalizations {
     Locale('ko'),
   ];
 
-  /// No description provided for @homeShortsFilterAll.
+  /// No description provided for @homeShortsAll.
   ///
   /// In ko, this message translates to:
   /// **'전체'**
-  String get homeShortsFilterAll;
+  String get homeShortsAll;
 
-  /// No description provided for @homeShortsFilterTeam.
+  /// No description provided for @homeShortsTeam.
   ///
   /// In ko, this message translates to:
   /// **'응원 팀'**
-  String get homeShortsFilterTeam;
+  String get homeShortsTeam;
 
   /// No description provided for @homeCheerAdTitle.
   ///
@@ -122,11 +122,11 @@ abstract class AppLocalizations {
   /// **'전하고 싶은 메시지를 와딩 앱에 올려보세요'**
   String get homeCheerAdSubtitle;
 
-  /// No description provided for @homeShortsFilterEmpty.
+  /// No description provided for @homeShortsEmpty.
   ///
   /// In ko, this message translates to:
   /// **'조건에 맞는 쇼츠가 아직 없어요'**
-  String get homeShortsFilterEmpty;
+  String get homeShortsEmpty;
 
   /// No description provided for @homeShortsTeamUnset.
   ///
@@ -200,65 +200,11 @@ abstract class AppLocalizations {
   /// **'리그'**
   String get league;
 
-  /// No description provided for @loading.
-  ///
-  /// In ko, this message translates to:
-  /// **'불러오는 중...'**
-  String get loading;
-
-  /// No description provided for @refreshDone.
-  ///
-  /// In ko, this message translates to:
-  /// **'반영 완료!'**
-  String get refreshDone;
-
   /// No description provided for @select.
   ///
   /// In ko, this message translates to:
   /// **'선택'**
   String get select;
-
-  /// No description provided for @noMatches.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기가 없어요'**
-  String get noMatches;
-
-  /// No description provided for @setInProgress.
-  ///
-  /// In ko, this message translates to:
-  /// **'SET {setNumber} 진행중'**
-  String setInProgress(int setNumber);
-
-  /// No description provided for @today.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘'**
-  String get today;
-
-  /// No description provided for @yearMonthDay.
-  ///
-  /// In ko, this message translates to:
-  /// **'{year}년 {month}월 {day}일'**
-  String yearMonthDay(int year, int month, int day);
-
-  /// No description provided for @setStartAlarm.
-  ///
-  /// In ko, this message translates to:
-  /// **'세트 시작 알림'**
-  String get setStartAlarm;
-
-  /// No description provided for @setEndAlarm.
-  ///
-  /// In ko, this message translates to:
-  /// **'세트 종료 알림'**
-  String get setEndAlarm;
-
-  /// No description provided for @liveEventAlarm.
-  ///
-  /// In ko, this message translates to:
-  /// **'라이브 이벤트 알림'**
-  String get liveEventAlarm;
 
   /// No description provided for @confirm.
   ///
@@ -266,107 +212,11 @@ abstract class AppLocalizations {
   /// **'확인'**
   String get confirm;
 
-  /// No description provided for @matchAlarmSettings.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 알림 설정'**
-  String get matchAlarmSettings;
-
-  /// No description provided for @matchAlarmRemoved.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 알림이 해제되었어요'**
-  String get matchAlarmRemoved;
-
-  /// No description provided for @matchAlarmRemoveFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 해제에 실패했어요. 다시 시도해주세요'**
-  String get matchAlarmRemoveFailed;
-
-  /// No description provided for @matchAlarmRegistered.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 알림이 등록되었어요'**
-  String get matchAlarmRegistered;
-
-  /// No description provided for @matchAlarmRegisterFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 등록에 실패했어요. 다시 시도해주세요'**
-  String get matchAlarmRegisterFailed;
-
-  /// No description provided for @spoilerBlock.
-  ///
-  /// In ko, this message translates to:
-  /// **'스포방지'**
-  String get spoilerBlock;
-
-  /// No description provided for @clickToSeeScore.
-  ///
-  /// In ko, this message translates to:
-  /// **'클릭시 스코어 확인 가능'**
-  String get clickToSeeScore;
-
   /// No description provided for @spoilerPrevention.
   ///
   /// In ko, this message translates to:
   /// **'스포방지'**
   String get spoilerPrevention;
-
-  /// No description provided for @spoilerPreventionOn.
-  ///
-  /// In ko, this message translates to:
-  /// **'스포방지 ON'**
-  String get spoilerPreventionOn;
-
-  /// No description provided for @spoilerPreventionOff.
-  ///
-  /// In ko, this message translates to:
-  /// **'스포방지 OFF'**
-  String get spoilerPreventionOff;
-
-  /// No description provided for @weekdayMon.
-  ///
-  /// In ko, this message translates to:
-  /// **'월'**
-  String get weekdayMon;
-
-  /// No description provided for @weekdayTue.
-  ///
-  /// In ko, this message translates to:
-  /// **'화'**
-  String get weekdayTue;
-
-  /// No description provided for @weekdayWed.
-  ///
-  /// In ko, this message translates to:
-  /// **'수'**
-  String get weekdayWed;
-
-  /// No description provided for @weekdayThu.
-  ///
-  /// In ko, this message translates to:
-  /// **'목'**
-  String get weekdayThu;
-
-  /// No description provided for @weekdayFri.
-  ///
-  /// In ko, this message translates to:
-  /// **'금'**
-  String get weekdayFri;
-
-  /// No description provided for @weekdaySat.
-  ///
-  /// In ko, this message translates to:
-  /// **'토'**
-  String get weekdaySat;
-
-  /// No description provided for @weekdaySun.
-  ///
-  /// In ko, this message translates to:
-  /// **'일'**
-  String get weekdaySun;
 
   /// No description provided for @filter.
   ///
@@ -404,17 +254,11 @@ abstract class AppLocalizations {
   /// **'삭제'**
   String get delete;
 
-  /// No description provided for @playerRating.
+  /// No description provided for @playerRatingTitle.
   ///
   /// In ko, this message translates to:
   /// **'선수 평점'**
-  String get playerRating;
-
-  /// No description provided for @submit.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록하기'**
-  String get submit;
+  String get playerRatingTitle;
 
   /// No description provided for @liveEvent.
   ///
@@ -422,59 +266,47 @@ abstract class AppLocalizations {
   /// **'라이브 이벤트'**
   String get liveEvent;
 
-  /// No description provided for @setLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'세트 {order}'**
-  String setLabel(int order);
-
-  /// No description provided for @matchDetail.
+  /// No description provided for @matchDetailTitle.
   ///
   /// In ko, this message translates to:
   /// **'경기 상세'**
-  String get matchDetail;
+  String get matchDetailTitle;
 
-  /// No description provided for @justNow.
+  /// No description provided for @myReviewTimeJustNow.
   ///
   /// In ko, this message translates to:
   /// **'방금 전'**
-  String get justNow;
+  String get myReviewTimeJustNow;
 
-  /// No description provided for @minutesAgo.
+  /// No description provided for @playerMinutesAgo.
   ///
   /// In ko, this message translates to:
   /// **'{minutes}분 전'**
-  String minutesAgo(int minutes);
+  String playerMinutesAgo(int minutes);
 
-  /// No description provided for @hoursAgo.
+  /// No description provided for @playerHoursAgo.
   ///
   /// In ko, this message translates to:
   /// **'{hours}시간 전'**
-  String hoursAgo(int hours);
+  String playerHoursAgo(int hours);
 
-  /// No description provided for @daysAgo.
+  /// No description provided for @playerDaysAgo.
   ///
   /// In ko, this message translates to:
   /// **'{days}일 전'**
-  String daysAgo(int days);
+  String playerDaysAgo(int days);
 
-  /// No description provided for @deleteSwipe.
-  ///
-  /// In ko, this message translates to:
-  /// **'삭제'**
-  String get deleteSwipe;
-
-  /// No description provided for @deleteFailed.
+  /// No description provided for @subscriptionFeedDeleteFailed.
   ///
   /// In ko, this message translates to:
   /// **'삭제하지 못했습니다.'**
-  String get deleteFailed;
+  String get subscriptionFeedDeleteFailed;
 
-  /// No description provided for @subscriptionSettings.
+  /// No description provided for @subscriptionSettingsTitle.
   ///
   /// In ko, this message translates to:
   /// **'구독 설정'**
-  String get subscriptionSettings;
+  String get subscriptionSettingsTitle;
 
   /// No description provided for @player.
   ///
@@ -500,53 +332,61 @@ abstract class AppLocalizations {
   /// **'솔로 랭크'**
   String get soloRank;
 
-  /// No description provided for @rankStartTitle.
+  /// No description provided for @notificationsSoloStartTitle.
   ///
   /// In ko, this message translates to:
   /// **'{playerName} 선수가 솔랭을 시작했어요'**
-  String rankStartTitle(String playerName);
+  String notificationsSoloStartTitle(String playerName);
 
-  /// No description provided for @rankStartBody.
+  /// No description provided for @notificationsSoloStartBody.
   ///
   /// In ko, this message translates to:
   /// **'{champion}{particle} {queueType} 플레이 중'**
-  String rankStartBody(String champion, String particle, String queueType);
+  String notificationsSoloStartBody(
+    String champion,
+    String particle,
+    String queueType,
+  );
 
-  /// No description provided for @rankEndTitle.
+  /// No description provided for @notificationsSoloEndTitle.
   ///
   /// In ko, this message translates to:
   /// **'{playerName} 선수가 솔랭을 끝냈어요'**
-  String rankEndTitle(String playerName);
+  String notificationsSoloEndTitle(String playerName);
 
   /// 승패를 아는 종료 알림. result 는 승리/패배. KDA 는 위젯에서 ' · 18/1/11' 로 덧붙인다
   ///
   /// In ko, this message translates to:
   /// **'{champion}{particle} {result}'**
-  String rankEndBodyResult(String champion, String particle, String result);
+  String notificationsSoloEndResult(
+    String champion,
+    String particle,
+    String result,
+  );
 
   /// match-v5 결과를 못 읽어 승패를 모르는 종료 알림
   ///
   /// In ko, this message translates to:
   /// **'{champion} 경기 종료'**
-  String rankEndBodyNoResult(String champion);
+  String notificationsSoloEndNoResult(String champion);
 
-  /// No description provided for @rankEndWin.
+  /// No description provided for @notificationsSoloWin.
   ///
   /// In ko, this message translates to:
   /// **'승리'**
-  String get rankEndWin;
+  String get notificationsSoloWin;
 
-  /// No description provided for @rankEndLose.
+  /// No description provided for @notificationsSoloLose.
   ///
   /// In ko, this message translates to:
   /// **'패배'**
-  String get rankEndLose;
+  String get notificationsSoloLose;
 
   /// 경기 길이. 본문 끝에 ' · 28분' 으로 덧붙는다. 초는 솔랭 결과에서 쓸모가 없어 분만 쓴다
   ///
   /// In ko, this message translates to:
   /// **'{minutes}분'**
-  String rankEndDurationMinutes(int minutes);
+  String notificationsSoloMinutes(int minutes);
 
   /// No description provided for @withdraw.
   ///
@@ -554,29 +394,29 @@ abstract class AppLocalizations {
   /// **'회원탈퇴'**
   String get withdraw;
 
-  /// No description provided for @mySubscriptionSetting.
+  /// No description provided for @mySubscriptionSettingTitle.
   ///
   /// In ko, this message translates to:
   /// **'마이 구독 설정'**
-  String get mySubscriptionSetting;
+  String get mySubscriptionSettingTitle;
 
-  /// No description provided for @matchListSetting.
+  /// No description provided for @matchListSettingTitle.
   ///
   /// In ko, this message translates to:
   /// **'경기리스트 설정'**
-  String get matchListSetting;
+  String get matchListSettingTitle;
 
-  /// No description provided for @calendarSetting.
+  /// No description provided for @calendarSettingTitle.
   ///
   /// In ko, this message translates to:
   /// **'캘린더 설정'**
-  String get calendarSetting;
+  String get calendarSettingTitle;
 
-  /// No description provided for @accountSetting.
+  /// No description provided for @accountSettingTitle.
   ///
   /// In ko, this message translates to:
   /// **'계정 설정'**
-  String get accountSetting;
+  String get accountSettingTitle;
 
   /// No description provided for @notice.
   ///
@@ -584,17 +424,17 @@ abstract class AppLocalizations {
   /// **'공지사항'**
   String get notice;
 
-  /// No description provided for @adGuide.
+  /// No description provided for @adGuideTitle.
   ///
   /// In ko, this message translates to:
   /// **'광고 안내'**
-  String get adGuide;
+  String get adGuideTitle;
 
-  /// No description provided for @currentVersion.
+  /// No description provided for @mypageCurrentVersion.
   ///
   /// In ko, this message translates to:
   /// **'(현재 버전 {version})'**
-  String currentVersion(String version);
+  String mypageCurrentVersion(String version);
 
   /// No description provided for @logout.
   ///
@@ -602,17 +442,17 @@ abstract class AppLocalizations {
   /// **'로그아웃'**
   String get logout;
 
-  /// No description provided for @profileEdit.
+  /// No description provided for @profileEditTitle.
   ///
   /// In ko, this message translates to:
   /// **'프로필 수정'**
-  String get profileEdit;
+  String get profileEditTitle;
 
-  /// No description provided for @myCommunityActivity.
+  /// No description provided for @myActivityTitle.
   ///
   /// In ko, this message translates to:
   /// **'내 활동'**
-  String get myCommunityActivity;
+  String get myActivityTitle;
 
   /// No description provided for @loginFailed.
   ///
@@ -806,12 +646,6 @@ abstract class AppLocalizations {
   /// **'선택됨'**
   String get selected;
 
-  /// No description provided for @matchLoadFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기를 불러오지 못했어요'**
-  String get matchLoadFailed;
-
   /// No description provided for @navHome.
   ///
   /// In ko, this message translates to:
@@ -866,12 +700,6 @@ abstract class AppLocalizations {
   /// **'확인'**
   String get defaultConfirm;
 
-  /// No description provided for @filterApply.
-  ///
-  /// In ko, this message translates to:
-  /// **'조회하기'**
-  String get filterApply;
-
   /// No description provided for @fallbackPlayer.
   ///
   /// In ko, this message translates to:
@@ -896,173 +724,47 @@ abstract class AppLocalizations {
   /// **'중계 보기'**
   String get watchBroadcastFallback;
 
-  /// No description provided for @objectKill.
-  ///
-  /// In ko, this message translates to:
-  /// **'킬'**
-  String get objectKill;
-
-  /// No description provided for @objectDragon.
+  /// No description provided for @matchAlarmDragon.
   ///
   /// In ko, this message translates to:
   /// **'드래곤'**
-  String get objectDragon;
+  String get matchAlarmDragon;
 
-  /// No description provided for @objectSubDragon.
+  /// No description provided for @matchDetailSubDragon.
   ///
   /// In ko, this message translates to:
   /// **'{sub}드래곤'**
-  String objectSubDragon(String sub);
+  String matchDetailSubDragon(String sub);
 
-  /// No description provided for @objectBaron.
+  /// No description provided for @matchAlarmBaron.
   ///
   /// In ko, this message translates to:
   /// **'바론'**
-  String get objectBaron;
+  String get matchAlarmBaron;
 
-  /// No description provided for @objectTower.
+  /// No description provided for @matchAlarmTower.
   ///
   /// In ko, this message translates to:
   /// **'타워'**
-  String get objectTower;
+  String get matchAlarmTower;
 
-  /// No description provided for @objectInhibitor.
+  /// No description provided for @matchAlarmInhibitor.
   ///
   /// In ko, this message translates to:
   /// **'억제기'**
-  String get objectInhibitor;
+  String get matchAlarmInhibitor;
 
-  /// No description provided for @objectNexus.
+  /// No description provided for @matchDetailNexus.
   ///
   /// In ko, this message translates to:
   /// **'넥서스'**
-  String get objectNexus;
+  String get matchDetailNexus;
 
-  /// No description provided for @duplicateNickname.
-  ///
-  /// In ko, this message translates to:
-  /// **'이미 사용 중인 닉네임입니다'**
-  String get duplicateNickname;
-
-  /// No description provided for @sortRecent.
-  ///
-  /// In ko, this message translates to:
-  /// **'최근순'**
-  String get sortRecent;
-
-  /// No description provided for @sortOldest.
-  ///
-  /// In ko, this message translates to:
-  /// **'오래된 순'**
-  String get sortOldest;
-
-  /// No description provided for @sortUpcoming.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘 이후'**
-  String get sortUpcoming;
-
-  /// No description provided for @scheduleLoadFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 일정을 불러오지 못했어요'**
-  String get scheduleLoadFailed;
-
-  /// No description provided for @filterLoadFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'필터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요'**
-  String get filterLoadFailed;
-
-  /// No description provided for @notificationLoadFailed.
+  /// No description provided for @subscriptionFeedLoadFailed.
   ///
   /// In ko, this message translates to:
   /// **'알림을 불러오지 못했습니다.'**
-  String get notificationLoadFailed;
-
-  /// No description provided for @laneTop.
-  ///
-  /// In ko, this message translates to:
-  /// **'탑'**
-  String get laneTop;
-
-  /// No description provided for @laneJungle.
-  ///
-  /// In ko, this message translates to:
-  /// **'정글'**
-  String get laneJungle;
-
-  /// No description provided for @laneMid.
-  ///
-  /// In ko, this message translates to:
-  /// **'미드'**
-  String get laneMid;
-
-  /// No description provided for @laneBot.
-  ///
-  /// In ko, this message translates to:
-  /// **'원딜'**
-  String get laneBot;
-
-  /// No description provided for @laneSupport.
-  ///
-  /// In ko, this message translates to:
-  /// **'서폿'**
-  String get laneSupport;
-
-  /// No description provided for @weekRound.
-  ///
-  /// In ko, this message translates to:
-  /// **'{week}주 차'**
-  String weekRound(int week);
-
-  /// No description provided for @nthRound.
-  ///
-  /// In ko, this message translates to:
-  /// **'{n}강'**
-  String nthRound(int n);
-
-  /// No description provided for @stagePlayIn.
-  ///
-  /// In ko, this message translates to:
-  /// **'플레이-인'**
-  String get stagePlayIn;
-
-  /// No description provided for @stagePlayInTournament.
-  ///
-  /// In ko, this message translates to:
-  /// **'플레이-인 토너먼트 스테이지'**
-  String get stagePlayInTournament;
-
-  /// No description provided for @stageGroup.
-  ///
-  /// In ko, this message translates to:
-  /// **'그룹'**
-  String get stageGroup;
-
-  /// No description provided for @stageSwiss.
-  ///
-  /// In ko, this message translates to:
-  /// **'스위스'**
-  String get stageSwiss;
-
-  /// No description provided for @stageTournament.
-  ///
-  /// In ko, this message translates to:
-  /// **'토너먼트 스테이지'**
-  String get stageTournament;
-
-  /// No description provided for @stagePlayoff.
-  ///
-  /// In ko, this message translates to:
-  /// **'플레이오프'**
-  String get stagePlayoff;
-
-  /// No description provided for @stageFinal.
-  ///
-  /// In ko, this message translates to:
-  /// **'결승'**
-  String get stageFinal;
+  String get subscriptionFeedLoadFailed;
 
   /// No description provided for @updateAvailableTitle.
   ///
@@ -1202,383 +904,35 @@ abstract class AppLocalizations {
   /// **'2. 화면설정> 마이구독 클릭!'**
   String get guide3CalloutDisplay;
 
-  /// No description provided for @communityTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'커뮤니티'**
-  String get communityTitle;
-
-  /// No description provided for @communityCommentHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'댓글을 입력하세요'**
-  String get communityCommentHint;
-
-  /// No description provided for @communityCommentLocked.
-  ///
-  /// In ko, this message translates to:
-  /// **'{team} 팬만 댓글을 쓸 수 있어요'**
-  String communityCommentLocked(String team);
-
-  /// No description provided for @communityCommentSubmit.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록'**
-  String get communityCommentSubmit;
-
-  /// No description provided for @communityCommentCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'댓글 {count}'**
-  String communityCommentCount(int count);
-
-  /// No description provided for @communityReplyCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'답글 {count}개'**
-  String communityReplyCount(int count);
-
-  /// No description provided for @communityReply.
+  /// No description provided for @communityCommentReply.
   ///
   /// In ko, this message translates to:
   /// **'답글'**
-  String get communityReply;
+  String get communityCommentReply;
 
-  /// No description provided for @communityLike.
+  /// No description provided for @communityPostLike.
   ///
   /// In ko, this message translates to:
   /// **'추천'**
-  String get communityLike;
+  String get communityPostLike;
 
-  /// No description provided for @communityScrap.
-  ///
-  /// In ko, this message translates to:
-  /// **'스크랩'**
-  String get communityScrap;
-
-  /// No description provided for @communityViewCount.
+  /// No description provided for @communityPostStatsViews.
   ///
   /// In ko, this message translates to:
   /// **'조회 {count}'**
-  String communityViewCount(int count);
+  String communityPostStatsViews(int count);
 
-  /// No description provided for @communityBoardAll.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체 게시판'**
-  String get communityBoardAll;
-
-  /// No description provided for @communityBoardTeam.
-  ///
-  /// In ko, this message translates to:
-  /// **'{team} 게시판'**
-  String communityBoardTeam(String team);
-
-  /// No description provided for @communityWriteTitleHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'제목을 입력하세요'**
-  String get communityWriteTitleHint;
-
-  /// No description provided for @communityWriteBodyHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 이야기, 응원, 질문 무엇이든 좋아요.\n비방·도배는 신고 대상입니다.'**
-  String get communityWriteBodyHint;
-
-  /// No description provided for @communityWriteSubmit.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록'**
-  String get communityWriteSubmit;
-
-  /// No description provided for @communityDraftSave.
-  ///
-  /// In ko, this message translates to:
-  /// **'임시'**
-  String get communityDraftSave;
-
-  /// No description provided for @communityDraftCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장{count}'**
-  String communityDraftCount(int count);
-
-  /// No description provided for @communityDraftSaved.
-  ///
-  /// In ko, this message translates to:
-  /// **'임시저장했어요.'**
-  String get communityDraftSaved;
-
-  /// No description provided for @communityDraftEmpty.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장할 내용이 없어요.'**
-  String get communityDraftEmpty;
-
-  /// No description provided for @communityDraftListTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'임시저장한 글'**
-  String get communityDraftListTitle;
-
-  /// No description provided for @communityDraftEmptyList.
-  ///
-  /// In ko, this message translates to:
-  /// **'임시저장한 글이 없어요.'**
-  String get communityDraftEmptyList;
-
-  /// No description provided for @communityDraftUntitled.
-  ///
-  /// In ko, this message translates to:
-  /// **'제목 없음'**
-  String get communityDraftUntitled;
-
-  /// No description provided for @communityDraftEditingBadge.
-  ///
-  /// In ko, this message translates to:
-  /// **'수정 중'**
-  String get communityDraftEditingBadge;
-
-  /// No description provided for @communityDraftLoadConfirmTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'작성 중인 내용이 있어요'**
-  String get communityDraftLoadConfirmTitle;
-
-  /// No description provided for @communityDraftLoadConfirmMessage.
-  ///
-  /// In ko, this message translates to:
-  /// **'불러오면 지금 쓰던 내용은 사라져요. 계속할까요?'**
-  String get communityDraftLoadConfirmMessage;
-
-  /// No description provided for @communityDraftLoadConfirm.
-  ///
-  /// In ko, this message translates to:
-  /// **'불러오기'**
-  String get communityDraftLoadConfirm;
-
-  /// No description provided for @communityDraftLeaveTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'임시저장하시겠어요?'**
-  String get communityDraftLeaveTitle;
-
-  /// No description provided for @communityDraftLeaveMessage.
-  ///
-  /// In ko, this message translates to:
-  /// **'지금 나가면 작성 중인 내용이 사라져요.'**
-  String get communityDraftLeaveMessage;
-
-  /// No description provided for @communityDraftLeaveDiscard.
-  ///
-  /// In ko, this message translates to:
-  /// **'나가기'**
-  String get communityDraftLeaveDiscard;
-
-  /// No description provided for @communityDraftLeaveSave.
-  ///
-  /// In ko, this message translates to:
-  /// **'임시저장'**
-  String get communityDraftLeaveSave;
-
-  /// No description provided for @communityAddLink.
-  ///
-  /// In ko, this message translates to:
-  /// **'링크'**
-  String get communityAddLink;
-
-  /// No description provided for @communityPollLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'투표'**
-  String get communityPollLabel;
-
-  /// No description provided for @communityPollQuestionHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'투표 질문을 입력하세요'**
-  String get communityPollQuestionHint;
-
-  /// No description provided for @communityPollOptionHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'선택지'**
-  String get communityPollOptionHint;
-
-  /// No description provided for @communityPollAddOption.
-  ///
-  /// In ko, this message translates to:
-  /// **'선택지 추가'**
-  String get communityPollAddOption;
-
-  /// No description provided for @communityPollParticipants.
-  ///
-  /// In ko, this message translates to:
-  /// **'{count}명 참여'**
-  String communityPollParticipants(int count);
-
-  /// No description provided for @communityPollVoteToSee.
-  ///
-  /// In ko, this message translates to:
-  /// **'투표하면 결과를 볼 수 있어요'**
-  String get communityPollVoteToSee;
-
-  /// No description provided for @communityPollAllowMultiple.
-  ///
-  /// In ko, this message translates to:
-  /// **'복수 선택 허용'**
-  String get communityPollAllowMultiple;
-
-  /// No description provided for @communityPollAlwaysShowResults.
-  ///
-  /// In ko, this message translates to:
-  /// **'결과 항상 공개'**
-  String get communityPollAlwaysShowResults;
-
-  /// No description provided for @communityPollDeadlineHours.
-  ///
-  /// In ko, this message translates to:
-  /// **'{hours}시간'**
-  String communityPollDeadlineHours(int hours);
-
-  /// No description provided for @communityPollDeadlineDays.
-  ///
-  /// In ko, this message translates to:
-  /// **'{days}일'**
-  String communityPollDeadlineDays(int days);
-
-  /// No description provided for @communityPollClosed.
-  ///
-  /// In ko, this message translates to:
-  /// **'마감됨'**
-  String get communityPollClosed;
-
-  /// No description provided for @communityPollMultipleBadge.
-  ///
-  /// In ko, this message translates to:
-  /// **'복수 선택'**
-  String get communityPollMultipleBadge;
-
-  /// No description provided for @communityPollClosesIn.
-  ///
-  /// In ko, this message translates to:
-  /// **'{time} 후 마감'**
-  String communityPollClosesIn(String time);
-
-  /// No description provided for @communityLinkDialogTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'링크 추가'**
-  String get communityLinkDialogTitle;
-
-  /// No description provided for @communityLinkHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'URL을 붙여넣으세요'**
-  String get communityLinkHint;
-
-  /// No description provided for @communityLinkConfirm.
-  ///
-  /// In ko, this message translates to:
-  /// **'추가'**
-  String get communityLinkConfirm;
-
-  /// No description provided for @communityLinkInvalid.
-  ///
-  /// In ko, this message translates to:
-  /// **'올바른 링크가 아니에요.'**
-  String get communityLinkInvalid;
-
-  /// No description provided for @communityMoreReport.
-  ///
-  /// In ko, this message translates to:
-  /// **'신고하기'**
-  String get communityMoreReport;
-
-  /// No description provided for @communityMoreBlock.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 사용자 차단'**
-  String get communityMoreBlock;
-
-  /// No description provided for @communityReportTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'신고 사유'**
-  String get communityReportTitle;
-
-  /// No description provided for @communityReportAbuse.
-  ///
-  /// In ko, this message translates to:
-  /// **'욕설·비방'**
-  String get communityReportAbuse;
-
-  /// No description provided for @communityReportObscene.
-  ///
-  /// In ko, this message translates to:
-  /// **'음란물 유포'**
-  String get communityReportObscene;
-
-  /// No description provided for @communityReportAd.
-  ///
-  /// In ko, this message translates to:
-  /// **'상업적 광고 및 판매'**
-  String get communityReportAd;
-
-  /// No description provided for @communityReportFraud.
-  ///
-  /// In ko, this message translates to:
-  /// **'유출·사칭·사기'**
-  String get communityReportFraud;
-
-  /// No description provided for @communityReportSpam.
-  ///
-  /// In ko, this message translates to:
-  /// **'도배'**
-  String get communityReportSpam;
-
-  /// No description provided for @communityReportEtc.
-  ///
-  /// In ko, this message translates to:
-  /// **'기타'**
-  String get communityReportEtc;
-
-  /// No description provided for @communityReportEtcHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'어떤 점이 문제인지 알려주세요'**
-  String get communityReportEtcHint;
-
-  /// No description provided for @communityReportSubmit.
-  ///
-  /// In ko, this message translates to:
-  /// **'신고하기'**
-  String get communityReportSubmit;
-
-  /// No description provided for @communityReportDone.
-  ///
-  /// In ko, this message translates to:
-  /// **'신고가 접수되었어요.'**
-  String get communityReportDone;
-
-  /// No description provided for @communityBlockDone.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 사용자의 글이 보이지 않아요.'**
-  String get communityBlockDone;
-
-  /// No description provided for @termsOfService.
+  /// No description provided for @mypageTerms.
   ///
   /// In ko, this message translates to:
   /// **'이용약관'**
-  String get termsOfService;
+  String get mypageTerms;
 
-  /// No description provided for @privacyPolicy.
+  /// No description provided for @mypagePrivacy.
   ///
   /// In ko, this message translates to:
   /// **'개인정보처리방침'**
-  String get privacyPolicy;
+  String get mypagePrivacy;
 
   /// No description provided for @loginConsentNotice.
   ///
@@ -1586,173 +940,29 @@ abstract class AppLocalizations {
   /// **'로그인 시 {terms} 및 {privacy}에 동의합니다'**
   String loginConsentNotice(String terms, String privacy);
 
-  /// No description provided for @communityGuestWrite.
-  ///
-  /// In ko, this message translates to:
-  /// **'로그인하고 응원팀을 정하면 글을 쓸 수 있어요.'**
-  String get communityGuestWrite;
-
-  /// No description provided for @communityRulesTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'커뮤니티 이용규칙'**
-  String get communityRulesTitle;
-
-  /// No description provided for @communityRulesSeeAll.
-  ///
-  /// In ko, this message translates to:
-  /// **'커뮤니티 이용규칙 전체 보기'**
-  String get communityRulesSeeAll;
-
   /// No description provided for @communityLoadFailed.
   ///
   /// In ko, this message translates to:
   /// **'글을 불러오지 못했어요.'**
   String get communityLoadFailed;
 
-  /// No description provided for @communityActionFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'요청을 처리하지 못했어요.'**
-  String get communityActionFailed;
-
-  /// No description provided for @communityWriteFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'글을 등록하지 못했어요.'**
-  String get communityWriteFailed;
-
-  /// No description provided for @communityDeletedAuthor.
-  ///
-  /// In ko, this message translates to:
-  /// **'탈퇴한 사용자'**
-  String get communityDeletedAuthor;
-
-  /// No description provided for @communityCommentDeleted.
-  ///
-  /// In ko, this message translates to:
-  /// **'삭제된 댓글입니다.'**
-  String get communityCommentDeleted;
-
-  /// No description provided for @communityCommentBlocked.
-  ///
-  /// In ko, this message translates to:
-  /// **'차단한 사용자의 댓글입니다.'**
-  String get communityCommentBlocked;
-
-  /// No description provided for @communityCommentHidden.
-  ///
-  /// In ko, this message translates to:
-  /// **'숨김 처리된 댓글입니다.'**
-  String get communityCommentHidden;
-
-  /// No description provided for @communityBlockedPost.
-  ///
-  /// In ko, this message translates to:
-  /// **'차단한 사용자의 글입니다.'**
-  String get communityBlockedPost;
-
-  /// No description provided for @notificationReadAll.
+  /// No description provided for @notificationsReadAll.
   ///
   /// In ko, this message translates to:
   /// **'모두 읽음'**
-  String get notificationReadAll;
+  String get notificationsReadAll;
 
-  /// No description provided for @communityNotificationTitle.
+  /// No description provided for @notificationsTitle.
   ///
   /// In ko, this message translates to:
   /// **'커뮤니티 알림'**
-  String get communityNotificationTitle;
+  String get notificationsTitle;
 
-  /// No description provided for @notificationEmpty.
+  /// No description provided for @notificationsEmpty.
   ///
   /// In ko, this message translates to:
   /// **'알림이 없어요'**
-  String get notificationEmpty;
-
-  /// No description provided for @communityNotificationOn.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 글의 알림을 켰어요'**
-  String get communityNotificationOn;
-
-  /// No description provided for @communityNotificationOff.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 글의 알림을 껐어요'**
-  String get communityNotificationOff;
-
-  /// No description provided for @communityMoreEdit.
-  ///
-  /// In ko, this message translates to:
-  /// **'수정하기'**
-  String get communityMoreEdit;
-
-  /// No description provided for @communityEditingComment.
-  ///
-  /// In ko, this message translates to:
-  /// **'댓글 수정 중'**
-  String get communityEditingComment;
-
-  /// No description provided for @communityMoreDelete.
-  ///
-  /// In ko, this message translates to:
-  /// **'삭제하기'**
-  String get communityMoreDelete;
-
-  /// No description provided for @communityMoreComments.
-  ///
-  /// In ko, this message translates to:
-  /// **'댓글 더 보기'**
-  String get communityMoreComments;
-
-  /// No description provided for @communityEdited.
-  ///
-  /// In ko, this message translates to:
-  /// **'수정됨'**
-  String get communityEdited;
-
-  /// No description provided for @communityWriteSubmitting.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록 중…'**
-  String get communityWriteSubmitting;
-
-  /// No description provided for @communityReplyingTo.
-  ///
-  /// In ko, this message translates to:
-  /// **'{nickname}님에게 답글'**
-  String communityReplyingTo(String nickname);
-
-  /// No description provided for @communityAttachPhoto.
-  ///
-  /// In ko, this message translates to:
-  /// **'사진'**
-  String get communityAttachPhoto;
-
-  /// No description provided for @communityPhotoCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'{count}/5'**
-  String communityPhotoCount(int count);
-
-  /// No description provided for @matchAlarmOff.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 끄기'**
-  String get matchAlarmOff;
-
-  /// No description provided for @matchAlarmUpdated.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 알림 설정을 바꿨어요'**
-  String get matchAlarmUpdated;
-
-  /// No description provided for @matchAlarmUpdateFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 설정 변경에 실패했어요. 다시 시도해주세요'**
-  String get matchAlarmUpdateFailed;
+  String get notificationsEmpty;
 }
 
 class _AppLocalizationsDelegate

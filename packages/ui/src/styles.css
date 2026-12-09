@@ -460,12 +460,12 @@
  * 들어올 땐 `Curves.easeOut`, 나갈 땐 같은 곡선의 역방향이라 시간축으로 `ease-in`). 이동·확대는 없다. */
 .wd-dialog[open],
 .wd-dialog[open]::backdrop {
-  animation: wd-dialog-fade-in 150ms cubic-bezier(0, 0, 0.58, 1);
+  animation: wd-dialog-fade-in var(--motion-fast) cubic-bezier(0, 0, 0.58, 1);
 }
 
 .wd-dialog[open][data-closing],
 .wd-dialog[open][data-closing]::backdrop {
-  animation: wd-dialog-fade-out 150ms cubic-bezier(0.42, 0, 1, 1) forwards;
+  animation: wd-dialog-fade-out var(--motion-fast) cubic-bezier(0.42, 0, 1, 1) forwards;
 }
 
 @keyframes wd-dialog-fade-in {
@@ -487,36 +487,36 @@
 
 .wd-dialog__card {
   box-sizing: border-box;
-  width: calc(285 * var(--scale));
-  padding: calc(24 * var(--scale));
-  border-radius: calc(16 * var(--scale));
+  width: calc(var(--component-confirm-dialog-width) * var(--scale));
+  padding: calc(var(--component-confirm-dialog-padding) * var(--scale));
+  border-radius: calc(var(--radius-lg) * var(--scale));
   background: var(--color-nar-dark600);
 }
 
 .wd-dialog__title {
   margin: 0;
   color: var(--color-nar-text);
-  font-size: calc(18 * var(--scale));
+  font-size: calc(var(--component-confirm-dialog-title-font-size) * var(--scale));
   font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: calc(0.21 * var(--scale));
+  line-height: var(--component-confirm-dialog-line-height);
+  letter-spacing: calc(var(--component-confirm-dialog-letter-spacing) * var(--scale));
   text-align: center;
 }
 
 .wd-dialog__message {
-  margin: calc(8 * var(--scale)) 0 0;
+  margin: calc(var(--component-confirm-dialog-message-gap) * var(--scale)) 0 0;
   color: var(--color-nar-text-tertiary);
-  font-size: calc(12 * var(--scale));
+  font-size: calc(var(--component-confirm-dialog-message-font-size) * var(--scale));
   font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: calc(0.21 * var(--scale));
+  line-height: var(--component-confirm-dialog-line-height);
+  letter-spacing: calc(var(--component-confirm-dialog-letter-spacing) * var(--scale));
   text-align: center;
 }
 
 .wd-dialog__actions {
   display: flex;
   justify-content: space-between;
-  margin-top: calc(16 * var(--scale));
+  margin-top: calc(var(--component-confirm-dialog-actions-gap) * var(--scale));
 }
 
 /* ── 설정 헤더 — Flutter `core/ui/nar_setting_header.dart` ─────────────
@@ -629,7 +629,7 @@
   overflow: hidden;
   box-sizing: border-box;
   border: 1px solid var(--color-nar-line);
-  border-radius: calc(12 * var(--scale));
+  border-radius: calc(var(--radius-md) * var(--scale));
   background: var(--color-nar-bg-tertiary);
 }
 

@@ -57,10 +57,6 @@ class LiveMatchActivityController {
 
   DateTime? _lastScanAt;
 
-  /// 테스트에서 쓰로틀 상태를 되돌릴 때 쓴다.
-  @visibleForTesting
-  void resetScanThrottle() => _lastScanAt = null;
-
   Future<void> dismissStaleCards({bool force = false}) async {
     if (!force) {
       final last = _lastScanAt;

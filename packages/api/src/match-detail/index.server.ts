@@ -1,3 +1,4 @@
+import { endpoints } from 'warding-api-contract/endpoints';
 import { API_BASE_URL, getJson, type RequestOptions, type Result } from '../client';
 import type { ScheduleMatch } from '../match';
 import { toMatchChampionPick, toMatchGames, toMatchInfo, toMatchLiveEvents } from './mappers';
@@ -9,14 +10,13 @@ import type { MatchChampionPick, MatchGame, MatchLiveEvents } from './types';
  * **전부 비회원 조회가 열려 있고 사용자별 값이 없다**(실측 2026-11-24, HTTP 200).
  * 라이브 세트는 5초마다 바뀌므로 호출부가 `cache: 'no-store'` 를 준다.
  */
-const base = `${API_BASE_URL}/mobile`;
 
 /** 단일 경기. */
 export function fetchMatchInfo(
   matchId: string,
   options: RequestOptions = {},
 ): Promise<Result<ScheduleMatch>> {
-  return getJson(`${base}/matches/${encodeURIComponent(matchId)}`, toMatchInfo, options);
+  return getJson(`${API_BASE_URL}${endpoints.matchById({ matchId })}`, toMatchInfo, options);
 }
 
 /** 경기의 세트 목록(+응답에 팀 정보가 있으면 경기 정보). */
@@ -25,7 +25,7 @@ export function fetchMatchGames(
   options: RequestOptions = {},
 ): Promise<Result<{ games: MatchGame[]; match: ScheduleMatch | null }>> {
   return getJson(
-    `${base}/matches/${encodeURIComponent(matchId)}/games`,
+    `${API_BASE_URL}${endpoints.matchGames({ matchId })}`,
     (json) => toMatchGames(json, matchId),
     options,
   );
@@ -37,7 +37,7 @@ export function fetchChampionPick(
   options: RequestOptions = {},
 ): Promise<Result<MatchChampionPick>> {
   return getJson(
-    `${base}/live/games/${encodeURIComponent(gameId)}/champions`,
+    `${API_BASE_URL}${endpoints.gameChampions({ gameId })}`,
     toMatchChampionPick,
     options,
   );
@@ -49,7 +49,7 @@ export function fetchLiveEvents(
   options: RequestOptions = {},
 ): Promise<Result<MatchLiveEvents>> {
   return getJson(
-    `${base}/live/games/${encodeURIComponent(gameId)}/events`,
+    `${API_BASE_URL}${endpoints.gameEvents({ gameId })}`,
     toMatchLiveEvents,
     options,
   );

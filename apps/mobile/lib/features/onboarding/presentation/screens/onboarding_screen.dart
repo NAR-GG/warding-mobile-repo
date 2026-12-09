@@ -15,9 +15,7 @@ import 'package:warding/features/onboarding/presentation/screens/step/player_ste
 import 'package:warding/features/onboarding/presentation/screens/step/team_step.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
-
-/// 디자인 시안 기준 화면 너비.
-const double _designWidth = 375;
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 진행도 바 점 개수.
 const int _progressDotCount = 5;
@@ -90,7 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final width = MediaQuery.of(context).size.width;
-    final scale = width.clamp(320.0, 430.0) / _designWidth;
+    final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
 
     return Scaffold(
       backgroundColor: AppColors.narDark800,

@@ -47,7 +47,7 @@ timestamp: 2026-10-01T00:00:00Z
 
 **건너뛰는 조건은 "첫 조회가 끝났고 그 결과가 0건"일 때뿐이다.** `_unreadCount`는 0에서 시작하고 생성자의 `load()`는 `await`되지 않으므로, 그 값만 보면 아직 응답이 안 온 초기값 0까지 "읽을 게 없다"로 오해해 목록이 뜨기 전에 나간 사용자의 알림이 미읽음으로 남는다(`_loadedOnce` 플래그로 구분).
 
-알림함(`NotificationScreen`, `group=COMMUNITY`)에는 적용하지 않았다 — 거기는 수동 "모두 읽음" 버튼을 유지한다.
+알림함(웹 `/notifications`, `group=COMMUNITY`)에는 적용하지 않았다 — 거기는 수동 "모두 읽음" 버튼을 유지한다. 네이티브 `NotificationScreen` 은 웹이 대체해 지웠다.
 
 앱이 포그라운드로 돌아오면 마지막 새로고침에서 30초 넘게 지났을 때만 전 섹션을 다시 불러온다(`HomeViewModel.refreshOnResume`). 섹션 로더마다 세대 번호가 있어 겹친 요청 중 늦게 도착한 옛 응답은 버린다. "커뮤니티 전체"는 다른 탭 전환처럼 `pushReplacement`로 커뮤니티 탭을 연다.
 

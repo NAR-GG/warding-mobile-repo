@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:warding/l10n/app_localizations.dart';
 
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 import 'package:warding/core/ui/nar_button.dart';
 
 /// 공용 확인/취소 알럿 다이얼로그를 띄운다.
@@ -68,11 +69,13 @@ class NarAlertDialog extends StatelessWidget {
       elevation: 0,
       insetPadding: EdgeInsets.symmetric(horizontal: 24 * scale),
       child: Container(
-        width: 285 * scale,
-        padding: EdgeInsets.all(24 * scale),
+        width: AppDimens.componentConfirmDialogWidth * scale,
+        padding: EdgeInsets.all(
+          AppDimens.componentConfirmDialogPadding * scale,
+        ),
         decoration: BoxDecoration(
           color: AppColors.narDark600,
-          borderRadius: BorderRadius.circular(16 * scale),
+          borderRadius: BorderRadius.circular(AppDimens.radiusLg * scale),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -83,26 +86,33 @@ class NarAlertDialog extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Pretendard',
                 fontWeight: FontWeight.w500,
-                fontSize: 18 * scale,
-                height: 1.45,
-                letterSpacing: 0.21 * scale,
+                fontSize: AppDimens.componentConfirmDialogTitleFontSize * scale,
+                height: AppDimens.componentConfirmDialogLineHeight,
+                letterSpacing:
+                    AppDimens.componentConfirmDialogLetterSpacing * scale,
                 color: AppColors.narText,
               ),
             ),
-            SizedBox(height: 8 * scale),
+            SizedBox(
+              height: AppDimens.componentConfirmDialogMessageGap * scale,
+            ),
             Text(
               message,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Pretendard',
                 fontWeight: FontWeight.w500,
-                fontSize: 12 * scale,
-                height: 1.45,
-                letterSpacing: 0.21 * scale,
+                fontSize:
+                    AppDimens.componentConfirmDialogMessageFontSize * scale,
+                height: AppDimens.componentConfirmDialogLineHeight,
+                letterSpacing:
+                    AppDimens.componentConfirmDialogLetterSpacing * scale,
                 color: AppColors.narTextTertiary,
               ),
             ),
-            SizedBox(height: 16 * scale),
+            SizedBox(
+              height: AppDimens.componentConfirmDialogActionsGap * scale,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

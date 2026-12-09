@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { toArb, toWeb, validate } from '../lib.mjs';
+import { arbKeyFromPath, toArb, toWeb, validate } from '../lib.mjs';
 
 const items = [
   { scope: 'shared', arbKey: 'weekdayMon', webPaths: ['schedule.weekMon', 'feed.weekMon'], ko: '월', en: 'Mon' },
@@ -92,4 +92,18 @@ test('잘못된 소스를 잡는다', () => {
   assert.match(bad({ scope: 'native', arbKey: 'x4', webPaths: ['p.q'], ko: 'a', en: 'a' })[0], /webPaths 를 쓰지 않는다/);
   assert.match(bad({ scope: 'web', webPaths: ['p.q'], arbKey: 'x5', ko: 'a', en: 'a' })[0], /arbKey 를 쓰지 않는다/);
   assert.match(bad({ scope: 'web', webPaths: ['p.q'], ko: '', en: 'a' })[0], /ko 값이 비어/);
+});
+
+test('shared 항목의 ARB 키는 webPaths[0] 에서 정해진다', () => {
+  assert.equal(arbKeyFromPath('home.shortsAll'), 'homeShortsAll');
+  const shared = [{ scope: 'shared', webPaths: ['matchAlarm.setStart', 'feed.setStart'], ko: '시작', en: 'Start' }];
+  assert.deepEqual(validate(shared), []);
+  assert.equal(JSON.parse(toArb(shared, 'ko')).matchAlarmSetStart, '시작');
+});
+
+test('shared 의 arbKey 는 규칙과 다를 때만 쓴다', () => {
+  const same = [{ scope: 'shared', arbKey: 'homeAll', webPaths: ['home.all'], ko: '전체', en: 'All' }];
+  assert.ok(validate(same).some((error) => error.includes('생략한다')));
+  const other = [{ scope: 'shared', arbKey: 'allLabel', webPaths: ['home.all'], ko: '전체', en: 'All' }];
+  assert.deepEqual(validate(other), []);
 });

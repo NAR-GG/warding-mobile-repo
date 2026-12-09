@@ -12,12 +12,12 @@ timestamp: 2026-11-10T00:00:00Z
 
 | 종류 | 위치 | 예 |
 |------|------|-----|
-| 화면 | `features/{기능}/presentation/screens/` | `features/community/presentation/screens/post_detail_screen.dart` |
-| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/community/presentation/widgets/poll_card.dart` |
+| 화면 | `features/{기능}/presentation/screens/` | `features/onboarding/presentation/screens/onboarding_screen.dart` |
+| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/guide/presentation/widgets/guide_callout.dart` |
 | 단계별 화면(멀티 스텝) | `features/{기능}/presentation/screens/step/` | `.../presentation/screens/step/team_step.dart` |
-| ViewModel | `features/{기능}/presentation/viewmodels/` | `features/community/presentation/viewmodels/community_list_viewmodel.dart` |
-| 모델·규칙·상수 | `features/{기능}/domain/` | `features/community/domain/community_remote_post.dart` |
-| 리포지토리 | `features/{기능}/data/` | `features/community/data/community_repository.dart` |
+| ViewModel | `features/{기능}/presentation/viewmodels/` | `features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart` |
+| 모델·규칙·상수 | `features/{기능}/domain/` | `features/onboarding/domain/team.dart` |
+| 리포지토리 | `features/{기능}/data/` | `features/onboarding/data/team_preference_repository.dart` |
 | 여러 기능이 쓰는 모델 | `domain/` | — |
 | 여러 기능이 쓰는 서비스·리포지토리 | `core/infrastructure/` | — |
 | 앱 공용 위젯 | `core/ui/` | `core/ui/common_button.dart` |
@@ -28,7 +28,7 @@ timestamp: 2026-11-10T00:00:00Z
 # 레이어 구분
 
 - **`domain`** — 그 기능의 개념. 모델, 규칙, 상수. 화면이 아닌 규칙 파일
-  (`community_permission.dart`, `community_rules.dart` 등)도 여기 둔다.
+  (`calendar_week_start.dart` 등)도 여기 둔다.
 - **`data`** — 개념을 가져오는 수단. repository, API 예외, 그 기능 전용 DTO.
 - **`presentation`** — 화면과 상태 관리.
 
@@ -51,10 +51,10 @@ timestamp: 2026-11-10T00:00:00Z
 
 ```dart
 // 쓴다
-import 'package:warding/features/community/domain/community_remote_post.dart';
+import 'package:warding/features/onboarding/domain/team.dart';
 
 // 쓰지 않는다
-import '../../model/community_remote_post.dart';
+import '../../model/team.dart';
 ```
 
 # 관련

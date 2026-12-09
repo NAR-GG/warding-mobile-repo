@@ -98,10 +98,6 @@ String? cloudinaryScaled(String? url, {required int targetPixelWidth}) {
   return '${url.substring(0, at + marker.length)}f_webp,q_auto,w_$width,c_limit/$rest';
 }
 
-/// Data Dragon 스플래시 아트의 해상도. 챔피언과 무관하게 고정이다.
-const int kChampionSplashWidth = 1215;
-const int kChampionSplashHeight = 717;
-
 /// 챔피언명으로 Data Dragon 스플래시 아트 URL 을 만든다(배경용).
 /// 스플래시 경로는 버전이 없어 패치와 무관하게 동작한다.
 ///
@@ -120,26 +116,4 @@ String? championSplashUrl(String championName) {
   if (key.isEmpty) return null;
   return 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/'
       '${key}_0.jpg';
-}
-
-/// 랭크 티어 엠블럼 에셋 경로. [tierKey] 는 소문자 티어명('master').
-///
-/// 예전에는 Community Dragon 의 미니 문장을 받아 썼는데, 네트워크를 타서 느리고
-/// 가끔 안 떴다. 지금은 디자인 에셋을 앱에 넣어 바로 그린다.
-/// 모르는 티어는 'unranked' 로 떨어뜨린다.
-String rankedCrestAsset(String tierKey) {
-  const known = {
-    'iron',
-    'bronze',
-    'silver',
-    'gold',
-    'platinum',
-    'emerald',
-    'diamond',
-    'master',
-    'grandmaster',
-    'challenger',
-  };
-  final key = known.contains(tierKey) ? tierKey : 'unranked';
-  return 'assets/images/tiers/$key.webp';
 }

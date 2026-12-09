@@ -12,6 +12,9 @@
     "test": "tsx --conditions=react-server --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "warding-api-contract": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "server-only": "^0.0.1",

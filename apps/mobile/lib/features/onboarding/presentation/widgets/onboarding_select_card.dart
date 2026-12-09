@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:warding/l10n/app_localizations.dart';
 
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 온보딩 선택 그리드(리그/팀/선수)에 쓰는 카드.
 ///
@@ -93,13 +94,13 @@ class OnboardingSelectCard extends StatelessWidget {
                 Container(
                   decoration: BoxDecoration(
                     gradient: AppColors.narBg,
-                    borderRadius: BorderRadius.circular(16 * scale),
+                    borderRadius: BorderRadius.circular(AppDimens.radiusLg * scale),
                   ),
                   padding: EdgeInsets.all(4 * scale),
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColors.narDark600,
-                      borderRadius: BorderRadius.circular(12 * scale),
+                      borderRadius: BorderRadius.circular(AppDimens.radiusMd * scale),
                     ),
                     child: content,
                   ),
@@ -108,7 +109,7 @@ class OnboardingSelectCard extends StatelessWidget {
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.narDark600,
-                    borderRadius: BorderRadius.circular(16 * scale),
+                    borderRadius: BorderRadius.circular(AppDimens.radiusLg * scale),
                     border: Border.all(
                       color: AppColors.narDark400,
                       width: 2 * scale,

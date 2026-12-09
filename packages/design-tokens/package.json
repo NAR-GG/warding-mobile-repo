@@ -10,6 +10,7 @@
     "./build/tokens.css": "./build/tokens.css",
     "./lib/app_colors.dart": "./lib/app_colors.dart",
     "./lib/app_dimens.dart": "./lib/app_dimens.dart",
+    "./lib/app_motion.dart": "./lib/app_motion.dart",
     "./build/colors.json": "./build/colors.json"
   }
 }

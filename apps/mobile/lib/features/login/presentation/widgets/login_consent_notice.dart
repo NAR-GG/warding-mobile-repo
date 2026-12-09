@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 로그인 화면 하단 동의 고지.
 ///
@@ -23,7 +24,7 @@ class LoginConsentNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final width = MediaQuery.of(context).size.width;
-    final scale = width.clamp(320.0, 430.0) / 375;
+    final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
 
     const base = TextStyle(
       fontFamily: 'Pretendard',
@@ -62,7 +63,7 @@ class LoginConsentNotice extends StatelessWidget {
       if (at > 0) spans.add(TextSpan(text: rest.substring(0, at)));
       spans.add(
         TextSpan(
-          text: isTermsFirst ? l.termsOfService : l.privacyPolicy,
+          text: isTermsFirst ? l.mypageTerms : l.mypagePrivacy,
           style: link,
           recognizer: TapGestureRecognizer()
             ..onTap = () =>

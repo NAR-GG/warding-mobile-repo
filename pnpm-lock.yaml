@@ -71,6 +71,10 @@ importers:
         version: link:../../packages/design-tokens
 
   packages/api:
+    dependencies:
+      warding-api-contract:
+        specifier: workspace:*
+        version: link:../api-contract
     devDependencies:
       '@types/node':
         specifier: ^22.10.0
@@ -84,6 +88,10 @@ importers:
       typescript:
         specifier: ^5.7.0
         version: 5.9.3
+
+  packages/api-contract: {}
+
+  packages/assets: {}
 
   packages/design-tokens: {}
 

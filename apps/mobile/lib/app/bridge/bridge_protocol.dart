@@ -18,9 +18,6 @@ import 'package:warding/core/util/api_client.dart' as api show appVersion;
 /// 웹뷰에 등록하는 JS 채널 이름.
 const String kBridgeChannel = 'WardingBridge';
 
-/// 네이티브가 Stage B 를 뿌릴 때 쓰는 DOM 이벤트 접두사.
-const String kBridgeEventPrefix = 'warding:';
-
 /// 네이티브가 웹에 토큰을 넘기는 쿠키 이름.
 ///
 /// URL 쿼리로 넘기면 접근 로그·리퍼러에 남고, 로드 후 JS 로 주입하면 SSR

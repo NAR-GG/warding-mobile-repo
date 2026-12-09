@@ -9,6 +9,8 @@ import 'package:warding/core/util/shorts_url.dart';
 import 'package:warding/features/shorts/presentation/viewmodels/shorts_feed_viewmodel.dart';
 import 'package:warding/features/shorts/presentation/widgets/shorts_embed.dart';
 import 'package:warding/features/shorts/presentation/widgets/shorts_info_sheet.dart';
+import 'package:warding_tokens/app_dimens.dart';
+import 'package:warding_tokens/app_motion.dart';
 
 /// 전체화면 세로 쇼츠 피드. 위로 스와이프하면 다음 영상, 소리는 항상 끈다.
 ///
@@ -65,7 +67,7 @@ class _ShortsFeedScreenState extends State<ShortsFeedScreen> {
     if (!mounted || !_pages.hasClients) return;
     _pages.animateToPage(
       page,
-      duration: const Duration(milliseconds: 250),
+      duration: AppMotion.base,
       curve: Curves.easeOut,
     );
   }
@@ -93,7 +95,7 @@ class _ShortsFeedScreenState extends State<ShortsFeedScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final scale = width.clamp(320.0, 430.0) / 375;
+    final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
     final l = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -130,7 +132,7 @@ class _ShortsFeedScreenState extends State<ShortsFeedScreen> {
           scale: scale,
           title: _vm.teamUnset
               ? l.homeShortsTeamUnset
-              : l.homeShortsFilterEmpty,
+              : l.homeShortsEmpty,
           actionLabel: l.homeShortsShowAll,
           onAction: () => _setFilter(ShortsFeedFilter.all),
         ),
@@ -224,7 +226,7 @@ class _TopBar extends StatelessWidget {
         ),
         Expanded(
           child: NarTabBar(
-            tabs: [l.homeShortsFilterAll, l.homeShortsFilterTeam],
+            tabs: [l.homeShortsAll, l.homeShortsTeam],
             selectedIndex: ShortsFeedFilter.values.indexOf(filter),
             onChanged: (i) => onFilter(ShortsFeedFilter.values[i]),
             variant: NarTabBarVariant.compact,

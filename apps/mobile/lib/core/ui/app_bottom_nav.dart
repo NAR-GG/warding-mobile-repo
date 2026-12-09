@@ -5,6 +5,7 @@ import 'package:warding/l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 하단 네비 탭. 이름은 믹스패널 `tab_name`·`location_page` 값으로 그대로
 /// 쓰이므로(`AppNavTab.matchList` → `match_list`) 설계 문서의 값과 어긋나지
@@ -171,7 +172,7 @@ class _AppBottomNavState extends State<AppBottomNav>
     // 유지되므로 [didUpdateWidget] 에서 이전 상태를 이어받아 pill 을 옮길 수 있다.
     final bar = SizedBox(
       width: 335 * scale,
-      height: 72 * scale,
+      height: AppDimens.componentBottomNavHeight * scale,
       child: Padding(
         padding: EdgeInsets.all(12 * scale),
         child: SizedBox(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:warding_tokens/app_dimens.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_account.dart';
@@ -18,8 +19,8 @@ import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/app_bottom_nav_dock.dart';
 import 'package:warding/core/ui/load_error.dart';
 import 'package:warding/l10n/app_localizations.dart';
-import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
-import 'package:warding/features/community/presentation/widgets/post_list_item_skeleton.dart';
+import 'package:warding/core/ui/community_photo_viewer.dart';
+import 'package:warding/app/bridge/post_list_item_skeleton.dart';
 
 /// 하단 탭이 붙은 웹뷰 화면.
 ///
@@ -224,7 +225,7 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   /// 모양이 보여야 "다른 화면" 처럼 느껴지지 않는다.
   Widget _skeleton(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final scale = width.clamp(320.0, 430.0) / 375;
+    final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
 
     return ColoredBox(
       color: AppColors.narDark800,
@@ -296,7 +297,7 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
           Positioned(
             left: 0,
             right: 0,
-            bottom: 26,
+            bottom: AppDimens.componentBottomNavBottomGap,
             child: AppBottomNavDock(
               currentTab: widget.tab,
               shrink: _navShrink,

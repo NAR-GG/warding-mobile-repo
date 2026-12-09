@@ -156,7 +156,6 @@ class OnboardingViewModel extends ChangeNotifier {
   List<Player> get players => _players;
   bool get playersLoading => _playersLoading;
   Object? get playersError => _playersError;
-  int get selectedPlayerCount => _selectedPlayerIds.length;
   bool isPlayerSelected(int id) => _selectedPlayerIds.contains(id);
 
   // ── 알림 ──────────────────────────────────────────────

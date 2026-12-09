@@ -1,0 +1,43 @@
+name: API Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/api-contract/**'
+      - 'turbo.json'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/ci-api-contract.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  generated-in-sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter warding-api-contract test
+      - run: pnpm api-contract:build
+      - name: 생성물이 커밋된 것과 같은지
+        run: |
+          GENERATED=(
+            packages/api-contract/lib/api_endpoints.dart
+            packages/api-contract/build/endpoints.ts
+          )
+          if ! git diff --exit-code --stat -- "${GENERATED[@]}"; then
+            echo "::error::엔드포인트 생성물이 명세와 어긋난다. 'pnpm api-contract:build' 후 커밋해라."
+            git diff -- "${GENERATED[@]}" | head -40
+            exit 1
+          fi
+          echo "생성물 일치 ✅"

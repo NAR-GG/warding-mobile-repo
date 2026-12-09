@@ -24,7 +24,7 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 `transpilePackages` 로 컴파일한다 — 패키지마다 번들러를 두면 토큰 → UI → 웹으로 단계가
 늘고, 그 중간 산출물을 또 캐시 앵커로 관리해야 한다(토큰 쪽에서 겪은 문제다).
 
-**`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 넷이다.**
+**`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `assets`(이미지·아이콘) · `api-contract`(API 경로 빌더) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 여섯이다.**
 웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
 만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
 `Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개가 있다.
@@ -34,16 +34,24 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 자리에 두지 않는 규칙이 웹에서도 그대로다. 커뮤니티 목록의 `PostListItem` 이
 `_pages/community-list/ui/` 에 있는 이유가 이것이다(Dart 원본이 기능 폴더의 위젯이었다. 그 네이티브 화면은 웹으로 옮겨가며 지워졌다).
 
-**쌍이 있는 컴포넌트의 수치는 `common.json` 의 `component.*` 토큰으로 공유한다.** `Badge`↔`nar_badge`·
-`Button`↔`nar_button`·`CommonButton`↔`common_button`·`DetailHeader`↔`nar_detail_header` 의 높이·패딩·반경·폰트 크기·
+**쌍이 있는 컴포넌트의 수치는 `common.json` 의 `component.*` 토큰으로 공유한다.** `Badge`↔`nar_badge`(Dart 쪽은 네이티브 일정 화면 삭제 때 지워질 예정)·
+`Button`↔`nar_button`·`CommonButton`↔`common_button`·`DetailHeader`↔`nar_detail_header`·`ConfirmDialog`↔`nar_alert_dialog`·
+`.nartabs`·`.hm-ctabs`↔`nar_tab_bar`(`component.tabBar.*`)·`.nsf`↔`app_select_box`·`labeled_field`(`component.selectField.*`)의 높이·패딩·반경·폰트 크기·
 아이콘 크기·간격을 한 곳에 두고, 웹은 CSS 변수(`calc(var(--component-badge-height) * var(--scale))`), Flutter 는
 `AppDimens.componentBadgeHeight * scale`(`package:warding_tokens/app_dimens.dart`)로 읽는다. 값은 375 기준 원시값이고
 `scale` 곱셈은 소비 지점 책임이다(토큰에 녹이지 않는다). `radius`·`space` 토큰과 같은 값은 그 토큰을 쓴다(예: 큰 버튼 반경 16 =
 `radius.lg`, 좌우 패딩 20 = `space.lg`). 컴포넌트 코드는 생성하지 않는다 — 공유하는 것은 수치뿐이고, 새 수치를 한쪽만 고치지 않게
-하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다.
+하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다. `selectField` 는 웹이 Dart 의 세 컴포넌트(`LabeledField`·`AppSelectBox`·`NarSelectDropdownField`)를 `.nsf` 하나로 합친 것이라 Dart 의 라벨·박스 값만 한 묶음으로 두고, 드롭다운 목록(`.nsf__list`·`.nsf__item`)은 Dart `NarSelectDropdownField` 와 함께 지워질 예정이라 토큰으로 올리지 않았다.
+`component.bottomNav.{height,bottomGap}`(72·26)은 네이티브 하단 네비(`app_bottom_nav`·`AppBottomNavDock` 자리)와 웹 `--nav-clear`(`globals.css`)가 쌍으로 쓴다 — 웹에는 네비 컴포넌트가 없고 네비가 차지하는 높이만 안다.
+
+**토큰은 양쪽(또는 한쪽)이 실제로 읽을 때만 둔다.** 앱·웹 모두 참조가 0 인 토큰은 지운다(`space.xs`·`space.md`·`font.weight` 를 지웠다 —
+`font.weight` 는 Dart 가 `FontWeight` 열거형이라 숫자 토큰을 소비할 수 없다). 값이 같은 리터럴은 토큰으로 쓴다: 반경은 `radius.*`
+(웹 `calc(var(--radius-md) * var(--scale))`, Dart `AppDimens.radiusMd * scale`), 화면 배율은 `scale.*`(`--scale` 도 이 값에서 생성),
+애니메이션 150·250ms 는 `motion.fast/base`(웹 `var(--motion-fast)`, Dart `AppMotion.fast`). 색은 같은 값의 토큰이 있으면 `var(--color-*)` 를 쓰되,
+값이 같아도 의미가 다르면(마스크용 `#000`, 텍스트 그림자) 합치지 않는다. SVG `stroke="#..."` 속성은 `var()` 를 못 써서 리터럴로 남는다.
 
 
-**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens` 하나이고, 문구(`i18n`)는 생성된 ARB 로 복사된다.**
+**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens` 와 `api-contract` 둘이고, 문구(`i18n`)는 생성된 ARB 로 복사된다.**
 Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**과 `i18n` 의 **문구**뿐이고, 둘 다 코드가
 아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. `design-tokens` 는 pnpm 패키지이면서
 Dart 패키지(`warding_tokens`, `pubspec.yaml`)라 `apps/mobile` 이 경로 의존성으로 가져온다 —
@@ -59,16 +67,22 @@ next-intl JSON(웹) 두 벌로 갈라져 같은 문구를 두 곳에서 고치�
 JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로 위 "TS 전용" 원칙은 그대로다.
 
 - **소스는 `packages/i18n/source/messages.json` 하나다.** 배열의 한 항목이 한 문구이고
-  `scope`(`shared` 는 ARB·웹 양쪽, `native` 는 ARB 만, `web` 은 웹만) · `arbKey`(ARB 평면 camelCase 키) ·
-  `webPaths`(웹 중첩 경로 — 한 문구가 여러 경로로 나갈 수 있다) · `ko` · `en` ·
-  `placeholders`(ARB `@키` 메타의 타입·format) · `description` 을 둔다. 생성물의 키 이름은 소스가 명시하는 이 두 필드로
-  보존하므로 **호출부(`l.키`, `useTranslations`)는 바뀌지 않는다.**
-- **고치는 곳은 소스뿐이다.** `pnpm i18n:build` 가 `packages/i18n/build/`(캐시 앵커)에 만들고
-  `apps/mobile/lib/l10n/app_{ko,en}.arb` 와 `apps/web/src/shared/i18n/messages/{ko,en}.json` 으로 복사한다 —
-  네 파일을 손으로 고치지 않는다. ARB 가 바뀌었으면 이어서 `cd apps/mobile && fvm flutter gen-l10n` 으로
-  `app_localizations*.dart` 도 갱신해 같이 커밋한다. `ci-i18n.yml` 이 둘 다 재생성해서 diff 가 비었는지 본다.
+  `scope`(`shared` 는 ARB·웹 양쪽, `native` 는 ARB 만, `web` 은 웹만) · `webPaths`(웹 중첩 경로 — 한 문구가
+  여러 경로로 나갈 수 있다) · `arbKey`(`native` 는 필수) · `ko` · `en` ·
+  `placeholders`(ARB `@키` 메타의 타입·형식) · `description` 을 둔다. **`shared` 는 이름을 한 번만 적는다 —
+  ARB 키는 `webPaths[0]` 를 점마다 대문자로 이은 camelCase 로 정해진다**(`home.shortsAll` → `homeShortsAll`).
+  `webPaths` 의 나머지는 같은 문구를 다른 화면 경로로 내보내는 별칭이다. 다른 항목과 이름이 겹칠 때만 `arbKey` 로
+  덮어쓰고(지금 `matchLoadFailed` 하나), 규칙과 같은 `arbKey` 는 소스 검증이 막는다.
+- **고치는 곳은 소스뿐이다.** `pnpm i18n:build` 가 `packages/i18n/build/`(캐시 앵커)에 ARB·웹 JSON 을 만들고
+  웹 JSON 만 `apps/web/src/shared/i18n/messages/{ko,en}.json` 으로 복사한다. **앱 안에는 ARB 사본이 없다** —
+  `apps/mobile/l10n.yaml` 의 `arb-dir` 이 `../../packages/i18n/build` 를 직접 가리킨다. 문구를 바꿨으면 이어서
+  `cd apps/mobile && fvm flutter gen-l10n` 으로 `app_localizations*.dart` 를 갱신해 같이 커밋한다.
+  `ci-i18n.yml` 이 생성물 일치와 `gen-l10n` 결과를 각각 재생성해서 diff 가 비었는지 본다.
+- **`shared` 이름 규칙을 어긴 항목은 코드모드로 맞춘다.** `pnpm --filter warding-i18n unify-keys`
+  (`packages/i18n/tool/unify-arb-keys.mjs`)가 `arbKey` 를 가진 `shared` 항목의 `arbKey` 를 규칙 이름으로 바꾸고
+  `apps/mobile` 의 `l.`·`appStrings?.`·`AppLocalizations.of(context)!.` 호출부를 같이 고친다. 몇 번을 돌려도 같은 결과다.
 - **생성이 2단계인 이유는 토큰과 같다.** turbo 의 `outputs` 는 패키지 밖을 캐시하지 못하므로 생성(`build`, 캐시됨)과
-  복사(`sync`, `cache: false`)를 나눴고, 설정은 루트 `turbo.json` 이 아니라 `packages/i18n/turbo.json`(패키지 설정)에 둔다.
+  웹 복사(`sync`, `cache: false`)를 나눴고, 설정은 루트 `turbo.json` 이 아니라 `packages/i18n/turbo.json`(패키지 설정)에 둔다.
   이 분리를 `.github/workflows/turbo-cache-test-i18n.sh` 가 PR 마다 회귀 검증한다. 웹 배포 이미지는 생성하지 않고
   **커밋된 `messages/*.json` 을 그대로 쓴다**(`Dockerfile.web` 의 `turbo prune` 이 웹 의존 패키지만 추리는데 웹은 `warding-i18n` 에 의존하지 않는다).
 - **`shared` 로 합치는 기준은 "ko·en 이 모두 같고 맥락도 같은 것"이다.** 이전에는 네이티브 276개 키 중 193개가 웹과 ko 값이 같았지만,
@@ -77,6 +91,31 @@ JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로
 - **새 문구는 `messages.json` 에 항목을 더하고 `pnpm i18n:build` 를 돌린다.** 웹 전용이면 `scope: "web"` +
   `webPaths`, 네이티브 전용이면 `scope: "native"` + `arbKey` 다. 플레이스홀더 `{name}` 은 ARB 쪽에 `placeholders` 로
   타입을 선언해야 하고(생성기가 검증한다), 영어 값은 ko 가 쓰는 이름 중 일부만 써도 된다(조사용 `{particle}` 이 영어에는 없는 것처럼. 영어 ARB 메타에는 값에 쓰인 이름만 나간다).
+
+**앱·웹이 같이 쓰는 이미지·아이콘은 `packages/assets` 한 소스에서 양쪽 자리로 복사한다.** `apps/mobile/assets` 와 `apps/web/public` 에
+같은 바이트의 파일이 따로 들어 있었고(측정: 앱 95개·웹 95개 중 49개가 blob 해시까지 같다), 한쪽만 고치면 조용히 갈라졌다
+(`closing.svg` 가 앱·웹에서 이미 달라져 있었다).
+
+- **대상은 "바이트가 같고 양쪽 코드가 모두 참조하는 것"뿐이다(19개, 294KB).** 아이콘 4·로고 1·오브젝티브 11·응원 광고 3.
+  한쪽만 참조하는 파일(웹이 쓰는 리그 로고 13개·앱에 남은 미참조 사본 등)은 넣지 않는다 — 소비자가 한쪽인 에셋을 공유 자산으로 올리면
+  쓰지도 않는 사본이 반대편에 계속 생긴다.
+- **소스는 `packages/assets/source/` 이고 사본은 커밋한다.** `pnpm assets:sync` 가 `manifest.json` 의 `app`·`web[]` 경로로 복사한다.
+  `i18n` 의 `sync` 와 같은 구조다. 앱·웹이 사본을 그 자리에서 그대로 읽으므로 호출부·`pubspec.yaml` 의 `assets:` 는 바뀌지 않는다.
+  Flutter 가 `packages/` 를 직접 읽게(패키지 에셋 `packages/…/assets/…`) 하면 `assets/…` 로 시작하는 Dart 참조가 수십 곳 바뀐다.
+- **고치는 곳은 소스뿐이다.** 에셋을 바꾸면 `packages/assets/source/<id>` 를 고치고 `pnpm assets:sync` 후 사본까지 커밋한다.
+  `pnpm assets:check` 는 쓰지 않고 어긋남만 보고한다. `ci-assets.yml` 이 PR 마다 `assets:sync` 후 `git status` 가 비었는지 본다.
+- **이름·경로를 맞추지 않고 매니페스트로 잇는다.** `id`(= 소스 상대 경로)·`app`·`web[]`: 예) 앱 `images/cheer_ad/banner.png` ↔
+  웹 `images/cheer-ad/banner.png`, 앱 `icons/empty-heart.svg` ↔ 웹 `icons/heart-empty.svg`. 파일명 통일은 호출부 변경이 커서 하지 않았다.
+- **검증**(`pnpm --filter warding-assets test`): id·목적지 중복, 상위 경로 이탈, 소스 누락, 매니페스트에 없는 소스,
+  **앱 경로가 `pubspec.yaml` `assets:` 가 선언한 디렉터리 안에 있는지**(Flutter 는 디렉터리 선언을 재귀하지 않는다)를 본다.
+- **줄바꿈**: svg 는 텍스트라 Windows `core.autocrlf=true` 작업 트리에서 CRLF 지만 인덱스는 LF 다. 동기화 비교는 svg 의 줄바꿈 차이를
+  무시하고 png 는 바이트 그대로 비교한다. `.gitattributes` 는 두지 않았다 — 레포 전체의 줄바꿈 정책이 바뀌기 때문이다.
+- **워크플로우를 따로 둔 이유**: `i18n`·`api-contract` 가 각각 `ci-i18n.yml`·`ci-api-contract.yml` 을 갖는 것과 같은 패턴이고, 경로 필터가
+  `apps/mobile/assets/**`·`apps/web/public/**` 라 `ci-tokens.yml` 에 넣으면 토큰 PR 이 에셋 변경에도 돈다. turbo 는 `packages/assets/turbo.json`
+  에 `sync`·`check`(캐시 없음 — 출력이 패키지 밖이라 turbo 가 복원하지 못한다)와 앱·웹 에셋을 입력으로 하는 `test` 를 둔다.
+- **아직 넣지 않은 것(결정 대기)**: 웹 `public/lanes/*` 와 `public/icons/lane-*` 는 바이트가 같은데 둘 다 코드가 참조한다(`match-detail` 은
+  `/lanes/`, `player-rating` 은 `/icons/lane-`). 한쪽으로 모으려면 참조 경로를 바꿔야 한다. 앱에는 Dart 가 참조하지 않는 사본
+  (`bell*`·`leagues/*`·`nar-left/right` 등 웹과 같은 30개)이 남아 있고 지우는 것은 앱 에셋 정리 작업의 몫이다.
 
 **`packages/api` 는 웹 전용이다.** Flutter 와 타입을 공유하지 않는다 — 코드생성을
 쓰지 않아(`pubspec.yaml` 에 openapi·json_serializable·freezed 가 없다) 스키마 254개를
@@ -104,3 +143,8 @@ Dart 로 뽑을 경로가 없다. 대신 **Dart 쪽 모델의 널 판단을 복�
 | `calc(34px * var(--scale))` | 선언이 통째로 무효. 콘솔도 조용하다 | `--scale` 이 px 단위다. **단위 없이** `calc(34 * var(--scale))` |
 | 서버 컴포넌트가 `onClick` 전달 | 런타임 500 `Event handlers cannot be passed` | 경계는 **호출부**에 둔다. 라이브러리에 `'use client'` 를 붙여도 안 풀린다 |
 | 전역 `* { padding: 0 }` | 버튼 높이·여백이 무너진다 | `@import` 는 맨 앞으로 끌어올려지므로 순서로 못 이긴다. **리셋을 좁힌다** |
+
+**API 경로는 `packages/api-contract/source/endpoints.json` 한 벌에서 Dart·TS 로 생성한다(프로토타입 단계, 23개).**
+생성물은 `lib/api_endpoints.dart`(`ApiEndpoints`)와 `build/endpoints.ts`(`endpoints`)이고 둘 다 호스트 없이 `/path?query` 만 만든다 —
+앱은 `ApiConfig` 가 `$apiBaseUrl` 을 붙여 위임하고, 웹은 `API_BASE_URL` 을 붙인다. 응답 매핑·`league=ALL` 치환·`utcOffset` 값 정책은 공유하지 않는다.
+경로를 고치면 명세를 고치고 `pnpm api-contract:build` 후 생성물까지 커밋한다(`ci-api-contract.yml` 이 재생성 diff 를 본다).

@@ -8,7 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/features/schedule/data/schedule_widget_writer.dart';
 import 'package:warding/app/navigation/match_detail_router.dart';
-import 'package:warding/features/schedule/presentation/screens/schedule_screen.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
 
@@ -196,37 +197,22 @@ class HomeWidgetService {
       }
     }
 
-    final nav = navigatorKey.currentState;
-    if (nav == null) return;
+    final target = targetMonth;
+    final context = navigatorKey.currentState?.overlay?.context;
+    if (context == null) return;
 
-    // 필터는 일정 화면이 이미 보이면 화면을 새로 만들지 않고 열라고 알리기만
-    // 한다. 라우트를 갈아끼우면 그 전환 도중에 모달을 열게 되어 모달이 곧바로
-    // 함께 걷힌다.
-    //
-    // 문제는 '보이지 않는' 경우다 — 경기 리스트 등 **다른 하단 탭**에 있으면
-    // 일정 화면 자체가 스택에 없어 [openScheduleFilterIfVisible] 이 false 를
-    // 돌려주는데, 예전엔 여기서 그냥 return 해 버려서 아무 일도 안 일어났다
-    // (요청은 [_filterRequestedBeforeReady] 로 남지만, 그걸 소비할 새
-    // ScheduleScreen 이 만들어질 계기 자체가 없다 — 하단 탭은 스택에 없던
-    // 화면을 되살리지 않는다). 이때는 아래 prev/next 와 같은 경로로 일정
-    // 화면을 만들어야 하고, 그 화면의 initState 가 남겨진 요청을 소비해
-    // 필터를 연다.
-    if (action == 'filter' && openScheduleFilterIfVisible()) {
-      return;
-    }
-
-    final route = MaterialPageRoute(
-      settings: const RouteSettings(name: AnalyticsPage.schedule),
-      builder: (_) => ScheduleScreen(initialMonth: targetMonth),
+    openWebRoute(
+      context,
+      route: action == 'filter'
+          ? scheduleFilterRoute
+          : target == null
+              ? scheduleRoute
+              : scheduleMonthRoute,
+      params: action == 'filter' || target == null
+          ? const {}
+          : {'month': '${target.year}-${target.month.toString().padLeft(2, '0')}'},
+      analyticsPage: AnalyticsPage.schedule,
     );
-
-    // 일정 화면이 스택에 없을 때만 새로 만든다. 첫 화면이면 교체하고,
-    // 아니면 그 위에 얹는다.
-    if (nav.canPop()) {
-      nav.push(route);
-    } else {
-      nav.pushReplacement(route);
-    }
   }
 
   /// Live Activity 딥링크로 경기 상세를 연다.

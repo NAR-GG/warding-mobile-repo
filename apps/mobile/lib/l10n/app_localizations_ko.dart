@@ -9,10 +9,10 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get homeShortsFilterAll => '전체';
+  String get homeShortsAll => '전체';
 
   @override
-  String get homeShortsFilterTeam => '응원 팀';
+  String get homeShortsTeam => '응원 팀';
 
   @override
   String get homeCheerAdTitle => '와딩 광고 신청';
@@ -21,7 +21,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeCheerAdSubtitle => '전하고 싶은 메시지를 와딩 앱에 올려보세요';
 
   @override
-  String get homeShortsFilterEmpty => '조건에 맞는 쇼츠가 아직 없어요';
+  String get homeShortsEmpty => '조건에 맞는 쇼츠가 아직 없어요';
 
   @override
   String get homeShortsTeamUnset => '마이페이지에서 응원팀을 설정하면 내 팀 쇼츠를 볼 수 있어요';
@@ -60,92 +60,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get league => '리그';
 
   @override
-  String get loading => '불러오는 중...';
-
-  @override
-  String get refreshDone => '반영 완료!';
-
-  @override
   String get select => '선택';
-
-  @override
-  String get noMatches => '경기가 없어요';
-
-  @override
-  String setInProgress(int setNumber) {
-    return 'SET $setNumber 진행중';
-  }
-
-  @override
-  String get today => '오늘';
-
-  @override
-  String yearMonthDay(int year, int month, int day) {
-    return '$year년 $month월 $day일';
-  }
-
-  @override
-  String get setStartAlarm => '세트 시작 알림';
-
-  @override
-  String get setEndAlarm => '세트 종료 알림';
-
-  @override
-  String get liveEventAlarm => '라이브 이벤트 알림';
 
   @override
   String get confirm => '확인';
 
   @override
-  String get matchAlarmSettings => '경기 알림 설정';
-
-  @override
-  String get matchAlarmRemoved => '경기 알림이 해제되었어요';
-
-  @override
-  String get matchAlarmRemoveFailed => '알림 해제에 실패했어요. 다시 시도해주세요';
-
-  @override
-  String get matchAlarmRegistered => '경기 알림이 등록되었어요';
-
-  @override
-  String get matchAlarmRegisterFailed => '알림 등록에 실패했어요. 다시 시도해주세요';
-
-  @override
-  String get spoilerBlock => '스포방지';
-
-  @override
-  String get clickToSeeScore => '클릭시 스코어 확인 가능';
-
-  @override
   String get spoilerPrevention => '스포방지';
-
-  @override
-  String get spoilerPreventionOn => '스포방지 ON';
-
-  @override
-  String get spoilerPreventionOff => '스포방지 OFF';
-
-  @override
-  String get weekdayMon => '월';
-
-  @override
-  String get weekdayTue => '화';
-
-  @override
-  String get weekdayWed => '수';
-
-  @override
-  String get weekdayThu => '목';
-
-  @override
-  String get weekdayFri => '금';
-
-  @override
-  String get weekdaySat => '토';
-
-  @override
-  String get weekdaySun => '일';
 
   @override
   String get filter => '필터';
@@ -166,48 +87,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get delete => '삭제';
 
   @override
-  String get playerRating => '선수 평점';
-
-  @override
-  String get submit => '등록하기';
+  String get playerRatingTitle => '선수 평점';
 
   @override
   String get liveEvent => '라이브 이벤트';
 
   @override
-  String setLabel(int order) {
-    return '세트 $order';
-  }
+  String get matchDetailTitle => '경기 상세';
 
   @override
-  String get matchDetail => '경기 상세';
+  String get myReviewTimeJustNow => '방금 전';
 
   @override
-  String get justNow => '방금 전';
-
-  @override
-  String minutesAgo(int minutes) {
+  String playerMinutesAgo(int minutes) {
     return '$minutes분 전';
   }
 
   @override
-  String hoursAgo(int hours) {
+  String playerHoursAgo(int hours) {
     return '$hours시간 전';
   }
 
   @override
-  String daysAgo(int days) {
+  String playerDaysAgo(int days) {
     return '$days일 전';
   }
 
   @override
-  String get deleteSwipe => '삭제';
+  String get subscriptionFeedDeleteFailed => '삭제하지 못했습니다.';
 
   @override
-  String get deleteFailed => '삭제하지 못했습니다.';
-
-  @override
-  String get subscriptionSettings => '구독 설정';
+  String get subscriptionSettingsTitle => '구독 설정';
 
   @override
   String get player => '선수';
@@ -222,38 +132,46 @@ class AppLocalizationsKo extends AppLocalizations {
   String get soloRank => '솔로 랭크';
 
   @override
-  String rankStartTitle(String playerName) {
+  String notificationsSoloStartTitle(String playerName) {
     return '$playerName 선수가 솔랭을 시작했어요';
   }
 
   @override
-  String rankStartBody(String champion, String particle, String queueType) {
+  String notificationsSoloStartBody(
+    String champion,
+    String particle,
+    String queueType,
+  ) {
     return '$champion$particle $queueType 플레이 중';
   }
 
   @override
-  String rankEndTitle(String playerName) {
+  String notificationsSoloEndTitle(String playerName) {
     return '$playerName 선수가 솔랭을 끝냈어요';
   }
 
   @override
-  String rankEndBodyResult(String champion, String particle, String result) {
+  String notificationsSoloEndResult(
+    String champion,
+    String particle,
+    String result,
+  ) {
     return '$champion$particle $result';
   }
 
   @override
-  String rankEndBodyNoResult(String champion) {
+  String notificationsSoloEndNoResult(String champion) {
     return '$champion 경기 종료';
   }
 
   @override
-  String get rankEndWin => '승리';
+  String get notificationsSoloWin => '승리';
 
   @override
-  String get rankEndLose => '패배';
+  String get notificationsSoloLose => '패배';
 
   @override
-  String rankEndDurationMinutes(int minutes) {
+  String notificationsSoloMinutes(int minutes) {
     return '$minutes분';
   }
 
@@ -261,25 +179,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get withdraw => '회원탈퇴';
 
   @override
-  String get mySubscriptionSetting => '마이 구독 설정';
+  String get mySubscriptionSettingTitle => '마이 구독 설정';
 
   @override
-  String get matchListSetting => '경기리스트 설정';
+  String get matchListSettingTitle => '경기리스트 설정';
 
   @override
-  String get calendarSetting => '캘린더 설정';
+  String get calendarSettingTitle => '캘린더 설정';
 
   @override
-  String get accountSetting => '계정 설정';
+  String get accountSettingTitle => '계정 설정';
 
   @override
   String get notice => '공지사항';
 
   @override
-  String get adGuide => '광고 안내';
+  String get adGuideTitle => '광고 안내';
 
   @override
-  String currentVersion(String version) {
+  String mypageCurrentVersion(String version) {
     return '(현재 버전 $version)';
   }
 
@@ -287,10 +205,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get logout => '로그아웃';
 
   @override
-  String get profileEdit => '프로필 수정';
+  String get profileEditTitle => '프로필 수정';
 
   @override
-  String get myCommunityActivity => '내 활동';
+  String get myActivityTitle => '내 활동';
 
   @override
   String get loginFailed => '로그인에 실패했습니다. 잠시 후 다시 시도해주세요.';
@@ -390,9 +308,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get selected => '선택됨';
 
   @override
-  String get matchLoadFailed => '경기를 불러오지 못했어요';
-
-  @override
   String get navHome => '홈';
 
   @override
@@ -420,9 +335,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get defaultConfirm => '확인';
 
   @override
-  String get filterApply => '조회하기';
-
-  @override
   String get fallbackPlayer => '선수';
 
   @override
@@ -435,94 +347,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get watchBroadcastFallback => '중계 보기';
 
   @override
-  String get objectKill => '킬';
+  String get matchAlarmDragon => '드래곤';
 
   @override
-  String get objectDragon => '드래곤';
-
-  @override
-  String objectSubDragon(String sub) {
+  String matchDetailSubDragon(String sub) {
     return '$sub드래곤';
   }
 
   @override
-  String get objectBaron => '바론';
+  String get matchAlarmBaron => '바론';
 
   @override
-  String get objectTower => '타워';
+  String get matchAlarmTower => '타워';
 
   @override
-  String get objectInhibitor => '억제기';
+  String get matchAlarmInhibitor => '억제기';
 
   @override
-  String get objectNexus => '넥서스';
+  String get matchDetailNexus => '넥서스';
 
   @override
-  String get duplicateNickname => '이미 사용 중인 닉네임입니다';
-
-  @override
-  String get sortRecent => '최근순';
-
-  @override
-  String get sortOldest => '오래된 순';
-
-  @override
-  String get sortUpcoming => '오늘 이후';
-
-  @override
-  String get scheduleLoadFailed => '경기 일정을 불러오지 못했어요';
-
-  @override
-  String get filterLoadFailed => '필터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요';
-
-  @override
-  String get notificationLoadFailed => '알림을 불러오지 못했습니다.';
-
-  @override
-  String get laneTop => '탑';
-
-  @override
-  String get laneJungle => '정글';
-
-  @override
-  String get laneMid => '미드';
-
-  @override
-  String get laneBot => '원딜';
-
-  @override
-  String get laneSupport => '서폿';
-
-  @override
-  String weekRound(int week) {
-    return '$week주 차';
-  }
-
-  @override
-  String nthRound(int n) {
-    return '$n강';
-  }
-
-  @override
-  String get stagePlayIn => '플레이-인';
-
-  @override
-  String get stagePlayInTournament => '플레이-인 토너먼트 스테이지';
-
-  @override
-  String get stageGroup => '그룹';
-
-  @override
-  String get stageSwiss => '스위스';
-
-  @override
-  String get stageTournament => '토너먼트 스테이지';
-
-  @override
-  String get stagePlayoff => '플레이오프';
-
-  @override
-  String get stageFinal => '결승';
+  String get subscriptionFeedLoadFailed => '알림을 불러오지 못했습니다.';
 
   @override
   String get updateAvailableTitle => '업데이트 안내';
@@ -596,40 +441,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guide3CalloutDisplay => '2. 화면설정> 마이구독 클릭!';
 
   @override
-  String get communityTitle => '커뮤니티';
+  String get communityCommentReply => '답글';
 
   @override
-  String get communityCommentHint => '댓글을 입력하세요';
+  String get communityPostLike => '추천';
 
   @override
-  String communityCommentLocked(String team) {
-    return '$team 팬만 댓글을 쓸 수 있어요';
-  }
-
-  @override
-  String get communityCommentSubmit => '등록';
-
-  @override
-  String communityCommentCount(int count) {
-    return '댓글 $count';
-  }
-
-  @override
-  String communityReplyCount(int count) {
-    return '답글 $count개';
-  }
-
-  @override
-  String get communityReply => '답글';
-
-  @override
-  String get communityLike => '추천';
-
-  @override
-  String get communityScrap => '스크랩';
-
-  @override
-  String communityViewCount(int count) {
+  String communityPostStatsViews(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
@@ -638,176 +456,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get communityBoardAll => '전체 게시판';
+  String get mypageTerms => '이용약관';
 
   @override
-  String communityBoardTeam(String team) {
-    return '$team 게시판';
-  }
-
-  @override
-  String get communityWriteTitleHint => '제목을 입력하세요';
-
-  @override
-  String get communityWriteBodyHint =>
-      '경기 이야기, 응원, 질문 무엇이든 좋아요.\n비방·도배는 신고 대상입니다.';
-
-  @override
-  String get communityWriteSubmit => '등록';
-
-  @override
-  String get communityDraftSave => '임시';
-
-  @override
-  String communityDraftCount(int count) {
-    return '저장$count';
-  }
-
-  @override
-  String get communityDraftSaved => '임시저장했어요.';
-
-  @override
-  String get communityDraftEmpty => '저장할 내용이 없어요.';
-
-  @override
-  String get communityDraftListTitle => '임시저장한 글';
-
-  @override
-  String get communityDraftEmptyList => '임시저장한 글이 없어요.';
-
-  @override
-  String get communityDraftUntitled => '제목 없음';
-
-  @override
-  String get communityDraftEditingBadge => '수정 중';
-
-  @override
-  String get communityDraftLoadConfirmTitle => '작성 중인 내용이 있어요';
-
-  @override
-  String get communityDraftLoadConfirmMessage => '불러오면 지금 쓰던 내용은 사라져요. 계속할까요?';
-
-  @override
-  String get communityDraftLoadConfirm => '불러오기';
-
-  @override
-  String get communityDraftLeaveTitle => '임시저장하시겠어요?';
-
-  @override
-  String get communityDraftLeaveMessage => '지금 나가면 작성 중인 내용이 사라져요.';
-
-  @override
-  String get communityDraftLeaveDiscard => '나가기';
-
-  @override
-  String get communityDraftLeaveSave => '임시저장';
-
-  @override
-  String get communityAddLink => '링크';
-
-  @override
-  String get communityPollLabel => '투표';
-
-  @override
-  String get communityPollQuestionHint => '투표 질문을 입력하세요';
-
-  @override
-  String get communityPollOptionHint => '선택지';
-
-  @override
-  String get communityPollAddOption => '선택지 추가';
-
-  @override
-  String communityPollParticipants(int count) {
-    return '$count명 참여';
-  }
-
-  @override
-  String get communityPollVoteToSee => '투표하면 결과를 볼 수 있어요';
-
-  @override
-  String get communityPollAllowMultiple => '복수 선택 허용';
-
-  @override
-  String get communityPollAlwaysShowResults => '결과 항상 공개';
-
-  @override
-  String communityPollDeadlineHours(int hours) {
-    return '$hours시간';
-  }
-
-  @override
-  String communityPollDeadlineDays(int days) {
-    return '$days일';
-  }
-
-  @override
-  String get communityPollClosed => '마감됨';
-
-  @override
-  String get communityPollMultipleBadge => '복수 선택';
-
-  @override
-  String communityPollClosesIn(String time) {
-    return '$time 후 마감';
-  }
-
-  @override
-  String get communityLinkDialogTitle => '링크 추가';
-
-  @override
-  String get communityLinkHint => 'URL을 붙여넣으세요';
-
-  @override
-  String get communityLinkConfirm => '추가';
-
-  @override
-  String get communityLinkInvalid => '올바른 링크가 아니에요.';
-
-  @override
-  String get communityMoreReport => '신고하기';
-
-  @override
-  String get communityMoreBlock => '이 사용자 차단';
-
-  @override
-  String get communityReportTitle => '신고 사유';
-
-  @override
-  String get communityReportAbuse => '욕설·비방';
-
-  @override
-  String get communityReportObscene => '음란물 유포';
-
-  @override
-  String get communityReportAd => '상업적 광고 및 판매';
-
-  @override
-  String get communityReportFraud => '유출·사칭·사기';
-
-  @override
-  String get communityReportSpam => '도배';
-
-  @override
-  String get communityReportEtc => '기타';
-
-  @override
-  String get communityReportEtcHint => '어떤 점이 문제인지 알려주세요';
-
-  @override
-  String get communityReportSubmit => '신고하기';
-
-  @override
-  String get communityReportDone => '신고가 접수되었어요.';
-
-  @override
-  String get communityBlockDone => '이 사용자의 글이 보이지 않아요.';
-
-  @override
-  String get termsOfService => '이용약관';
-
-  @override
-  String get privacyPolicy => '개인정보처리방침';
+  String get mypagePrivacy => '개인정보처리방침';
 
   @override
   String loginConsentNotice(String terms, String privacy) {
@@ -815,90 +467,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get communityGuestWrite => '로그인하고 응원팀을 정하면 글을 쓸 수 있어요.';
-
-  @override
-  String get communityRulesTitle => '커뮤니티 이용규칙';
-
-  @override
-  String get communityRulesSeeAll => '커뮤니티 이용규칙 전체 보기';
-
-  @override
   String get communityLoadFailed => '글을 불러오지 못했어요.';
 
   @override
-  String get communityActionFailed => '요청을 처리하지 못했어요.';
+  String get notificationsReadAll => '모두 읽음';
 
   @override
-  String get communityWriteFailed => '글을 등록하지 못했어요.';
+  String get notificationsTitle => '커뮤니티 알림';
 
   @override
-  String get communityDeletedAuthor => '탈퇴한 사용자';
-
-  @override
-  String get communityCommentDeleted => '삭제된 댓글입니다.';
-
-  @override
-  String get communityCommentBlocked => '차단한 사용자의 댓글입니다.';
-
-  @override
-  String get communityCommentHidden => '숨김 처리된 댓글입니다.';
-
-  @override
-  String get communityBlockedPost => '차단한 사용자의 글입니다.';
-
-  @override
-  String get notificationReadAll => '모두 읽음';
-
-  @override
-  String get communityNotificationTitle => '커뮤니티 알림';
-
-  @override
-  String get notificationEmpty => '알림이 없어요';
-
-  @override
-  String get communityNotificationOn => '이 글의 알림을 켰어요';
-
-  @override
-  String get communityNotificationOff => '이 글의 알림을 껐어요';
-
-  @override
-  String get communityMoreEdit => '수정하기';
-
-  @override
-  String get communityEditingComment => '댓글 수정 중';
-
-  @override
-  String get communityMoreDelete => '삭제하기';
-
-  @override
-  String get communityMoreComments => '댓글 더 보기';
-
-  @override
-  String get communityEdited => '수정됨';
-
-  @override
-  String get communityWriteSubmitting => '등록 중…';
-
-  @override
-  String communityReplyingTo(String nickname) {
-    return '$nickname님에게 답글';
-  }
-
-  @override
-  String get communityAttachPhoto => '사진';
-
-  @override
-  String communityPhotoCount(int count) {
-    return '$count/5';
-  }
-
-  @override
-  String get matchAlarmOff => '알림 끄기';
-
-  @override
-  String get matchAlarmUpdated => '경기 알림 설정을 바꿨어요';
-
-  @override
-  String get matchAlarmUpdateFailed => '알림 설정 변경에 실패했어요. 다시 시도해주세요';
+  String get notificationsEmpty => '알림이 없어요';
 }

@@ -28,7 +28,7 @@
 
 ```
 apps/mobile/lib/
-├── features/     기능별 25개
+├── features/     기능별 13개
 │   └── {기능}/
 │       ├── data/           repository, API 예외, 그 기능 전용 DTO
 │       ├── domain/         모델, 규칙·상수
@@ -43,8 +43,8 @@ apps/mobile/lib/
 │   ├── di_container.dart   인터페이스 ↔ 구현 등록
 │   └── app_hooks.dart      core 에 비워 둔 자리를 채우는 조립
 ├── core/         기술만 — 도메인 개념이 없다
-│   ├── ui/                 앱 전역 공용 위젯 24개(webview/ 2 포함)
-│   ├── util/               순수 함수·포맷터 15개
+│   ├── ui/                 앱 전역 공용 위젯 22개(webview/ 2 포함)
+│   ├── util/               순수 함수·포맷터 14개
 │   ├── config/             앱 설정 (API URL, 키 등)
 │   ├── error/              Failure 계층, API 상태 예외
 │   └── data/               예외 → Failure 매퍼
@@ -151,9 +151,8 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   않는다 — 웹 배포가 막히면 이전 이미지 태그로 되돌리지 네이티브로 되돌리지
   않고, `main.dart` 에서 닿지 않는 코드는 import 정적 분석으로 쉽게 찾아진다.
   지우기 전에 Dart 테스트의 입력값을 웹 테스트로 옮겨 같은 결과인지 확인한다
-  (`*.parity.test.ts`). 단 웹에 대응 구현이 아직 없는 규칙은 남긴다 —
-  `community_permission.dart`·`community_list_viewmodel.dart`(팀 게시판 쓰기 권한,
-  작성 간격)가 그렇다. 다른 살아 있는 코드가 쓰는 repository·도메인 모델·설정 저장소도 남긴다.
+  (`*.parity.test.ts`). 단 웹에 대응 구현이 아직 없는 규칙은 남긴다.
+  다른 살아 있는 코드가 쓰는 repository·도메인 모델·설정 저장소도 남긴다.
 - **쿠키를 심기 전에는 로드하지 않는다.** 토큰 없이 로드되면 SSR 이 비로그인
   화면을 그려 버려 전환의 이점이 사라진다.
 - **쿠키에는 만료를 확인한 토큰만 심는다.** `AuthService.jwt` 는 저장값을 그대로
@@ -222,12 +221,13 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 
 | 대상 | 경로를 못박는 설정 |
 |---|---|
-| `apps/mobile/lib/l10n/` | `apps/mobile/l10n.yaml` 의 `arb-dir`·`output-dir` |
+| `apps/mobile/lib/l10n/` | `apps/mobile/l10n.yaml` 의 `output-dir`(ARB 는 `arb-dir` 이 `packages/i18n/build` 를 가리킨다) |
 | `apps/mobile/lib/firebase_options.dart` | `apps/mobile/firebase.json` 의 `flutter.platforms.dart` 키 |
 
 `firebase.json` 은 FlutterFire CLI 가 관리하므로 손으로 고치지 않는다.
-`apps/mobile/lib/l10n/app_{ko,en}.arb` 는 `packages/i18n` 의 생성물이라 손으로 고치지 않고
-([packages/CLAUDE.md](../../packages/CLAUDE.md) 의 "문구는 `packages/i18n` 한 소스에서…"), `app_localizations*.dart` 만 `flutter gen-l10n` 이 만든다.
+ARB 는 앱 안에 없다 — `l10n.yaml` 의 `arb-dir` 이 `packages/i18n/build/app_{ko,en}.arb`(생성물, 손으로 고치지 않는다)를
+직접 읽고([packages/CLAUDE.md](../../packages/CLAUDE.md) 의 "문구는 `packages/i18n` 한 소스에서…"),
+`lib/l10n/app_localizations*.dart` 만 `flutter gen-l10n` 이 만든다.
 
 **`core/` 에 도메인 개념을 두지 않는다.** 소비처가 몇 곳이든 "경기·팀·선수·알림·인증"
 같은 이름이 붙으면 그 도메인의 기능으로 간다. 2026-11-16 에 `core/domain/`(모델 9) 과
@@ -239,14 +239,14 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 | `infrastructure/auth` + `device` + `domain/user_profile` | `features/auth/` | 상호 참조라 한 묶음. 20기능이 쓰지만 도메인이다 |
 | `infrastructure/notification` 4 + 모델 4 + 인터페이스 2 + `fcm_notification_types` | `features/notification/` | 알림 도메인 |
 | `infrastructure/live_activity` 4 | `features/live_activity/` | 실시간 카드 도메인 |
-| `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·calendar_setting·notice·match_list_setting·schedule·onboarding |
+| `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·notice·schedule·onboarding(스포일러 설정은 `app/bridge`) |
 | `domain/schedule_match`·`team`·`calendar_week_start`·`team_notification_subscription` | 각 소유 기능 | — |
 
-**`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 22 + webview 2) · `util`(순수 함수·포맷터 15) ·
+**`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 20 + webview 2) · `util`(순수 함수·포맷터 14) ·
 `config` · `error`(Failure·API 상태 예외) · `data`(예외→Failure 매퍼). 색 토큰은 `core/` 가 아니라 `packages/design-tokens`(`warding_tokens`)에 있다.
 
 - **순수 함수·포맷터는 도메인 이름이어도 `core/util/` 이다.** `match_status(String)` 는
-  문자열 판정이고 `rating_mapping` 은 수치 변환이다 — 모델도 repository 도 없어서 성격이
+  문자열 판정이고 `shorts_url` 은 URL 변환이다 — 모델도 repository 도 없어서 성격이
   다르다. 단 1기능만 쓰면 내린다(`dragon_type`·`gold_format`·
   `standings_group_label`).
 - **공용 위젯은 도메인 이름이어도 `core/ui/` 다.** `team_logo_directory` 는 팀 로고 URL 캐시이고
@@ -271,12 +271,12 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 
 | 종류 | 위치 | 예 |
 |------|------|-----|
-| 화면 | `features/{기능}/presentation/screens/` | `features/community/presentation/screens/post_detail_screen.dart` |
-| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/community/presentation/widgets/poll_card.dart` |
+| 화면 | `features/{기능}/presentation/screens/` | `features/onboarding/presentation/screens/onboarding_screen.dart` |
+| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/guide/presentation/widgets/guide_callout.dart` |
 | 단계별 화면 (멀티 스텝) | `features/{기능}/presentation/screens/step/` | `.../presentation/screens/step/team_step.dart` |
-| ViewModel | `features/{기능}/presentation/viewmodels/` | `features/community/presentation/viewmodels/community_list_viewmodel.dart` |
-| 모델·규칙·상수 | `features/{기능}/domain/` | `features/community/domain/community_remote_post.dart` |
-| 리포지토리 | `features/{기능}/data/` | `features/community/data/community_repository.dart` |
+| ViewModel | `features/{기능}/presentation/viewmodels/` | `features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart` |
+| 모델·규칙·상수 | `features/{기능}/domain/` | `features/onboarding/domain/team.dart` |
+| 리포지토리 | `features/{기능}/data/` | `features/onboarding/data/team_preference_repository.dart` |
 | 여러 기능이 쓰는 모델·서비스 | 그 **도메인의 기능** | `features/auth/data/auth_service.dart` (20기능이 쓴다) |
 | 앱 공용 위젯 | `core/ui/` | `core/ui/common_button.dart` |
 
@@ -284,7 +284,7 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 - 한 화면에서만 쓰는 위젯은 그 기능의 `presentation/widgets/`에, 여러 기능에서 쓰면
   `apps/mobile/lib/core/ui/`에 둔다.
 - **`data` 와 `domain` 의 구분**: `domain`은 그 기능의 개념(모델·규칙·상수), `data`는 그것을
-  가져오는 수단(repository·API 예외)과 그 기능 전용 DTO다. `community_permission.dart`처럼
+  가져오는 수단(repository·API 예외)과 그 기능 전용 DTO다. `calendar_week_start.dart`처럼
   화면이 아닌 규칙 파일은 `screens`가 아니라 `domain`에 둔다.
 - **공유되는 기술 코드는 `core/` 로 올린다.** 단 도메인 개념이면 소비처가 몇 곳이든 그
   도메인의 기능에 둔다(위 "소유자 판단 기준" 참고). 다른 기능이 참조하는 것은 허용한다.

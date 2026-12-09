@@ -7,7 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:warding/core/config/app_globals.dart';
-import 'package:warding/features/community/presentation/screens/post_detail_screen.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/app/navigation/match_detail_router.dart';
@@ -370,12 +371,15 @@ class FcmService {
         debugPrint('[FCM] 커뮤니티 푸시에 postId 가 없어 딥링크 생략');
         return;
       }
-      navigatorKey.currentState?.push(
-        MaterialPageRoute<void>(
-          settings: const RouteSettings(name: AnalyticsPage.postDetail),
-          builder: (_) => PostDetailScreen(postId: postId),
-        ),
-      );
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+        openWebRoute(
+          context,
+          route: communityPostRoute,
+          params: {'id': '$postId'},
+          analyticsPage: AnalyticsPage.postDetail,
+        );
+      }
       return;
     }
 

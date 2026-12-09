@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "endpoints": {
+    "ads": { "method": "GET", "path": "/ads", "auth": false },
+    "authMe": { "method": "GET", "path": "/auth/me", "auth": true },
+    "onboardingTeams": { "method": "GET", "path": "/auth/onboarding/teams", "auth": false },
+    "scheduleCalendar": {
+      "method": "GET",
+      "path": "/mobile/schedules/calendar",
+      "auth": false,
+      "query": [
+        { "name": "month", "type": "string", "required": true },
+        { "name": "league", "type": "string", "repeated": true, "param": "leagues", "required": true },
+        { "name": "teamId", "type": "int", "repeated": true, "param": "teamIds" },
+        { "name": "utcOffset", "type": "utcOffset" }
+      ]
+    },
+    "schedules": {
+      "method": "GET",
+      "path": "/mobile/schedules",
+      "auth": false,
+      "query": [
+        { "name": "date", "type": "string", "required": true },
+        { "name": "league", "type": "string", "repeated": true, "param": "leagues", "required": true },
+        { "name": "teamId", "type": "int", "repeated": true, "param": "teamIds" },
+        { "name": "utcOffset", "type": "utcOffset" }
+      ]
+    },
+    "scheduleFilters": {
+      "method": "GET",
+      "path": "/mobile/schedules/filters",
+      "auth": false,
+      "query": [{ "name": "league", "type": "string", "default": "LCK" }]
+    },
+    "matches": {
+      "method": "GET",
+      "path": "/mobile/matches",
+      "auth": false,
+      "query": [
+        { "name": "league", "type": "string", "required": true },
+        { "name": "size", "type": "int", "default": 20 },
+        { "name": "cursor", "type": "string" },
+        { "name": "teamId", "type": "int", "omitZero": true },
+        { "name": "seasonYear", "type": "int", "omitZero": true },
+        { "name": "split", "type": "string" },
+        { "name": "from", "type": "string" },
+        { "name": "around", "type": "string" },
+        { "name": "before", "type": "string" },
+        { "name": "utcOffset", "type": "utcOffset" }
+      ]
+    },
+    "matchById": {
+      "method": "GET",
+      "path": "/mobile/matches/{matchId}",
+      "auth": false,
+      "pathParams": { "matchId": "string" }
+    },
+    "matchGames": {
+      "method": "GET",
+      "path": "/mobile/matches/{matchId}/games",
+      "auth": false,
+      "pathParams": { "matchId": "string" }
+    },
+    "gameChampions": {
+      "method": "GET",
+      "path": "/mobile/live/games/{gameId}/champions",
+      "auth": false,
+      "pathParams": { "gameId": "string" }
+    },
+    "gameEvents": {
+      "method": "GET",
+      "path": "/mobile/live/games/{gameId}/events",
+      "auth": false,
+      "pathParams": { "gameId": "string" }
+    },
+    "notices": {
+      "method": "GET",
+      "path": "/notices",
+      "auth": false,
+      "query": [
+        { "name": "page", "type": "int", "default": 0 },
+        { "name": "size", "type": "int", "default": 20 }
+      ]
+    },
+    "noticeBySlug": {
+      "method": "GET",
+      "path": "/notices/by-slug/{slug}",
+      "auth": false,
+      "pathParams": { "slug": "string" }
+    },
+    "noticesPromoted": { "method": "GET", "path": "/notices/promoted", "auth": false },
+    "notifications": {
+      "method": "GET",
+      "path": "/mobile/me/notifications",
+      "auth": true,
+      "query": [
+        { "name": "page", "type": "int", "default": 0 },
+        { "name": "size", "type": "int", "default": 20 },
+        { "name": "type", "type": "string" },
+        { "name": "group", "type": "string" }
+      ]
+    },
+    "notificationsReadAll": {
+      "method": "POST",
+      "path": "/mobile/me/notifications/read",
+      "auth": true,
+      "query": [{ "name": "group", "type": "string" }]
+    },
+    "notificationRead": {
+      "method": "POST",
+      "path": "/mobile/me/notifications/{id}/read",
+      "auth": true,
+      "pathParams": { "id": "int" }
+    },
+    "notificationDelete": {
+      "method": "DELETE",
+      "path": "/mobile/me/notifications/{id}",
+      "auth": true,
+      "pathParams": { "id": "int" }
+    },
+    "notificationsDeleteAll": { "method": "DELETE", "path": "/mobile/me/notifications", "auth": true },
+    "playerSubscriptions": { "method": "GET", "path": "/mobile/me/player-subscriptions", "auth": true },
+    "playerSubscription": {
+      "method": "DELETE",
+      "path": "/mobile/me/player-subscriptions/{playerId}",
+      "auth": true,
+      "pathParams": { "playerId": "int" }
+    },
+    "availablePlayers": {
+      "method": "GET",
+      "path": "/mobile/me/player-subscriptions/available-players",
+      "auth": true,
+      "query": [
+        { "name": "page", "type": "int", "default": 0 },
+        { "name": "size", "type": "int" },
+        { "name": "query", "type": "string" },
+        { "name": "teamId", "type": "int" }
+      ]
+    },
+    "shorts": {
+      "method": "GET",
+      "path": "/story/videos",
+      "auth": false,
+      "query": [
+        { "name": "category", "type": "string", "fixed": "shorts" },
+        { "name": "sort", "type": "string", "default": "latest" },
+        { "name": "size", "type": "int", "default": 20 },
+        { "name": "page", "type": "int", "default": 0 },
+        { "name": "teamCode", "type": "string" }
+      ]
+    }
+  }
+}

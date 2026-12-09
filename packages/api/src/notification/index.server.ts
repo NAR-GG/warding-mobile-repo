@@ -1,3 +1,4 @@
+import { endpoints } from 'warding-api-contract/endpoints';
 import {
   API_BASE_URL,
   deleteJson,
@@ -29,11 +30,8 @@ export function fetchNotifications(
   }: { group?: string; type?: string; page?: number; size?: number } = {},
   options: RequestOptions = {},
 ): Promise<Result<NotificationPage>> {
-  const q = new URLSearchParams({ page: String(page), size: String(size) });
-  if (type !== undefined) q.set('type', type);
-  if (group !== undefined) q.set('group', group);
   return getJson(
-    `${API_BASE_URL}/mobile/me/notifications?${q}`,
+    `${API_BASE_URL}${endpoints.notifications({ page, size, type, group })}`,
     toNotificationPage,
     options,
   );
@@ -44,9 +42,8 @@ export function markAllNotificationsRead(
   { group }: { group?: string } = {},
   options: RequestOptions = {},
 ): Promise<Result<void>> {
-  const suffix = group === undefined ? '' : `?group=${encodeURIComponent(group)}`;
   return postVoid(
-    `${API_BASE_URL}/mobile/me/notifications/read${suffix}`,
+    `${API_BASE_URL}${endpoints.notificationsReadAll({ group })}`,
     options,
   );
 }
@@ -57,7 +54,7 @@ export function markNotificationRead(
   options: RequestOptions = {},
 ): Promise<Result<void>> {
   return postVoid(
-    `${API_BASE_URL}/mobile/me/notifications/${id}/read`,
+    `${API_BASE_URL}${endpoints.notificationRead({ id })}`,
     options,
   );
 }
@@ -67,7 +64,7 @@ export function deleteNotification(
   id: number,
   options: RequestOptions = {},
 ): Promise<Result<void>> {
-  return deleteJson(`${API_BASE_URL}/mobile/me/notifications/${id}`, options);
+  return deleteJson(`${API_BASE_URL}${endpoints.notificationDelete({ id })}`, options);
 }
 
 /**
@@ -81,5 +78,5 @@ export function deleteNotification(
 export function deleteAllNotifications(
   options: RequestOptions = {},
 ): Promise<Result<void>> {
-  return deleteJson(`${API_BASE_URL}/mobile/me/notifications`, options);
+  return deleteJson(`${API_BASE_URL}${endpoints.notificationsDeleteAll()}`, options);
 }

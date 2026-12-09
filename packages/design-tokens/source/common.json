@@ -12,9 +12,7 @@
     "full": { "$value": 999, "$type": "dimension" }
   },
   "space": {
-    "xs": { "$value": 4, "$type": "dimension" },
     "sm": { "$value": 8, "$type": "dimension" },
-    "md": { "$value": 12, "$type": "dimension" },
     "lg": { "$value": 20, "$type": "dimension" }
   },
   "component": {
@@ -50,6 +48,44 @@
         "fontSize": { "$value": 14, "$type": "dimension" }
       }
     },
+    "bottomNav": {
+      "height": { "$value": 72, "$type": "dimension" },
+      "bottomGap": { "$value": 26, "$type": "dimension" }
+    },
+    "confirmDialog": {
+      "width": { "$value": 285, "$type": "dimension" },
+      "padding": { "$value": 24, "$type": "dimension" },
+      "titleFontSize": { "$value": 18, "$type": "dimension" },
+      "messageFontSize": { "$value": 12, "$type": "dimension" },
+      "lineHeight": { "$value": 1.45, "$type": "dimension" },
+      "letterSpacing": { "$value": 0.21, "$type": "dimension" },
+      "messageGap": { "$value": 8, "$type": "dimension" },
+      "actionsGap": { "$value": 16, "$type": "dimension" }
+    },
+    "tabBar": {
+      "height": { "$value": 45, "$type": "dimension" },
+      "paddingX": { "$value": 27.5, "$type": "dimension" },
+      "labelPaddingX": { "$value": 6, "$type": "dimension" },
+      "strokeHeight": { "$value": 2, "$type": "dimension" },
+      "fontSize": { "$value": 16, "$type": "dimension" },
+      "lineHeight": { "$value": 1.5625, "$type": "dimension" },
+      "compact": {
+        "paddingY": { "$value": 3, "$type": "dimension" },
+        "paddingX": { "$value": 12, "$type": "dimension" },
+        "gap": { "$value": 4, "$type": "dimension" },
+        "lineHeight": { "$value": 1.55, "$type": "dimension" }
+      }
+    },
+    "selectField": {
+      "fontSize": { "$value": 16, "$type": "dimension" },
+      "lineHeight": { "$value": 1.375, "$type": "dimension" },
+      "labelGap": { "$value": 4, "$type": "dimension" },
+      "boxHeight": { "$value": 45, "$type": "dimension" },
+      "boxRadius": { "$value": 10, "$type": "dimension" },
+      "boxPaddingX": { "$value": 16, "$type": "dimension" },
+      "boxBorderWidth": { "$value": 2, "$type": "dimension" },
+      "boxGap": { "$value": 8, "$type": "dimension" }
+    },
     "detailHeader": {
       "height": { "$value": 34, "$type": "dimension" },
       "paddingTop": { "$value": 18.5, "$type": "dimension" },
@@ -64,12 +100,6 @@
   "font": {
     "family": {
       "base": { "$value": "Pretendard", "$type": "fontFamily" }
-    },
-    "weight": {
-      "regular": { "$value": 400, "$type": "fontWeight" },
-      "medium": { "$value": 500, "$type": "fontWeight" },
-      "semibold": { "$value": 600, "$type": "fontWeight" },
-      "bold": { "$value": 700, "$type": "fontWeight" }
     }
   },
   "motion": {

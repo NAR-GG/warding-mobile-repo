@@ -5,6 +5,7 @@ import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_progress_bar.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 온보딩 사용 가이드 전체화면 캐러셀.
 ///
@@ -42,7 +43,7 @@ class _GuideScreenState extends State<GuideScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final media = MediaQuery.of(context);
-    final scale = media.size.width.clamp(320.0, 430.0) / 375;
+    final scale = media.size.width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
 
     // 무대와 하단 패널을 시안 비율(547 : 265) 그대로 나눈다. 상·하한을 두면
     // 그 구간을 벗어난 기기에서 두 영역의 비율이 시안과 달라지므로 두지 않는다.

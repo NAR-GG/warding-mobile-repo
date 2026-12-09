@@ -15,7 +15,7 @@ timestamp: 2026-11-10T00:00:00Z
 
 ```
 lib/
-├── features/     기능별 25개
+├── features/     기능별 13개
 │   └── {기능}/
 │       ├── data/           repository, API 예외, 그 기능 전용 DTO
 │       ├── domain/         모델, 규칙·상수
@@ -26,11 +26,11 @@ lib/
 ├── app/          앱 셸 — 기능 2개 이상의 화면·구현을 알아야 하는 코드 5개
 │   ├── deeplink/           푸시·홈 위젯 → 앱 진입
 │   ├── navigation/         경기 상세 창구, 탭 전환
-│   ├── di_container.dart   인터페이스 ↔ 구현 등록 (기능 12개를 안다)
+│   ├── di_container.dart   인터페이스 ↔ 구현 등록 (기능 7개를 안다)
 │   └── app_hooks.dart      core 에 비워 둔 자리를 채우는 조립
 ├── core/         기술만 — 도메인 개념이 없다 (75파일)
-│   ├── ui/                 앱 전역 공용 위젯 24개(webview/ 2 포함)
-│   ├── util/               순수 함수·포맷터 15개
+│   ├── ui/                 앱 전역 공용 위젯 22개(webview/ 2 포함)
+│   ├── util/               순수 함수·포맷터 14개
 │   ├── config/             앱 설정 (API URL, 키 등) 5개
 │   ├── error/              Failure 계층, API 상태 예외 3개
 │   └── data/               예외 → Failure 매퍼
@@ -55,8 +55,8 @@ lib/
 | `infrastructure/auth` + `device` + `domain/user_profile` | `features/auth/` | 상호 참조라 한 묶음(auth→device 1건, device→auth 2건). 20개 기능이 쓰지만 인증은 도메인이다 |
 | `infrastructure/notification` 4 + 모델 4 + 인터페이스 2 + `fcm_notification_types` | `features/notification/` | 알림 도메인 |
 | `infrastructure/live_activity` 4 | `features/live_activity/` | 실시간 카드 도메인. 2026-11-13 에 `app/` 에서 `core/` 로 내렸던 둘이 여기로 왔다 |
-| `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·calendar_setting·notice·match_list_setting·schedule·onboarding |
-| `domain/` 모델 4 | 각 소유 기능 | schedule_match→schedule, team→onboarding, calendar_week_start→calendar_setting, team_notification_subscription→subscription |
+| `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·notice·schedule·onboarding(스포일러 설정은 `app/bridge`) |
+| `domain/` 모델 4 | 각 소유 기능 | schedule_match→schedule, team→onboarding, calendar_week_start→schedule, team_notification_subscription→subscription |
 
 **`core` 에 남는 것은 기술뿐이다** — `ui`(27) · `util`(17) · `config`(5) · `error`(3) ·
 `theme`(1) · `data`(1). 114 → 54파일(2026-12-07 네이티브 화면 삭제 뒤 실측).
@@ -64,7 +64,7 @@ lib/
 ## core 에 남아도 되는 도메인 이름
 
 - **순수 함수·포맷터는 `core/util/`.** `match_status(String)` 는 문자열 판정이고
-  `rating_mapping` 은 수치 변환이다 — 모델도 repository 도 없어서 성격이 다르다. 단
+  `shorts_url` 은 URL 변환이다 — 모델도 repository 도 없어서 성격이 다르다. 단
   1기능만 쓰면 내린다(`dragon_type`·`gold_format`·`standings_group_label`
   이 그렇게 갔다. `live_elapsed` 도 그렇게 갔다가 화면과 함께 지워졌다).
 - **공용 위젯은 `core/ui/`.** `team_logo_directory` 는 팀 로고 URL 캐시다(그 캐시를 쓰던
@@ -105,15 +105,12 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 | 파일 | 규칙 |
 |---|---|
 | `features/solo_rank/domain/solo_rank_rules.dart` | 솔랭 선수를 진행/종료로 분류, 정렬 순서, 구독 필터 |
-| `features/community/domain/community_permission.dart` | `canWriteToBoard` — 비로그인 금지, 전체 게시판 허용, 팀 게시판은 내 팀만 |
-| `features/community/domain/community_rules.dart` | 이용규칙 본문 + 버전(`2026.08`) |
-| `features/calendar_setting/domain/calendar_week_start.dart` | `leadingDays`·`weekCount`·`orderedWeekdayLabels` — 달력 격자 계산 |
+| `features/schedule/domain/calendar_week_start.dart` | `leadingDays`·`weekCount`·`orderedWeekdayLabels` — 달력 격자 계산 |
 | `features/notification/domain/quiet_hours.dart` | `isSameTime` — 시작=종료면 24시간 |
 
 **그게 정상이다. 이 앱의 비즈니스 규칙 대부분이 백엔드에 있다.** 경기 상태 판정·평점 집계·
 구독 처리가 전부 API 다. 클라이언트에 남는 규칙은 **표시 방식**(달력 격자, 솔랭 정렬)과
-**권한 판정**(글쓰기)이라, Entity 가 얇은 것이 구조 결함이 아니다. UseCase 가 1개뿐인
-([`GetPreferredTeam`](../../apps/mobile/lib/features/home/domain/usecases/get_preferred_team.dart))
+**권한 판정**(글쓰기)이라, Entity 가 얇은 것이 구조 결함이 아니다. UseCase 가 하나도 없는
 것도 같은 이유다 — 나머지는 repository 1개 호출이라 빼면 빈 껍데기가 된다.
 
 `member_notification` 의 getter 13개는 규칙처럼 보이지만 payload 접근자(`_d('playerName')`)다.
@@ -129,7 +126,7 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 # 의존 방향: app → features → core
 
 **`core/` 는 `features/`·`app/` 을 import 하지 않는다 — 예외 0건.** 조립 지점인
-`di_container.dart` 가 기능 12개의 repository 를 알아야 해서 `app/` 에 있다.
+`di_container.dart` 가 기능 7개의 repository 를 알아야 해서 `app/` 에 있다.
 
 2026-11-10 점검에서 `core` 가 `features` 를 거꾸로 참조하는 곳이 66건(DI 24 + 42)
 나왔고, 전부 풀었다. 푸는 방법은 세 가지였다.
@@ -205,7 +202,7 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 
 | 대상 | 경로를 못박는 설정 |
 |---|---|
-| `apps/mobile/lib/l10n/` | `l10n.yaml` 의 `arb-dir`·`output-dir` (ARB 는 `packages/i18n` 생성물, `app_localizations*.dart` 는 `flutter gen-l10n`) |
+| `apps/mobile/lib/l10n/` | `l10n.yaml` 의 `output-dir` (ARB 는 `arb-dir` 이 `packages/i18n/build` 를 직접 가리킴, `app_localizations*.dart` 는 `flutter gen-l10n`) |
 | `apps/mobile/lib/firebase_options.dart` | `firebase.json` 의 `flutter.platforms.dart` 키 |
 | `apps/mobile/lib/main.dart` | 진입점 |
 | `apps/mobile/lib/app/` | 앱 셸. 의존 방향상 `core` 밖이어야 한다 (위 절) |
@@ -336,7 +333,7 @@ shorts_url.dart'` 하나가 테스트 10건을 깨뜨렸다).
 # 비고
 
 - `data` 와 `domain` 의 구분: `domain`은 그 기능의 개념(모델·규칙·상수), `data`는 그것을
-  가져오는 수단(repository·API 예외)과 그 기능 전용 DTO다. `community_permission.dart`처럼
+  가져오는 수단(repository·API 예외)과 그 기능 전용 DTO다. `calendar_week_start.dart`처럼
   화면이 아닌 규칙 파일은 `screens`가 아니라 `domain`에 둔다.
 - 한 기능 소유가 아닌 것을 `features/` 안에 두면 다른 기능이 남의 폴더를 들여다봐야 한다.
   쓰는 기능이 둘 이상이면 `core/` 후보다.

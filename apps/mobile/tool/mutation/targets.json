@@ -5,7 +5,7 @@
    "name": "jwt_expiry",
    "source": "lib/features/auth/data/jwt_expiry.dart",
    "tests": [
-    "test/features/auth/data/jwt_expiry_test.dart"
+    "test/features/auth/jwt_expiry_test.dart"
    ]
   },
   {
@@ -25,52 +25,10 @@
    ]
   },
   {
-   "name": "korean_particle",
-   "source": "lib/core/util/korean_particle.dart",
-   "tests": [
-    "test/core/util/korean_particle_test.dart"
-   ]
-  },
-  {
    "name": "match_status",
    "source": "lib/core/util/match_status.dart",
    "tests": [
     "test/core/util/match_status_test.dart"
-   ]
-  },
-  {
-   "name": "server_time",
-   "source": "lib/core/util/server_time.dart",
-   "tests": [
-    "test/core/util/server_time_test.dart",
-    "test/repository/home_sections/api_sources_test.dart"
-   ],
-   "equivalent": [
-    {
-     "line": 14,
-     "from": "1",
-     "to": "2",
-     "reason": "clamp 상한(1<<30 분 ≈ 2,000년) 은 실제 입력으로 닿지 않는다"
-    },
-    {
-     "line": 14,
-     "from": "30",
-     "to": "31",
-     "reason": "clamp 상한은 닿지 않는다(위와 같음)"
-    },
-    {
-     "line": 14,
-     "from": "30",
-     "to": "29",
-     "reason": "상한 2^29 분 ≈ 1,000년 — 서버 시각으로 닿지 않는다"
-    }
-   ]
-  },
-  {
-   "name": "rating_mapping",
-   "source": "lib/core/util/rating_mapping.dart",
-   "tests": [
-    "test/core/util/rating_mapping_test.dart"
    ]
   },
   {
@@ -119,15 +77,15 @@
    "name": "dragon_type",
    "source": "lib/features/match_detail/domain/dragon_type.dart",
    "tests": [
-    "test/features/match_detail/domain/dragon_type_test.dart"
+    "test/features/match_detail/dragon_type_test.dart"
    ],
    "equivalent": []
   },
   {
    "name": "calendar_week_start",
-   "source": "lib/features/calendar_setting/domain/calendar_week_start.dart",
+   "source": "lib/features/schedule/domain/calendar_week_start.dart",
    "tests": [
-    "test/features/calendar_setting/domain/calendar_week_start_test.dart"
+    "test/features/schedule/calendar_week_start_test.dart"
    ],
    "equivalent": [
     {
@@ -139,80 +97,17 @@
    ]
   },
   {
-   "name": "community_permission",
-   "source": "lib/features/community/domain/community_permission.dart",
-   "tests": [
-    "test/features/community/presentation/screens/write_permission_test.dart"
-   ]
-  },
-  {
-   "name": "community_poll",
-   "source": "lib/features/community/domain/community_poll.dart",
-   "tests": [
-    "test/features/community/domain/community_poll_test.dart"
-   ]
-  },
-  {
-   "name": "standings_group_label",
-   "source": "lib/features/standings/domain/standings_group_label.dart",
-   "tests": [
-    "test/features/standings/domain/standings_group_label_test.dart"
-   ]
-  },
-  {
-   "name": "quiet_hours",
-   "source": "lib/features/notification/domain/quiet_hours.dart",
-   "tests": [
-    "test/features/notification/domain/quiet_hours_test.dart"
-   ]
-  },
-  {
    "name": "solo_rank_notification",
    "source": "lib/features/notification/domain/solo_rank_notification.dart",
    "tests": [
-    "test/features/notification/domain/push_notification_models_test.dart"
+    "test/features/notification/push_notification_models_test.dart"
    ]
   },
   {
    "name": "live_match_notification",
    "source": "lib/features/notification/domain/live_match_notification.dart",
    "tests": [
-    "test/features/notification/domain/push_notification_models_test.dart"
-   ]
-  },
-  {
-   "name": "solo_rank_rules",
-   "source": "lib/features/solo_rank/domain/solo_rank_rules.dart",
-   "tests": [
-    "test/features/solo_rank/domain/solo_rank_classification_test.dart"
-   ]
-  },
-  {
-   "name": "solo_rank_models",
-   "source": "lib/features/solo_rank/domain/solo_rank_models.dart",
-   "tests": [
-    "test/features/solo_rank/domain/solo_rank_classification_test.dart"
-   ]
-  },
-  {
-   "name": "month_picker_viewmodel",
-   "source": "lib/features/schedule/presentation/viewmodels/month_picker_viewmodel.dart",
-   "tests": [
-    "test/features/schedule/presentation/viewmodels/month_picker_viewmodel_test.dart"
-   ]
-  },
-  {
-   "name": "match_day_pager_viewmodel",
-   "source": "lib/features/match_day/presentation/viewmodels/match_day_pager_viewmodel.dart",
-   "tests": [
-    "test/features/match_day/presentation/viewmodels/match_day_pager_viewmodel_test.dart"
-   ]
-  },
-  {
-   "name": "solo_cheer_controller",
-   "source": "lib/features/solo_rank/presentation/viewmodels/solo_cheer_controller.dart",
-   "tests": [
-    "test/features/solo_rank/presentation/viewmodels/solo_cheer_controller_test.dart"
+    "test/features/notification/push_notification_models_test.dart"
    ]
   },
   {
@@ -220,13 +115,6 @@
    "source": "lib/app/navigation/tab_reload_policy.dart",
    "tests": [
     "test/app/navigation/tab_reload_policy_test.dart"
-   ]
-  },
-  {
-   "name": "lane_asset",
-   "source": "lib/core/util/lane_asset.dart",
-   "tests": [
-    "test/core/util/lane_asset_test.dart"
    ]
   },
   {
@@ -240,21 +128,21 @@
    "name": "fcm_notification_types",
    "source": "lib/features/notification/domain/fcm_notification_types.dart",
    "tests": [
-    "test/features/notification/domain/fcm_notification_types_test.dart"
+    "test/features/notification/fcm_notification_types_test.dart"
    ]
   },
   {
    "name": "team_notification_subscription",
    "source": "lib/features/subscription/domain/team_notification_subscription.dart",
    "tests": [
-    "test/features/subscription/domain/subscription_models_test.dart"
+    "test/features/subscription/subscription_models_test.dart"
    ]
   },
   {
    "name": "player_subscription",
    "source": "lib/features/subscription/domain/player_subscription.dart",
    "tests": [
-    "test/features/subscription/domain/subscription_models_test.dart"
+    "test/features/subscription/subscription_models_test.dart"
    ]
   },
   {
@@ -282,28 +170,7 @@
    "name": "shorts_mapper",
    "source": "lib/features/shorts/data/mappers/shorts_mapper.dart",
    "tests": [
-    "test/features/shorts/data/shorts_mapper_test.dart"
-   ]
-  },
-  {
-   "name": "my_rating_mapper",
-   "source": "lib/features/my_review/data/mappers/my_rating_mapper.dart",
-   "tests": [
-    "test/features/my_review/data/my_rating_mapper_test.dart"
-   ]
-  },
-  {
-   "name": "home_models",
-   "source": "lib/features/home/domain/home_models.dart",
-   "tests": [
-    "test/features/home/domain/home_models_test.dart"
-   ]
-  },
-  {
-   "name": "community_post_image",
-   "source": "lib/features/community/domain/community_post_image.dart",
-   "tests": [
-    "test/features/community/domain/community_post_image_test.dart"
+    "test/features/shorts/shorts_mapper_test.dart"
    ]
   },
   {

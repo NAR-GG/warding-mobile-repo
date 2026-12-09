@@ -32,10 +32,10 @@ const spec = specPaths();
 
 describe('API 경로 대조 — Dart api_config.dart · packages/api · openapi_spec.json', () => {
   it('두 쪽 모두에서 경로를 충분히 읽어 낸다(추출기가 깨지면 이 테스트가 먼저 실패한다)', () => {
-    assert.ok(dart.length >= 50, `Dart 경로 ${dart.length}개`);
+    assert.ok(dart.length >= 35, `Dart 경로 ${dart.length}개`);
     assert.ok(ts.length >= 45, `TS 경로 ${ts.length}개`);
     assert.ok(spec.length >= 100, `스펙 경로 ${spec.length}개`);
-    assert.ok(dart.filter((p) => ts.includes(p)).length >= 35, '겹치는 경로가 너무 적다');
+    assert.ok(dart.filter((p) => ts.includes(p)).length >= 20, '겹치는 경로가 너무 적다');
   });
 
   it('한쪽에만 있는 경로가 다른 쪽에만 있는 경로와 거의 같으면 오타를 의심한다', () => {

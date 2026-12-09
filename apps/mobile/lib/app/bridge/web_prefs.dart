@@ -18,11 +18,11 @@ import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/core/config/app_language.dart';
 import 'package:warding/core/config/secure_storage.dart';
-import 'package:warding/features/calendar_setting/data/calendar_week_start_preference_repository.dart';
+import 'package:warding/features/schedule/data/calendar_week_start_preference_repository.dart';
 import 'package:warding/features/cheer_ad/data/cheer_ad_popup_preference_repository.dart';
 import 'package:warding/features/guide/data/guide_popup_preference_repository.dart';
-import 'package:warding/features/calendar_setting/domain/calendar_week_start.dart';
-import 'package:warding/features/match_list_setting/data/spoiler_preference_repository.dart';
+import 'package:warding/features/schedule/domain/calendar_week_start.dart';
+import 'package:warding/app/bridge/spoiler_preference_repository.dart';
 import 'package:warding/features/schedule/data/filter_preference_repository.dart';
 import 'package:warding/features/schedule/data/schedule_widget_writer.dart';
 

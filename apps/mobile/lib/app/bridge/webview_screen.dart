@@ -15,7 +15,7 @@ import 'package:warding/core/config/api_config.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/ui/webview/warding_webview.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
-import 'package:warding/features/community/presentation/widgets/community_photo_viewer.dart';
+import 'package:warding/core/ui/community_photo_viewer.dart';
 
 /// 이 진행률(%)을 넘으면 첫 화면이 그려졌다고 보고 가림막을 걷는다.
 const int _kRevealProgress = 30;

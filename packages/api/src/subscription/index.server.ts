@@ -1,3 +1,4 @@
+import { endpoints } from 'warding-api-contract/endpoints';
 import 'server-only';
 import {
   API_BASE_URL,
@@ -36,13 +37,8 @@ export function fetchAvailablePlayers(
   params: { page?: number; size?: number; query?: string; teamId?: number },
   options: RequestOptions = {},
 ): Promise<Result<PlayerSubscriptionPage>> {
-  const q = new URLSearchParams();
-  q.set('page', String(params.page ?? 0));
-  q.set('size', String(params.size ?? 200));
-  if (params.query) q.set('query', params.query);
-  if (params.teamId !== undefined) q.set('teamId', String(params.teamId));
   return getJson(
-    `${ME}/player-subscriptions/available-players?${q}`,
+    `${API_BASE_URL}${endpoints.availablePlayers({ page: params.page, size: params.size ?? 200, query: params.query, teamId: params.teamId })}`,
     toPlayerSubscriptionPage,
     options,
   );

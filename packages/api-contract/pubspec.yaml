@@ -1,0 +1,5 @@
+name: warding_api_contract
+description: Warding API endpoint path builders (generated Dart)
+publish_to: none
+environment:
+  sdk: ^3.11.5

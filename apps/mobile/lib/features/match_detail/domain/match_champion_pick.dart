@@ -130,22 +130,6 @@ class ChampionTeam {
     );
   }
 
-  /// 챔피언 이미지 URL 5개 (픽 순서대로, 폴백 적용). 부족하면 null 로 패딩.
-  List<String?> pickImageUrls() =>
-      _padTo5(picks.map((p) => p.imageUrl).toList());
-
-  /// 픽 선수명 5개 (픽 순서대로). 부족하면 빈 문자열로 패딩.
-  List<String> pickPlayerNames() {
-    final names = picks.map((p) => p.playerName).toList();
-    while (names.length < 5) {
-      names.add('');
-    }
-    return names.take(5).toList();
-  }
-
-  /// 밴 챔피언 이미지 URL 5개 (폴백 적용). 부족하면 null 로 패딩.
-  List<String?> banImageUrls() => _padTo5(bans.map((b) => b.imageUrl).toList());
-
   /// [summary] 에 5명 [picks] 의 와드 설치·파괴 합산을 채워 반환한다.
   /// `summary`(TeamSummary) 스키마 자체엔 와드 필드가 없어(항상 0) 팀
   /// 단위로는 못 주지만, 각 [ChampionPick] 에는 선수별 와드 값이 내려온다.
@@ -157,14 +141,6 @@ class ChampionTeam {
       killed += p.wardsDestroyed;
     }
     return summary.copyWith(wardsPlaced: placed, wardsKilled: killed);
-  }
-
-  static List<String?> _padTo5(List<String?> list) {
-    final out = List<String?>.from(list);
-    while (out.length < 5) {
-      out.add(null);
-    }
-    return out.take(5).toList();
   }
 }
 

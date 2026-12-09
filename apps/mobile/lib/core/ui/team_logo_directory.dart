@@ -65,16 +65,6 @@ class TeamLogoDirectory {
   /// [teamCode] 의 로고 URL. 없으면 null.
   String? logoFor(String teamCode) => logos.value[teamCode.toUpperCase()];
 
-  /// 테스트 전용 — 싱글톤([instance])이 이전 테스트의 로드 성공/실패 상태를
-  /// 들고 있어 생기는 테스트 간 간섭을 막는다.
-  @visibleForTesting
-  void resetForTesting() {
-    logos.value = const {};
-    _loading = false;
-    _loaded = false;
-    _failedAt = null;
-  }
-
 }
 
 class TeamLogoEntry {
