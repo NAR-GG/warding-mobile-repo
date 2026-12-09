@@ -1,0 +1,47 @@
+name: Assets
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/assets/**'
+      - 'apps/mobile/assets/**'
+      - 'apps/mobile/pubspec.yaml'
+      - 'apps/web/public/**'
+      - 'turbo.json'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/ci-assets.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  copies-in-sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter warding-assets test
+      - run: pnpm assets:sync
+      - name: 앱·웹 사본이 커밋된 것과 같은지
+        run: |
+          TARGETS=(
+            apps/mobile/assets
+            apps/web/public
+          )
+          if [ -n "$(git status --porcelain -- "${TARGETS[@]}")" ]; then
+            echo "::error::에셋 사본이 packages/assets/source 와 어긋난다. 'pnpm assets:sync' 후 커밋해라. 에셋을 고칠 때는 사본이 아니라 소스를 고친다."
+            git status --short -- "${TARGETS[@]}"
+            git diff --stat -- "${TARGETS[@]}" | tail -20
+            exit 1
+          fi
+          echo "사본 일치 ✅"
