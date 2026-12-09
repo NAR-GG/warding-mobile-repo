@@ -38,3 +38,7 @@ timestamp: 2026-10-26T00:00:00Z
 - [색상 토큰](color-tokens.md), [UI 스케일](ui-scaling.md)
 - [파일 생성 규칙](/architecture/file-conventions.md)
 - [선수 페이지](/features/player-page.md)
+
+## 컴포넌트 토큰
+
+웹과 쌍이 있는 컴포넌트의 수치는 `packages/design-tokens/source/common.json` 의 `component.*` 에 있다(375 기준 원시값, `scale` 곱은 소비 쪽). 현재 목록: `badge`·`button`·`commonButton`·`detailHeader`·`confirmDialog`(`NarAlertDialog`↔`ConfirmDialog`)·`tabBar`(`NarTabBar` page·compact)·`selectField`(`LabeledField`·`AppSelectBox`↔`.nsf`)·`bottomNav`(높이 72·바닥 간격 26, 웹은 `--nav-clear`). Dart 는 `AppDimens.component*`, 웹은 `--component-*` 로 읽는다. `badge` 의 Dart 쪽 `NarBadge` 는 네이티브 일정 화면 삭제 때 지워질 예정이다.

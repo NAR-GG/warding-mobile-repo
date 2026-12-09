@@ -34,13 +34,14 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 자리에 두지 않는 규칙이 웹에서도 그대로다. 커뮤니티 목록의 `PostListItem` 이
 `_pages/community-list/ui/` 에 있는 이유가 이것이다(Dart 원본이 기능 폴더의 위젯이었다. 그 네이티브 화면은 웹으로 옮겨가며 지워졌다).
 
-**쌍이 있는 컴포넌트의 수치는 `common.json` 의 `component.*` 토큰으로 공유한다.** `Badge`↔`nar_badge`·
-`Button`↔`nar_button`·`CommonButton`↔`common_button`·`DetailHeader`↔`nar_detail_header` 의 높이·패딩·반경·폰트 크기·
+**쌍이 있는 컴포넌트의 수치는 `common.json` 의 `component.*` 토큰으로 공유한다.** `Badge`↔`nar_badge`(Dart 쪽은 네이티브 일정 화면 삭제 때 지워질 예정)·
+`Button`↔`nar_button`·`CommonButton`↔`common_button`·`DetailHeader`↔`nar_detail_header`·`ConfirmDialog`↔`nar_alert_dialog`·
+`.nartabs`·`.hm-ctabs`↔`nar_tab_bar`(`component.tabBar.*`)·`.nsf`↔`app_select_box`·`labeled_field`(`component.selectField.*`)의 높이·패딩·반경·폰트 크기·
 아이콘 크기·간격을 한 곳에 두고, 웹은 CSS 변수(`calc(var(--component-badge-height) * var(--scale))`), Flutter 는
 `AppDimens.componentBadgeHeight * scale`(`package:warding_tokens/app_dimens.dart`)로 읽는다. 값은 375 기준 원시값이고
 `scale` 곱셈은 소비 지점 책임이다(토큰에 녹이지 않는다). `radius`·`space` 토큰과 같은 값은 그 토큰을 쓴다(예: 큰 버튼 반경 16 =
 `radius.lg`, 좌우 패딩 20 = `space.lg`). 컴포넌트 코드는 생성하지 않는다 — 공유하는 것은 수치뿐이고, 새 수치를 한쪽만 고치지 않게
-하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다.
+하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다. `selectField` 는 웹이 Dart 의 세 컴포넌트(`LabeledField`·`AppSelectBox`·`NarSelectDropdownField`)를 `.nsf` 하나로 합친 것이라 Dart 의 라벨·박스 값만 한 묶음으로 두고, 드롭다운 목록(`.nsf__list`·`.nsf__item`)은 Dart `NarSelectDropdownField` 와 함께 지워질 예정이라 토큰으로 올리지 않았다.
 `component.bottomNav.{height,bottomGap}`(72·26)은 네이티브 하단 네비(`app_bottom_nav`·`AppBottomNavDock` 자리)와 웹 `--nav-clear`(`globals.css`)가 쌍으로 쓴다 — 웹에는 네비 컴포넌트가 없고 네비가 차지하는 높이만 안다.
 
 **토큰은 양쪽(또는 한쪽)이 실제로 읽을 때만 둔다.** 앱·웹 모두 참조가 0 인 토큰은 지운다(`space.xs`·`space.md`·`font.weight` 를 지웠다 —
