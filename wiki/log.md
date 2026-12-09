@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2026-12-09 (네이티브 일정 화면 삭제)
+
+* 홈 위젯 딥링크(`HomeWidgetService`)가 열던 네이티브 `ScheduleScreen`(약 975줄)을 웹 `/schedule` 로 바꾸고, 이 화면 전용이던 캘린더·필터·월 선택 위젯·ViewModel 과 경기 목록 위젯(`match_list/presentation`), 그 테스트를 지웠다. 위젯 데이터 기록(`schedule_widget_writer`)·일정 repository·도메인은 라이브 액티비티·알림이 써서 남겼다.
+* 위젯의 월 이동(`prev`·`next`·월 표시 탭)은 `scheduleMonthRoute`(`/schedule?month=YYYY-MM`)로 넘긴다 — 웹 `SchedulePage` 가 이미 `month` 쿼리를 받는다. 웹은 고치지 않았다.
+* 한계: 위젯 필터 버튼(`warding://widget/filter`)은 예전엔 일정 화면의 필터 모달을 바로 열었다. 웹에는 이 모달을 쿼리로 여는 길이 없어 지금은 일정 화면만 열린다.
+* 죽는 `core/ui` 위젯(`nar_badge`·`nar_toggle` 등)과 이미 죽어 있던 `rating_mapping.dart`(`nar_badge` 를 썼다)도 같이 지웠다. 문구 50개를 정리했다 — 웹에서 쓰는 33개는 `scope` 를 `web` 으로 바꿔 ARB 에서 빼고, 앱 전용 17개는 지웠다. `api_config.dart` 경로는 그대로다(안 쓰게 된 것이 없다).
+
 ## 2026-12-09 (네이티브 커뮤니티 글 상세·글쓰기 삭제)
 
 * 커뮤니티 푸시·알림함 항목 탭이 열던 네이티브 `PostDetailScreen` 을 웹 `/community/post/:id`(`communityPostRoute`)로 바꾸고, 네이티브 글 상세·글쓰기 화면과 `features/community` 의 데이터·도메인·ViewModel·위젯(사진 뷰어·목록 스켈레톤 제외)과 그 테스트를 지웠다.
