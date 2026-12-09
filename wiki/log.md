@@ -7,6 +7,14 @@
 * 한계: 위젯 필터 버튼(`warding://widget/filter`)은 예전엔 일정 화면의 필터 모달을 바로 열었다. 웹에는 이 모달을 쿼리로 여는 길이 없어 지금은 일정 화면만 열린다.
 * 죽는 `core/ui` 위젯(`nar_badge`·`nar_toggle` 등)과 이미 죽어 있던 `rating_mapping.dart`(`nar_badge` 를 썼다)도 같이 지웠다. 문구 50개를 정리했다 — 웹에서 쓰는 33개는 `scope` 를 `web` 으로 바꿔 ARB 에서 빼고, 앱 전용 17개는 지웠다. `api_config.dart` 경로는 그대로다(안 쓰게 된 것이 없다).
 
+## 2026-12-09 (토큰 사용 현황 점검과 앱·웹 연결)
+
+* 웹 CSS 의 토큰과 같은 값 색 리터럴 21곳을 `var(--color-*)` 로, `border-radius: calc(N * var(--scale))` 38곳을 `radius-*` 토큰으로, animation·transition 의 150·250ms 22곳을 `var(--motion-*)` 로 바꿨다.
+* Dart 는 반경 리터럴 5곳을 `AppDimens.radius*`, `clamp(320.0, 430.0) / 375` 15곳을 `AppDimens.scale*`, `Duration(milliseconds: 150/250)` 7곳을 `AppMotion.fast/base` 로 바꿨다. `core/ui` 의 쌍 컴포넌트(ui-tokens·nav-tokens 영역)는 건드리지 않았다.
+* `design-tokens` 생성기: `--scale` 을 `common.json` 의 scale 값에서 만들고, 웹이 읽지 않는 `--scale-base/min/max` 는 내보내지 않는다. `duration` 토큰은 `lib/app_motion.dart`(`AppMotion`)로도 낸다. CI 생성물 검사에 추가했다.
+* 앱·웹 어디서도 쓰지 않던 `space.xs`·`space.md`·`font.weight` 토큰을 지웠다.
+* 확인하지 못한 것: 실기기 화면 비교(값이 같은 치환이라 달라지지 않아야 하지만 눈으로 보지 않았다). 색 alpha 는 8비트로 같은 값이다(예: 0.62 → 0x9E).
+
 ## 2026-12-09 (네이티브 커뮤니티 글 상세·글쓰기 삭제)
 
 * 커뮤니티 푸시·알림함 항목 탭이 열던 네이티브 `PostDetailScreen` 을 웹 `/community/post/:id`(`communityPostRoute`)로 바꾸고, 네이티브 글 상세·글쓰기 화면과 `features/community` 의 데이터·도메인·ViewModel·위젯(사진 뷰어·목록 스켈레톤 제외)과 그 테스트를 지웠다.
