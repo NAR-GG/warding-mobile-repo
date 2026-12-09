@@ -24,7 +24,7 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 `transpilePackages` 로 컴파일한다 — 패키지마다 번들러를 두면 토큰 → UI → 웹으로 단계가
 늘고, 그 중간 산출물을 또 캐시 앵커로 관리해야 한다(토큰 쪽에서 겪은 문제다).
 
-**`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `api-contract`(API 경로 빌더) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 다섯이다.**
+**`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `assets`(이미지·아이콘) · `api-contract`(API 경로 빌더) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 여섯이다.**
 웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
 만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
 `Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개가 있다.
@@ -91,6 +91,31 @@ JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로
 - **새 문구는 `messages.json` 에 항목을 더하고 `pnpm i18n:build` 를 돌린다.** 웹 전용이면 `scope: "web"` +
   `webPaths`, 네이티브 전용이면 `scope: "native"` + `arbKey` 다. 플레이스홀더 `{name}` 은 ARB 쪽에 `placeholders` 로
   타입을 선언해야 하고(생성기가 검증한다), 영어 값은 ko 가 쓰는 이름 중 일부만 써도 된다(조사용 `{particle}` 이 영어에는 없는 것처럼. 영어 ARB 메타에는 값에 쓰인 이름만 나간다).
+
+**앱·웹이 같이 쓰는 이미지·아이콘은 `packages/assets` 한 소스에서 양쪽 자리로 복사한다.** `apps/mobile/assets` 와 `apps/web/public` 에
+같은 바이트의 파일이 따로 들어 있었고(측정: 앱 95개·웹 95개 중 49개가 blob 해시까지 같다), 한쪽만 고치면 조용히 갈라졌다
+(`closing.svg` 가 앱·웹에서 이미 달라져 있었다).
+
+- **대상은 "바이트가 같고 양쪽 코드가 모두 참조하는 것"뿐이다(19개, 294KB).** 아이콘 4·로고 1·오브젝티브 11·응원 광고 3.
+  한쪽만 참조하는 파일(웹이 쓰는 리그 로고 13개·앱에 남은 미참조 사본 등)은 넣지 않는다 — 소비자가 한쪽인 에셋을 공유 자산으로 올리면
+  쓰지도 않는 사본이 반대편에 계속 생긴다.
+- **소스는 `packages/assets/source/` 이고 사본은 커밋한다.** `pnpm assets:sync` 가 `manifest.json` 의 `app`·`web[]` 경로로 복사한다.
+  `i18n` 의 `sync` 와 같은 구조다. 앱·웹이 사본을 그 자리에서 그대로 읽으므로 호출부·`pubspec.yaml` 의 `assets:` 는 바뀌지 않는다.
+  Flutter 가 `packages/` 를 직접 읽게(패키지 에셋 `packages/…/assets/…`) 하면 `assets/…` 로 시작하는 Dart 참조가 수십 곳 바뀐다.
+- **고치는 곳은 소스뿐이다.** 에셋을 바꾸면 `packages/assets/source/<id>` 를 고치고 `pnpm assets:sync` 후 사본까지 커밋한다.
+  `pnpm assets:check` 는 쓰지 않고 어긋남만 보고한다. `ci-assets.yml` 이 PR 마다 `assets:sync` 후 `git status` 가 비었는지 본다.
+- **이름·경로를 맞추지 않고 매니페스트로 잇는다.** `id`(= 소스 상대 경로)·`app`·`web[]`: 예) 앱 `images/cheer_ad/banner.png` ↔
+  웹 `images/cheer-ad/banner.png`, 앱 `icons/empty-heart.svg` ↔ 웹 `icons/heart-empty.svg`. 파일명 통일은 호출부 변경이 커서 하지 않았다.
+- **검증**(`pnpm --filter warding-assets test`): id·목적지 중복, 상위 경로 이탈, 소스 누락, 매니페스트에 없는 소스,
+  **앱 경로가 `pubspec.yaml` `assets:` 가 선언한 디렉터리 안에 있는지**(Flutter 는 디렉터리 선언을 재귀하지 않는다)를 본다.
+- **줄바꿈**: svg 는 텍스트라 Windows `core.autocrlf=true` 작업 트리에서 CRLF 지만 인덱스는 LF 다. 동기화 비교는 svg 의 줄바꿈 차이를
+  무시하고 png 는 바이트 그대로 비교한다. `.gitattributes` 는 두지 않았다 — 레포 전체의 줄바꿈 정책이 바뀌기 때문이다.
+- **워크플로우를 따로 둔 이유**: `i18n`·`api-contract` 가 각각 `ci-i18n.yml`·`ci-api-contract.yml` 을 갖는 것과 같은 패턴이고, 경로 필터가
+  `apps/mobile/assets/**`·`apps/web/public/**` 라 `ci-tokens.yml` 에 넣으면 토큰 PR 이 에셋 변경에도 돈다. turbo 는 `packages/assets/turbo.json`
+  에 `sync`·`check`(캐시 없음 — 출력이 패키지 밖이라 turbo 가 복원하지 못한다)와 앱·웹 에셋을 입력으로 하는 `test` 를 둔다.
+- **아직 넣지 않은 것(결정 대기)**: 웹 `public/lanes/*` 와 `public/icons/lane-*` 는 바이트가 같은데 둘 다 코드가 참조한다(`match-detail` 은
+  `/lanes/`, `player-rating` 은 `/icons/lane-`). 한쪽으로 모으려면 참조 경로를 바꿔야 한다. 앱에는 Dart 가 참조하지 않는 사본
+  (`bell*`·`leagues/*`·`nar-left/right` 등 웹과 같은 30개)이 남아 있고 지우는 것은 앱 에셋 정리 작업의 몫이다.
 
 **`packages/api` 는 웹 전용이다.** Flutter 와 타입을 공유하지 않는다 — 코드생성을
 쓰지 않아(`pubspec.yaml` 에 openapi·json_serializable·freezed 가 없다) 스키마 254개를

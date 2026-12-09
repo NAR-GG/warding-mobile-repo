@@ -17,6 +17,7 @@ timestamp: 2026-12-08T00:00:00Z
 | 디자인 토큰 | `packages/design-tokens` 를 Dart 패키지(`warding_tokens`)로도 만들어 `apps/mobile` 이 경로 의존성으로 읽는다. 복사본(`core/theme/app_colors.dart`)과 `sync:dart` 2단계를 없앤다. 치수 토큰(radius·space 등)도 Dart 로 생성한다 | Style Dictionary 로 교체, 런타임 JSON 로드 |
 | l10n | `packages/` 에 단일 소스를 두고 ARB 와 웹 messages JSON 을 생성한다 | 번역 관리 서비스(TMS) 도입 |
 | API | 웹 테스트가 Dart `api_config.dart` 와 `openapi_spec.json` 을 읽어 경로를 대조한다(짝 맞춤 테스트) | OpenAPI 에서 TS·Dart 모델·클라이언트 완전 생성, 엔드포인트 목록 생성기 |
+| 에셋 | `packages/assets` 소스 한 벌을 앱·웹의 같은 자리로 복사한다(양쪽 코드가 참조하는 같은 바이트 19개) | Flutter 가 패키지 에셋(`packages/…`)으로 읽게 하는 것, 한쪽만 쓰는 에셋 |
 | 공통 UI | 컴포넌트는 생성하지 않고 **수치만** 공유한다(토큰의 치수 확장 + 쌍이 있는 컴포넌트의 수치) | React·Flutter 위젯 생성기, Figma→코드 |
 
 한 줄 원칙: **값(색·치수·문구 값)은 한 곳에서 내리고, 컴포넌트 코드와 응답 모델은 각 플랫폼이 소유한다.**
@@ -96,6 +97,18 @@ timestamp: 2026-12-08T00:00:00Z
 5. 수치가 같아도 화면이 같지는 않다(폰트 메트릭·줄간격은 플랫폼 몫). `scale`(375 기준) 곱셈은 소비 지점의 책임이라는 현재 규칙을 지킨다.
 
 버린 대안: 컴포넌트 스키마에서 TSX·Dart 위젯 생성(정적 변형만 표현 가능, 제스처·애니메이션·시트는 못 씀, 자체 생성기를 영구 유지), Figma Code Connect(코드를 생성하지 않는 매핑 도구, 읽은 페이지에 Flutter 없음), Flutter Web 임베드(웹이 SSR·SEO·즉시 배포를 맡는 구조와 방향이 반대), React Native 계열(앱 재작성이 전제).
+
+### 에셋
+
+현재 구조(실측, 2026-12-09 `refactor/remove-native-community` 기준): 앱 `assets` 95개(8.6MB, 폰트 포함)·웹 `public` 95개(735KB). blob 해시까지 같은 쌍 49개(406KB)였고,
+그중 **양쪽 코드가 모두 참조하는 것**은 19개(294KB)다. 나머지 30개는 웹만 참조(앱에는 Dart 가 쓰지 않는 사본)다.
+
+선정: **같은 바이트·양쪽 참조 19개만 `packages/assets/source` 에 두고 앱·웹 자리로 복사한다(사본 커밋, `i18n` 방식).**
+1. 이름·경로가 갈려 있는데(`cheer_ad` ↔ `cheer-ad`, `empty-heart` ↔ `heart-empty`, `icons/` ↔ `icons/mypage/`) 파일명을 통일하면 호출부 수십 곳이 바뀐다. 매니페스트로 잇는다.
+2. 사본이 제자리에 남아 `pubspec.yaml`·웹 참조가 그대로다. 저장소에는 사본이 한 벌(294KB) 늘어난다.
+3. 드리프트가 실제로 있었다(`closing.svg`: 앱은 `stroke="white"`, 웹은 `currentColor`). 단일 출처와 PR 검사(`ci-assets.yml`)로 이를 막는다.
+
+버린 대안: Flutter 패키지 에셋(`packages/…/assets`) — Dart 참조가 `packages/warding_assets/…` 로 바뀐다. 한쪽만 쓰는 파일까지 포함 — 소비자 없는 사본이 반대편에 생긴다.
 
 ## ③ 단일 출처를 apps/web 안이 아니라 packages/ 에 두는 이유
 

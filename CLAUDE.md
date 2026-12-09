@@ -51,6 +51,10 @@ warding-mobile-repo/
 │   │   ├── build.mjs · lib.mjs      ARB·웹 메시지 생성기
 │   │   ├── sync.mjs                 웹 JSON → apps/web/.../messages 복사 (ARB 는 l10n.yaml 이 build/ 를 직접 읽는다)
 │   │   └── tool/                    키 이름 이전 코드모드
+│   ├── assets/                      앱·웹 공용 이미지·아이콘 단일 출처
+│   │   ├── source/                  사람이 고치는 곳 (manifest.json 의 id 경로)
+│   │   ├── manifest.json            id · 앱 경로 · 웹 경로 대응
+│   │   └── sync.mjs                 소스 → apps/mobile/assets · apps/web/public 복사 (--check 로 검사)
 │   ├── ui/                          웹 공용 React 컴포넌트
 │   │   └── src/                     빌드 없이 소스를 내보낸다 (Next 가 컴파일)
 │   └── api/                         웹용 API 클라이언트
