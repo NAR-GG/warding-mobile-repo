@@ -20,10 +20,10 @@ test.describe('선수 페이지 피드 탭 — 공용 UI', () => {
     await expectNoBrokenImages(page);
   });
 
-  test('평점이 없는 선수는 팬 평점 섹션을 숨긴다 — 예시 데이터를 지어내지 않는다', async ({ page }) => {
+  test('평점이 없는 선수는 팬 평점 빈 상태 문구를 보인다 — 예시 데이터를 지어내지 않는다', async ({ page }) => {
     await page.goto('/player/3784');
     await expect(page.locator('.pl-feed')).toBeAttached();
-    await expect(page.getByText('팬 평점')).toHaveCount(0);
+    await expect(page.getByText('아직 팬 평점이 없어요')).toBeVisible();
     await expect(page.getByText(/예시 데이터/)).toHaveCount(0);
   });
 

@@ -26,12 +26,24 @@ function ShortsCard({
   const [fallback, setFallback] = useState(false);
   const vertical = verticalThumbnailUrl(v);
   const src = !fallback && vertical !== null ? vertical : v.thumbnailUrl;
+  const rejectNonPortrait = (img: HTMLImageElement) => {
+    if (src === vertical && img.naturalHeight <= img.naturalWidth) setFallback(true);
+  };
   const body = (
     <>
       <span className="hm-shorts__thumb">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" loading="lazy" onError={() => setFallback(true)} />
+          <img
+            ref={(el) => {
+              if (el !== null && el.complete) rejectNonPortrait(el);
+            }}
+            src={src}
+            alt=""
+            loading="lazy"
+            onLoad={(e) => rejectNonPortrait(e.currentTarget)}
+            onError={() => setFallback(true)}
+          />
         ) : null}
         <span className="hm-shorts__scrim" />
         <svg className="hm-shorts__play" viewBox="0 0 24 24" aria-hidden="true">

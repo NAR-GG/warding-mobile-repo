@@ -795,6 +795,8 @@
   {"scope": "web", "webPaths": ["player.feedHighlights"], "ko": "하이라이트", "en": "Highlights"},
   {"scope": "web", "webPaths": ["player.feedNews"], "ko": "뉴스", "en": "News"},
   {"scope": "web", "webPaths": ["player.feedFanRating"], "ko": "팬 평점", "en": "Fan rating"},
+  {"scope": "web", "webPaths": ["player.feedHighlightsEmpty"], "ko": "아직 하이라이트 영상이 없어요", "en": "No highlights yet"},
+  {"scope": "web", "webPaths": ["player.feedFanRatingEmpty"], "ko": "아직 팬 평점이 없어요", "en": "No fan ratings yet"},
   {"scope": "web", "webPaths": ["player.feedVoters"], "ko": "{count}명", "en": "{count} votes"},
   {"scope": "web", "webPaths": ["player.feedReviewsAll"], "ko": "한줄평 전체 {count}개 보기", "en": "See all {count} reviews"},
   {"scope": "web", "webPaths": ["player.recChipsAria"], "ko": "기록 종류", "en": "Record type"},

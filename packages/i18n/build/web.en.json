@@ -415,6 +415,8 @@
     "feedHighlights": "Highlights",
     "feedNews": "News",
     "feedFanRating": "Fan rating",
+    "feedHighlightsEmpty": "No highlights yet",
+    "feedFanRatingEmpty": "No fan ratings yet",
     "feedVoters": "{count} votes",
     "feedReviewsAll": "See all {count} reviews",
     "recChipsAria": "Record type",

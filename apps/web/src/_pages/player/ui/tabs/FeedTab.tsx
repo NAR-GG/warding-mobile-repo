@@ -53,12 +53,12 @@ export async function FeedTab({
 
   return (
     <div className="pl-feed">
+      <SectionTitle title={t('feedHighlights')} />
       {videos.length > 0 ? (
-        <>
-          <SectionTitle title={t('feedHighlights')} />
-          <HighlightRow videos={videos} teamCode={teamCode} />
-        </>
-      ) : null}
+        <HighlightRow videos={videos} teamCode={teamCode} />
+      ) : (
+        <p className="pl-empty">{t('feedHighlightsEmpty')}</p>
+      )}
 
       {news.length > 0 ? (
         <>
@@ -69,15 +69,15 @@ export async function FeedTab({
         </>
       ) : null}
 
+      <SectionTitle
+        title={t('feedFanRating')}
+        sub={rating !== null ? `${t('feedAllMatches')} · ${t('feedVoters', { count: formatCount(rating.voters) })}` : undefined}
+      />
       {rating !== null ? (
-        <>
-          <SectionTitle
-            title={t('feedFanRating')}
-            sub={`${t('feedAllMatches')} · ${t('feedVoters', { count: formatCount(rating.voters) })}`}
-          />
-          <FanRating rating={rating} utcOffset={utcOffset} />
-        </>
-      ) : null}
+        <FanRating rating={rating} utcOffset={utcOffset} />
+      ) : (
+        <p className="pl-empty">{t('feedFanRatingEmpty')}</p>
+      )}
     </div>
   );
 }
