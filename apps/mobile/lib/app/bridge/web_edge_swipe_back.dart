@@ -8,6 +8,12 @@ const double kEdgeSwipeDirectionRatio = 1.5;
 const String kSwipeBackScript =
     'window.__wardingSwipeBack && window.__wardingSwipeBack();';
 
+const String kSystemBackScript =
+    'typeof window.__wardingSwipeBack === "function" && window.__wardingSwipeBack() === true';
+
+bool get systemBackIntercepted =>
+    defaultTargetPlatform == TargetPlatform.android;
+
 bool get edgeSwipeBackSupported => defaultTargetPlatform == TargetPlatform.iOS;
 
 class WebEdgeSwipeBack extends StatefulWidget {

@@ -31,8 +31,9 @@ export function BridgeProvider({ children }: { children: React.ReactNode }) {
 
     const uninstallSoftRefresh = installSoftRefresh(() => router.refresh());
     const uninstallSwipeBack = installSwipeBack(() => {
-      if (document.documentElement.dataset.nav === '1' && !hasWebDepth()) return;
+      if (document.documentElement.dataset.nav === '1' && !hasWebDepth()) return false;
       goBack();
+      return true;
     });
 
     return () => {
