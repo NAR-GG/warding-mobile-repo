@@ -22,7 +22,7 @@ import {
 import { overseasRegion } from 'warding-api';
 
 import { championSplashUrl, useUtcOffset } from '@/shared/lib';
-import type { Locale } from '@/shared/i18n';
+import type { Locale } from 'warding-i18n';
 
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
 

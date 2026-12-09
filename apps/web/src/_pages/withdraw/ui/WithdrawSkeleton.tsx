@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { CommonButton } from 'warding-ui';
 
-import { Lines } from '@/shared/i18n';
+import { Lines } from 'warding-i18n';
 import { SkeletonBox } from '@/shared/ui';
 
 import { WithdrawHeader } from './WithdrawHeader';

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const load = (name: string): Record<string, unknown> =>
-  JSON.parse(readFileSync(new URL(`./messages/${name}.json`, import.meta.url), 'utf8'));
+  JSON.parse(readFileSync(new URL(`../build/web.${name}.json`, import.meta.url), 'utf8'));
 
 function leaves(o: Record<string, unknown>, prefix = ''): Map<string, string> {
   const out = new Map<string, string>();

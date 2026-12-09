@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { Lines } from '@/shared/i18n';
+import { Lines } from 'warding-i18n';
 import { WebLink } from '@/shared/ui';
 
 import { discountedPrice, OPEN_DISCOUNT, SLOTS } from '../config/slots';

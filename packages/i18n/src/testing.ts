@@ -1,7 +1,7 @@
 import { createTranslator } from 'next-intl';
 
-import en from './messages/en.json';
-import ko from './messages/ko.json';
+import en from '../build/web.en.json';
+import ko from '../build/web.ko.json';
 import type { Locale } from './locale';
 import type { Tx } from './tx';
 

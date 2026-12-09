@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { FinishedSoloPlayer, LiveSoloPlayer, PlayerSubscription } from 'warding-api';
 
-import { createTestTx } from '../../../shared/i18n/index.testing';
+import { createTestTx } from 'warding-i18n/testing';
 
 import {
   QUIET_VISIBLE_CAP,

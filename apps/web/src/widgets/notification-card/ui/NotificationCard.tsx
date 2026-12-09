@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { MemberNotification } from 'warding-api';
 
-import { parseLocale } from '@/shared/i18n';
+import { parseLocale } from 'warding-i18n';
 
 import { toView } from '../lib/present';
 

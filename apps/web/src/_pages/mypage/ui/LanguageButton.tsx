@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { isInWebView, setPref } from '@/shared/bridge';
-import { LANG_COOKIE, LOCALES, parseLocale, type Locale } from '@/shared/i18n';
+import { LANG_COOKIE, LOCALES, parseLocale, type Locale } from 'warding-i18n';
 import { Sheet } from '@/shared/ui';
 
 /**

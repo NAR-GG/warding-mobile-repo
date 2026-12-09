@@ -18,6 +18,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "warding-api": "workspace:*",
+    "warding-i18n": "workspace:*",
     "warding-ui": "workspace:*"
   },
   "devDependencies": {

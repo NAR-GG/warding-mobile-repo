@@ -1,5 +1,11 @@
 # Bundle Update Log
 
+## 2026-12-09 (웹 i18n 런타임 packages/i18n 으로 이동)
+
+* `apps/web/src/shared/i18n/`(Lines·locale·tx·request·testing 헬퍼·메시지 JSON 사본)을 없애고 `packages/i18n/src/` 로 옮겼다. `warding-i18n`(`.`·`./request`·`./testing`·`./messages/{ko,en}`)이 TS 소스를 내보내고 웹은 `transpilePackages` 로 컴파일한다. `@/shared/i18n` import 는 전부 `warding-i18n` 으로 바꿨다.
+* 웹이 `build/web.*.json` 을 직접 읽으므로 `sync.mjs`·`syncTargets`·turbo `sync` 태스크를 없앴다. `createNextIntlPlugin` 은 `../../packages/i18n/src/request.ts` 를 가리킨다.
+* 메시지 키 테스트(`messages.test`)·`locale.test` 는 패키지로 옮겨 `pnpm --filter warding-i18n test` 에서 돈다.
+
 ## 2026-12-09 (앱 에셋 전체를 packages/assets 로)
 
 * `apps/mobile/assets/`(폰트·이미지·아이콘)를 없애고 `packages/assets` 를 Dart 패키지(`warding_assets`, `pubspec.yaml` 이 `package.json` 과 공존)로 만들어 앱이 경로 의존성으로 읽게 했다. 모든 파일을 `packages/assets/source/` 로 `git mv` 했고 앱·웹 중복 19개는 한 곳만 남겼다.

@@ -51,7 +51,8 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 값이 같아도 의미가 다르면(마스크용 `#000`, 텍스트 그림자) 합치지 않는다. SVG `stroke="#..."` 속성은 `var()` 를 못 써서 리터럴로 남는다.
 
 
-**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens`·`api-contract`·`i18n` 셋이다.**
+**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens`·`api-contract`·`i18n`·`assets` 넷이다. 웹은 `warding-i18n` 을 TS 소스 export 로 쓴다.**
+
 Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**과 `i18n` 의 **문구**뿐이고, 둘 다 코드가
 아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. `design-tokens` 는 pnpm 패키지이면서
 Dart 패키지(`warding_tokens`, `pubspec.yaml`)라 `apps/mobile` 이 경로 의존성으로 가져온다 —
@@ -74,19 +75,19 @@ JSON 한 벌 → 양쪽 산출물. 코드가 아니라 문구만 공유하므로
   `webPaths` 의 나머지는 같은 문구를 다른 화면 경로로 내보내는 별칭이다. 다른 항목과 이름이 겹칠 때만 `arbKey` 로
   덮어쓰고(지금 `matchLoadFailed` 하나), 규칙과 같은 `arbKey` 는 소스 검증이 막는다.
 - **고치는 곳은 소스뿐이다.** `pnpm i18n:build` 가 `packages/i18n/build/`(캐시 앵커)에 ARB·웹 JSON 을 만들고
-  웹 JSON 만 `apps/web/src/shared/i18n/messages/{ko,en}.json` 으로 복사한다. **앱 안에는 ARB 사본이 없다** —
+  웹은 복사 없이 `build/web.{ko,en}.json` 을 `warding-i18n/messages/{ko,en}` export 로 직접 읽는다. **앱 안에는 ARB 사본이 없다** —
   `packages/i18n/l10n.yaml`(`arb-dir: build`, `output-dir: lib`)이 같은 패키지 안에서 ARB 를 읽어 Dart 를 만든다. `i18n` 은
   pnpm 패키지이면서 Dart 패키지(`warding_i18n`, `pubspec.yaml`)라 앱이 경로 의존성으로 읽고 `package:warding_i18n/app_localizations.dart` 로 가져온다.
   문구를 바꿨으면 이어서 `cd packages/i18n && flutter gen-l10n`(앱과 같은 Flutter 버전, `.fvmrc` 는 `apps/mobile` 에만 있으니 그 SDK 로 돌린다)으로
   `lib/app_localizations*.dart` 를 갱신해 같이 커밋한다. Flutter 가 `build/` 아래에 캐시(`.last_build_id`·해시 폴더)를 만들지만 `.gitignore` 로 걸렀다.
   `ci-i18n.yml` 이 생성물 일치와 `gen-l10n` 결과를 각각 재생성해서 diff 가 비었는지 본다.
+- **웹 i18n 런타임도 이 패키지가 TS 소스로 내보낸다**(`packages/ui` 처럼 빌드 없음, 웹은 `transpilePackages`). `warding-i18n`(`Lines`·`LOCALES`·`parseLocale`·`Tx`), `warding-i18n/request`(next-intl `getRequestConfig`, 쿠키 `warding_lang`), `warding-i18n/testing`(`createTestTx`), `warding-i18n/messages/{ko,en}`. `apps/web/next.config.mjs` 의 `createNextIntlPlugin` 은 패키지 파일을 상대 경로(`../../packages/i18n/src/request.ts`)로 가리킨다. 로케일·메시지 키 테스트는 `packages/i18n/src/*.test.ts` 에서 `pnpm --filter warding-i18n test` 로 돈다.
 - **`shared` 이름 규칙을 어긴 항목은 코드모드로 맞춘다.** `pnpm --filter warding-i18n unify-keys`
   (`packages/i18n/tool/unify-arb-keys.mjs`)가 `arbKey` 를 가진 `shared` 항목의 `arbKey` 를 규칙 이름으로 바꾸고
   `apps/mobile` 의 `l.`·`appStrings?.`·`AppLocalizations.of(context)!.` 호출부를 같이 고친다. 몇 번을 돌려도 같은 결과다.
-- **생성이 2단계인 이유는 토큰과 같다.** turbo 의 `outputs` 는 패키지 밖을 캐시하지 못하므로 생성(`build`, 캐시됨)과
-  웹 복사(`sync`, `cache: false`)를 나눴고, 설정은 루트 `turbo.json` 이 아니라 `packages/i18n/turbo.json`(패키지 설정)에 둔다.
+- **생성이 2단계인 이유는 토큰과 같다.** turbo 의 `outputs` 는 패키지 밖을 캐시하지 못하므로 생성(`build`, 캐시됨)만 하고(웹 복사 단계 `sync` 는 없앴다), 설정은 루트 `turbo.json` 이 아니라 `packages/i18n/turbo.json`(패키지 설정)에 둔다.
   이 분리를 `.github/workflows/turbo-cache-test-i18n.sh` 가 PR 마다 회귀 검증한다. 웹 배포 이미지는 생성하지 않고
-  **커밋된 `messages/*.json` 을 그대로 쓴다**(`Dockerfile.web` 의 `turbo prune` 이 웹 의존 패키지만 추리는데 웹은 `warding-i18n` 에 의존하지 않는다).
+  **커밋된 `build/web.*.json` 을 그대로 쓴다**(웹이 `warding-i18n` 에 `workspace:*` 로 의존하므로 `turbo prune` 이 포함한다).
 - **`shared` 로 합치는 기준은 "ko·en 이 모두 같고 맥락도 같은 것"이다.** 이전에는 네이티브 276개 키 중 193개가 웹과 ko 값이 같았지만,
   그중 150개만 `shared` 로 합쳤다. `전체`·`닫기`·`다시 시도`·`확인`·`취소`·`삭제` 같은 일반 짧은 문구는 화면마다 뜻이 갈라질 수 있어
   각 쪽에 따로 둔다(한쪽을 고칠 때 다른 쪽이 따라 바뀌는 것이 오히려 사고다). 확실하지 않으면 합치지 않는다.

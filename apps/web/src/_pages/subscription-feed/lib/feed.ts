@@ -1,6 +1,6 @@
 import { type MemberNotification, isCommunityType } from 'warding-api';
 
-import type { Tx } from '@/shared/i18n';
+import type { Tx } from 'warding-i18n';
 import { DEFAULT_UTC_OFFSET_MINUTES, dateKeyAt } from '@/shared/lib';
 
 /**

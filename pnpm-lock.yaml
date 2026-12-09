@@ -28,7 +28,7 @@ importers:
         version: 15.5.29(@babel/core@8.0.10)(@playwright/test@1.49.1)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-intl:
         specifier: 4.16.0
-        version: 4.16.0(@types/react@19.3.0)(next@15.5.29(@babel/core@8.0.10)(@playwright/test@1.49.1)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 4.16.0(@types/react@19.3.0)(next@15.5.29(@babel/core@8.0.10)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -38,6 +38,9 @@ importers:
       warding-api:
         specifier: workspace:*
         version: link:../../packages/api
+      warding-i18n:
+        specifier: workspace:*
+        version: link:../../packages/i18n
       warding-ui:
         specifier: workspace:*
         version: link:../../packages/ui
@@ -95,7 +98,24 @@ importers:
 
   packages/design-tokens: {}
 
-  packages/i18n: {}
+  packages/i18n:
+    dependencies:
+      next:
+        specifier: ^15.1.0
+        version: 15.5.29(@babel/core@8.0.10)(@playwright/test@1.49.1)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next-intl:
+        specifier: 4.16.0
+        version: 4.16.0(@types/react@19.3.0)(next@15.5.29(@babel/core@8.0.10)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+    devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.3.0
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
   packages/ui:
     dependencies:
@@ -1611,6 +1631,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   postcss@8.4.31:
     resolution: {integrity: sha512-PS08Iboia9mts/2ygV3eLpY5ghnUcfLV/EXTOW1E2qYxJKGGBUtNjN76FYHnMs36RmARn41bC0AZmn+rR0OVpQ==}
@@ -3153,7 +3174,7 @@ snapshots:
 
   next-intl-swc-plugin-extractor@4.15.1: {}
 
-  next-intl@4.16.0(@types/react@19.3.0)(next@15.5.29(@babel/core@8.0.10)(@playwright/test@1.49.1)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  next-intl@4.16.0(@types/react@19.3.0)(next@15.5.29(@babel/core@8.0.10)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
     dependencies:
       '@eloqnt/config': 0.1.2
       '@eloqnt/extractor': 0.1.0

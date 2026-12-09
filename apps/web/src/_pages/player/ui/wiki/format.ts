@@ -1,4 +1,4 @@
-import type { Tx } from '@/shared/i18n';
+import type { Tx } from 'warding-i18n';
 
 /** 위키 이력의 "N분 전" — 공용 `timeAgo` 네임스페이스 번역 함수를 받는다. */
 export function agoLabel(minutes: number, t: Tx): string {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { buildAll, loadItems, repoRoot, syncTargets, validate } from '../lib.mjs';
+import { buildAll, loadItems, validate } from '../lib.mjs';
 
 const buildDir = join(fileURLToPath(new URL('..', import.meta.url)), 'build');
 const items = loadItems();
@@ -23,15 +23,5 @@ test('ko·en 모두 같은 키 집합을 낸다(한 항목이 두 언어를 함�
 test('커밋된 build/ 가 소스에서 만든 결과와 같다', () => {
   for (const [name, content] of Object.entries(buildAll(items))) {
     assert.equal(read(join(buildDir, name)), content, `${name} 가 소스와 어긋난다 — pnpm i18n:build`);
-  }
-});
-
-test('Flutter·웹에 복사된 파일이 build/ 와 같다', () => {
-  for (const [name, target] of Object.entries(syncTargets)) {
-    assert.equal(
-      read(join(repoRoot, ...target)),
-      read(join(buildDir, name)),
-      `${target.join('/')} 가 build/ 와 어긋난다 — pnpm i18n:build`,
-    );
   }
 });

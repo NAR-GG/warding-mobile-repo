@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createTestTx } from '../../../shared/i18n/index.testing';
+import { createTestTx } from 'warding-i18n/testing';
 
 import { agoLabel, daysUntil, formatClock, formatMonthDay, formatMonthDayWeekday } from './format';
 

@@ -10,7 +10,7 @@
  * 호출부가 넘긴다(`shared/lib/time`). 쿠키가 없으면 KST 다.
  */
 
-import type { Locale, Tx } from '@/shared/i18n';
+import type { Locale, Tx } from 'warding-i18n';
 import { DEFAULT_UTC_OFFSET_MINUTES, shiftToOffset } from '@/shared/lib';
 
 export const oneDecimal = (v: number): string => v.toFixed(1);

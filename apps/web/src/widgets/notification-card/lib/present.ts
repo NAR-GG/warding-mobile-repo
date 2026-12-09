@@ -11,7 +11,7 @@ import {
   soloRankWin,
 } from 'warding-api';
 
-import type { Locale } from '@/shared/i18n';
+import type { Locale } from 'warding-i18n';
 import { DEFAULT_UTC_OFFSET_MINUTES, championToEn, dateKeyAt, timeKeyAt, type Translate } from '@/shared/lib';
 
 /**
