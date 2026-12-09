@@ -12,9 +12,7 @@
     "full": { "$value": 999, "$type": "dimension" }
   },
   "space": {
-    "xs": { "$value": 4, "$type": "dimension" },
     "sm": { "$value": 8, "$type": "dimension" },
-    "md": { "$value": 12, "$type": "dimension" },
     "lg": { "$value": 20, "$type": "dimension" }
   },
   "component": {
@@ -64,12 +62,6 @@
   "font": {
     "family": {
       "base": { "$value": "Pretendard", "$type": "fontFamily" }
-    },
-    "weight": {
-      "regular": { "$value": 400, "$type": "fontWeight" },
-      "medium": { "$value": 500, "$type": "fontWeight" },
-      "semibold": { "$value": 600, "$type": "fontWeight" },
-      "bold": { "$value": 700, "$type": "fontWeight" }
     }
   },
   "motion": {

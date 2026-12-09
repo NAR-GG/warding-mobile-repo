@@ -103,9 +103,7 @@
   --radius-md: 12;
   --radius-lg: 16;
   --radius-full: 999;
-  --space-xs: 4;
   --space-sm: 8;
-  --space-md: 12;
   --space-lg: 20;
   --component-badge-height: 24;
   --component-badge-padding-x: 10;
@@ -138,10 +136,6 @@
   --component-detail-header-gap-back: 16;
   --component-detail-header-gap-leading: 6;
   --font-family-base: Pretendard;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
   --motion-fast: 150ms;
   --motion-base: 250ms;
 }

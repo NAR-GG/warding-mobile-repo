@@ -11,9 +11,7 @@ class AppDimens {
   static const double radiusMd = 12;
   static const double radiusLg = 16;
   static const double radiusFull = 999;
-  static const double spaceXs = 4;
   static const double spaceSm = 8;
-  static const double spaceMd = 12;
   static const double spaceLg = 20;
   static const double componentBadgeHeight = 24;
   static const double componentBadgePaddingX = 10;
