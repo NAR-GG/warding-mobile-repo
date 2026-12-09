@@ -15,6 +15,11 @@
 * 앱·웹 어디서도 쓰지 않던 `space.xs`·`space.md`·`font.weight` 토큰을 지웠다.
 * 확인하지 못한 것: 실기기 화면 비교(값이 같은 치환이라 달라지지 않아야 하지만 눈으로 보지 않았다). 색 alpha 는 8비트로 같은 값이다(예: 0.62 → 0x9E).
 
+## 2026-12-09 (공용 컴포넌트 수치 토큰화)
+
+* `common.json` 에 `component.confirmDialog`·`tabBar`·`selectField` 를 추가하고 `NarAlertDialog`·`NarTabBar`·`AppSelectBox`·`LabeledField`(Dart)와 `ConfirmDialog`(`packages/ui/styles.css`)·`.nartabs`·`.hm-ctabs`·`.nsf`(웹 `globals.css`)가 같은 값을 읽게 했다. 수치는 그대로다.
+* 이미 토큰이 있는 `Badge`·`Button`·`CommonButton`·`DetailHeader` 는 검증만 했다. `CommonButton` 아이콘 간격은 Dart 4·웹 6 으로 이미 어긋나 있어 화면을 바꾸지 않으려 그대로 두었다.
+
 ## 2026-12-09 (하단 네비 수치 토큰화)
 
 * 하단 네비 높이 72·바닥 간격 26 을 `common.json` 의 `component.bottomNav.{height,bottomGap}` 로 모았다. Dart 는 `AppDimens.componentBottomNavHeight`·`componentBottomNavBottomGap`(`app_bottom_nav`·탭 셸·웹뷰 탭 화면·일정 화면), 웹은 `--component-bottom-nav-*` 로 `--nav-gap`·`--nav-clear`·`.hm`·`.sc-listbox` 를 읽는다. 값은 그대로다.
