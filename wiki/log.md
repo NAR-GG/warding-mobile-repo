@@ -25,6 +25,11 @@
 * 하단 네비 높이 72·바닥 간격 26 을 `common.json` 의 `component.bottomNav.{height,bottomGap}` 로 모았다. Dart 는 `AppDimens.componentBottomNavHeight`·`componentBottomNavBottomGap`(`app_bottom_nav`·탭 셸·웹뷰 탭 화면·일정 화면), 웹은 `--component-bottom-nav-*` 로 `--nav-gap`·`--nav-clear`·`.hm`·`.sc-listbox` 를 읽는다. 값은 그대로다.
 * 스크롤 축소 임계 12px 는 Dart `BottomNavShrinkController` 에만 있고 웹은 원시 `y` 만 보내므로(`NavBridge`) 토큰으로 올리지 않았다.
 
+## 2026-12-09 (l10n: 앱 ARB 사본 제거·shared 키 이름 통일)
+
+* **ARB 사본 제거**: `apps/mobile/lib/l10n/app_{ko,en}.arb` 를 지우고 `l10n.yaml` 의 `arb-dir` 이 `packages/i18n/build` 를 직접 읽는다. `gen-l10n` 결과는 이전과 바이트 동일했다. `sync.mjs` 는 웹 JSON 만 복사한다. 뮤테이션 러너(`mutate.py`)는 사본의 `l10n.yaml` 상대 경로가 풀리지 않아 `arb-dir` 을 절대경로로 고친다.
+* **이름 한 번만 선언**: `shared` 문구의 ARB 키는 `webPaths[0]` 에서 규칙(`home.shortsAll` → `homeShortsAll`)으로 정해진다. 기존 67개를 코드모드(`packages/i18n/tool/unify-arb-keys.mjs`)로 옮겨 Dart 호출부 68곳(18개 파일)을 같이 고쳤고, 겹치는 1개(`matchLoadFailed`)만 `arbKey` 를 남겼다.
+
 ## 2026-12-09 (네이티브 커뮤니티 글 상세·글쓰기 삭제)
 
 * 커뮤니티 푸시·알림함 항목 탭이 열던 네이티브 `PostDetailScreen` 을 웹 `/community/post/:id`(`communityPostRoute`)로 바꾸고, 네이티브 글 상세·글쓰기 화면과 `features/community` 의 데이터·도메인·ViewModel·위젯(사진 뷰어·목록 스켈레톤 제외)과 그 테스트를 지웠다.
