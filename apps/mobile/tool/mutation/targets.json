@@ -188,13 +188,6 @@
    ]
   },
   {
-   "name": "month_picker_viewmodel",
-   "source": "lib/features/schedule/presentation/viewmodels/month_picker_viewmodel.dart",
-   "tests": [
-    "test/features/schedule/presentation/viewmodels/month_picker_viewmodel_test.dart"
-   ]
-  },
-  {
    "name": "match_day_pager_viewmodel",
    "source": "lib/features/match_day/presentation/viewmodels/match_day_pager_viewmodel.dart",
    "tests": [

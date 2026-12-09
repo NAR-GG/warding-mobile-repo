@@ -63,6 +63,13 @@ void main() {
       expect(paths.toSet().length, paths.length);
     });
 
+    test('홈 위젯이 월을 정해 여는 일정 경로는 month 쿼리를 채운다', () {
+      expect(
+        scheduleMonthRoute.url(params: {'month': '2026-12'}),
+        '${ApiConfig.webViewHost}/schedule?month=2026-12',
+      );
+    });
+
     test('브리지 단계가 c 인 화면은 계정·상세·설정 화면이다', () {
       final stageC = webviewRoutes
           .where((r) => r.stage == BridgeStage.c)

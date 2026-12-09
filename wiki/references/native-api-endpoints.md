@@ -18,7 +18,7 @@ timestamp: 2026-12-08T00:00:00Z
 | 기기 | `/mobile/me/devices[/{id}]` | `device_repository` (FCM) |
 | 라이브 액티비티 | `/mobile/me/live-activities[/start-token]` | `live_activity_push_token_repository` |
 | 온보딩 | `/auth/onboarding[/leagues·teams·players]` | `onboarding_repository_impl` |
-| 일정·경기 목록 | `/mobile/schedules[/calendar·filters]` · `/mobile/matches` · `/categories/tree` | `schedule_repository_impl` · `category_repository_impl` (홈 위젯·일정 화면) |
+| 일정·경기 목록 | `/mobile/schedules[/calendar·filters]` · `/mobile/matches` · `/categories/tree` | `schedule_repository_impl` · `category_repository_impl` (홈 위젯) |
 | 구독 | `/mobile/me/{player-subscriptions,notification-subscriptions,match-subscriptions}` | `subscription_repository_impl` · `match_subscription_repository_impl` |
 | 알림 피드 | `/mobile/me/notifications[...]` | `member_notification_repository_impl` |
 | 공지·광고·쇼츠 | `/notices[...]` · `/ads` · `/story/videos` | `notice_repository_impl` · `ad_repository` · `shorts_repository_impl` |

@@ -195,9 +195,12 @@ const myPlayerRoute = WebRoute(path: '/my-player', stage: BridgeStage.a);
 /// 이 상태다. 하단 탭 '경기일정'(경기리스트 포함)과 홈의 '일정 전체'가 이 경로를 연다 —
 /// 경기 카드는 웹 안의 `/match/:id` 로 가고(`WebLink`), 알림 벨 로그인만 기존
 /// `navigate('login')` 이라 Stage A 다. 필터는 `getPref`/`setPref('matchListFilter')`
-/// 로 네이티브 경기리스트와 같은 저장 키를 공유한다. 네이티브 `ScheduleScreen` 은 남겨
-/// 둔다(되돌리려면 `tab_navigation.dart`·홈·마이구독의 일정 진입을 `ScheduleScreen` 으로).
+/// 로 네이티브 경기리스트와 같은 저장 키를 공유한다. 네이티브 `ScheduleScreen` 은 지웠다 —
+/// 필요하면 git 이력에서 복원한다.
 const scheduleRoute = WebRoute(path: '/schedule', stage: BridgeStage.a);
+
+/// 홈 위젯 딥링크가 월을 정해 여는 [scheduleRoute]. 같은 화면이라 [webviewRoutes] 에는 따로 싣지 않는다.
+const scheduleMonthRoute = WebRoute(path: '/schedule?month=:month', stage: BridgeStage.a);
 
 /// 경기 상세. `MatchDetailRouter` 가 여는 유일한 창구다 — 경기 목록·일정·알림·푸시·
 /// 라이브 위젯이 전부 여기로 온다.

@@ -13,7 +13,7 @@ timestamp: 2026-11-10T00:00:00Z
 | 종류 | 위치 | 예 |
 |------|------|-----|
 | 화면 | `features/{기능}/presentation/screens/` | `features/onboarding/presentation/screens/onboarding_screen.dart` |
-| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/schedule/presentation/widgets/schedule_list_filter_sheet.dart` |
+| 화면 전용 위젯 | `features/{기능}/presentation/widgets/` | `features/guide/presentation/widgets/guide_callout.dart` |
 | 단계별 화면(멀티 스텝) | `features/{기능}/presentation/screens/step/` | `.../presentation/screens/step/team_step.dart` |
 | ViewModel | `features/{기능}/presentation/viewmodels/` | `features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart` |
 | 모델·규칙·상수 | `features/{기능}/domain/` | `features/onboarding/domain/team.dart` |
