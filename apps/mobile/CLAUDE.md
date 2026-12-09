@@ -28,7 +28,7 @@
 
 ```
 apps/mobile/lib/
-├── features/     기능별 25개
+├── features/     기능별 13개
 │   └── {기능}/
 │       ├── data/           repository, API 예외, 그 기능 전용 DTO
 │       ├── domain/         모델, 규칙·상수
@@ -239,7 +239,7 @@ ARB 는 앱 안에 없다 — `l10n.yaml` 의 `arb-dir` 이 `packages/i18n/build
 | `infrastructure/auth` + `device` + `domain/user_profile` | `features/auth/` | 상호 참조라 한 묶음. 20기능이 쓰지만 도메인이다 |
 | `infrastructure/notification` 4 + 모델 4 + 인터페이스 2 + `fcm_notification_types` | `features/notification/` | 알림 도메인 |
 | `infrastructure/live_activity` 4 | `features/live_activity/` | 실시간 카드 도메인 |
-| `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·calendar_setting·notice·match_list_setting·schedule·onboarding |
+| `infrastructure/preference` 7 + `ad` | 각 소유 기능 | cheer_ad·guide·notice·schedule·onboarding(스포일러 설정은 `app/bridge`) |
 | `domain/schedule_match`·`team`·`calendar_week_start`·`team_notification_subscription` | 각 소유 기능 | — |
 
 **`core/` 에 남는 것은 기술뿐이다.** `ui`(공용 위젯 20 + webview 2) · `util`(순수 함수·포맷터 14) ·
