@@ -24,7 +24,7 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 `transpilePackages` 로 컴파일한다 — 패키지마다 번들러를 두면 토큰 → UI → 웹으로 단계가
 늘고, 그 중간 산출물을 또 캐시 앵커로 관리해야 한다(토큰 쪽에서 겪은 문제다).
 
-**`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 넷이다.**
+**`packages/` 는 `design-tokens`(값) · `i18n`(문구) · `api-contract`(API 경로 빌더) · `ui`(React 컴포넌트) · `api`(웹 API 클라이언트) 다섯이다.**
 웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
 만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
 `Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개가 있다.
@@ -51,7 +51,7 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 값이 같아도 의미가 다르면(마스크용 `#000`, 텍스트 그림자) 합치지 않는다. SVG `stroke="#..."` 속성은 `var()` 를 못 써서 리터럴로 남는다.
 
 
-**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens` 하나이고, 문구(`i18n`)는 생성된 ARB 로 복사된다.**
+**`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens` 와 `api-contract` 둘이고, 문구(`i18n`)는 생성된 ARB 로 복사된다.**
 Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**과 `i18n` 의 **문구**뿐이고, 둘 다 코드가
 아니라 JSON 한 벌에서 각 언어로 생성한 산출물이다. `design-tokens` 는 pnpm 패키지이면서
 Dart 패키지(`warding_tokens`, `pubspec.yaml`)라 `apps/mobile` 이 경로 의존성으로 가져온다 —
@@ -118,3 +118,8 @@ Dart 로 뽑을 경로가 없다. 대신 **Dart 쪽 모델의 널 판단을 복�
 | `calc(34px * var(--scale))` | 선언이 통째로 무효. 콘솔도 조용하다 | `--scale` 이 px 단위다. **단위 없이** `calc(34 * var(--scale))` |
 | 서버 컴포넌트가 `onClick` 전달 | 런타임 500 `Event handlers cannot be passed` | 경계는 **호출부**에 둔다. 라이브러리에 `'use client'` 를 붙여도 안 풀린다 |
 | 전역 `* { padding: 0 }` | 버튼 높이·여백이 무너진다 | `@import` 는 맨 앞으로 끌어올려지므로 순서로 못 이긴다. **리셋을 좁힌다** |
+
+**API 경로는 `packages/api-contract/source/endpoints.json` 한 벌에서 Dart·TS 로 생성한다(프로토타입 단계, 23개).**
+생성물은 `lib/api_endpoints.dart`(`ApiEndpoints`)와 `build/endpoints.ts`(`endpoints`)이고 둘 다 호스트 없이 `/path?query` 만 만든다 —
+앱은 `ApiConfig` 가 `$apiBaseUrl` 을 붙여 위임하고, 웹은 `API_BASE_URL` 을 붙인다. 응답 매핑·`league=ALL` 치환·`utcOffset` 값 정책은 공유하지 않는다.
+경로를 고치면 명세를 고치고 `pnpm api-contract:build` 후 생성물까지 커밋한다(`ci-api-contract.yml` 이 재생성 diff 를 본다).
