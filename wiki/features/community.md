@@ -8,9 +8,9 @@ timestamp: 2026-12-07T00:00:00Z
 
 # 상태
 
-목록·검색·글 상세·글쓰기는 웹(`apps/web/src/_pages/community-*`)이 그린다. 네이티브에는 글 상세·글쓰기 화면과
-ViewModel 일부(`community_list_viewmodel`·`community_summary_viewmodel`·`community_detail_viewmodel`)가 푸시·레거시 라우트와
-홈 요약 때문에 남아 있다.
+목록·검색·글 상세·글쓰기는 웹(`apps/web/src/_pages/community-*`)이 그린다. 2026-12-09 에 네이티브 글 상세·글쓰기 화면과
+`features/community` 의 데이터·도메인 코드를 지웠다. 커뮤니티 푸시와 알림함 항목 탭은 웹 `/community/post/:id` 를 웹뷰로 연다.
+네이티브에는 웹뷰가 쓰는 사진 뷰어(`community_photo_viewer`)와 목록 스켈레톤만 남는다.
 
 # 글쓰기 권한 (2026-12-07 웹으로 이식)
 

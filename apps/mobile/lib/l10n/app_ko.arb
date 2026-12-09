@@ -72,7 +72,6 @@
   "cancel": "취소",
   "delete": "삭제",
   "playerRating": "선수 평점",
-  "submit": "등록하기",
   "liveEvent": "라이브 이벤트",
   "setLabel": "세트 {order}",
   "@setLabel": {
@@ -317,36 +316,8 @@
   "guide2CalloutAdd": "2. 원하는 팀 추가 구독 설정 가능!",
   "guide3CalloutMypage": "1. 마이페이지에서",
   "guide3CalloutDisplay": "2. 화면설정> 마이구독 클릭!",
-  "communityTitle": "커뮤니티",
-  "communityCommentHint": "댓글을 입력하세요",
-  "communityCommentLocked": "{team} 팬만 댓글을 쓸 수 있어요",
-  "@communityCommentLocked": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
-  "communityCommentSubmit": "등록",
-  "communityCommentCount": "댓글 {count}",
-  "@communityCommentCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityReplyCount": "답글 {count}개",
-  "@communityReplyCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "communityReply": "답글",
   "communityLike": "추천",
-  "communityScrap": "스크랩",
   "communityViewCount": "조회 {count}",
   "@communityViewCount": {
     "placeholders": {
@@ -356,99 +327,6 @@
       }
     }
   },
-  "communityBoardAll": "전체 게시판",
-  "communityBoardTeam": "{team} 게시판",
-  "@communityBoardTeam": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
-  "communityWriteTitleHint": "제목을 입력하세요",
-  "communityWriteBodyHint": "경기 이야기, 응원, 질문 무엇이든 좋아요.\n비방·도배는 신고 대상입니다.",
-  "communityWriteSubmit": "등록",
-  "communityDraftSave": "임시",
-  "communityDraftCount": "저장{count}",
-  "@communityDraftCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityDraftSaved": "임시저장했어요.",
-  "communityDraftEmpty": "저장할 내용이 없어요.",
-  "communityDraftListTitle": "임시저장한 글",
-  "communityDraftEmptyList": "임시저장한 글이 없어요.",
-  "communityDraftUntitled": "제목 없음",
-  "communityDraftEditingBadge": "수정 중",
-  "communityDraftLoadConfirmTitle": "작성 중인 내용이 있어요",
-  "communityDraftLoadConfirmMessage": "불러오면 지금 쓰던 내용은 사라져요. 계속할까요?",
-  "communityDraftLoadConfirm": "불러오기",
-  "communityDraftLeaveTitle": "임시저장하시겠어요?",
-  "communityDraftLeaveMessage": "지금 나가면 작성 중인 내용이 사라져요.",
-  "communityDraftLeaveDiscard": "나가기",
-  "communityDraftLeaveSave": "임시저장",
-  "communityAddLink": "링크",
-  "communityPollLabel": "투표",
-  "communityPollQuestionHint": "투표 질문을 입력하세요",
-  "communityPollOptionHint": "선택지",
-  "communityPollAddOption": "선택지 추가",
-  "communityPollParticipants": "{count}명 참여",
-  "@communityPollParticipants": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPollVoteToSee": "투표하면 결과를 볼 수 있어요",
-  "communityPollAllowMultiple": "복수 선택 허용",
-  "communityPollAlwaysShowResults": "결과 항상 공개",
-  "communityPollDeadlineHours": "{hours}시간",
-  "@communityPollDeadlineHours": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPollDeadlineDays": "{days}일",
-  "@communityPollDeadlineDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "communityPollClosed": "마감됨",
-  "communityPollMultipleBadge": "복수 선택",
-  "communityPollClosesIn": "{time} 후 마감",
-  "@communityPollClosesIn": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "communityLinkDialogTitle": "링크 추가",
-  "communityLinkHint": "URL을 붙여넣으세요",
-  "communityLinkConfirm": "추가",
-  "communityLinkInvalid": "올바른 링크가 아니에요.",
-  "communityMoreReport": "신고하기",
-  "communityMoreBlock": "이 사용자 차단",
-  "communityReportTitle": "신고 사유",
-  "communityReportAbuse": "욕설·비방",
-  "communityReportObscene": "음란물 유포",
-  "communityReportAd": "상업적 광고 및 판매",
-  "communityReportFraud": "유출·사칭·사기",
-  "communityReportSpam": "도배",
-  "communityReportEtc": "기타",
-  "communityReportEtcHint": "어떤 점이 문제인지 알려주세요",
-  "communityReportSubmit": "신고하기",
-  "communityReportDone": "신고가 접수되었어요.",
-  "communityBlockDone": "이 사용자의 글이 보이지 않아요.",
   "termsOfService": "이용약관",
   "privacyPolicy": "개인정보처리방침",
   "loginConsentNotice": "로그인 시 {terms} 및 {privacy}에 동의합니다",
@@ -462,45 +340,10 @@
       }
     }
   },
-  "communityGuestWrite": "로그인하고 응원팀을 정하면 글을 쓸 수 있어요.",
-  "communityRulesTitle": "커뮤니티 이용규칙",
-  "communityRulesSeeAll": "커뮤니티 이용규칙 전체 보기",
   "communityLoadFailed": "글을 불러오지 못했어요.",
-  "communityActionFailed": "요청을 처리하지 못했어요.",
-  "communityWriteFailed": "글을 등록하지 못했어요.",
-  "communityDeletedAuthor": "탈퇴한 사용자",
-  "communityCommentDeleted": "삭제된 댓글입니다.",
-  "communityCommentBlocked": "차단한 사용자의 댓글입니다.",
-  "communityCommentHidden": "숨김 처리된 댓글입니다.",
-  "communityBlockedPost": "차단한 사용자의 글입니다.",
   "notificationReadAll": "모두 읽음",
   "communityNotificationTitle": "커뮤니티 알림",
   "notificationEmpty": "알림이 없어요",
-  "communityNotificationOn": "이 글의 알림을 켰어요",
-  "communityNotificationOff": "이 글의 알림을 껐어요",
-  "communityMoreEdit": "수정하기",
-  "communityEditingComment": "댓글 수정 중",
-  "communityMoreDelete": "삭제하기",
-  "communityMoreComments": "댓글 더 보기",
-  "communityEdited": "수정됨",
-  "communityWriteSubmitting": "등록 중…",
-  "communityReplyingTo": "{nickname}님에게 답글",
-  "@communityReplyingTo": {
-    "placeholders": {
-      "nickname": {
-        "type": "String"
-      }
-    }
-  },
-  "communityAttachPhoto": "사진",
-  "communityPhotoCount": "{count}/5",
-  "@communityPhotoCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "matchAlarmOff": "알림 끄기",
   "matchAlarmUpdated": "경기 알림 설정을 바꿨어요",
   "matchAlarmUpdateFailed": "알림 설정 변경에 실패했어요. 다시 시도해주세요"

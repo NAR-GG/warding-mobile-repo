@@ -1,5 +1,11 @@
 # Bundle Update Log
 
+## 2026-12-09 (네이티브 커뮤니티 글 상세·글쓰기 삭제)
+
+* 커뮤니티 푸시·알림함 항목 탭이 열던 네이티브 `PostDetailScreen` 을 웹 `/community/post/:id`(`communityPostRoute`)로 바꾸고, 네이티브 글 상세·글쓰기 화면과 `features/community` 의 데이터·도메인·ViewModel·위젯(사진 뷰어·목록 스켈레톤 제외)과 그 테스트를 지웠다.
+* `api_config.dart` 의 커뮤니티 경로 18개를 지웠다(57 → 41개). 웹과 겹치는 경로는 40 → 26개다. `endpoints.parity.test.ts` 의 최소 개수 기준을 낮췄다.
+* 확인하지 못한 것: 앱이 꺼진 상태에서 푸시로 진입할 때 웹뷰 인증 쿠키가 이미 심어져 있는지, 푸시 진입에서 사진 뷰어 브리지(Stage C)가 동작하는지.
+
 ## 2026-12-08 (선수 전체 평점 API 연결 + 일정 기본 시즌 보정)
 
 * 백엔드가 `GET /players/{id}/ratings`·`/ratings/reviews` 를 배포했다(리그·시즌 구분 없는 평균·분포·한줄평). 피드 탭 팬 평점을 이번 월즈 것에서 이 전체 평점으로 바꿨다(`packages/api` `fetchPlayerRatings`·`fetchPlayerRatingReviews`, 월즈 `rating` 매퍼 공유, 한줄평 `leagueName` 추가). 실서버(선수 339)에는 한줄평이 아직 없어 한줄평 모양은 스펙 설명 기반 합성 데이터로만 검증했다.

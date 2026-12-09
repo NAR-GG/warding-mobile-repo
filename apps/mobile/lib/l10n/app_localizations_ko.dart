@@ -169,9 +169,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playerRating => '선수 평점';
 
   @override
-  String get submit => '등록하기';
-
-  @override
   String get liveEvent => '라이브 이벤트';
 
   @override
@@ -596,37 +593,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guide3CalloutDisplay => '2. 화면설정> 마이구독 클릭!';
 
   @override
-  String get communityTitle => '커뮤니티';
-
-  @override
-  String get communityCommentHint => '댓글을 입력하세요';
-
-  @override
-  String communityCommentLocked(String team) {
-    return '$team 팬만 댓글을 쓸 수 있어요';
-  }
-
-  @override
-  String get communityCommentSubmit => '등록';
-
-  @override
-  String communityCommentCount(int count) {
-    return '댓글 $count';
-  }
-
-  @override
-  String communityReplyCount(int count) {
-    return '답글 $count개';
-  }
-
-  @override
   String get communityReply => '답글';
 
   @override
   String get communityLike => '추천';
-
-  @override
-  String get communityScrap => '스크랩';
 
   @override
   String communityViewCount(int count) {
@@ -636,172 +606,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
     return '조회 $countString';
   }
-
-  @override
-  String get communityBoardAll => '전체 게시판';
-
-  @override
-  String communityBoardTeam(String team) {
-    return '$team 게시판';
-  }
-
-  @override
-  String get communityWriteTitleHint => '제목을 입력하세요';
-
-  @override
-  String get communityWriteBodyHint =>
-      '경기 이야기, 응원, 질문 무엇이든 좋아요.\n비방·도배는 신고 대상입니다.';
-
-  @override
-  String get communityWriteSubmit => '등록';
-
-  @override
-  String get communityDraftSave => '임시';
-
-  @override
-  String communityDraftCount(int count) {
-    return '저장$count';
-  }
-
-  @override
-  String get communityDraftSaved => '임시저장했어요.';
-
-  @override
-  String get communityDraftEmpty => '저장할 내용이 없어요.';
-
-  @override
-  String get communityDraftListTitle => '임시저장한 글';
-
-  @override
-  String get communityDraftEmptyList => '임시저장한 글이 없어요.';
-
-  @override
-  String get communityDraftUntitled => '제목 없음';
-
-  @override
-  String get communityDraftEditingBadge => '수정 중';
-
-  @override
-  String get communityDraftLoadConfirmTitle => '작성 중인 내용이 있어요';
-
-  @override
-  String get communityDraftLoadConfirmMessage => '불러오면 지금 쓰던 내용은 사라져요. 계속할까요?';
-
-  @override
-  String get communityDraftLoadConfirm => '불러오기';
-
-  @override
-  String get communityDraftLeaveTitle => '임시저장하시겠어요?';
-
-  @override
-  String get communityDraftLeaveMessage => '지금 나가면 작성 중인 내용이 사라져요.';
-
-  @override
-  String get communityDraftLeaveDiscard => '나가기';
-
-  @override
-  String get communityDraftLeaveSave => '임시저장';
-
-  @override
-  String get communityAddLink => '링크';
-
-  @override
-  String get communityPollLabel => '투표';
-
-  @override
-  String get communityPollQuestionHint => '투표 질문을 입력하세요';
-
-  @override
-  String get communityPollOptionHint => '선택지';
-
-  @override
-  String get communityPollAddOption => '선택지 추가';
-
-  @override
-  String communityPollParticipants(int count) {
-    return '$count명 참여';
-  }
-
-  @override
-  String get communityPollVoteToSee => '투표하면 결과를 볼 수 있어요';
-
-  @override
-  String get communityPollAllowMultiple => '복수 선택 허용';
-
-  @override
-  String get communityPollAlwaysShowResults => '결과 항상 공개';
-
-  @override
-  String communityPollDeadlineHours(int hours) {
-    return '$hours시간';
-  }
-
-  @override
-  String communityPollDeadlineDays(int days) {
-    return '$days일';
-  }
-
-  @override
-  String get communityPollClosed => '마감됨';
-
-  @override
-  String get communityPollMultipleBadge => '복수 선택';
-
-  @override
-  String communityPollClosesIn(String time) {
-    return '$time 후 마감';
-  }
-
-  @override
-  String get communityLinkDialogTitle => '링크 추가';
-
-  @override
-  String get communityLinkHint => 'URL을 붙여넣으세요';
-
-  @override
-  String get communityLinkConfirm => '추가';
-
-  @override
-  String get communityLinkInvalid => '올바른 링크가 아니에요.';
-
-  @override
-  String get communityMoreReport => '신고하기';
-
-  @override
-  String get communityMoreBlock => '이 사용자 차단';
-
-  @override
-  String get communityReportTitle => '신고 사유';
-
-  @override
-  String get communityReportAbuse => '욕설·비방';
-
-  @override
-  String get communityReportObscene => '음란물 유포';
-
-  @override
-  String get communityReportAd => '상업적 광고 및 판매';
-
-  @override
-  String get communityReportFraud => '유출·사칭·사기';
-
-  @override
-  String get communityReportSpam => '도배';
-
-  @override
-  String get communityReportEtc => '기타';
-
-  @override
-  String get communityReportEtcHint => '어떤 점이 문제인지 알려주세요';
-
-  @override
-  String get communityReportSubmit => '신고하기';
-
-  @override
-  String get communityReportDone => '신고가 접수되었어요.';
-
-  @override
-  String get communityBlockDone => '이 사용자의 글이 보이지 않아요.';
 
   @override
   String get termsOfService => '이용약관';
@@ -815,37 +619,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get communityGuestWrite => '로그인하고 응원팀을 정하면 글을 쓸 수 있어요.';
-
-  @override
-  String get communityRulesTitle => '커뮤니티 이용규칙';
-
-  @override
-  String get communityRulesSeeAll => '커뮤니티 이용규칙 전체 보기';
-
-  @override
   String get communityLoadFailed => '글을 불러오지 못했어요.';
-
-  @override
-  String get communityActionFailed => '요청을 처리하지 못했어요.';
-
-  @override
-  String get communityWriteFailed => '글을 등록하지 못했어요.';
-
-  @override
-  String get communityDeletedAuthor => '탈퇴한 사용자';
-
-  @override
-  String get communityCommentDeleted => '삭제된 댓글입니다.';
-
-  @override
-  String get communityCommentBlocked => '차단한 사용자의 댓글입니다.';
-
-  @override
-  String get communityCommentHidden => '숨김 처리된 댓글입니다.';
-
-  @override
-  String get communityBlockedPost => '차단한 사용자의 글입니다.';
 
   @override
   String get notificationReadAll => '모두 읽음';
@@ -855,43 +629,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notificationEmpty => '알림이 없어요';
-
-  @override
-  String get communityNotificationOn => '이 글의 알림을 켰어요';
-
-  @override
-  String get communityNotificationOff => '이 글의 알림을 껐어요';
-
-  @override
-  String get communityMoreEdit => '수정하기';
-
-  @override
-  String get communityEditingComment => '댓글 수정 중';
-
-  @override
-  String get communityMoreDelete => '삭제하기';
-
-  @override
-  String get communityMoreComments => '댓글 더 보기';
-
-  @override
-  String get communityEdited => '수정됨';
-
-  @override
-  String get communityWriteSubmitting => '등록 중…';
-
-  @override
-  String communityReplyingTo(String nickname) {
-    return '$nickname님에게 답글';
-  }
-
-  @override
-  String get communityAttachPhoto => '사진';
-
-  @override
-  String communityPhotoCount(int count) {
-    return '$count/5';
-  }
 
   @override
   String get matchAlarmOff => '알림 끄기';

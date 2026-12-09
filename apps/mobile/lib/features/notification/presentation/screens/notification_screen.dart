@@ -6,7 +6,9 @@ import 'package:warding/l10n/app_localizations.dart';
 import 'package:warding/features/notification/domain/member_notification.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/subscription/presentation/viewmodels/subscription_feed_viewmodel.dart';
-import 'package:warding/features/community/presentation/screens/post_detail_screen.dart';
+import 'package:warding/app/navigation/webview_open.dart';
+import 'package:warding/app/navigation/webview_routes.dart';
+import 'package:warding/core/util/analytics_events.dart';
 
 /// 커뮤니티 알림함. 진입점은 커뮤니티 헤더 벨 하나다.
 ///
@@ -49,8 +51,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
     _vm.markRead(n);
     final postId = n.postId;
     if (postId == null) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => PostDetailScreen(postId: postId)),
+    await openWebRoute(
+      context,
+      route: communityPostRoute,
+      params: {'id': '$postId'},
+      analyticsPage: AnalyticsPage.postDetail,
     );
   }
 

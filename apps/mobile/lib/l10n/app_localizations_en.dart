@@ -172,9 +172,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerRating => 'Player Rating';
 
   @override
-  String get submit => 'Submit';
-
-  @override
   String get liveEvent => 'Live Event';
 
   @override
@@ -609,37 +606,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guide3CalloutDisplay => '2. Display settings > My Subscription';
 
   @override
-  String get communityTitle => 'Community';
-
-  @override
-  String get communityCommentHint => 'Write a comment';
-
-  @override
-  String communityCommentLocked(String team) {
-    return 'Only $team fans can comment';
-  }
-
-  @override
-  String get communityCommentSubmit => 'Post';
-
-  @override
-  String communityCommentCount(int count) {
-    return 'Comments $count';
-  }
-
-  @override
-  String communityReplyCount(int count) {
-    return '$count replies';
-  }
-
-  @override
   String get communityReply => 'Reply';
 
   @override
   String get communityLike => 'Like';
-
-  @override
-  String get communityScrap => 'Save';
 
   @override
   String communityViewCount(int count) {
@@ -649,174 +619,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'Views $countString';
   }
-
-  @override
-  String get communityBoardAll => 'All board';
-
-  @override
-  String communityBoardTeam(String team) {
-    return '$team board';
-  }
-
-  @override
-  String get communityWriteTitleHint => 'Enter a title';
-
-  @override
-  String get communityWriteBodyHint =>
-      'Matches, cheers, questions — anything goes.\nAbuse and spam will be reported.';
-
-  @override
-  String get communityWriteSubmit => 'Post';
-
-  @override
-  String get communityDraftSave => 'Draft';
-
-  @override
-  String communityDraftCount(int count) {
-    return 'Saved $count';
-  }
-
-  @override
-  String get communityDraftSaved => 'Saved as draft.';
-
-  @override
-  String get communityDraftEmpty => 'There\'s nothing to save.';
-
-  @override
-  String get communityDraftListTitle => 'Drafts';
-
-  @override
-  String get communityDraftEmptyList => 'No drafts yet.';
-
-  @override
-  String get communityDraftUntitled => 'Untitled';
-
-  @override
-  String get communityDraftEditingBadge => 'Editing';
-
-  @override
-  String get communityDraftLoadConfirmTitle => 'You have unsaved content';
-
-  @override
-  String get communityDraftLoadConfirmMessage =>
-      'Loading this draft will replace what you\'re writing now. Continue?';
-
-  @override
-  String get communityDraftLoadConfirm => 'Load';
-
-  @override
-  String get communityDraftLeaveTitle => 'Save as draft?';
-
-  @override
-  String get communityDraftLeaveMessage =>
-      'Leaving now will discard what you\'re writing.';
-
-  @override
-  String get communityDraftLeaveDiscard => 'Leave';
-
-  @override
-  String get communityDraftLeaveSave => 'Save draft';
-
-  @override
-  String get communityAddLink => 'Link';
-
-  @override
-  String get communityPollLabel => 'Poll';
-
-  @override
-  String get communityPollQuestionHint => 'Ask a question';
-
-  @override
-  String get communityPollOptionHint => 'Option';
-
-  @override
-  String get communityPollAddOption => 'Add option';
-
-  @override
-  String communityPollParticipants(int count) {
-    return '$count votes';
-  }
-
-  @override
-  String get communityPollVoteToSee => 'Vote to see the results';
-
-  @override
-  String get communityPollAllowMultiple => 'Allow multiple choices';
-
-  @override
-  String get communityPollAlwaysShowResults => 'Always show results';
-
-  @override
-  String communityPollDeadlineHours(int hours) {
-    return '${hours}h';
-  }
-
-  @override
-  String communityPollDeadlineDays(int days) {
-    return '${days}d';
-  }
-
-  @override
-  String get communityPollClosed => 'Closed';
-
-  @override
-  String get communityPollMultipleBadge => 'Multiple choice';
-
-  @override
-  String communityPollClosesIn(String time) {
-    return 'Closes in $time';
-  }
-
-  @override
-  String get communityLinkDialogTitle => 'Add a link';
-
-  @override
-  String get communityLinkHint => 'Paste a URL';
-
-  @override
-  String get communityLinkConfirm => 'Add';
-
-  @override
-  String get communityLinkInvalid => 'That doesn\'t look like a valid link.';
-
-  @override
-  String get communityMoreReport => 'Report';
-
-  @override
-  String get communityMoreBlock => 'Block this user';
-
-  @override
-  String get communityReportTitle => 'Reason';
-
-  @override
-  String get communityReportAbuse => 'Abuse';
-
-  @override
-  String get communityReportObscene => 'Sexual content';
-
-  @override
-  String get communityReportAd => 'Advertising or selling';
-
-  @override
-  String get communityReportFraud => 'Leaks, impersonation, scams';
-
-  @override
-  String get communityReportSpam => 'Spam';
-
-  @override
-  String get communityReportEtc => 'Other';
-
-  @override
-  String get communityReportEtcHint => 'Tell us what the problem is';
-
-  @override
-  String get communityReportSubmit => 'Report';
-
-  @override
-  String get communityReportDone => 'Report submitted.';
-
-  @override
-  String get communityBlockDone => 'You will no longer see this user\'s posts.';
 
   @override
   String get termsOfService => 'Terms of Service';
@@ -830,37 +632,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get communityGuestWrite => 'Sign in and pick a team to start posting.';
-
-  @override
-  String get communityRulesTitle => 'Community Rules';
-
-  @override
-  String get communityRulesSeeAll => 'Read the full community rules';
-
-  @override
   String get communityLoadFailed => 'Couldn\'t load posts.';
-
-  @override
-  String get communityActionFailed => 'Couldn\'t complete the request.';
-
-  @override
-  String get communityWriteFailed => 'Couldn\'t post.';
-
-  @override
-  String get communityDeletedAuthor => 'Deleted user';
-
-  @override
-  String get communityCommentDeleted => 'This comment was deleted.';
-
-  @override
-  String get communityCommentBlocked => 'Comment from a blocked user.';
-
-  @override
-  String get communityCommentHidden => 'This comment is hidden.';
-
-  @override
-  String get communityBlockedPost => 'Post from a blocked user.';
 
   @override
   String get notificationReadAll => 'Mark all read';
@@ -870,43 +642,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationEmpty => 'No notifications yet';
-
-  @override
-  String get communityNotificationOn => 'Notifications on for this post';
-
-  @override
-  String get communityNotificationOff => 'Notifications off for this post';
-
-  @override
-  String get communityMoreEdit => 'Edit';
-
-  @override
-  String get communityEditingComment => 'Editing comment';
-
-  @override
-  String get communityMoreDelete => 'Delete';
-
-  @override
-  String get communityMoreComments => 'Show more comments';
-
-  @override
-  String get communityEdited => 'edited';
-
-  @override
-  String get communityWriteSubmitting => 'Posting…';
-
-  @override
-  String communityReplyingTo(String nickname) {
-    return 'Replying to $nickname';
-  }
-
-  @override
-  String get communityAttachPhoto => 'Photo';
-
-  @override
-  String communityPhotoCount(int count) {
-    return '$count/5';
-  }
 
   @override
   String get matchAlarmOff => 'Turn off alerts';

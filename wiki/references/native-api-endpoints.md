@@ -10,7 +10,7 @@ timestamp: 2026-12-08T00:00:00Z
 
 웹으로 간 화면의 호출은 `packages/api`(TS)로 옮겨 갔고, 네이티브에는 아래 경로만 남는다. 경로 문자열은 `apps/mobile/lib/core/config/api_config.dart` 와 `packages/api/src/**/index.server.ts` 에 따로 있다(코드 생성 없음). 어긋나지 않게 하는 장치는 아래 "대조 테스트"다.
 
-## 경로 표 (api_config.dart 기준, 57개)
+## 경로 표 (api_config.dart 기준, 41개)
 
 | 묶음 | 경로 | 부르는 곳 |
 |---|---|---|
@@ -21,7 +21,6 @@ timestamp: 2026-12-08T00:00:00Z
 | 일정·경기 목록 | `/mobile/schedules[/calendar·filters]` · `/mobile/matches` · `/categories/tree` | `schedule_repository_impl` · `category_repository_impl` (홈 위젯·일정 화면) |
 | 구독 | `/mobile/me/{player-subscriptions,notification-subscriptions,match-subscriptions}` | `subscription_repository_impl` · `match_subscription_repository_impl` |
 | 알림 피드 | `/mobile/me/notifications[...]` | `member_notification_repository_impl` |
-| 커뮤니티 | `/mobile/community/{posts,comments,reports,blocks,link-preview}` · `/auth/me/community-image/signature` | `community_*_repository` (푸시로 여는 글 상세·글쓰기) |
 | 공지·광고·쇼츠 | `/notices[...]` · `/ads` · `/story/videos` | `notice_repository_impl` · `ad_repository` · `shorts_repository_impl` |
 | 경기 상세 | `/mobile/matches/{id}[/games]` · `/mobile/live/games/{id}/{champions,events}` | `match_detail_repository_impl` |
 | 호스트 | `API_HOST` · `WEBVIEW_HOST`(웹뷰 13곳) · `nar.kr/{terms,privacy}` | 로그인 동의 문구 · 웹뷰 컨테이너 |
