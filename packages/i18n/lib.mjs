@@ -57,6 +57,15 @@ export function validate(items) {
       if (typeof arbKey !== 'string' || !ARB_KEY.test(arbKey)) fail('arbKey 는 camelCase 문자열이어야 한다(shared 는 webPaths[0] 에서 정해진다)');
       else if (arbKeys.has(arbKey)) fail('arbKey 가 중복이다');
       else arbKeys.set(arbKey, index);
+      if (
+        item.scope === 'shared' &&
+        item.arbKey !== undefined &&
+        Array.isArray(item.webPaths) &&
+        typeof item.webPaths[0] === 'string' &&
+        item.arbKey === arbKeyFromPath(item.webPaths[0])
+      ) {
+        fail('arbKey 가 webPaths[0] 에서 정해지는 값과 같으니 생략한다');
+      }
     } else {
       if (item.arbKey !== undefined) fail('web 항목에는 arbKey 를 쓰지 않는다');
       if (item.placeholders !== undefined || item.description !== undefined) {

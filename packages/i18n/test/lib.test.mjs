@@ -101,7 +101,9 @@ test('shared 항목의 ARB 키는 webPaths[0] 에서 정해진다', () => {
   assert.equal(JSON.parse(toArb(shared, 'ko')).matchAlarmSetStart, '시작');
 });
 
-test('shared 의 arbKey 로 규칙과 다른 이름을 지정할 수 있다', () => {
+test('shared 의 arbKey 는 규칙과 다를 때만 쓴다', () => {
+  const same = [{ scope: 'shared', arbKey: 'homeAll', webPaths: ['home.all'], ko: '전체', en: 'All' }];
+  assert.ok(validate(same).some((error) => error.includes('생략한다')));
   const other = [{ scope: 'shared', arbKey: 'allLabel', webPaths: ['home.all'], ko: '전체', en: 'All' }];
   assert.deepEqual(validate(other), []);
 });
