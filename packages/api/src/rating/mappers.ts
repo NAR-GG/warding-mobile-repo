@@ -27,6 +27,7 @@ import type {
 
 /** 홈 한줄평 한 건 — Dart `ApiReviewSource._review` 와 같다. */
 export function toRecentRating(j: Json): RecentRating {
+  const match = obj(j.match, toRatedMatch);
   return {
     ratingId: num(j.ratingId),
     gameId: str(j.gameId),
@@ -40,6 +41,8 @@ export function toRecentRating(j: Json): RecentRating {
     teamCode: strOr(j.playerTeamCode, ''),
     teamSide: str(j.teamSide),
     createdAt: serverDate(j.createdAt),
+    matchId: match !== null && match.matchId !== '' ? match.matchId : null,
+    gameOrder: match !== null && match.gameOrder > 0 ? match.gameOrder : null,
   };
 }
 

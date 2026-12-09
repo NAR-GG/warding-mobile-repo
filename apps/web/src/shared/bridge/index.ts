@@ -20,6 +20,7 @@ export {
   getPref,
   goBack,
   hasWebDepth,
+  setBackOverride,
   installBridgeReceiver,
   isInWebView,
   isSupported,

@@ -4,6 +4,7 @@ import type { PostSummary, RecentRating } from 'warding-api';
 import { cloudinaryScaled } from '@/shared/lib';
 import { WebLink } from '@/shared/web-link';
 
+import { ratingHref } from '../lib/ratingHref';
 import { postAgo, type Ago } from '../lib/rules';
 
 import { ListBox, SectionHeader, TeamBadge } from './parts';
@@ -109,7 +110,7 @@ export async function ReviewSection({ reviews, now }: { reviews: RecentRating[];
           return (
             <li key={key}>
               {r.gameId !== null && r.participantId !== null && r.playerId !== null ? (
-                <WebLink className="hm-row hm-row--top" href={`/rating/${encodeURIComponent(r.gameId)}/${r.participantId}${r.ratingId !== null ? `?highlight=${encodeURIComponent(String(r.ratingId))}` : ''}`}>
+                <WebLink className="hm-row hm-row--top" href={ratingHref(r, r.gameId, r.participantId)}>
                   {body}
                 </WebLink>
               ) : (

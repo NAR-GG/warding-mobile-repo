@@ -6,6 +6,7 @@ import {
   getNativeEnv,
   getPref,
   goBack,
+  setBackOverride,
   hasWebDepth,
   installBridgeReceiver,
   isInWebView,
@@ -147,6 +148,20 @@ describe('웹 깊이와 goBack', () => {
     goBack();
     assert.equal(store.get('warding:webview:depth'), '1');
     assert.equal(backs, 1);
+    assert.deepEqual(sent, []);
+  });
+
+  it('재지정이 있으면 깊이·history·네이티브를 건드리지 않고 그것만 부른다', () => {
+    store.set('warding:webview:depth', '1');
+    let called = 0;
+    setBackOverride(() => {
+      called += 1;
+    });
+    goBack();
+    setBackOverride(null);
+    assert.equal(called, 1);
+    assert.equal(store.get('warding:webview:depth'), '1');
+    assert.equal(backs, 0);
     assert.deepEqual(sent, []);
   });
 

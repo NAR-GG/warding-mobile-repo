@@ -228,6 +228,7 @@
     "closed": "This match can't be rated yet",
     "edit": "Edit rating",
     "leave": "Rate",
+    "loginToRate": "Log in to rate",
     "remove": "Delete rating",
     "placeholder": "Share your thoughts on the player's performance.",
     "submit": "Submit",

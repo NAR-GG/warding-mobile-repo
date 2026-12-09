@@ -134,6 +134,8 @@ export type RecentRating = {
   /** `Blue`·`Red`. */
   teamSide: string | null;
   createdAt: Date | null;
+  matchId: string | null;
+  gameOrder: number | null;
 };
 
 /** 다음 페이지가 있는가. Dart `MyReviewPage.hasMore` 와 같은 판정이다. */

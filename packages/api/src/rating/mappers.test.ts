@@ -146,3 +146,16 @@ test('실제 세트 평점 응답을 옮긴다: 양 팀 5명씩, 미평가는 0'
 test('세트 평점: 객체가 아니면 던진다', () => {
   assert.throws(() => toGameRatings([]), TypeError);
 });
+
+test('toRecentRatings 의 match — match 가 있으면 matchId·gameOrder 를 싣고, 없으면 null 이다', () => {
+  const [a, b] = toRecentRatings({
+    ratings: [
+      { ratingId: 1, gameId: 'g', participantId: 1, match: { matchId: '123', gameOrder: 2 } },
+      { ratingId: 2, gameId: 'g', participantId: 2 },
+    ],
+  });
+  assert.equal(a?.matchId, '123');
+  assert.equal(a?.gameOrder, 2);
+  assert.equal(b?.matchId, null);
+  assert.equal(b?.gameOrder, null);
+});
