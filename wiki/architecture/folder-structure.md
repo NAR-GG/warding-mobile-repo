@@ -110,8 +110,7 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 
 **그게 정상이다. 이 앱의 비즈니스 규칙 대부분이 백엔드에 있다.** 경기 상태 판정·평점 집계·
 구독 처리가 전부 API 다. 클라이언트에 남는 규칙은 **표시 방식**(달력 격자, 솔랭 정렬)과
-**권한 판정**(글쓰기)이라, Entity 가 얇은 것이 구조 결함이 아니다. UseCase 가 1개뿐인
-([`GetPreferredTeam`](../../apps/mobile/lib/features/home/domain/usecases/get_preferred_team.dart))
+**권한 판정**(글쓰기)이라, Entity 가 얇은 것이 구조 결함이 아니다. UseCase 가 하나도 없는
 것도 같은 이유다 — 나머지는 repository 1개 호출이라 빼면 빈 껍데기가 된다.
 
 `member_notification` 의 getter 13개는 규칙처럼 보이지만 payload 접근자(`_d('playerName')`)다.
