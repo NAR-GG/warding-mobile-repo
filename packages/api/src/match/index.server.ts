@@ -1,3 +1,4 @@
+import { endpoints } from 'warding-api-contract/endpoints';
 import { API_BASE_URL, getJson, type RequestOptions, type Result } from '../client';
 import { isObject } from '../json';
 import { DEFAULT_UTC_OFFSET_MINUTES, normalizeUtcOffset } from '../utcOffset';
@@ -24,11 +25,6 @@ import type {
  */
 export const UTC_OFFSET_MINUTES = DEFAULT_UTC_OFFSET_MINUTES;
 
-const base = `${API_BASE_URL}/mobile`;
-
-const repeated = (key: string, values: readonly (string | number)[]) =>
-  values.map((v) => `&${key}=${encodeURIComponent(String(v))}`).join('');
-
 const asObject =
   <T>(name: string, map: (j: Record<string, unknown>) => T) =>
   (json: unknown): T => {
@@ -46,9 +42,7 @@ export function fetchScheduleCalendar(
   }: { month: string; leagues: readonly string[]; teamIds?: readonly number[]; utcOffset?: number },
   options: RequestOptions = {},
 ): Promise<Result<MatchCalendarDay[]>> {
-  const url =
-    `${base}/schedules/calendar?month=${month}${repeated('league', leagues)}` +
-    `${repeated('teamId', teamIds)}&utcOffset=${normalizeUtcOffset(utcOffset)}`;
+  const url = `${API_BASE_URL}${endpoints.scheduleCalendar({ month, leagues, teamIds, utcOffset: normalizeUtcOffset(utcOffset) })}`;
   return getJson(url, asObject('calendar', toCalendarDays), options);
 }
 
@@ -62,9 +56,7 @@ export function fetchSchedulesByDate(
   }: { date: string; leagues: readonly string[]; teamIds?: readonly number[]; utcOffset?: number },
   options: RequestOptions = {},
 ): Promise<Result<ScheduleMatch[]>> {
-  const url =
-    `${base}/schedules?date=${date}${repeated('league', leagues)}` +
-    `${repeated('teamId', teamIds)}&utcOffset=${normalizeUtcOffset(utcOffset)}`;
+  const url = `${API_BASE_URL}${endpoints.schedules({ date, leagues, teamIds, utcOffset: normalizeUtcOffset(utcOffset) })}`;
   return getJson(url, asObject('schedules', toScheduleMatches), options);
 }
 
@@ -95,15 +87,8 @@ export function fetchMatches(
   },
   options: RequestOptions = {},
 ): Promise<Result<MatchPage>> {
-  let q = `league=${encodeURIComponent(league)}&size=${size}`;
-  if (cursor) q += `&cursor=${encodeURIComponent(cursor)}`;
-  if (teamId) q += `&teamId=${teamId}`;
-  if (seasonYear) q += `&seasonYear=${seasonYear}`;
-  if (split) q += `&split=${encodeURIComponent(split)}`;
-  if (from) q += `&from=${encodeURIComponent(from)}`;
-  if (around) q += `&around=${encodeURIComponent(around)}`;
-  if (before) q += `&before=${encodeURIComponent(before)}`;
-  return getJson(`${base}/matches?${q}&utcOffset=${normalizeUtcOffset(utcOffset)}`, asObject('matches', toMatchPage), options);
+  const url = `${API_BASE_URL}${endpoints.matches({ league, size, cursor, teamId, seasonYear, split, from, around, before, utcOffset: normalizeUtcOffset(utcOffset) })}`;
+  return getJson(url, asObject('matches', toMatchPage), options);
 }
 
 /** 리그·팀·시즌 필터 선택지. 자주 안 바뀌어 호출부가 길게 캐시한다. */
@@ -112,7 +97,7 @@ export function fetchScheduleFilters(
   options: RequestOptions = {},
 ): Promise<Result<ScheduleFilterOptions>> {
   return getJson(
-    `${base}/schedules/filters?league=${encodeURIComponent(league)}`,
+    `${API_BASE_URL}${endpoints.scheduleFilters({ league })}`,
     asObject('filters', toFilterOptions),
     options,
   );

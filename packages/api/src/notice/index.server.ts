@@ -1,3 +1,4 @@
+import { endpoints } from 'warding-api-contract/endpoints';
 import { API_BASE_URL, getJson, type RequestOptions, type Result } from '../client';
 import { isObject } from '../json';
 import { toNotice, toNoticePage } from './mappers';
@@ -16,7 +17,7 @@ export function fetchNotices(
   options: RequestOptions = {},
 ): Promise<Result<NoticePage>> {
   return getJson(
-    `${API_BASE_URL}/notices?page=${page}&size=${size}`,
+    `${API_BASE_URL}${endpoints.notices({ page, size })}`,
     toNoticePage,
     options,
   );
@@ -38,7 +39,7 @@ export function fetchNoticeBySlug(
   options: RequestOptions = {},
 ): Promise<Result<Notice>> {
   return getJson(
-    `${API_BASE_URL}/notices/by-slug/${encodeURIComponent(slug)}`,
+    `${API_BASE_URL}${endpoints.noticeBySlug({ slug })}`,
     (json) => {
       if (!isObject(json)) throw new TypeError('by-slug: 객체가 아니다');
       return toNotice(json);
@@ -57,7 +58,7 @@ export function fetchPromotedNotices(
   options: RequestOptions = {},
 ): Promise<Result<Notice[]>> {
   return getJson(
-    `${API_BASE_URL}/notices/promoted`,
+    `${API_BASE_URL}${endpoints.noticesPromoted()}`,
     (json) => {
       if (!Array.isArray(json)) throw new TypeError('promoted: 배열이 아니다');
       return json.filter((x): x is Record<string, unknown> =>
