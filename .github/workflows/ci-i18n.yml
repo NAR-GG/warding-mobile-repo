@@ -37,8 +37,6 @@ jobs:
         run: |
           GENERATED=(
             packages/i18n/build
-            apps/mobile/lib/l10n/app_ko.arb
-            apps/mobile/lib/l10n/app_en.arb
             apps/web/src/shared/i18n/messages/ko.json
             apps/web/src/shared/i18n/messages/en.json
           )

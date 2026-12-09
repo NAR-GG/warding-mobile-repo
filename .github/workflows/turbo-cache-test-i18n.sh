@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-ARB=apps/mobile/lib/l10n/app_ko.arb
+ARB=packages/i18n/build/app_ko.arb
 WEB=apps/web/src/shared/i18n/messages/ko.json
 SOURCE=packages/i18n/source/messages.json
 PASS=0

@@ -129,8 +129,6 @@ export function buildAll(items) {
 }
 
 export const syncTargets = {
-  'app_ko.arb': ['apps', 'mobile', 'lib', 'l10n', 'app_ko.arb'],
-  'app_en.arb': ['apps', 'mobile', 'lib', 'l10n', 'app_en.arb'],
   'web.ko.json': ['apps', 'web', 'src', 'shared', 'i18n', 'messages', 'ko.json'],
   'web.en.json': ['apps', 'web', 'src', 'shared', 'i18n', 'messages', 'en.json'],
 };
