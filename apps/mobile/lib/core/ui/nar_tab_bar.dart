@@ -121,7 +121,10 @@ class NarTabBar extends StatelessWidget {
                                     // 정한다.
                                     child: Padding(
                                       padding: EdgeInsets.symmetric(
-                                        horizontal: AppDimens.componentTabBarLabelPaddingX * scale,
+                                        horizontal:
+                                            AppDimens
+                                                .componentTabBarLabelPaddingX *
+                                            scale,
                                       ),
                                       child: Text(
                                         tabs[i],
@@ -135,10 +138,11 @@ class NarTabBar extends StatelessWidget {
                                               ? FontWeight.w700
                                               : FontWeight.w500,
                                           fontSize:
-                                              AppDimens.componentTabBarFontSize *
+                                              AppDimens
+                                                  .componentTabBarFontSize *
                                               scale,
-                                          height:
-                                              AppDimens.componentTabBarLineHeight,
+                                          height: AppDimens
+                                              .componentTabBarLineHeight,
                                           color: i == selectedIndex
                                               ? AppColors.narTextTertiary
                                               : AppColors.narText3,
@@ -150,7 +154,9 @@ class NarTabBar extends StatelessWidget {
                                 // 활성 stroke. 비선택 탭은 같은 자리에 투명 컨테이너로
                                 // 두어 선택/비선택 간 텍스트 위치가 흔들리지 않도록 한다.
                                 Container(
-                                  height: AppDimens.componentTabBarStrokeHeight * scale,
+                                  height:
+                                      AppDimens.componentTabBarStrokeHeight *
+                                      scale,
                                   decoration: i == selectedIndex
                                       ? const BoxDecoration(
                                           gradient: AppColors.narBg,
@@ -200,8 +206,10 @@ class NarTabBar extends StatelessWidget {
                   children: [
                     Padding(
                       padding: EdgeInsets.symmetric(
-                        vertical: AppDimens.componentTabBarCompactPaddingY * scale,
-                        horizontal: AppDimens.componentTabBarCompactPaddingX * scale,
+                        vertical:
+                            AppDimens.componentTabBarCompactPaddingY * scale,
+                        horizontal:
+                            AppDimens.componentTabBarCompactPaddingX * scale,
                       ),
                       child: Text(
                         tabs[i],

@@ -70,7 +70,9 @@ class NarAlertDialog extends StatelessWidget {
       insetPadding: EdgeInsets.symmetric(horizontal: 24 * scale),
       child: Container(
         width: AppDimens.componentConfirmDialogWidth * scale,
-        padding: EdgeInsets.all(AppDimens.componentConfirmDialogPadding * scale),
+        padding: EdgeInsets.all(
+          AppDimens.componentConfirmDialogPadding * scale,
+        ),
         decoration: BoxDecoration(
           color: AppColors.narDark600,
           borderRadius: BorderRadius.circular(AppDimens.radiusLg * scale),
@@ -86,24 +88,31 @@ class NarAlertDialog extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 fontSize: AppDimens.componentConfirmDialogTitleFontSize * scale,
                 height: AppDimens.componentConfirmDialogLineHeight,
-                letterSpacing: AppDimens.componentConfirmDialogLetterSpacing * scale,
+                letterSpacing:
+                    AppDimens.componentConfirmDialogLetterSpacing * scale,
                 color: AppColors.narText,
               ),
             ),
-            SizedBox(height: AppDimens.componentConfirmDialogMessageGap * scale),
+            SizedBox(
+              height: AppDimens.componentConfirmDialogMessageGap * scale,
+            ),
             Text(
               message,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Pretendard',
                 fontWeight: FontWeight.w500,
-                fontSize: AppDimens.componentConfirmDialogMessageFontSize * scale,
+                fontSize:
+                    AppDimens.componentConfirmDialogMessageFontSize * scale,
                 height: AppDimens.componentConfirmDialogLineHeight,
-                letterSpacing: AppDimens.componentConfirmDialogLetterSpacing * scale,
+                letterSpacing:
+                    AppDimens.componentConfirmDialogLetterSpacing * scale,
                 color: AppColors.narTextTertiary,
               ),
             ),
-            SizedBox(height: AppDimens.componentConfirmDialogActionsGap * scale),
+            SizedBox(
+              height: AppDimens.componentConfirmDialogActionsGap * scale,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
