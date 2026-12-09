@@ -154,7 +154,11 @@ class WebViewAuth {
     if (_lastOffset == key) return;
 
     await _cookies.setCookie(
-      WebViewCookie(name: kUtcOffsetCookieName, value: '$minutes', domain: host),
+      WebViewCookie(
+        name: kUtcOffsetCookieName,
+        value: '$minutes',
+        domain: host,
+      ),
     );
     _lastOffset = key;
   }

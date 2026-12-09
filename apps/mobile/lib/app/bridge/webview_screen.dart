@@ -7,6 +7,7 @@ import 'package:warding/app/bridge/bridge_account.dart';
 import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/bridge_protocol.dart';
 import 'package:warding/app/bridge/web_permissions.dart' as permissions;
+import 'package:warding/app/bridge/web_edge_swipe_back.dart';
 import 'package:warding/app/bridge/web_prefs.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/navigation/webview_navigate.dart';
@@ -169,49 +170,59 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.narDark800,
-      appBar: widget.title == null
-          ? null
-          : AppBar(
-              backgroundColor: AppColors.narDark800,
-              title: Text(widget.title!),
-            ),
-      body: !_authApplied
-          // 쿠키를 심기 전에는 로드하지 않는다.
-          ? const SizedBox.shrink()
-          : SafeArea(
-              // 웹이 자기 헤더를 그리므로 네이티브 앱바가 없다. 그대로 두면
-              // 제목이 상태바에 가린다 — 상단만 띄운다.
-              bottom: false,
-              child: Stack(
-                children: [
-                  WardingWebView(
-                    initialUrl: widget.route.url(params: widget.params),
-                    webHost: ApiConfig.webViewHost,
-                    onControllerCreated: _onControllerCreated,
-                    onPageFinished: _onPageFinished,
-                    // 서버가 스트리밍한 첫 화면(웹 스켈레톤)이 그려지면 곧바로 가림막을 걷는다.
-                    // `onPageFinished` 는 데이터까지 다 받아야 와서, 웹이 스켈레톤을 그려 놓고도
-                    // 가림막이 그 위를 덮는다.
-                    onProgress: (p) {
-                      if (p >= _kRevealProgress && mounted && !_ready) {
-                        setState(() => _ready = true);
-                      }
-                    },
-                  ),
-                  // 가림막은 **첫 HTML 이 그려지기 전**에만 덮는다
-                  // (`onPageFinished` 에서 걷는다). 웹뷰 배경색이 이미
-                  // 같은 토큰이라 흰 플래시는 그것만으로 막히지만, 직전
-                  // 화면이 잠깐 비치는 것을 막으려고 남겨 둔다.
-                  if (!_ready)
-                    const ColoredBox(
-                      color: AppColors.narDark800,
-                      child: SizedBox.expand(),
-                    ),
-                ],
+    return PopScope(
+      canPop: !edgeSwipeBackSupported,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.narDark800,
+        appBar: widget.title == null
+            ? null
+            : AppBar(
+                backgroundColor: AppColors.narDark800,
+                title: Text(widget.title!),
               ),
-            ),
+        body: !_authApplied
+            // 쿠키를 심기 전에는 로드하지 않는다.
+            ? const SizedBox.shrink()
+            : SafeArea(
+                // 웹이 자기 헤더를 그리므로 네이티브 앱바가 없다. 그대로 두면
+                // 제목이 상태바에 가린다 — 상단만 띄운다.
+                bottom: false,
+                child: Stack(
+                  children: [
+                    WardingWebView(
+                      initialUrl: widget.route.url(params: widget.params),
+                      webHost: ApiConfig.webViewHost,
+                      onControllerCreated: _onControllerCreated,
+                      onPageFinished: _onPageFinished,
+                      // 서버가 스트리밍한 첫 화면(웹 스켈레톤)이 그려지면 곧바로 가림막을 걷는다.
+                      // `onPageFinished` 는 데이터까지 다 받아야 와서, 웹이 스켈레톤을 그려 놓고도
+                      // 가림막이 그 위를 덮는다.
+                      onProgress: (p) {
+                        if (p >= _kRevealProgress && mounted && !_ready) {
+                          setState(() => _ready = true);
+                        }
+                      },
+                    ),
+                    WebEdgeSwipeBack(
+                      onSwipeBack: () =>
+                          _controller?.runJavaScript(kSwipeBackScript),
+                    ),
+                    // 가림막은 **첫 HTML 이 그려지기 전**에만 덮는다
+                    // (`onPageFinished` 에서 걷는다). 웹뷰 배경색이 이미
+                    // 같은 토큰이라 흰 플래시는 그것만으로 막히지만, 직전
+                    // 화면이 잠깐 비치는 것을 막으려고 남겨 둔다.
+                    if (!_ready)
+                      const ColoredBox(
+                        color: AppColors.narDark800,
+                        child: SizedBox.expand(),
+                      ),
+                  ],
+                ),
+              ),
+      ),
     );
   }
 }
