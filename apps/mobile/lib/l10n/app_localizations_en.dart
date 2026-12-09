@@ -61,9 +61,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get league => 'League';
 
   @override
-  String get refreshDone => 'Refreshed!';
-
-  @override
   String get select => 'Select';
 
   @override
@@ -116,9 +113,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String playerDaysAgo(int days) {
     return '${days}d ago';
   }
-
-  @override
-  String get deleteSwipe => 'Delete';
 
   @override
   String get subscriptionFeedDeleteFailed => 'Failed to delete.';
@@ -375,9 +369,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchDetailNexus => 'Nexus';
-
-  @override
-  String get duplicateNickname => 'This nickname is already in use';
 
   @override
   String get subscriptionFeedLoadFailed => 'Failed to load notifications.';

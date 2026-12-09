@@ -8,7 +8,7 @@
 ```bash
 cd apps/mobile
 python3 tool/mutation/mutate.py --list                       # 변이 개수만 본다(테스트 실행 없음)
-python3 tool/mutation/mutate.py -t jwt_expiry -t korean_particle --workers 1 --out /tmp/mut.json
+python3 tool/mutation/mutate.py -t jwt_expiry -t external_link --workers 1 --out /tmp/mut.json
 python3 tool/mutation/mutate.py --ref HEAD --out /tmp/before.json   # 특정 커밋의 lib/test 로(변경 전 점수)
 ```
 

@@ -60,9 +60,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get league => '리그';
 
   @override
-  String get refreshDone => '반영 완료!';
-
-  @override
   String get select => '선택';
 
   @override
@@ -115,9 +112,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String playerDaysAgo(int days) {
     return '$days일 전';
   }
-
-  @override
-  String get deleteSwipe => '삭제';
 
   @override
   String get subscriptionFeedDeleteFailed => '삭제하지 못했습니다.';
@@ -371,9 +365,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get matchDetailNexus => '넥서스';
-
-  @override
-  String get duplicateNickname => '이미 사용 중인 닉네임입니다';
 
   @override
   String get subscriptionFeedLoadFailed => '알림을 불러오지 못했습니다.';

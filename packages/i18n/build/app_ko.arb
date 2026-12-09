@@ -17,7 +17,6 @@
   "matchList": "경기리스트",
   "season": "시즌",
   "league": "리그",
-  "refreshDone": "반영 완료!",
   "select": "선택",
   "confirm": "확인",
   "spoilerPrevention": "스포방지",
@@ -55,7 +54,6 @@
       }
     }
   },
-  "deleteSwipe": "삭제",
   "subscriptionFeedDeleteFailed": "삭제하지 못했습니다.",
   "subscriptionSettingsTitle": "구독 설정",
   "player": "선수",
@@ -203,7 +201,6 @@
   "matchAlarmTower": "타워",
   "matchAlarmInhibitor": "억제기",
   "matchDetailNexus": "넥서스",
-  "duplicateNickname": "이미 사용 중인 닉네임입니다",
   "subscriptionFeedLoadFailed": "알림을 불러오지 못했습니다.",
   "updateAvailableTitle": "업데이트 안내",
   "updateAvailableMessage": "새로운 버전이 출시되었습니다.\n최신 버전으로 업데이트해주세요.",

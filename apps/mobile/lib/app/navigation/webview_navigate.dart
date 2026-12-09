@@ -13,7 +13,6 @@ import 'package:warding/features/guide/presentation/screens/page/guide_page_4.da
 import 'package:warding/features/guide/presentation/screens/page/guide_page_5.dart';
 import 'package:warding/features/guide/presentation/screens/page/guide_page_6.dart';
 import 'package:warding/features/login/presentation/screens/login_screen.dart';
-import 'package:warding/features/notification/presentation/screens/notification_screen.dart';
 import 'package:warding/features/shorts/domain/entities/story_video.dart';
 import 'package:warding/features/shorts/presentation/screens/shorts_feed_screen.dart';
 import 'package:warding/features/shorts/presentation/viewmodels/shorts_feed_viewmodel.dart';
@@ -52,12 +51,6 @@ class NativeRoute {
 /// **표와 빌더를 한 자리에 둔다** — 둘로 나누면 이름만 추가하고 빌더를
 /// 빠뜨려도 컴파일이 통과한다.
 final Map<String, NativeRoute> kNativeRoutes = {
-  // 커뮤니티 알림함. 벨은 웹이 그리고 화면은 네이티브가 연다 —
-  // 커뮤니티 밖 저장소를 읽고 앱 생명주기·푸시 신호에 묶여 있다.
-  'notification': NativeRoute(
-    analyticsPage: AnalyticsPage.notification,
-    builder: (_, _) => const NotificationScreen(),
-  ),
   // 로그인. **웹에 로그인 화면이 없다** — 카카오·네이버 SDK 가 네이티브에
   // 있어서 웹으로 옮길 수 없다. 평점 작성처럼 로그인이 필요한 자리에서
   // 웹이 이 이름을 보낸다.

@@ -4,9 +4,8 @@ import 'package:warding/app/navigation/webview_navigate.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 
 void main() {
-  test('웹이 열 수 있는 네이티브 화면: 로그인·알림함·가이드·쇼츠', () {
+  test('웹이 열 수 있는 네이티브 화면: 로그인·가이드·쇼츠', () {
     expect(kNativeRoutes.keys.toSet(), {
-      'notification',
       'login',
       'guide',
       'shorts',

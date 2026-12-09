@@ -17,7 +17,6 @@
   "matchList": "Match List",
   "season": "Season",
   "league": "League",
-  "refreshDone": "Refreshed!",
   "select": "Select",
   "confirm": "OK",
   "spoilerPrevention": "Spoiler",
@@ -55,7 +54,6 @@
       }
     }
   },
-  "deleteSwipe": "Delete",
   "subscriptionFeedDeleteFailed": "Failed to delete.",
   "subscriptionSettingsTitle": "Subscription Settings",
   "player": "Player",
@@ -194,7 +192,6 @@
   "matchAlarmTower": "Tower",
   "matchAlarmInhibitor": "Inhibitor",
   "matchDetailNexus": "Nexus",
-  "duplicateNickname": "This nickname is already in use",
   "subscriptionFeedLoadFailed": "Failed to load notifications.",
   "updateAvailableTitle": "Update Available",
   "updateAvailableMessage": "A new version is available.\nPlease update to the latest version.",

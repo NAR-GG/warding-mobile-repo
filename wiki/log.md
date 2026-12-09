@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-09 (네이티브 알림함 화면 삭제)
+
+* 웹 `/notifications` 가 대체해 호출부가 없던 네이티브 `NotificationScreen` 과 `kNativeRoutes['notification']` 을 지웠다. 이 화면만 쓰던 구독 피드 위젯 5개·`subscription_feed_viewmodel`·`korean_particle` 과 테스트도 함께 지웠다.
+* `tool/mutation/targets.json` 에서 이미 지워진 파일을 가리키던 대상 14개를 뺐고, 아무 데서도 쓰지 않던 네이티브 문구 3개(`refreshDone`·`deleteSwipe`·`duplicateNickname`)를 지웠다.
+
 ## 2026-12-09 (네이티브 일정 화면 삭제)
 
 * 홈 위젯 딥링크(`HomeWidgetService`)가 열던 네이티브 `ScheduleScreen`(약 975줄)을 웹 `/schedule` 로 바꾸고, 이 화면 전용이던 캘린더·필터·월 선택 위젯·ViewModel 과 경기 목록 위젯(`match_list/presentation`), 그 테스트를 지웠다. 위젯 데이터 기록(`schedule_widget_writer`)·일정 repository·도메인은 라이브 액티비티·알림이 써서 남겼다.

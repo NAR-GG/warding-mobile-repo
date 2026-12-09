@@ -200,12 +200,6 @@ abstract class AppLocalizations {
   /// **'리그'**
   String get league;
 
-  /// No description provided for @refreshDone.
-  ///
-  /// In ko, this message translates to:
-  /// **'반영 완료!'**
-  String get refreshDone;
-
   /// No description provided for @select.
   ///
   /// In ko, this message translates to:
@@ -301,12 +295,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{days}일 전'**
   String playerDaysAgo(int days);
-
-  /// No description provided for @deleteSwipe.
-  ///
-  /// In ko, this message translates to:
-  /// **'삭제'**
-  String get deleteSwipe;
 
   /// No description provided for @subscriptionFeedDeleteFailed.
   ///
@@ -771,12 +759,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'넥서스'**
   String get matchDetailNexus;
-
-  /// No description provided for @duplicateNickname.
-  ///
-  /// In ko, this message translates to:
-  /// **'이미 사용 중인 닉네임입니다'**
-  String get duplicateNickname;
 
   /// No description provided for @subscriptionFeedLoadFailed.
   ///
