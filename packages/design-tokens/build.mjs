@@ -175,7 +175,7 @@ function cssValue(token) {
 function buildCss() {
   const rows = [
     ...flatten({ color: theme.color, gradient: theme.gradient }),
-    ...flatten(common),
+    ...flatten(common).filter(([path]) => path[0] !== 'scale'),
   ];
   const lines = [
     '/* GENERATED — packages/design-tokens/build.mjs 가 만든다. 직접 고치지 않는다. */',
@@ -183,7 +183,7 @@ function buildCss() {
     '',
     ':root {',
     '  /* Flutter 의 `수치 * scale` 과 같은 결과를 내는 배율 */',
-    '  --scale: calc(clamp(320px, 100vw, 430px) / 375);',
+    `  --scale: calc(clamp(${common.scale.min.$value}px, 100vw, ${common.scale.max.$value}px) / ${common.scale.base.$value});`,
     '',
   ];
   for (const [path, token] of rows) {

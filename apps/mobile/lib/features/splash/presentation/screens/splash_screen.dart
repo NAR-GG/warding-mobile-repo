@@ -26,6 +26,7 @@ import 'package:warding/features/login/presentation/screens/login_screen.dart';
 import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -387,7 +388,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final scale = MediaQuery.of(context).size.width.clamp(320.0, 430.0) / 375;
+    final scale = MediaQuery.of(context).size.width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
     return Scaffold(
       backgroundColor: AppColors.narDark800,
       body: Stack(

@@ -99,9 +99,6 @@
   --gradient-nar-solo-tint: linear-gradient(90deg, rgba(232, 117, 88, 0.302), rgba(200, 101, 201, 0.259), rgba(121, 27, 184, 0.302));
   --gradient-nar-solo-tint-soft: linear-gradient(90deg, rgba(232, 117, 88, 0.141), rgba(200, 101, 201, 0.122), rgba(121, 27, 184, 0.141));
   --gradient-nar-shorts-scrim: linear-gradient(0deg, rgba(11, 12, 14, 0.722) 0%, rgba(11, 12, 14, 0) 38%);
-  --scale-base: 375;
-  --scale-min: 320;
-  --scale-max: 430;
   --radius-sm: 6;
   --radius-md: 12;
   --radius-lg: 16;

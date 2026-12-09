@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:warding_tokens/app_dimens.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:warding/app/bridge/bridge_account.dart';
@@ -224,7 +225,7 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   /// 모양이 보여야 "다른 화면" 처럼 느껴지지 않는다.
   Widget _skeleton(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final scale = width.clamp(320.0, 430.0) / 375;
+    final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
 
     return ColoredBox(
       color: AppColors.narDark800,

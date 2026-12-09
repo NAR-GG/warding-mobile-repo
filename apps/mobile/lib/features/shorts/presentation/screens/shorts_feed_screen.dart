@@ -9,6 +9,7 @@ import 'package:warding/core/util/shorts_url.dart';
 import 'package:warding/features/shorts/presentation/viewmodels/shorts_feed_viewmodel.dart';
 import 'package:warding/features/shorts/presentation/widgets/shorts_embed.dart';
 import 'package:warding/features/shorts/presentation/widgets/shorts_info_sheet.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 전체화면 세로 쇼츠 피드. 위로 스와이프하면 다음 영상, 소리는 항상 끈다.
 ///
@@ -93,7 +94,7 @@ class _ShortsFeedScreenState extends State<ShortsFeedScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final scale = width.clamp(320.0, 430.0) / 375;
+    final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
     final l = AppLocalizations.of(context)!;
 
     return Scaffold(

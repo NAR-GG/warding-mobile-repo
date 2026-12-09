@@ -9,6 +9,7 @@ import 'package:warding/features/subscription/presentation/viewmodels/subscripti
 import 'package:warding/app/navigation/webview_open.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/util/analytics_events.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 커뮤니티 알림함. 진입점은 커뮤니티 헤더 벨 하나다.
 ///
@@ -63,7 +64,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final width = MediaQuery.of(context).size.width;
-    final scale = width.clamp(320.0, 430.0) / 375;
+    final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
 
     return Scaffold(
       backgroundColor: AppColors.narDark800,

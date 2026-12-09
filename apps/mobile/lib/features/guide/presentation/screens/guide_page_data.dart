@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 시안(375×812)에서 화면을 나눈 높이. 위쪽 무대와 아래 설명 패널.
 ///
 /// 기기 높이가 달라도 두 영역이 시안과 같은 비율로 보이도록, 실제 높이는
 /// 이 값들의 비율로 계산한다(고정 px 나 상·하한을 쓰지 않는다).
-const double guideDesignWidth = 375;
+const double guideDesignWidth = AppDimens.scaleBase;
 const double guideStageDesignHeight = 547;
 const double guidePanelDesignHeight = 265;
 
