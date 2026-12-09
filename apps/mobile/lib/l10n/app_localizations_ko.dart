@@ -9,10 +9,10 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get homeShortsFilterAll => '전체';
+  String get homeShortsAll => '전체';
 
   @override
-  String get homeShortsFilterTeam => '응원 팀';
+  String get homeShortsTeam => '응원 팀';
 
   @override
   String get homeCheerAdTitle => '와딩 광고 신청';
@@ -21,7 +21,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeCheerAdSubtitle => '전하고 싶은 메시지를 와딩 앱에 올려보세요';
 
   @override
-  String get homeShortsFilterEmpty => '조건에 맞는 쇼츠가 아직 없어요';
+  String get homeShortsEmpty => '조건에 맞는 쇼츠가 아직 없어요';
 
   @override
   String get homeShortsTeamUnset => '마이페이지에서 응원팀을 설정하면 내 팀 쇼츠를 볼 수 있어요';
@@ -90,29 +90,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get delete => '삭제';
 
   @override
-  String get playerRating => '선수 평점';
+  String get playerRatingTitle => '선수 평점';
 
   @override
   String get liveEvent => '라이브 이벤트';
 
   @override
-  String get matchDetail => '경기 상세';
+  String get matchDetailTitle => '경기 상세';
 
   @override
-  String get justNow => '방금 전';
+  String get myReviewTimeJustNow => '방금 전';
 
   @override
-  String minutesAgo(int minutes) {
+  String playerMinutesAgo(int minutes) {
     return '$minutes분 전';
   }
 
   @override
-  String hoursAgo(int hours) {
+  String playerHoursAgo(int hours) {
     return '$hours시간 전';
   }
 
   @override
-  String daysAgo(int days) {
+  String playerDaysAgo(int days) {
     return '$days일 전';
   }
 
@@ -120,10 +120,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deleteSwipe => '삭제';
 
   @override
-  String get deleteFailed => '삭제하지 못했습니다.';
+  String get subscriptionFeedDeleteFailed => '삭제하지 못했습니다.';
 
   @override
-  String get subscriptionSettings => '구독 설정';
+  String get subscriptionSettingsTitle => '구독 설정';
 
   @override
   String get player => '선수';
@@ -138,38 +138,46 @@ class AppLocalizationsKo extends AppLocalizations {
   String get soloRank => '솔로 랭크';
 
   @override
-  String rankStartTitle(String playerName) {
+  String notificationsSoloStartTitle(String playerName) {
     return '$playerName 선수가 솔랭을 시작했어요';
   }
 
   @override
-  String rankStartBody(String champion, String particle, String queueType) {
+  String notificationsSoloStartBody(
+    String champion,
+    String particle,
+    String queueType,
+  ) {
     return '$champion$particle $queueType 플레이 중';
   }
 
   @override
-  String rankEndTitle(String playerName) {
+  String notificationsSoloEndTitle(String playerName) {
     return '$playerName 선수가 솔랭을 끝냈어요';
   }
 
   @override
-  String rankEndBodyResult(String champion, String particle, String result) {
+  String notificationsSoloEndResult(
+    String champion,
+    String particle,
+    String result,
+  ) {
     return '$champion$particle $result';
   }
 
   @override
-  String rankEndBodyNoResult(String champion) {
+  String notificationsSoloEndNoResult(String champion) {
     return '$champion 경기 종료';
   }
 
   @override
-  String get rankEndWin => '승리';
+  String get notificationsSoloWin => '승리';
 
   @override
-  String get rankEndLose => '패배';
+  String get notificationsSoloLose => '패배';
 
   @override
-  String rankEndDurationMinutes(int minutes) {
+  String notificationsSoloMinutes(int minutes) {
     return '$minutes분';
   }
 
@@ -177,25 +185,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get withdraw => '회원탈퇴';
 
   @override
-  String get mySubscriptionSetting => '마이 구독 설정';
+  String get mySubscriptionSettingTitle => '마이 구독 설정';
 
   @override
-  String get matchListSetting => '경기리스트 설정';
+  String get matchListSettingTitle => '경기리스트 설정';
 
   @override
-  String get calendarSetting => '캘린더 설정';
+  String get calendarSettingTitle => '캘린더 설정';
 
   @override
-  String get accountSetting => '계정 설정';
+  String get accountSettingTitle => '계정 설정';
 
   @override
   String get notice => '공지사항';
 
   @override
-  String get adGuide => '광고 안내';
+  String get adGuideTitle => '광고 안내';
 
   @override
-  String currentVersion(String version) {
+  String mypageCurrentVersion(String version) {
     return '(현재 버전 $version)';
   }
 
@@ -203,10 +211,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get logout => '로그아웃';
 
   @override
-  String get profileEdit => '프로필 수정';
+  String get profileEditTitle => '프로필 수정';
 
   @override
-  String get myCommunityActivity => '내 활동';
+  String get myActivityTitle => '내 활동';
 
   @override
   String get loginFailed => '로그인에 실패했습니다. 잠시 후 다시 시도해주세요.';
@@ -345,30 +353,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get watchBroadcastFallback => '중계 보기';
 
   @override
-  String get objectDragon => '드래곤';
+  String get matchAlarmDragon => '드래곤';
 
   @override
-  String objectSubDragon(String sub) {
+  String matchDetailSubDragon(String sub) {
     return '$sub드래곤';
   }
 
   @override
-  String get objectBaron => '바론';
+  String get matchAlarmBaron => '바론';
 
   @override
-  String get objectTower => '타워';
+  String get matchAlarmTower => '타워';
 
   @override
-  String get objectInhibitor => '억제기';
+  String get matchAlarmInhibitor => '억제기';
 
   @override
-  String get objectNexus => '넥서스';
+  String get matchDetailNexus => '넥서스';
 
   @override
   String get duplicateNickname => '이미 사용 중인 닉네임입니다';
 
   @override
-  String get notificationLoadFailed => '알림을 불러오지 못했습니다.';
+  String get subscriptionFeedLoadFailed => '알림을 불러오지 못했습니다.';
 
   @override
   String get updateAvailableTitle => '업데이트 안내';
@@ -442,13 +450,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get guide3CalloutDisplay => '2. 화면설정> 마이구독 클릭!';
 
   @override
-  String get communityReply => '답글';
+  String get communityCommentReply => '답글';
 
   @override
-  String get communityLike => '추천';
+  String get communityPostLike => '추천';
 
   @override
-  String communityViewCount(int count) {
+  String communityPostStatsViews(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
@@ -457,10 +465,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get termsOfService => '이용약관';
+  String get mypageTerms => '이용약관';
 
   @override
-  String get privacyPolicy => '개인정보처리방침';
+  String get mypagePrivacy => '개인정보처리방침';
 
   @override
   String loginConsentNotice(String terms, String privacy) {
@@ -471,11 +479,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get communityLoadFailed => '글을 불러오지 못했어요.';
 
   @override
-  String get notificationReadAll => '모두 읽음';
+  String get notificationsReadAll => '모두 읽음';
 
   @override
-  String get communityNotificationTitle => '커뮤니티 알림';
+  String get notificationsTitle => '커뮤니티 알림';
 
   @override
-  String get notificationEmpty => '알림이 없어요';
+  String get notificationsEmpty => '알림이 없어요';
 }

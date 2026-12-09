@@ -132,7 +132,7 @@ class _ShortsFeedScreenState extends State<ShortsFeedScreen> {
           scale: scale,
           title: _vm.teamUnset
               ? l.homeShortsTeamUnset
-              : l.homeShortsFilterEmpty,
+              : l.homeShortsEmpty,
           actionLabel: l.homeShortsShowAll,
           onAction: () => _setFilter(ShortsFeedFilter.all),
         ),
@@ -226,7 +226,7 @@ class _TopBar extends StatelessWidget {
         ),
         Expanded(
           child: NarTabBar(
-            tabs: [l.homeShortsFilterAll, l.homeShortsFilterTeam],
+            tabs: [l.homeShortsAll, l.homeShortsTeam],
             selectedIndex: ShortsFeedFilter.values.indexOf(filter),
             onChanged: (i) => onFilter(ShortsFeedFilter.values[i]),
             variant: NarTabBarVariant.compact,

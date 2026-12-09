@@ -76,7 +76,7 @@ class ShortsInfoSheet extends StatelessWidget {
           Row(
             children: [
               Text(
-                l.communityViewCount(video.viewCount),
+                l.communityPostStatsViews(video.viewCount),
                 style: TextStyle(
                   fontFamily: 'Pretendard',
                   fontSize: 12 * scale,

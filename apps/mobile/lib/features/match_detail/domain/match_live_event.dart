@@ -123,17 +123,17 @@ class MatchLiveEvent {
       case LiveEventType.dragon:
         final sub = subType?.trim();
         if (sub != null && sub.isNotEmpty) {
-          return appStrings?.objectSubDragon(sub) ?? '$sub Dragon';
+          return appStrings?.matchDetailSubDragon(sub) ?? '$sub Dragon';
         }
-        return appStrings?.objectDragon ?? 'Dragon';
+        return appStrings?.matchAlarmDragon ?? 'Dragon';
       case LiveEventType.baron:
-        return appStrings?.objectBaron ?? 'Baron';
+        return appStrings?.matchAlarmBaron ?? 'Baron';
       case LiveEventType.tower:
-        return appStrings?.objectTower ?? 'Tower';
+        return appStrings?.matchAlarmTower ?? 'Tower';
       case LiveEventType.inhibitor:
-        return appStrings?.objectInhibitor ?? 'Inhibitor';
+        return appStrings?.matchAlarmInhibitor ?? 'Inhibitor';
       case LiveEventType.nexus:
-        return appStrings?.objectNexus ?? 'Nexus';
+        return appStrings?.matchDetailNexus ?? 'Nexus';
       case LiveEventType.kill:
       case LiveEventType.unknown:
         return subType ?? '';

@@ -56,22 +56,22 @@ class RankEndNotification extends StatelessWidget {
 
     final String body;
     if (win == null) {
-      body = l.rankEndBodyNoResult(resolvedChampion);
+      body = l.notificationsSoloEndNoResult(resolvedChampion);
     } else {
       final particle = isEn ? '' : particleEuro(resolvedChampion);
-      final result = win! ? l.rankEndWin : l.rankEndLose;
-      final base = l.rankEndBodyResult(resolvedChampion, particle, result);
+      final result = win! ? l.notificationsSoloWin : l.notificationsSoloLose;
+      final base = l.notificationsSoloEndResult(resolvedChampion, particle, result);
       // KDA 는 언어와 무관한 숫자라 로케일 문구 뒤에 그대로 붙인다.
       final withKda = (kda == null || kda!.isEmpty) ? base : '$base · $kda';
       final minutes = (durationSeconds ?? 0) ~/ 60;
       body = minutes < 1
           ? withKda
-          : '$withKda · ${l.rankEndDurationMinutes(minutes)}';
+          : '$withKda · ${l.notificationsSoloMinutes(minutes)}';
     }
 
     return NotificationCard(
       icon: 'assets/icons/headset.svg',
-      title: l.rankEndTitle(playerName),
+      title: l.notificationsSoloEndTitle(playerName),
       body: body,
       dateTime: dateTime,
       relativeTime: relativeTime,

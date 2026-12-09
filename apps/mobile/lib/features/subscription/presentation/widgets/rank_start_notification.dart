@@ -41,8 +41,8 @@ class RankStartNotification extends StatelessWidget {
     final particle = isEn ? '' : particleEuro(resolvedChampion);
     return NotificationCard(
       icon: 'assets/icons/headset.svg',
-      title: l.rankStartTitle(playerName),
-      body: l.rankStartBody(resolvedChampion, particle, resolvedQueue),
+      title: l.notificationsSoloStartTitle(playerName),
+      body: l.notificationsSoloStartBody(resolvedChampion, particle, resolvedQueue),
       dateTime: dateTime,
       relativeTime: relativeTime,
       scale: scale,

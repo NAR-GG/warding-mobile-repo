@@ -63,7 +63,7 @@ class LoginConsentNotice extends StatelessWidget {
       if (at > 0) spans.add(TextSpan(text: rest.substring(0, at)));
       spans.add(
         TextSpan(
-          text: isTermsFirst ? l.termsOfService : l.privacyPolicy,
+          text: isTermsFirst ? l.mypageTerms : l.mypagePrivacy,
           style: link,
           recognizer: TapGestureRecognizer()
             ..onTap = () =>

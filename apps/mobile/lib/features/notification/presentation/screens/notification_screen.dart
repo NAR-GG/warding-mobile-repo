@@ -76,7 +76,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             return Column(
               children: [
                 NarDetailHeader(
-                  title: l.communityNotificationTitle,
+                  title: l.notificationsTitle,
                   scale: scale,
                   trailing: GestureDetector(
                     behavior: HitTestBehavior.opaque,
@@ -84,7 +84,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 6 * scale),
                       child: Text(
-                        l.notificationReadAll,
+                        l.notificationsReadAll,
                         style: TextStyle(
                           fontFamily: 'Pretendard',
                           fontWeight: FontWeight.w600,
@@ -171,7 +171,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       final l = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(l.deleteFailed)));
+      ).showSnackBar(SnackBar(content: Text(l.subscriptionFeedDeleteFailed)));
     }
   }
 
@@ -205,7 +205,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   Widget _empty(AppLocalizations l, double scale) => Center(
     child: Text(
-      l.notificationEmpty,
+      l.notificationsEmpty,
       style: TextStyle(
         fontFamily: 'Pretendard',
         fontSize: 13 * scale,

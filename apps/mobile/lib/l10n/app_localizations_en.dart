@@ -9,10 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get homeShortsFilterAll => 'All';
+  String get homeShortsAll => 'All';
 
   @override
-  String get homeShortsFilterTeam => 'Supported team';
+  String get homeShortsTeam => 'Supported team';
 
   @override
   String get homeCheerAdTitle => 'Advertise on Warding';
@@ -21,7 +21,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCheerAdSubtitle => 'Put your message up in the Warding app';
 
   @override
-  String get homeShortsFilterEmpty => 'No shorts match this filter yet';
+  String get homeShortsEmpty => 'No shorts match this filter yet';
 
   @override
   String get homeShortsTeamUnset =>
@@ -91,29 +91,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
-  String get playerRating => 'Player Rating';
+  String get playerRatingTitle => 'Player Rating';
 
   @override
   String get liveEvent => 'Live Event';
 
   @override
-  String get matchDetail => 'Match Detail';
+  String get matchDetailTitle => 'Match Detail';
 
   @override
-  String get justNow => 'Just now';
+  String get myReviewTimeJustNow => 'Just now';
 
   @override
-  String minutesAgo(int minutes) {
+  String playerMinutesAgo(int minutes) {
     return '${minutes}m ago';
   }
 
   @override
-  String hoursAgo(int hours) {
+  String playerHoursAgo(int hours) {
     return '${hours}h ago';
   }
 
   @override
-  String daysAgo(int days) {
+  String playerDaysAgo(int days) {
     return '${days}d ago';
   }
 
@@ -121,10 +121,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteSwipe => 'Delete';
 
   @override
-  String get deleteFailed => 'Failed to delete.';
+  String get subscriptionFeedDeleteFailed => 'Failed to delete.';
 
   @override
-  String get subscriptionSettings => 'Subscription Settings';
+  String get subscriptionSettingsTitle => 'Subscription Settings';
 
   @override
   String get player => 'Player';
@@ -139,38 +139,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soloRank => 'Solo Rank';
 
   @override
-  String rankStartTitle(String playerName) {
+  String notificationsSoloStartTitle(String playerName) {
     return '$playerName started a ranked game';
   }
 
   @override
-  String rankStartBody(String champion, String particle, String queueType) {
+  String notificationsSoloStartBody(
+    String champion,
+    String particle,
+    String queueType,
+  ) {
     return 'Playing $queueType as $champion';
   }
 
   @override
-  String rankEndTitle(String playerName) {
+  String notificationsSoloEndTitle(String playerName) {
     return '$playerName finished a ranked game';
   }
 
   @override
-  String rankEndBodyResult(String champion, String particle, String result) {
+  String notificationsSoloEndResult(
+    String champion,
+    String particle,
+    String result,
+  ) {
     return '$result with $champion';
   }
 
   @override
-  String rankEndBodyNoResult(String champion) {
+  String notificationsSoloEndNoResult(String champion) {
     return 'Game ended with $champion';
   }
 
   @override
-  String get rankEndWin => 'Win';
+  String get notificationsSoloWin => 'Win';
 
   @override
-  String get rankEndLose => 'Loss';
+  String get notificationsSoloLose => 'Loss';
 
   @override
-  String rankEndDurationMinutes(int minutes) {
+  String notificationsSoloMinutes(int minutes) {
     return '${minutes}m';
   }
 
@@ -178,25 +186,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get withdraw => 'Delete Account';
 
   @override
-  String get mySubscriptionSetting => 'My Subscription Settings';
+  String get mySubscriptionSettingTitle => 'My Subscription Settings';
 
   @override
-  String get matchListSetting => 'Match List Settings';
+  String get matchListSettingTitle => 'Match List Settings';
 
   @override
-  String get calendarSetting => 'Calendar Settings';
+  String get calendarSettingTitle => 'Calendar Settings';
 
   @override
-  String get accountSetting => 'Account Settings';
+  String get accountSettingTitle => 'Account Settings';
 
   @override
   String get notice => 'Notices';
 
   @override
-  String get adGuide => 'Advertise';
+  String get adGuideTitle => 'Advertise';
 
   @override
-  String currentVersion(String version) {
+  String mypageCurrentVersion(String version) {
     return '(Version $version)';
   }
 
@@ -204,10 +212,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log Out';
 
   @override
-  String get profileEdit => 'Edit Profile';
+  String get profileEditTitle => 'Edit Profile';
 
   @override
-  String get myCommunityActivity => 'My Activity';
+  String get myActivityTitle => 'My Activity';
 
   @override
   String get loginFailed => 'Login failed. Please try again later.';
@@ -349,30 +357,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get watchBroadcastFallback => 'Watch';
 
   @override
-  String get objectDragon => 'Dragon';
+  String get matchAlarmDragon => 'Dragon';
 
   @override
-  String objectSubDragon(String sub) {
+  String matchDetailSubDragon(String sub) {
     return '$sub Dragon';
   }
 
   @override
-  String get objectBaron => 'Baron';
+  String get matchAlarmBaron => 'Baron';
 
   @override
-  String get objectTower => 'Tower';
+  String get matchAlarmTower => 'Tower';
 
   @override
-  String get objectInhibitor => 'Inhibitor';
+  String get matchAlarmInhibitor => 'Inhibitor';
 
   @override
-  String get objectNexus => 'Nexus';
+  String get matchDetailNexus => 'Nexus';
 
   @override
   String get duplicateNickname => 'This nickname is already in use';
 
   @override
-  String get notificationLoadFailed => 'Failed to load notifications.';
+  String get subscriptionFeedLoadFailed => 'Failed to load notifications.';
 
   @override
   String get updateAvailableTitle => 'Update Available';
@@ -452,13 +460,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guide3CalloutDisplay => '2. Display settings > My Subscription';
 
   @override
-  String get communityReply => 'Reply';
+  String get communityCommentReply => 'Reply';
 
   @override
-  String get communityLike => 'Like';
+  String get communityPostLike => 'Like';
 
   @override
-  String communityViewCount(int count) {
+  String communityPostStatsViews(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
@@ -467,10 +475,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get termsOfService => 'Terms of Service';
+  String get mypageTerms => 'Terms of Service';
 
   @override
-  String get privacyPolicy => 'Privacy Policy';
+  String get mypagePrivacy => 'Privacy Policy';
 
   @override
   String loginConsentNotice(String terms, String privacy) {
@@ -481,11 +489,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get communityLoadFailed => 'Couldn\'t load posts.';
 
   @override
-  String get notificationReadAll => 'Mark all read';
+  String get notificationsReadAll => 'Mark all read';
 
   @override
-  String get communityNotificationTitle => 'Community notifications';
+  String get notificationsTitle => 'Community notifications';
 
   @override
-  String get notificationEmpty => 'No notifications yet';
+  String get notificationsEmpty => 'No notifications yet';
 }

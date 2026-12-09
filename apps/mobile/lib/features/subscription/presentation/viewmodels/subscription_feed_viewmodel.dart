@@ -108,7 +108,7 @@ class SubscriptionFeedViewModel extends ChangeNotifier {
       _hasMore = pageData.hasMore;
       _loadedOnce = true;
     } catch (e, st) {
-      _error = appStrings?.notificationLoadFailed ?? 'Failed to load notifications.';
+      _error = appStrings?.subscriptionFeedLoadFailed ?? 'Failed to load notifications.';
       debugPrint('[Feed] load 에러: $e\n$st');
     } finally {
       _isLoading = false;

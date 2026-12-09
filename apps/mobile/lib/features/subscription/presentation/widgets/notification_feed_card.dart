@@ -110,8 +110,8 @@ String formatNotificationAbsolute(DateTime t) {
 /// 상대 시각 ('방금 전', 'N분 전', 'N시간 전', 'N일 전').
 String formatNotificationRelative(DateTime t, AppLocalizations l) {
   final diff = DateTime.now().difference(t);
-  if (diff.inMinutes < 1) return l.justNow;
-  if (diff.inMinutes < 60) return l.minutesAgo(diff.inMinutes);
-  if (diff.inHours < 24) return l.hoursAgo(diff.inHours);
-  return l.daysAgo(diff.inDays);
+  if (diff.inMinutes < 1) return l.myReviewTimeJustNow;
+  if (diff.inMinutes < 60) return l.playerMinutesAgo(diff.inMinutes);
+  if (diff.inHours < 24) return l.playerHoursAgo(diff.inHours);
+  return l.playerDaysAgo(diff.inDays);
 }

@@ -1,10 +1,10 @@
 {
   "@@locale": "en",
-  "homeShortsFilterAll": "All",
-  "homeShortsFilterTeam": "Supported team",
+  "homeShortsAll": "All",
+  "homeShortsTeam": "Supported team",
   "homeCheerAdTitle": "Advertise on Warding",
   "homeCheerAdSubtitle": "Put your message up in the Warding app",
-  "homeShortsFilterEmpty": "No shorts match this filter yet",
+  "homeShortsEmpty": "No shorts match this filter yet",
   "homeShortsTeamUnset": "Set your favorite team in My Page to see its shorts",
   "homeShortsShowAll": "Show all",
   "shortsFeedWatchOnYoutube": "Watch on YouTube",
@@ -27,28 +27,28 @@
   "all": "All",
   "cancel": "Cancel",
   "delete": "Delete",
-  "playerRating": "Player Rating",
+  "playerRatingTitle": "Player Rating",
   "liveEvent": "Live Event",
-  "matchDetail": "Match Detail",
-  "justNow": "Just now",
-  "minutesAgo": "{minutes}m ago",
-  "@minutesAgo": {
+  "matchDetailTitle": "Match Detail",
+  "myReviewTimeJustNow": "Just now",
+  "playerMinutesAgo": "{minutes}m ago",
+  "@playerMinutesAgo": {
     "placeholders": {
       "minutes": {
         "type": "int"
       }
     }
   },
-  "hoursAgo": "{hours}h ago",
-  "@hoursAgo": {
+  "playerHoursAgo": "{hours}h ago",
+  "@playerHoursAgo": {
     "placeholders": {
       "hours": {
         "type": "int"
       }
     }
   },
-  "daysAgo": "{days}d ago",
-  "@daysAgo": {
+  "playerDaysAgo": "{days}d ago",
+  "@playerDaysAgo": {
     "placeholders": {
       "days": {
         "type": "int"
@@ -56,22 +56,22 @@
     }
   },
   "deleteSwipe": "Delete",
-  "deleteFailed": "Failed to delete.",
-  "subscriptionSettings": "Subscription Settings",
+  "subscriptionFeedDeleteFailed": "Failed to delete.",
+  "subscriptionSettingsTitle": "Subscription Settings",
   "player": "Player",
   "subscribing": "Subscribed",
   "subscribe": "Subscribe",
   "soloRank": "Solo Rank",
-  "rankStartTitle": "{playerName} started a ranked game",
-  "@rankStartTitle": {
+  "notificationsSoloStartTitle": "{playerName} started a ranked game",
+  "@notificationsSoloStartTitle": {
     "placeholders": {
       "playerName": {
         "type": "String"
       }
     }
   },
-  "rankStartBody": "Playing {queueType} as {champion}",
-  "@rankStartBody": {
+  "notificationsSoloStartBody": "Playing {queueType} as {champion}",
+  "@notificationsSoloStartBody": {
     "placeholders": {
       "champion": {
         "type": "String"
@@ -81,16 +81,16 @@
       }
     }
   },
-  "rankEndTitle": "{playerName} finished a ranked game",
-  "@rankEndTitle": {
+  "notificationsSoloEndTitle": "{playerName} finished a ranked game",
+  "@notificationsSoloEndTitle": {
     "placeholders": {
       "playerName": {
         "type": "String"
       }
     }
   },
-  "rankEndBodyResult": "{result} with {champion}",
-  "@rankEndBodyResult": {
+  "notificationsSoloEndResult": "{result} with {champion}",
+  "@notificationsSoloEndResult": {
     "placeholders": {
       "champion": {
         "type": "String"
@@ -100,18 +100,18 @@
       }
     }
   },
-  "rankEndBodyNoResult": "Game ended with {champion}",
-  "@rankEndBodyNoResult": {
+  "notificationsSoloEndNoResult": "Game ended with {champion}",
+  "@notificationsSoloEndNoResult": {
     "placeholders": {
       "champion": {
         "type": "String"
       }
     }
   },
-  "rankEndWin": "Win",
-  "rankEndLose": "Loss",
-  "rankEndDurationMinutes": "{minutes}m",
-  "@rankEndDurationMinutes": {
+  "notificationsSoloWin": "Win",
+  "notificationsSoloLose": "Loss",
+  "notificationsSoloMinutes": "{minutes}m",
+  "@notificationsSoloMinutes": {
     "placeholders": {
       "minutes": {
         "type": "int"
@@ -119,14 +119,14 @@
     }
   },
   "withdraw": "Delete Account",
-  "mySubscriptionSetting": "My Subscription Settings",
-  "matchListSetting": "Match List Settings",
-  "calendarSetting": "Calendar Settings",
-  "accountSetting": "Account Settings",
+  "mySubscriptionSettingTitle": "My Subscription Settings",
+  "matchListSettingTitle": "Match List Settings",
+  "calendarSettingTitle": "Calendar Settings",
+  "accountSettingTitle": "Account Settings",
   "notice": "Notices",
-  "adGuide": "Advertise",
-  "currentVersion": "(Version {version})",
-  "@currentVersion": {
+  "adGuideTitle": "Advertise",
+  "mypageCurrentVersion": "(Version {version})",
+  "@mypageCurrentVersion": {
     "placeholders": {
       "version": {
         "type": "String"
@@ -134,8 +134,8 @@
     }
   },
   "logout": "Log Out",
-  "profileEdit": "Edit Profile",
-  "myCommunityActivity": "My Activity",
+  "profileEditTitle": "Edit Profile",
+  "myActivityTitle": "My Activity",
   "loginFailed": "Login failed. Please try again later.",
   "appleLogin": "Sign in with Apple",
   "kakaoLogin": "Sign in with Kakao",
@@ -181,21 +181,21 @@
   "fallbackChampionInfo": "Loading champion info",
   "liveMatchNotification": "Live Match Notification",
   "watchBroadcastFallback": "Watch",
-  "objectDragon": "Dragon",
-  "objectSubDragon": "{sub} Dragon",
-  "@objectSubDragon": {
+  "matchAlarmDragon": "Dragon",
+  "matchDetailSubDragon": "{sub} Dragon",
+  "@matchDetailSubDragon": {
     "placeholders": {
       "sub": {
         "type": "String"
       }
     }
   },
-  "objectBaron": "Baron",
-  "objectTower": "Tower",
-  "objectInhibitor": "Inhibitor",
-  "objectNexus": "Nexus",
+  "matchAlarmBaron": "Baron",
+  "matchAlarmTower": "Tower",
+  "matchAlarmInhibitor": "Inhibitor",
+  "matchDetailNexus": "Nexus",
   "duplicateNickname": "This nickname is already in use",
-  "notificationLoadFailed": "Failed to load notifications.",
+  "subscriptionFeedLoadFailed": "Failed to load notifications.",
   "updateAvailableTitle": "Update Available",
   "updateAvailableMessage": "A new version is available.\nPlease update to the latest version.",
   "updateNow": "Update",
@@ -219,10 +219,10 @@
   "guide2CalloutAdd": "2. Add more teams anytime!",
   "guide3CalloutMypage": "1. From My Page",
   "guide3CalloutDisplay": "2. Display settings > My Subscription",
-  "communityReply": "Reply",
-  "communityLike": "Like",
-  "communityViewCount": "Views {count}",
-  "@communityViewCount": {
+  "communityCommentReply": "Reply",
+  "communityPostLike": "Like",
+  "communityPostStatsViews": "Views {count}",
+  "@communityPostStatsViews": {
     "placeholders": {
       "count": {
         "type": "int",
@@ -230,8 +230,8 @@
       }
     }
   },
-  "termsOfService": "Terms of Service",
-  "privacyPolicy": "Privacy Policy",
+  "mypageTerms": "Terms of Service",
+  "mypagePrivacy": "Privacy Policy",
   "loginConsentNotice": "By signing in you agree to the {terms} and {privacy}",
   "@loginConsentNotice": {
     "placeholders": {
@@ -244,7 +244,7 @@
     }
   },
   "communityLoadFailed": "Couldn't load posts.",
-  "notificationReadAll": "Mark all read",
-  "communityNotificationTitle": "Community notifications",
-  "notificationEmpty": "No notifications yet"
+  "notificationsReadAll": "Mark all read",
+  "notificationsTitle": "Community notifications",
+  "notificationsEmpty": "No notifications yet"
 }
