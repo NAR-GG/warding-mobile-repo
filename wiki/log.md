@@ -30,6 +30,13 @@
 * **ARB 사본 제거**: `apps/mobile/lib/l10n/app_{ko,en}.arb` 를 지우고 `l10n.yaml` 의 `arb-dir` 이 `packages/i18n/build` 를 직접 읽는다. `gen-l10n` 결과는 이전과 바이트 동일했다. `sync.mjs` 는 웹 JSON 만 복사한다. 뮤테이션 러너(`mutate.py`)는 사본의 `l10n.yaml` 상대 경로가 풀리지 않아 `arb-dir` 을 절대경로로 고친다.
 * **이름 한 번만 선언**: `shared` 문구의 ARB 키는 `webPaths[0]` 에서 규칙(`home.shortsAll` → `homeShortsAll`)으로 정해진다. 기존 67개를 코드모드(`packages/i18n/tool/unify-arb-keys.mjs`)로 옮겨 Dart 호출부 68곳(18개 파일)을 같이 고쳤고, 겹치는 1개(`matchLoadFailed`)만 `arbKey` 를 남겼다.
 
+## 2026-12-09 (API 경로 명세 한 벌 프로토타입)
+
+* `packages/api-contract/source/endpoints.json` 한 벌에서 Dart(`ApiEndpoints`)·TS(`endpoints`) 경로 빌더를 생성하는 프로토타입을 추가했다. 엔드포인트 23개(메서드 구분)이고 겹치는 경로 26개 중 21개를 덮는다.
+* `ApiConfig` 의 해당 메서드와 `packages/api` 의 일정·경기·알림·공지·구독 선수 호출부를 생성물로 바꿨다. 호스트는 붙이지 않는다.
+* 명세가 못 담는 것: `league=ALL` 치환·폴백 리그 코드, `utcOffset` 값 검증·기본값, 호출부별 기본값 차이(`availablePlayers` 의 size 20 vs 200).
+* 알려진 불일치: TS `shorts` 는 `category=shorts` 를 보내지 않는다(Dart 는 보낸다) — 명세에는 담았으나 TS 호출부는 아직 안 옮겼다.
+
 ## 2026-12-09 (네이티브 커뮤니티 글 상세·글쓰기 삭제)
 
 * 커뮤니티 푸시·알림함 항목 탭이 열던 네이티브 `PostDetailScreen` 을 웹 `/community/post/:id`(`communityPostRoute`)로 바꾸고, 네이티브 글 상세·글쓰기 화면과 `features/community` 의 데이터·도메인·ViewModel·위젯(사진 뷰어·목록 스켈레톤 제외)과 그 테스트를 지웠다.
