@@ -17,54 +17,10 @@
   "matchList": "경기리스트",
   "season": "시즌",
   "league": "리그",
-  "loading": "불러오는 중...",
   "refreshDone": "반영 완료!",
   "select": "선택",
-  "noMatches": "경기가 없어요",
-  "setInProgress": "SET {setNumber} 진행중",
-  "@setInProgress": {
-    "placeholders": {
-      "setNumber": {
-        "type": "int"
-      }
-    }
-  },
-  "today": "오늘",
-  "yearMonthDay": "{year}년 {month}월 {day}일",
-  "@yearMonthDay": {
-    "placeholders": {
-      "year": {
-        "type": "int"
-      },
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
-      }
-    }
-  },
-  "setStartAlarm": "세트 시작 알림",
-  "setEndAlarm": "세트 종료 알림",
-  "liveEventAlarm": "라이브 이벤트 알림",
   "confirm": "확인",
-  "matchAlarmSettings": "경기 알림 설정",
-  "matchAlarmRemoved": "경기 알림이 해제되었어요",
-  "matchAlarmRemoveFailed": "알림 해제에 실패했어요. 다시 시도해주세요",
-  "matchAlarmRegistered": "경기 알림이 등록되었어요",
-  "matchAlarmRegisterFailed": "알림 등록에 실패했어요. 다시 시도해주세요",
-  "spoilerBlock": "스포방지",
-  "clickToSeeScore": "클릭시 스코어 확인 가능",
   "spoilerPrevention": "스포방지",
-  "spoilerPreventionOn": "스포방지 ON",
-  "spoilerPreventionOff": "스포방지 OFF",
-  "weekdayMon": "월",
-  "weekdayTue": "화",
-  "weekdayWed": "수",
-  "weekdayThu": "목",
-  "weekdayFri": "금",
-  "weekdaySat": "토",
-  "weekdaySun": "일",
   "filter": "필터",
   "team": "팀",
   "sort": "정렬",
@@ -73,14 +29,6 @@
   "delete": "삭제",
   "playerRating": "선수 평점",
   "liveEvent": "라이브 이벤트",
-  "setLabel": "세트 {order}",
-  "@setLabel": {
-    "placeholders": {
-      "order": {
-        "type": "int"
-      }
-    }
-  },
   "matchDetail": "경기 상세",
   "justNow": "방금 전",
   "minutesAgo": "{minutes}분 전",
@@ -229,7 +177,6 @@
   "allow": "허용",
   "retry": "다시 시도",
   "selected": "선택됨",
-  "matchLoadFailed": "경기를 불러오지 못했어요",
   "navHome": "홈",
   "navSchedule": "경기일정",
   "navMatchList": "경기리스트",
@@ -239,12 +186,10 @@
   "navMyPage": "마이페이지",
   "defaultCancel": "취소",
   "defaultConfirm": "확인",
-  "filterApply": "조회하기",
   "fallbackPlayer": "선수",
   "fallbackChampionInfo": "챔피언 정보 확인 중",
   "liveMatchNotification": "라이브 경기 알림",
   "watchBroadcastFallback": "중계 보기",
-  "objectKill": "킬",
   "objectDragon": "드래곤",
   "objectSubDragon": "{sub}드래곤",
   "@objectSubDragon": {
@@ -259,40 +204,7 @@
   "objectInhibitor": "억제기",
   "objectNexus": "넥서스",
   "duplicateNickname": "이미 사용 중인 닉네임입니다",
-  "sortRecent": "최근순",
-  "sortOldest": "오래된 순",
-  "sortUpcoming": "오늘 이후",
-  "scheduleLoadFailed": "경기 일정을 불러오지 못했어요",
-  "filterLoadFailed": "필터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요",
   "notificationLoadFailed": "알림을 불러오지 못했습니다.",
-  "laneTop": "탑",
-  "laneJungle": "정글",
-  "laneMid": "미드",
-  "laneBot": "원딜",
-  "laneSupport": "서폿",
-  "weekRound": "{week}주 차",
-  "@weekRound": {
-    "placeholders": {
-      "week": {
-        "type": "int"
-      }
-    }
-  },
-  "nthRound": "{n}강",
-  "@nthRound": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "stagePlayIn": "플레이-인",
-  "stagePlayInTournament": "플레이-인 토너먼트 스테이지",
-  "stageGroup": "그룹",
-  "stageSwiss": "스위스",
-  "stageTournament": "토너먼트 스테이지",
-  "stagePlayoff": "플레이오프",
-  "stageFinal": "결승",
   "updateAvailableTitle": "업데이트 안내",
   "updateAvailableMessage": "새로운 버전이 출시되었습니다.\n최신 버전으로 업데이트해주세요.",
   "updateNow": "업데이트",
@@ -343,8 +255,5 @@
   "communityLoadFailed": "글을 불러오지 못했어요.",
   "notificationReadAll": "모두 읽음",
   "communityNotificationTitle": "커뮤니티 알림",
-  "notificationEmpty": "알림이 없어요",
-  "matchAlarmOff": "알림 끄기",
-  "matchAlarmUpdated": "경기 알림 설정을 바꿨어요",
-  "matchAlarmUpdateFailed": "알림 설정 변경에 실패했어요. 다시 시도해주세요"
+  "notificationEmpty": "알림이 없어요"
 }

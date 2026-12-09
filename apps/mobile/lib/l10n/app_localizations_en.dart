@@ -61,94 +61,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get league => 'League';
 
   @override
-  String get loading => 'Loading...';
-
-  @override
   String get refreshDone => 'Refreshed!';
 
   @override
   String get select => 'Select';
 
   @override
-  String get noMatches => 'No matches found';
-
-  @override
-  String setInProgress(int setNumber) {
-    return 'SET $setNumber In Progress';
-  }
-
-  @override
-  String get today => 'Today';
-
-  @override
-  String yearMonthDay(int year, int month, int day) {
-    return '$month/$day/$year';
-  }
-
-  @override
-  String get setStartAlarm => 'Set Start Alarm';
-
-  @override
-  String get setEndAlarm => 'Set End Alarm';
-
-  @override
-  String get liveEventAlarm => 'Live Event Alarm';
-
-  @override
   String get confirm => 'OK';
 
   @override
-  String get matchAlarmSettings => 'Match Alarm Settings';
-
-  @override
-  String get matchAlarmRemoved => 'Match alarm has been removed';
-
-  @override
-  String get matchAlarmRemoveFailed =>
-      'Failed to remove alarm. Please try again.';
-
-  @override
-  String get matchAlarmRegistered => 'Match alarm has been registered';
-
-  @override
-  String get matchAlarmRegisterFailed =>
-      'Failed to register alarm. Please try again.';
-
-  @override
-  String get spoilerBlock => 'Spoiler';
-
-  @override
-  String get clickToSeeScore => 'Tap to reveal score';
-
-  @override
   String get spoilerPrevention => 'Spoiler';
-
-  @override
-  String get spoilerPreventionOn => 'Spoiler ON';
-
-  @override
-  String get spoilerPreventionOff => 'Spoiler OFF';
-
-  @override
-  String get weekdayMon => 'Mon';
-
-  @override
-  String get weekdayTue => 'Tue';
-
-  @override
-  String get weekdayWed => 'Wed';
-
-  @override
-  String get weekdayThu => 'Thu';
-
-  @override
-  String get weekdayFri => 'Fri';
-
-  @override
-  String get weekdaySat => 'Sat';
-
-  @override
-  String get weekdaySun => 'Sun';
 
   @override
   String get filter => 'Filter';
@@ -173,11 +95,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveEvent => 'Live Event';
-
-  @override
-  String setLabel(int order) {
-    return 'Set $order';
-  }
 
   @override
   String get matchDetail => 'Match Detail';
@@ -393,9 +310,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selected => 'Selected';
 
   @override
-  String get matchLoadFailed => 'Failed to load matches';
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -423,9 +337,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultConfirm => 'OK';
 
   @override
-  String get filterApply => 'Apply';
-
-  @override
   String get fallbackPlayer => 'Player';
 
   @override
@@ -436,9 +347,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get watchBroadcastFallback => 'Watch';
-
-  @override
-  String get objectKill => 'Kill';
 
   @override
   String get objectDragon => 'Dragon';
@@ -464,69 +372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duplicateNickname => 'This nickname is already in use';
 
   @override
-  String get sortRecent => 'Recent';
-
-  @override
-  String get sortOldest => 'Oldest';
-
-  @override
-  String get sortUpcoming => 'Upcoming';
-
-  @override
-  String get scheduleLoadFailed => 'Failed to load schedule';
-
-  @override
-  String get filterLoadFailed =>
-      'Couldn\'t load filters. Please try again in a moment';
-
-  @override
   String get notificationLoadFailed => 'Failed to load notifications.';
-
-  @override
-  String get laneTop => 'Top';
-
-  @override
-  String get laneJungle => 'Jungle';
-
-  @override
-  String get laneMid => 'Mid';
-
-  @override
-  String get laneBot => 'ADC';
-
-  @override
-  String get laneSupport => 'Support';
-
-  @override
-  String weekRound(int week) {
-    return 'Week $week';
-  }
-
-  @override
-  String nthRound(int n) {
-    return 'Top $n';
-  }
-
-  @override
-  String get stagePlayIn => 'Play-In';
-
-  @override
-  String get stagePlayInTournament => 'Play-In Tournament Stage';
-
-  @override
-  String get stageGroup => 'Group';
-
-  @override
-  String get stageSwiss => 'Swiss';
-
-  @override
-  String get stageTournament => 'Tournament Stage';
-
-  @override
-  String get stagePlayoff => 'Playoff';
-
-  @override
-  String get stageFinal => 'Final';
 
   @override
   String get updateAvailableTitle => 'Update Available';
@@ -642,14 +488,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationEmpty => 'No notifications yet';
-
-  @override
-  String get matchAlarmOff => 'Turn off alerts';
-
-  @override
-  String get matchAlarmUpdated => 'Match alert settings updated';
-
-  @override
-  String get matchAlarmUpdateFailed =>
-      'Couldn\'t update alerts. Please try again';
 }

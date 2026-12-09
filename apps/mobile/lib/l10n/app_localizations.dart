@@ -200,12 +200,6 @@ abstract class AppLocalizations {
   /// **'리그'**
   String get league;
 
-  /// No description provided for @loading.
-  ///
-  /// In ko, this message translates to:
-  /// **'불러오는 중...'**
-  String get loading;
-
   /// No description provided for @refreshDone.
   ///
   /// In ko, this message translates to:
@@ -218,155 +212,17 @@ abstract class AppLocalizations {
   /// **'선택'**
   String get select;
 
-  /// No description provided for @noMatches.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기가 없어요'**
-  String get noMatches;
-
-  /// No description provided for @setInProgress.
-  ///
-  /// In ko, this message translates to:
-  /// **'SET {setNumber} 진행중'**
-  String setInProgress(int setNumber);
-
-  /// No description provided for @today.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘'**
-  String get today;
-
-  /// No description provided for @yearMonthDay.
-  ///
-  /// In ko, this message translates to:
-  /// **'{year}년 {month}월 {day}일'**
-  String yearMonthDay(int year, int month, int day);
-
-  /// No description provided for @setStartAlarm.
-  ///
-  /// In ko, this message translates to:
-  /// **'세트 시작 알림'**
-  String get setStartAlarm;
-
-  /// No description provided for @setEndAlarm.
-  ///
-  /// In ko, this message translates to:
-  /// **'세트 종료 알림'**
-  String get setEndAlarm;
-
-  /// No description provided for @liveEventAlarm.
-  ///
-  /// In ko, this message translates to:
-  /// **'라이브 이벤트 알림'**
-  String get liveEventAlarm;
-
   /// No description provided for @confirm.
   ///
   /// In ko, this message translates to:
   /// **'확인'**
   String get confirm;
 
-  /// No description provided for @matchAlarmSettings.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 알림 설정'**
-  String get matchAlarmSettings;
-
-  /// No description provided for @matchAlarmRemoved.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 알림이 해제되었어요'**
-  String get matchAlarmRemoved;
-
-  /// No description provided for @matchAlarmRemoveFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 해제에 실패했어요. 다시 시도해주세요'**
-  String get matchAlarmRemoveFailed;
-
-  /// No description provided for @matchAlarmRegistered.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 알림이 등록되었어요'**
-  String get matchAlarmRegistered;
-
-  /// No description provided for @matchAlarmRegisterFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 등록에 실패했어요. 다시 시도해주세요'**
-  String get matchAlarmRegisterFailed;
-
-  /// No description provided for @spoilerBlock.
-  ///
-  /// In ko, this message translates to:
-  /// **'스포방지'**
-  String get spoilerBlock;
-
-  /// No description provided for @clickToSeeScore.
-  ///
-  /// In ko, this message translates to:
-  /// **'클릭시 스코어 확인 가능'**
-  String get clickToSeeScore;
-
   /// No description provided for @spoilerPrevention.
   ///
   /// In ko, this message translates to:
   /// **'스포방지'**
   String get spoilerPrevention;
-
-  /// No description provided for @spoilerPreventionOn.
-  ///
-  /// In ko, this message translates to:
-  /// **'스포방지 ON'**
-  String get spoilerPreventionOn;
-
-  /// No description provided for @spoilerPreventionOff.
-  ///
-  /// In ko, this message translates to:
-  /// **'스포방지 OFF'**
-  String get spoilerPreventionOff;
-
-  /// No description provided for @weekdayMon.
-  ///
-  /// In ko, this message translates to:
-  /// **'월'**
-  String get weekdayMon;
-
-  /// No description provided for @weekdayTue.
-  ///
-  /// In ko, this message translates to:
-  /// **'화'**
-  String get weekdayTue;
-
-  /// No description provided for @weekdayWed.
-  ///
-  /// In ko, this message translates to:
-  /// **'수'**
-  String get weekdayWed;
-
-  /// No description provided for @weekdayThu.
-  ///
-  /// In ko, this message translates to:
-  /// **'목'**
-  String get weekdayThu;
-
-  /// No description provided for @weekdayFri.
-  ///
-  /// In ko, this message translates to:
-  /// **'금'**
-  String get weekdayFri;
-
-  /// No description provided for @weekdaySat.
-  ///
-  /// In ko, this message translates to:
-  /// **'토'**
-  String get weekdaySat;
-
-  /// No description provided for @weekdaySun.
-  ///
-  /// In ko, this message translates to:
-  /// **'일'**
-  String get weekdaySun;
 
   /// No description provided for @filter.
   ///
@@ -415,12 +271,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'라이브 이벤트'**
   String get liveEvent;
-
-  /// No description provided for @setLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'세트 {order}'**
-  String setLabel(int order);
 
   /// No description provided for @matchDetail.
   ///
@@ -800,12 +650,6 @@ abstract class AppLocalizations {
   /// **'선택됨'**
   String get selected;
 
-  /// No description provided for @matchLoadFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기를 불러오지 못했어요'**
-  String get matchLoadFailed;
-
   /// No description provided for @navHome.
   ///
   /// In ko, this message translates to:
@@ -860,12 +704,6 @@ abstract class AppLocalizations {
   /// **'확인'**
   String get defaultConfirm;
 
-  /// No description provided for @filterApply.
-  ///
-  /// In ko, this message translates to:
-  /// **'조회하기'**
-  String get filterApply;
-
   /// No description provided for @fallbackPlayer.
   ///
   /// In ko, this message translates to:
@@ -889,12 +727,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'중계 보기'**
   String get watchBroadcastFallback;
-
-  /// No description provided for @objectKill.
-  ///
-  /// In ko, this message translates to:
-  /// **'킬'**
-  String get objectKill;
 
   /// No description provided for @objectDragon.
   ///
@@ -938,125 +770,11 @@ abstract class AppLocalizations {
   /// **'이미 사용 중인 닉네임입니다'**
   String get duplicateNickname;
 
-  /// No description provided for @sortRecent.
-  ///
-  /// In ko, this message translates to:
-  /// **'최근순'**
-  String get sortRecent;
-
-  /// No description provided for @sortOldest.
-  ///
-  /// In ko, this message translates to:
-  /// **'오래된 순'**
-  String get sortOldest;
-
-  /// No description provided for @sortUpcoming.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘 이후'**
-  String get sortUpcoming;
-
-  /// No description provided for @scheduleLoadFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 일정을 불러오지 못했어요'**
-  String get scheduleLoadFailed;
-
-  /// No description provided for @filterLoadFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'필터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요'**
-  String get filterLoadFailed;
-
   /// No description provided for @notificationLoadFailed.
   ///
   /// In ko, this message translates to:
   /// **'알림을 불러오지 못했습니다.'**
   String get notificationLoadFailed;
-
-  /// No description provided for @laneTop.
-  ///
-  /// In ko, this message translates to:
-  /// **'탑'**
-  String get laneTop;
-
-  /// No description provided for @laneJungle.
-  ///
-  /// In ko, this message translates to:
-  /// **'정글'**
-  String get laneJungle;
-
-  /// No description provided for @laneMid.
-  ///
-  /// In ko, this message translates to:
-  /// **'미드'**
-  String get laneMid;
-
-  /// No description provided for @laneBot.
-  ///
-  /// In ko, this message translates to:
-  /// **'원딜'**
-  String get laneBot;
-
-  /// No description provided for @laneSupport.
-  ///
-  /// In ko, this message translates to:
-  /// **'서폿'**
-  String get laneSupport;
-
-  /// No description provided for @weekRound.
-  ///
-  /// In ko, this message translates to:
-  /// **'{week}주 차'**
-  String weekRound(int week);
-
-  /// No description provided for @nthRound.
-  ///
-  /// In ko, this message translates to:
-  /// **'{n}강'**
-  String nthRound(int n);
-
-  /// No description provided for @stagePlayIn.
-  ///
-  /// In ko, this message translates to:
-  /// **'플레이-인'**
-  String get stagePlayIn;
-
-  /// No description provided for @stagePlayInTournament.
-  ///
-  /// In ko, this message translates to:
-  /// **'플레이-인 토너먼트 스테이지'**
-  String get stagePlayInTournament;
-
-  /// No description provided for @stageGroup.
-  ///
-  /// In ko, this message translates to:
-  /// **'그룹'**
-  String get stageGroup;
-
-  /// No description provided for @stageSwiss.
-  ///
-  /// In ko, this message translates to:
-  /// **'스위스'**
-  String get stageSwiss;
-
-  /// No description provided for @stageTournament.
-  ///
-  /// In ko, this message translates to:
-  /// **'토너먼트 스테이지'**
-  String get stageTournament;
-
-  /// No description provided for @stagePlayoff.
-  ///
-  /// In ko, this message translates to:
-  /// **'플레이오프'**
-  String get stagePlayoff;
-
-  /// No description provided for @stageFinal.
-  ///
-  /// In ko, this message translates to:
-  /// **'결승'**
-  String get stageFinal;
 
   /// No description provided for @updateAvailableTitle.
   ///
@@ -1255,24 +973,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'알림이 없어요'**
   String get notificationEmpty;
-
-  /// No description provided for @matchAlarmOff.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 끄기'**
-  String get matchAlarmOff;
-
-  /// No description provided for @matchAlarmUpdated.
-  ///
-  /// In ko, this message translates to:
-  /// **'경기 알림 설정을 바꿨어요'**
-  String get matchAlarmUpdated;
-
-  /// No description provided for @matchAlarmUpdateFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'알림 설정 변경에 실패했어요. 다시 시도해주세요'**
-  String get matchAlarmUpdateFailed;
 }
 
 class _AppLocalizationsDelegate

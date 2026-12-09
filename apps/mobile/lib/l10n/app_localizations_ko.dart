@@ -60,92 +60,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get league => '리그';
 
   @override
-  String get loading => '불러오는 중...';
-
-  @override
   String get refreshDone => '반영 완료!';
 
   @override
   String get select => '선택';
 
   @override
-  String get noMatches => '경기가 없어요';
-
-  @override
-  String setInProgress(int setNumber) {
-    return 'SET $setNumber 진행중';
-  }
-
-  @override
-  String get today => '오늘';
-
-  @override
-  String yearMonthDay(int year, int month, int day) {
-    return '$year년 $month월 $day일';
-  }
-
-  @override
-  String get setStartAlarm => '세트 시작 알림';
-
-  @override
-  String get setEndAlarm => '세트 종료 알림';
-
-  @override
-  String get liveEventAlarm => '라이브 이벤트 알림';
-
-  @override
   String get confirm => '확인';
 
   @override
-  String get matchAlarmSettings => '경기 알림 설정';
-
-  @override
-  String get matchAlarmRemoved => '경기 알림이 해제되었어요';
-
-  @override
-  String get matchAlarmRemoveFailed => '알림 해제에 실패했어요. 다시 시도해주세요';
-
-  @override
-  String get matchAlarmRegistered => '경기 알림이 등록되었어요';
-
-  @override
-  String get matchAlarmRegisterFailed => '알림 등록에 실패했어요. 다시 시도해주세요';
-
-  @override
-  String get spoilerBlock => '스포방지';
-
-  @override
-  String get clickToSeeScore => '클릭시 스코어 확인 가능';
-
-  @override
   String get spoilerPrevention => '스포방지';
-
-  @override
-  String get spoilerPreventionOn => '스포방지 ON';
-
-  @override
-  String get spoilerPreventionOff => '스포방지 OFF';
-
-  @override
-  String get weekdayMon => '월';
-
-  @override
-  String get weekdayTue => '화';
-
-  @override
-  String get weekdayWed => '수';
-
-  @override
-  String get weekdayThu => '목';
-
-  @override
-  String get weekdayFri => '금';
-
-  @override
-  String get weekdaySat => '토';
-
-  @override
-  String get weekdaySun => '일';
 
   @override
   String get filter => '필터';
@@ -170,11 +94,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get liveEvent => '라이브 이벤트';
-
-  @override
-  String setLabel(int order) {
-    return '세트 $order';
-  }
 
   @override
   String get matchDetail => '경기 상세';
@@ -387,9 +306,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get selected => '선택됨';
 
   @override
-  String get matchLoadFailed => '경기를 불러오지 못했어요';
-
-  @override
   String get navHome => '홈';
 
   @override
@@ -417,9 +333,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get defaultConfirm => '확인';
 
   @override
-  String get filterApply => '조회하기';
-
-  @override
   String get fallbackPlayer => '선수';
 
   @override
@@ -430,9 +343,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get watchBroadcastFallback => '중계 보기';
-
-  @override
-  String get objectKill => '킬';
 
   @override
   String get objectDragon => '드래곤';
@@ -458,68 +368,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get duplicateNickname => '이미 사용 중인 닉네임입니다';
 
   @override
-  String get sortRecent => '최근순';
-
-  @override
-  String get sortOldest => '오래된 순';
-
-  @override
-  String get sortUpcoming => '오늘 이후';
-
-  @override
-  String get scheduleLoadFailed => '경기 일정을 불러오지 못했어요';
-
-  @override
-  String get filterLoadFailed => '필터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요';
-
-  @override
   String get notificationLoadFailed => '알림을 불러오지 못했습니다.';
-
-  @override
-  String get laneTop => '탑';
-
-  @override
-  String get laneJungle => '정글';
-
-  @override
-  String get laneMid => '미드';
-
-  @override
-  String get laneBot => '원딜';
-
-  @override
-  String get laneSupport => '서폿';
-
-  @override
-  String weekRound(int week) {
-    return '$week주 차';
-  }
-
-  @override
-  String nthRound(int n) {
-    return '$n강';
-  }
-
-  @override
-  String get stagePlayIn => '플레이-인';
-
-  @override
-  String get stagePlayInTournament => '플레이-인 토너먼트 스테이지';
-
-  @override
-  String get stageGroup => '그룹';
-
-  @override
-  String get stageSwiss => '스위스';
-
-  @override
-  String get stageTournament => '토너먼트 스테이지';
-
-  @override
-  String get stagePlayoff => '플레이오프';
-
-  @override
-  String get stageFinal => '결승';
 
   @override
   String get updateAvailableTitle => '업데이트 안내';
@@ -629,13 +478,4 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notificationEmpty => '알림이 없어요';
-
-  @override
-  String get matchAlarmOff => '알림 끄기';
-
-  @override
-  String get matchAlarmUpdated => '경기 알림 설정을 바꿨어요';
-
-  @override
-  String get matchAlarmUpdateFailed => '알림 설정 변경에 실패했어요. 다시 시도해주세요';
 }
