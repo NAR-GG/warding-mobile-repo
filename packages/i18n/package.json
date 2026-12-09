@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "sync": "node sync.mjs",
+    "unify-keys": "node tool/unify-arb-keys.mjs",
     "test": "node --test \"test/*.test.mjs\""
   }
 }

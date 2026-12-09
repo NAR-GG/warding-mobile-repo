@@ -19,7 +19,21 @@ export function loadItems(path = sourcePath) {
 const namesIn = (value) => [...value.matchAll(PLACEHOLDER)].map((m) => m[1]);
 const hasArb = (item) => item.scope === 'shared' || item.scope === 'native';
 const hasWeb = (item) => item.scope === 'shared' || item.scope === 'web';
-const label = (item, index) => item.arbKey ?? item.webPaths?.[0] ?? `#${index}`;
+
+export function arbKeyFromPath(path) {
+  const [head, ...rest] = path.split('.');
+  return head + rest.map((part) => part[0].toUpperCase() + part.slice(1)).join('');
+}
+
+export function arbKeyOf(item) {
+  if (item.arbKey !== undefined) return item.arbKey;
+  if (item.scope === 'shared' && Array.isArray(item.webPaths) && typeof item.webPaths[0] === 'string') {
+    return arbKeyFromPath(item.webPaths[0]);
+  }
+  return undefined;
+}
+
+const label = (item, index) => arbKeyOf(item) ?? item.webPaths?.[0] ?? `#${index}`;
 
 export function validate(items) {
   const errors = [];
@@ -39,9 +53,10 @@ export function validate(items) {
     }
 
     if (hasArb(item)) {
-      if (typeof item.arbKey !== 'string' || !ARB_KEY.test(item.arbKey)) fail('arbKey 는 camelCase 문자열이어야 한다');
-      else if (arbKeys.has(item.arbKey)) fail('arbKey 가 중복이다');
-      else arbKeys.set(item.arbKey, index);
+      const arbKey = arbKeyOf(item);
+      if (typeof arbKey !== 'string' || !ARB_KEY.test(arbKey)) fail('arbKey 는 camelCase 문자열이어야 한다(shared 는 webPaths[0] 에서 정해진다)');
+      else if (arbKeys.has(arbKey)) fail('arbKey 가 중복이다');
+      else arbKeys.set(arbKey, index);
     } else {
       if (item.arbKey !== undefined) fail('web 항목에는 arbKey 를 쓰지 않는다');
       if (item.placeholders !== undefined || item.description !== undefined) {
@@ -92,7 +107,8 @@ export function toArb(items, locale) {
   const out = { '@@locale': locale };
   for (const item of items) {
     if (!hasArb(item)) continue;
-    out[item.arbKey] = item[locale];
+    const arbKey = arbKeyOf(item);
+    out[arbKey] = item[locale];
     const used = new Set(namesIn(item[locale]));
     const placeholders = Object.fromEntries(
       Object.entries(item.placeholders ?? {}).filter(([name]) => used.has(name)),
@@ -100,7 +116,7 @@ export function toArb(items, locale) {
     const meta = {};
     if (locale === 'ko' && item.description !== undefined) meta.description = item.description;
     if (Object.keys(placeholders).length > 0) meta.placeholders = placeholders;
-    if (Object.keys(meta).length > 0) out[`@${item.arbKey}`] = meta;
+    if (Object.keys(meta).length > 0) out[`@${arbKey}`] = meta;
   }
   return `${JSON.stringify(out, null, 2)}\n`;
 }
