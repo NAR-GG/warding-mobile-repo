@@ -41,6 +41,7 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 `scale` 곱셈은 소비 지점 책임이다(토큰에 녹이지 않는다). `radius`·`space` 토큰과 같은 값은 그 토큰을 쓴다(예: 큰 버튼 반경 16 =
 `radius.lg`, 좌우 패딩 20 = `space.lg`). 컴포넌트 코드는 생성하지 않는다 — 공유하는 것은 수치뿐이고, 새 수치를 한쪽만 고치지 않게
 하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다.
+`component.bottomNav.{height,bottomGap}`(72·26)은 네이티브 하단 네비(`app_bottom_nav`·`AppBottomNavDock` 자리)와 웹 `--nav-clear`(`globals.css`)가 쌍으로 쓴다 — 웹에는 네비 컴포넌트가 없고 네비가 차지하는 높이만 안다.
 
 **토큰은 양쪽(또는 한쪽)이 실제로 읽을 때만 둔다.** 앱·웹 모두 참조가 0 인 토큰은 지운다(`space.xs`·`space.md`·`font.weight` 를 지웠다 —
 `font.weight` 는 Dart 가 `FontWeight` 열거형이라 숫자 토큰을 소비할 수 없다). 값이 같은 리터럴은 토큰으로 쓴다: 반경은 `radius.*`
