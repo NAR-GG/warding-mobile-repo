@@ -169,7 +169,6 @@ class AnalyticsSection {
   static const String playerRating = 'player_rating';
 
   // subscription_settings
-  static const String allList = 'all_list';
 }
 
 /// `entry_point` 값. 사용자 의지가 아닌 진입이나 앱 외부 진입을 구분한다.
@@ -192,9 +191,6 @@ class AnalyticsEntryPoint {
 
   /// 세션 만료로 튕겨 나온 진입. 사용자가 로그인하러 온 게 아니다.
   static const String sessionExpired = 'session_expired';
-
-  /// 비회원 차단(GuestLockOverlay 등)으로 올라온 로그인.
-  static const String guestLock = 'guest_lock';
 }
 
 /// 알림 권한 응답. 앱 내 '나중에' 는 OS 다이얼로그를 띄우지 않으므로
@@ -227,9 +223,6 @@ class AnalyticsValue {
   static const String player = 'player';
 
   // match_state
-  static const String matchBefore = 'before';
-  static const String matchLive = 'live';
-  static const String matchFinished = 'finished';
 }
 
 /// 코드 값 → 전송 값 변환.

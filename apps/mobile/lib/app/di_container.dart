@@ -68,6 +68,3 @@ void configureDependencies() {
     OnboardingRepositoryImpl.new,
   );
 }
-
-/// 테스트에서 등록을 비운다. 앱 코드는 부르지 않는다.
-Future<void> resetDependenciesForTest() => di.reset();

@@ -140,13 +140,4 @@ class SentryLogger {
       scope.setUser(null);
     });
   }
-
-  /// 사용자 동작 이벤트 기록 — 에러 발생 직전 행동 맥락 복원용.
-  ///
-  /// 핵심 행동(구독 변경, 알림 설정 등)만 남기고 과도한 기록은 피한다.
-  static void trackTap(String label) {
-    Sentry.addBreadcrumb(
-      Breadcrumb(message: 'tap: $label', category: 'ui'),
-    );
-  }
 }

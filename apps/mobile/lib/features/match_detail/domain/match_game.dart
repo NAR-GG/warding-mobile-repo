@@ -40,7 +40,6 @@ class MatchGame {
   final int? recordGameId;
 
   bool get isLive => status == MatchGameStatus.live;
-  bool get isEnded => status == MatchGameStatus.ended;
 
   factory MatchGame.fromJson(Map<String, dynamic> json) {
     // gameId 는 문자열 또는 정수로 내려올 수 있어 둘 다 받는다.

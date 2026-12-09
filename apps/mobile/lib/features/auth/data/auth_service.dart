@@ -104,11 +104,6 @@ class AuthService {
     _jwtCached = false;
   }
 
-  /// 테스트 전용 — 캐시된 회원 정보를 버린다. 싱글턴이라 테스트 사이에
-  /// 60초 캐시가 넘어와서, 앞 테스트의 프로필로 뒤 테스트가 통과해버린다.
-  @visibleForTesting
-  void resetMeCacheForTesting() => _invalidateMeCache();
-
   /// 테스트 전용 — 진행 중인 재발급 요청을 잊는다.
   ///
   /// [refreshAccessToken] 은 동시 호출을 하나로 합치므로, 앞 테스트가 남긴
@@ -485,46 +480,6 @@ class AuthService {
     // 같은 ID 로 다시 불러도 SDK 가 무시하므로 반복 호출은 안전하다.
     Analytics.identify(me.id.toString());
     return me;
-  }
-
-  /// 로그인 회원의 닉네임(이름·태그)·응원 팀·프로필 이미지를 수정한다
-  /// (`PUT /api/auth/me`). 닉네임이 다른 회원과 겹치면
-  /// 409 → [NicknameConflictException].
-  Future<UserProfile> updateProfile({
-    required String name,
-    required String tag,
-    required int favoriteTeamId,
-    String? profileImageUrl,
-  }) async {
-    final response = await authorizedRequest(
-      (token) => http.put(
-        Uri.parse(ApiConfig.meUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'name': name,
-          'tag': tag,
-          'favoriteTeamId': favoriteTeamId,
-          'profileImageUrl': profileImageUrl,
-        }),
-      ),
-    );
-    if (response.statusCode == 409) {
-      throw const NicknameConflictException();
-    }
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('프로필 수정 실패 (${response.statusCode})');
-    }
-    final updated = UserProfile.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
-    // 방금 바꾼 값으로 캐시를 갱신한다. 버리기만 하면 다음 화면이 다시 받아야
-    // 하는데, 응답이 이미 최신 프로필이라 그럴 이유가 없다.
-    _meCache = (DateTime.now(), updated);
-    _meInFlight = null;
-    return updated;
   }
 
   /// 진행 중인 재발급 요청. 동시에 여러 API가 만료를 감지해도 1회만 호출한다.

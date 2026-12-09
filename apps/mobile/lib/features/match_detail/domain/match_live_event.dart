@@ -26,14 +26,6 @@ class MatchLiveEvents {
   final String? redTeamImageUrl;
   final List<MatchLiveEvent> events;
 
-  /// teamSide('Blue'/'Red')로 해당 팀의 로고 URL을 고른다. 없으면 null.
-  String? logoUrlForSide(String? teamSide) {
-    final s = (teamSide ?? '').toLowerCase();
-    if (s == 'blue') return blueTeamImageUrl;
-    if (s == 'red') return redTeamImageUrl;
-    return null;
-  }
-
   factory MatchLiveEvents.fromJson(Map<String, dynamic> json) {
     final list = json['events'] as List<dynamic>? ?? const [];
     return MatchLiveEvents(
@@ -87,8 +79,6 @@ class MatchLiveEvent {
   final String? teamSide;
   final String? teamName;
   final int? count;
-
-  bool get isKill => type == LiveEventType.kill;
 
   factory MatchLiveEvent.fromJson(Map<String, dynamic> json) {
     final rawType = (json['type'] as String? ?? '').toUpperCase();
