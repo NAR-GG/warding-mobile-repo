@@ -3,6 +3,7 @@ import 'package:warding/l10n/app_localizations.dart';
 
 import 'package:warding/core/ui/nar_button.dart';
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 알림 권한 단계의 안내 박스.
 ///
@@ -41,7 +42,7 @@ class NotificationPermissionBox extends StatelessWidget {
       padding: EdgeInsets.all(24 * scale),
       decoration: BoxDecoration(
         color: AppColors.narDark600,
-        borderRadius: BorderRadius.circular(16 * scale),
+        borderRadius: BorderRadius.circular(AppDimens.radiusLg * scale),
       ),
       // 고정 높이를 두지 않고 내용에 맞춰 늘어나게 한다 — 안내 문구가
       // 줄바꿈으로 길어져도 세로 오버플로가 발생하지 않는다.

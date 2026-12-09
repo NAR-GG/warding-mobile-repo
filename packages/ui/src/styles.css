@@ -489,7 +489,7 @@
   box-sizing: border-box;
   width: calc(285 * var(--scale));
   padding: calc(24 * var(--scale));
-  border-radius: calc(16 * var(--scale));
+  border-radius: calc(var(--radius-lg) * var(--scale));
   background: var(--color-nar-dark600);
 }
 
@@ -629,7 +629,7 @@
   overflow: hidden;
   box-sizing: border-box;
   border: 1px solid var(--color-nar-line);
-  border-radius: calc(12 * var(--scale));
+  border-radius: calc(var(--radius-md) * var(--scale));
   background: var(--color-nar-bg-tertiary);
 }
 

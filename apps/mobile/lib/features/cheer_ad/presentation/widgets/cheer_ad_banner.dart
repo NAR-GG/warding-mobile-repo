@@ -8,6 +8,7 @@ import 'package:warding/app/navigation/webview_open.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding_tokens/app_dimens.dart';
 
 /// 광고 자리(홈·경기 리스트·경기 상세)의 배너. 백오피스에서 등록한 광고가 [placement] 에
 /// 노출 중이면 그 이미지를, 없으면 '우리 선수 응원 광고' 모집 배너([CheerAdBannerCard])를 둔다.
@@ -389,7 +390,7 @@ class AdBadge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 2 * scale),
       decoration: BoxDecoration(
         color: AppColors.narAdBadgeBg,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppDimens.radiusFull),
       ),
       child: Text(
         'AD',
