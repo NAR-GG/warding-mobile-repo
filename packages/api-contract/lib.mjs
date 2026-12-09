@@ -49,6 +49,7 @@ export function validate(spec) {
         continue;
       }
       if (q.default !== undefined && (q.required || q.repeated)) errors.push(`${where}: default 는 필수·반복과 함께 못 쓴다`);
+      if (q.omitZero && (q.type !== 'int' || q.required || q.repeated || q.default !== undefined)) errors.push(`${where}: omitZero 는 선택 정수에만`);
       if (q.default !== undefined && typeof q.default !== (q.type === 'int' ? 'number' : 'string')) errors.push(`${where}: default 타입`);
       const p = paramName(q);
       if (names.has(p)) errors.push(`${where}: 인자 이름 ${p} 중복`);
@@ -104,6 +105,7 @@ function dartQueryItems(ep) {
     else if (q.repeated) items.push(`if (${p} != null) for (final v in ${p}) '${k}=${embed('v')}'`);
     else if (q.required || q.default !== undefined) items.push(`'${k}=${embed(p)}'`);
     else if (q.type === 'string') items.push(`if (${p} != null && ${p}.isNotEmpty) '${k}=${embed(p)}'`);
+    else if (q.omitZero) items.push(`if (${p} != null && ${p} != 0) '${k}=${embed(p)}'`);
     else items.push(`if (${p} != null) '${k}=${embed(p)}'`);
   }
   return items;
@@ -164,6 +166,7 @@ function tsQueryItems(ep) {
     else if (q.required) items.push(`\`${k}=\${${val(`p.${p}`)}}\``);
     else if (q.default !== undefined) items.push(`\`${k}=\${${val(`(p.${p} ?? ${literal(q.default)})`)}}\``);
     else if (q.type === 'string') items.push(`...(p.${p} ? [\`${k}=\${${val(`p.${p}`)}}\`] : [])`);
+    else if (q.omitZero) items.push(`...(p.${p} ? [\`${k}=\${${val(`p.${p}`)}}\`] : [])`);
     else items.push(`...(p.${p} != null ? [\`${k}=\${${val(`p.${p}`)}}\`] : [])`);
   }
   return items;
