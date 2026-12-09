@@ -42,7 +42,7 @@ warding-mobile-repo/
 │   ├── design-tokens/               토큰 단일 출처 (값)
 │   │   ├── source/{common,theme}.json   사람이 고치는 곳
 │   │   ├── build/                   생성물 (tokens.css · colors.json)
-│   │   ├── lib/                     생성물 app_colors.dart · app_dimens.dart (Dart 패키지 warding_tokens — 앱이 경로 의존성으로 읽는다)
+│   │   ├── lib/                     생성물 app_colors.dart · app_dimens.dart · app_motion.dart (Dart 패키지 warding_tokens — 앱이 경로 의존성으로 읽는다)
 │   │   ├── pubspec.yaml             Dart 패키지 선언 (package.json 과 한 폴더에 공존)
 │   │   └── build.mjs                Dart·CSS·JSON 생성기
 │   ├── i18n/                        문구 단일 출처 (한국어·영어)
@@ -65,7 +65,7 @@ warding-mobile-repo/
 pubspec 을 못 찾는다. 워크플로우도 그 스텝들에 `working-directory: apps/mobile` 이 붙어
 있다(16곳).
 
-`packages/design-tokens/lib/app_colors.dart`·`app_dimens.dart` 는 **생성물이다.** 색을 바꾸려면
+`packages/design-tokens/lib/app_colors.dart`·`app_dimens.dart`·`app_motion.dart` 는 **생성물이다.** 색을 바꾸려면
 `packages/design-tokens/source/theme.json` 을 고치고 `pnpm tokens:build` 를 돌린 뒤 생성물까지
 커밋한다 — CI(`ci-tokens.yml`)가 재생성해서 diff 가 비었는지 본다.
 

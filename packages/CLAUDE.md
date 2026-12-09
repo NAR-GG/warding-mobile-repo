@@ -42,6 +42,12 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 `radius.lg`, 좌우 패딩 20 = `space.lg`). 컴포넌트 코드는 생성하지 않는다 — 공유하는 것은 수치뿐이고, 새 수치를 한쪽만 고치지 않게
 하는 것이 목적이다. 위젯의 다른 수치(색 외 하드코딩)는 아직 토큰이 아니다.
 
+**토큰은 양쪽(또는 한쪽)이 실제로 읽을 때만 둔다.** 앱·웹 모두 참조가 0 인 토큰은 지운다(`space.xs`·`space.md`·`font.weight` 를 지웠다 —
+`font.weight` 는 Dart 가 `FontWeight` 열거형이라 숫자 토큰을 소비할 수 없다). 값이 같은 리터럴은 토큰으로 쓴다: 반경은 `radius.*`
+(웹 `calc(var(--radius-md) * var(--scale))`, Dart `AppDimens.radiusMd * scale`), 화면 배율은 `scale.*`(`--scale` 도 이 값에서 생성),
+애니메이션 150·250ms 는 `motion.fast/base`(웹 `var(--motion-fast)`, Dart `AppMotion.fast`). 색은 같은 값의 토큰이 있으면 `var(--color-*)` 를 쓰되,
+값이 같아도 의미가 다르면(마스크용 `#000`, 텍스트 그림자) 합치지 않는다. SVG `stroke="#..."` 속성은 `var()` 를 못 써서 리터럴로 남는다.
+
 
 **`packages/ui`·`packages/api` 는 TS 전용이다. Flutter 는 이 둘을 못 읽는다. Flutter 가 경로 의존성으로 읽는 `packages/` 는 `design-tokens` 하나이고, 문구(`i18n`)는 생성된 ARB 로 복사된다.**
 Dart ↔ TS 가 실제로 공유하는 것은 `design-tokens` 의 **값**과 `i18n` 의 **문구**뿐이고, 둘 다 코드가
