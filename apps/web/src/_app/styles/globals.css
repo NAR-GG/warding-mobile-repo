@@ -63,8 +63,6 @@ body {
   background: var(--color-nar-dark800);
   color: var(--color-nar-text);
   font-family: var(--font-family-base), -apple-system, BlinkMacSystemFont, sans-serif;
-  /* iOS 웹뷰의 스크롤 바운스를 끈다 — 네이티브 스크롤과 겹쳐 이중으로 튄다. */
-  overscroll-behavior: none;
 }
 
 /* 빈 곳을 탭하면 키보드가 내려가게 한다.
