@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { DISMISSED_NOTICE_KEY, parseDismissed, pickBannerNotice } from '../lib/rules';
 

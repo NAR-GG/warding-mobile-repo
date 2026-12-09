@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 /**
  * 알림 벨 — Flutter `community_screen.dart` 헤더의 벨.

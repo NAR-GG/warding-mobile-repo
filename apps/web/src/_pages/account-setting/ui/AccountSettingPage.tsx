@@ -3,7 +3,7 @@ import { fetchMyProfile } from 'warding-api/server';
 
 import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { AccountSettingHeader } from './AccountSettingHeader';
 import { LogoutButton } from './LogoutButton';

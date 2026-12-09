@@ -1,9 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { CommonButton } from 'warding-ui';
+import { CommonButton, Sheet } from 'warding-ui';
 
-import { Sheet } from '@/shared/ui';
 
 import { StarInput } from './StarInput';
 

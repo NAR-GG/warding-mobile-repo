@@ -153,9 +153,4 @@ export function buildAll(items) {
   return files;
 }
 
-export const syncTargets = {
-  'web.ko.json': ['apps', 'web', 'src', 'shared', 'i18n', 'messages', 'ko.json'],
-  'web.en.json': ['apps', 'web', 'src', 'shared', 'i18n', 'messages', 'en.json'],
-};
-
 export const repoRoot = join(root, '..', '..');

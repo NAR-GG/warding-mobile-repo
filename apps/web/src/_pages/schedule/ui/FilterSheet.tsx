@@ -3,9 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { FilterTeam } from 'warding-api';
-import { CommonButton } from 'warding-ui';
+import { CommonButton, Sheet, SelectDropdownField, type SelectOption } from 'warding-ui';
 
-import { Sheet, SelectDropdownField, type SelectOption } from '@/shared/ui';
 
 import { loadTeamsAction } from '../api/actions';
 import { ALL_LEAGUES, type ScheduleFilter, type Sort } from '../lib/filter';

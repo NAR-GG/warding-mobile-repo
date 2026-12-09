@@ -17,7 +17,7 @@ timestamp: 2026-12-08T00:00:00Z
 | 디자인 토큰 | `packages/design-tokens` 를 Dart 패키지(`warding_tokens`)로도 만들어 `apps/mobile` 이 경로 의존성으로 읽는다. 복사본(`core/theme/app_colors.dart`)과 `sync:dart` 2단계를 없앤다. 치수 토큰(radius·space 등)도 Dart 로 생성한다 | Style Dictionary 로 교체, 런타임 JSON 로드 |
 | l10n | `packages/` 에 단일 소스를 두고 ARB 와 웹 messages JSON 을 생성한다 | 번역 관리 서비스(TMS) 도입 |
 | API | 웹 테스트가 Dart `api_config.dart` 와 `openapi_spec.json` 을 읽어 경로를 대조한다(짝 맞춤 테스트) | OpenAPI 에서 TS·Dart 모델·클라이언트 완전 생성, 엔드포인트 목록 생성기 |
-| 에셋 | `packages/assets` 소스 한 벌을 앱·웹의 같은 자리로 복사한다(양쪽 코드가 참조하는 같은 바이트 19개) | Flutter 가 패키지 에셋(`packages/…`)으로 읽게 하는 것, 한쪽만 쓰는 에셋 |
+| 에셋 | `packages/assets` 가 앱 에셋 전체를 갖고 앱은 `warding_assets` 경로 의존성으로 읽는다. 웹과 공유하는 19개만 `apps/web/public` 으로 복사한다 | 웹만 쓰는 에셋 |
 | 공통 UI | 컴포넌트는 생성하지 않고 **수치만** 공유한다(토큰의 치수 확장 + 쌍이 있는 컴포넌트의 수치) | React·Flutter 위젯 생성기, Figma→코드 |
 
 한 줄 원칙: **값(색·치수·문구 값)은 한 곳에서 내리고, 컴포넌트 코드와 응답 모델은 각 플랫폼이 소유한다.**
@@ -103,12 +103,13 @@ timestamp: 2026-12-08T00:00:00Z
 현재 구조(실측, 2026-12-09 `refactor/remove-native-community` 기준): 앱 `assets` 95개(8.6MB, 폰트 포함)·웹 `public` 95개(735KB). blob 해시까지 같은 쌍 49개(406KB)였고,
 그중 **양쪽 코드가 모두 참조하는 것**은 19개(294KB)다. 나머지 30개는 웹만 참조(앱에는 Dart 가 쓰지 않는 사본)다.
 
-선정: **같은 바이트·양쪽 참조 19개만 `packages/assets/source` 에 두고 앱·웹 자리로 복사한다(사본 커밋, `i18n` 방식).**
-1. 이름·경로가 갈려 있는데(`cheer_ad` ↔ `cheer-ad`, `empty-heart` ↔ `heart-empty`, `icons/` ↔ `icons/mypage/`) 파일명을 통일하면 호출부 수십 곳이 바뀐다. 매니페스트로 잇는다.
-2. 사본이 제자리에 남아 `pubspec.yaml`·웹 참조가 그대로다. 저장소에는 사본이 한 벌(294KB) 늘어난다.
+선정(2026-12-09 개정): **앱 에셋 전체(폰트·이미지·아이콘)를 `packages/assets` Dart 패키지(`warding_assets`)로 옮기고, 웹과 같은 바이트·양쪽 참조 19개만 `apps/web/public` 으로 복사한다(웹 사본 커밋, `i18n` 방식).** 처음에는 앱·웹 양쪽에 복사하는 안을 택했으나, 같은 일을 한 번 더 하면서 `apps/mobile/assets` 사본이 남는 것이 이중 관리라 앱 쪽을 패키지 직접 읽기로 바꿨다.
+1. Flutter 는 경로 의존성 패키지의 에셋·폰트를 `packages/<패키지>/…` 키로 번들한다. `design-tokens`(`warding_tokens`)와 같은 방식이라 새 메커니즘이 없다.
+2. 경로 문자열 수십 곳이 바뀌는 비용은 Dart 상수(`WardingIcons`·`WardingImages`·`WardingFonts`)로 한 번에 치르고, 이후 호출부는 문자열을 직접 쓰지 않는다. 파일명은 소스 쪽 이름(`cheer-ad`·`heart-empty`·`objectives/`)으로 통일했다.
+   폰트는 패키지 안에서 `packages/warding_assets/Pretendard` 라는 이름으로 등록되므로 `TextStyle.fontFamily` 에 `WardingFonts.pretendard` 를 쓴다.
 3. 드리프트가 실제로 있었다(`closing.svg`: 앱은 `stroke="white"`, 웹은 `currentColor`). 단일 출처와 PR 검사(`ci-assets.yml`)로 이를 막는다.
 
-버린 대안: Flutter 패키지 에셋(`packages/…/assets`) — Dart 참조가 `packages/warding_assets/…` 로 바뀐다. 한쪽만 쓰는 파일까지 포함 — 소비자 없는 사본이 반대편에 생긴다.
+버린 대안: 앱·웹 양쪽에 복사(처음 안) — 앱 쪽 사본이 남아 이중 관리가 된다. 웹 `public/` 을 패키지 직접 읽기로 — Next 는 `public/` 만 서빙하므로 복사가 필요하다.
 
 ## ③ 단일 출처를 apps/web 안이 아니라 packages/ 에 두는 이유
 

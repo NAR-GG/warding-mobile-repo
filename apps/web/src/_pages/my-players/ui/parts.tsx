@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { formatElapsed, liveElapsedSeconds } from '../lib/classify';
-import { FadeImg } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
 
 /**
  * 진행 중인 판의 경과 시간 — **이 텍스트만** 매초 다시 그린다. 서버의

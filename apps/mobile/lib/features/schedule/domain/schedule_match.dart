@@ -1,4 +1,4 @@
-import 'package:warding/l10n/app_strings.dart';
+import 'package:warding/core/util/app_strings.dart';
 
 /// 특정 날짜의 경기 한 건.
 ///

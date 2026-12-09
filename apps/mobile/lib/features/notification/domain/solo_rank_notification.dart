@@ -1,4 +1,4 @@
-import 'package:warding/l10n/app_strings.dart';
+import 'package:warding/core/util/app_strings.dart';
 
 /// 수신한 '선수 솔랭 시작' 푸시 한 건.
 ///

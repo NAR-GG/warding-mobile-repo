@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { SkeletonLine } from '@/shared/ui';
+import { SkeletonLine } from 'warding-ui';
 
 import { NoticeHeader } from './NoticeHeader';
 

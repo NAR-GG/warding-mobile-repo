@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { ReportReason } from 'warding-api';
 
-import { Sheet } from '@/shared/ui';
+import { Sheet } from 'warding-ui';
 
 /** `⋯` 메뉴에서 고른 동작(Dart `CommunityMoreAction`). */
 export type MoreAction = 'report' | 'block' | 'edit' | 'delete';

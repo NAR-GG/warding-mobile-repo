@@ -1,6 +1,6 @@
 import type { Ad } from 'warding-api';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { RecruitCard, RegisteredAd } from './AdCards';
 

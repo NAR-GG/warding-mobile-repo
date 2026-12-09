@@ -47,6 +47,7 @@ export type { PageDirection } from './pageTransition';
 export { useNotificationPermission } from './useNotificationPermission';
 export { installTabActive } from './tabActive';
 export { installSoftRefresh } from './softRefresh';
+export { installSwipeBack } from './swipeBack';
 export { ANALYTICS_EVENT, ANALYTICS_PAGE, ANALYTICS_PROP } from './analyticsNames';
 export type {
   AnalyticsEventName,

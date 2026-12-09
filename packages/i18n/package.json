@@ -3,10 +3,27 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./request": "./src/request.ts",
+    "./testing": "./src/testing.ts",
+    "./messages/ko": "./build/web.ko.json",
+    "./messages/en": "./build/web.en.json"
+  },
   "scripts": {
     "build": "node build.mjs",
-    "sync": "node sync.mjs",
     "unify-keys": "node tool/unify-arb-keys.mjs",
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --test \"test/*.test.mjs\" && tsx --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "next": "^15.1.0",
+    "next-intl": "4.16.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "tsx": "^4.23.15"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
   }
 }

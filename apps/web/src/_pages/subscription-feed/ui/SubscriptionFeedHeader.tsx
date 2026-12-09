@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 /**
  * 마이구독 헤더 — 좌측 타이틀, 우측 [비우기, 설정] 아이콘.

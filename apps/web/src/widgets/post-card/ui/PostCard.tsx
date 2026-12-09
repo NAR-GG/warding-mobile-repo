@@ -5,7 +5,7 @@ import { cloudinaryScaled, timeAgo } from '@/shared/lib';
 import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { postCardClickPayload } from '@/shared/analytics';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { PostPreview } from './PostPreview';
 

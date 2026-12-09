@@ -6,7 +6,7 @@ import type { PlayerDetail } from 'warding-api';
 
 import { playerSubscribePayload } from '@/shared/analytics';
 import { goBack, requestNavigate, track } from '@/shared/bridge';
-import { useSnackBar } from '@/shared/ui';
+import { useSnackBar } from 'warding-ui';
 import { useMatchAlarm } from '@/widgets/match-alarm';
 import {
   CHEER_DEBOUNCE_MS,

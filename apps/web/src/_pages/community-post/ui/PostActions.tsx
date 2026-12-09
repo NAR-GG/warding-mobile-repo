@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { requestNavigate } from '@/shared/bridge';
-import { useSnack } from '@/shared/ui';
+import { useSnack } from 'warding-ui';
 
 import { likeAction, scrapAction } from '../api/actions';
 

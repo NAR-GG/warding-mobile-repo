@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import type { PlayerDetail } from 'warding-api';
 
 import { resolveImageUrl } from '@/shared/lib';
-import { FadeImg } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
 
 import { formatCount } from '../lib/format';
 

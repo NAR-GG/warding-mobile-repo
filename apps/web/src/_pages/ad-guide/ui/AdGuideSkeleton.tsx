@@ -1,4 +1,4 @@
-import { SkeletonBox, SkeletonLine } from '@/shared/ui';
+import { SkeletonBox, SkeletonLine } from 'warding-ui';
 
 import { AdGuideHeader } from './AdGuideHeader';
 

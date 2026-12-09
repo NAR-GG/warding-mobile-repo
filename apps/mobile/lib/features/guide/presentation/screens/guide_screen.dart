@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_progress_bar.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
@@ -141,7 +142,7 @@ class _GuideHeader extends StatelessWidget {
                 height: 44 * scale,
                 child: Center(
                   child: SvgPicture.asset(
-                    'assets/icons/chevron-left.svg',
+                    WardingIcons.chevronLeft,
                     width: 24 * scale,
                     height: 24 * scale,
                     colorFilter: const ColorFilter.mode(
@@ -162,7 +163,7 @@ class _GuideHeader extends StatelessWidget {
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontFamily: 'Pretendard',
+                    fontFamily: WardingFonts.pretendard,
                     fontWeight: FontWeight.w700,
                     fontSize: 14 * scale,
                     color: AppColors.narBgContent,
@@ -245,7 +246,7 @@ class _BottomPanel extends StatelessWidget {
                           Text(
                             '$sectionIndex/$sectionTotal',
                             style: TextStyle(
-                              fontFamily: 'Pretendard',
+                              fontFamily: WardingFonts.pretendard,
                               fontWeight: FontWeight.w700,
                               fontSize: 14 * scale,
                               height: 1.55,
@@ -302,7 +303,7 @@ class _PanelText extends StatelessWidget {
               Text(
                 page.sectionLabel,
                 style: TextStyle(
-                  fontFamily: 'Pretendard',
+                  fontFamily: WardingFonts.pretendard,
                   fontWeight: FontWeight.w700,
                   fontSize: 16 * scale,
                   height: 1.61,
@@ -316,7 +317,7 @@ class _PanelText extends StatelessWidget {
           Text(
             page.headline,
             style: TextStyle(
-              fontFamily: 'Pretendard',
+              fontFamily: WardingFonts.pretendard,
               fontWeight: FontWeight.w700,
               fontSize: 20 * scale,
               height: 1.55,
@@ -327,7 +328,7 @@ class _PanelText extends StatelessWidget {
           Text(
             page.description,
             style: TextStyle(
-              fontFamily: 'Pretendard',
+              fontFamily: WardingFonts.pretendard,
               fontWeight: FontWeight.w400,
               fontSize: 14 * scale,
               height: 1.55,
@@ -339,7 +340,7 @@ class _PanelText extends StatelessWidget {
             Text(
               page.footnote!,
               style: TextStyle(
-                fontFamily: 'Pretendard',
+                fontFamily: WardingFonts.pretendard,
                 fontWeight: FontWeight.w400,
                 fontSize: 10 * scale,
                 height: 1.55,

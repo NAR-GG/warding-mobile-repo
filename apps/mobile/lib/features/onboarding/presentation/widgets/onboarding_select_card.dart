@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -62,7 +63,7 @@ class OnboardingSelectCard extends StatelessWidget {
                 subTitle ?? '',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Pretendard',
+                  fontFamily: WardingFonts.pretendard,
                   fontWeight: FontWeight.w500,
                   fontSize: 11 * scale,
                   height: 1.45,
@@ -74,7 +75,7 @@ class OnboardingSelectCard extends StatelessWidget {
                 mainTitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Pretendard',
+                  fontFamily: WardingFonts.pretendard,
                   fontWeight: FontWeight.w600,
                   fontSize: 18 * scale,
                   height: 1.0,
@@ -128,7 +129,7 @@ class OnboardingSelectCard extends StatelessWidget {
                       l.selected,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Pretendard',
+                        fontFamily: WardingFonts.pretendard,
                         fontWeight: FontWeight.w600,
                         fontSize: 10 * scale,
                         letterSpacing: 0.21 * scale,

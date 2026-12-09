@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { isLiveMatchStatus, type MatchTeam, type ScheduleMatch } from 'warding-api';
 
 import { readUtcOffset } from '@/shared/lib/index.server';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { formatMonthDay, kstDay } from '../lib/rules';
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { toMemberNotification } from 'warding-api';
 
-import { createTestTx } from '../../../shared/i18n/index.testing';
+import { createTestTx } from 'warding-i18n/testing';
 
 import {
   type TypeKey,

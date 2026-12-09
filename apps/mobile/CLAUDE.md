@@ -48,7 +48,6 @@ apps/mobile/lib/
 │   ├── config/             앱 설정 (API URL, 키 등)
 │   ├── error/              Failure 계층, API 상태 예외
 │   └── data/               예외 → Failure 매퍼
-├── l10n/         생성물 (아래 참고)
 ├── main.dart     진입점
 └── firebase_options.dart   생성물
 ```
@@ -114,7 +113,7 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
   **새 웹 라우트를 만들면 `PAGE_ROUTES` 에 항목을 넣는다** — `pages.test.ts` 가 Dart
   `webview_routes.dart` 의 모든 경로를 읽어 대조해, 빠지면 실패한다. 서버 컴포넌트(`PostCard`)가
   클릭 이벤트를 보내야 할 때는 핸들러 대신 직렬화 가능한 `trackOnClick` prop 을 `WebLink`
-  (`shared/ui`)에 넘긴다.
+  (`shared/web-link`)에 넘긴다.
 - **`env.hasBottomNav`** — 탭 웹뷰는 true, push 한 단독 화면은 false 로 앱이 알려 준다.
   웹의 `data-nav` 는 이 신호가 이기고, 구앱(필드 없음)은 경로·깊이 추정으로 떨어진다.
 - **탭 웹뷰는 보일 때만 활성이다.** 탭 셸이 `Offstage` 로 살려 둔 웹뷰는 안 보여도 `document.visibilityState` 가 `visible` 이라 폴링이 계속 돈다(실측: 숨은 홈이 30초에 요청 7개). 셸이 탭을 옮길 때 `WebViewWarmup.setActive` 로 `window.__wardingSetTabActive` 를 부르고, 웹 `shared/bridge/tabActive.ts` 가 `document.hidden`·`visibilityState` 를 덮어 `visibilitychange` 를 쏜다. **새 폴링·타이머는 `document.hidden` 을 보고 멈춘다.** 구앱은 안 부르므로 기존 동작이다.
@@ -221,13 +220,13 @@ create` 가 만든 템플릿이었고 빌드에 쓰이지 않아 2026-11-17 에 
 
 | 대상 | 경로를 못박는 설정 |
 |---|---|
-| `apps/mobile/lib/l10n/` | `apps/mobile/l10n.yaml` 의 `output-dir`(ARB 는 `arb-dir` 이 `packages/i18n/build` 를 가리킨다) |
+| `packages/i18n/lib/` | `packages/i18n/l10n.yaml` 의 `output-dir`(ARB 는 같은 패키지의 `build/`). 앱은 `package:warding_i18n/app_localizations.dart` 로 읽는다 |
 | `apps/mobile/lib/firebase_options.dart` | `apps/mobile/firebase.json` 의 `flutter.platforms.dart` 키 |
 
 `firebase.json` 은 FlutterFire CLI 가 관리하므로 손으로 고치지 않는다.
-ARB 는 앱 안에 없다 — `l10n.yaml` 의 `arb-dir` 이 `packages/i18n/build/app_{ko,en}.arb`(생성물, 손으로 고치지 않는다)를
-직접 읽고([packages/CLAUDE.md](../../packages/CLAUDE.md) 의 "문구는 `packages/i18n` 한 소스에서…"),
-`lib/l10n/app_localizations*.dart` 만 `flutter gen-l10n` 이 만든다.
+ARB 도 `app_localizations*.dart` 도 앱 안에 없다 — `packages/i18n/l10n.yaml` 이 `packages/i18n/build/app_{ko,en}.arb`(생성물, 손으로 고치지 않는다)를
+읽고([packages/CLAUDE.md](../../packages/CLAUDE.md) 의 "문구는 `packages/i18n` 한 소스에서…"),
+`packages/i18n/lib/app_localizations*.dart` 를 `flutter gen-l10n` 이 만든다. `BuildContext` 없이 문구를 읽는 `appStrings` 헬퍼는 `navigatorKey` 에 의존하므로 앱의 `core/util/app_strings.dart` 에 있다.
 
 **`core/` 에 도메인 개념을 두지 않는다.** 소비처가 몇 곳이든 "경기·팀·선수·알림·인증"
 같은 이름이 붙으면 그 도메인의 기능으로 간다. 2026-11-16 에 `core/domain/`(모델 9) 과
@@ -336,5 +335,6 @@ ARB 는 앱 안에 없다 — `l10n.yaml` 의 `arb-dir` 이 `packages/i18n/build
   final scale = width.clamp(320.0, 430.0) / 375;
   ```
   재사용 컴포넌트는 `scale` 파라미터를 받아 내부 수치에 곱한다.
-- **폰트**: 기본 `Pretendard`, 일부 `Open Sans` (pubspec에 폰트 등록 필요).
+- **폰트**: 기본 `Pretendard`, 일부 `Open Sans`. 폰트·이미지·아이콘은 앱이 아니라 `packages/assets`(`warding_assets` 경로 의존성)가 번들하므로 `fontFamily` 는 `WardingFonts.pretendard`·`WardingFonts.openSans`(`packages/warding_assets/…` 이름)로 쓴다. 문자열 `'Pretendard'` 는 이 앱에서 폰트를 못 찾는다.
+- **에셋 경로는 `package:warding_assets/warding_assets.dart` 의 상수(`WardingIcons`·`WardingImages`)로 쓴다.** `assets/…` 문자열을 코드에 쓰지 않는다. 상수가 `packages/warding_assets/source/…` 전체 키라 `SvgPicture.asset`·`Image.asset` 에 `package:` 인자를 따로 주지 않는다. `apps/mobile/assets/` 는 없다. 새 파일은 `packages/assets/source/` 에 넣고 상수를 더한다(`packages/assets/pubspec.yaml` 의 `assets:` 에 없는 디렉터리면 추가).
 - `line-height`가 폰트 크기보다 많이 작으면 `height` 대신 부모의 `alignment`로 정렬한다.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warding/features/cheer_ad/presentation/widgets/cheer_ad_banner.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/cheer_ad/data/ad_repository.dart';
 
 /// 응원 광고 배너의 좌우 여백. 홈은 기본값 16 을 쓰고, 경기 리스트·경기 상세는

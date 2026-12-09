@@ -37,7 +37,6 @@ COPY_FILES = [
     "pubspec.yaml",
     "pubspec.lock",
     "analysis_options.yaml",
-    "l10n.yaml",
     ".flutter-plugins-dependencies",
     ".metadata",
     ".fvmrc",
@@ -217,20 +216,7 @@ def prepare_workdir(base: Path, idx: int, ref: str | None = None) -> Path:
         if (MOBILE / ".dart_tool" / f).exists():
             shutil.copy2(MOBILE / ".dart_tool" / f, wd / ".dart_tool" / f)
     absolutize_local_packages(wd)
-    absolutize_l10n_dir(wd)
     return wd
-
-
-def absolutize_l10n_dir(wd: Path) -> None:
-    config = wd / "l10n.yaml"
-    if config.exists():
-        text = config.read_text(encoding="utf-8")
-        text = re.sub(
-            r"(?m)^(arb-dir:\s*)(\.[^\s#]*)\s*$",
-            lambda m: m.group(1) + (MOBILE / m.group(2)).resolve().as_posix(),
-            text,
-        )
-        config.write_text(text, encoding="utf-8")
 
 
 def absolutize_local_packages(wd: Path) -> None:

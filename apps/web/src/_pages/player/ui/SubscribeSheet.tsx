@@ -4,10 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { overseasRegion } from 'warding-api';
 import type { PlayerDetail } from 'warding-api';
-import { CommonButton } from 'warding-ui';
+import { CommonButton, FadeImg, Sheet, Switch } from 'warding-ui';
 
 import { championSplashUrl, isSameDayAt, useUtcOffset } from '@/shared/lib';
-import { FadeImg, Sheet, Switch } from '@/shared/ui';
 
 import { positionFromRole, resolveImageUrl } from '../lib/format';
 import { formatElapsed, liveSeconds } from '../lib/live';

@@ -22,12 +22,12 @@ import {
 import { overseasRegion } from 'warding-api';
 
 import { championSplashUrl, useUtcOffset } from '@/shared/lib';
-import type { Locale } from '@/shared/i18n';
+import type { Locale } from 'warding-i18n';
 
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
 
 import { TeamLogo } from './parts';
-import { FadeImg } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
 
 /** 응원 줄이 쓰는 값과 핸들러. 상태는 `PlayerStage` 가 쥔다. */
 export type CheerBar = {

@@ -1,10 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { CommonButton, SettingHeader } from 'warding-ui';
+import { CommonButton, SettingHeader, SkeletonBox } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
-import { SkeletonBox } from '@/shared/ui';
 
 /**
  * 경기리스트 설정 라우트 로딩. 제목·설명·'완료' 는 고정 문구라 그대로 두고, 값(스위치)만 박스다.

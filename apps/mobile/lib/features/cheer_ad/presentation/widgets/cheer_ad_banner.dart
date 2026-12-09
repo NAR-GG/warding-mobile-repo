@@ -2,11 +2,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/cheer_ad/data/ad_repository.dart';
 import 'package:warding/app/navigation/webview_open.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/util/analytics_events.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -186,7 +187,7 @@ class _CheerAdSlotViewState extends State<CheerAdSlotView> {
 /// [focus] 는 폰 목업 사진에서 광고가 있는 위치(세로)다 — 그 부분이 보이게 맞춘다.
 enum CheerAdSlot {
   banner(
-    'assets/images/cheer_ad/banner.png',
+    WardingImages.cheerAdBanner,
     960 / 300,
     Alignment(0, -0.52),
     16,
@@ -194,7 +195,7 @@ enum CheerAdSlot {
     zoom: 0.8,
   ),
   splash(
-    'assets/images/cheer_ad/splash.png',
+    WardingImages.cheerAdSplash,
     1080 / 720,
     // 이 에셋은 폰 목업이 아니라 광고 부분만 잘라낸 그림이다. 줄여서 넣어
     // 위아래 여백이 보이게 한다.
@@ -204,7 +205,7 @@ enum CheerAdSlot {
     zoom: 0.78,
   ),
   popup(
-    'assets/images/cheer_ad/popup.png',
+    WardingImages.cheerAdPopup,
     1080 / 1440,
     Alignment(0, -0.32),
     24,
@@ -303,7 +304,7 @@ class CheerAdBannerCard extends StatelessWidget {
         Text(
           l.homeCheerAdTitle,
           style: TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: WardingFonts.pretendard,
             fontWeight: FontWeight.w700,
             fontSize: slot.titleSize * scale,
             color: AppColors.narText,
@@ -313,7 +314,7 @@ class CheerAdBannerCard extends StatelessWidget {
         Text(
           l.homeCheerAdSubtitle,
           style: TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: WardingFonts.pretendard,
             fontWeight: FontWeight.w400,
             fontSize: slot.subtitleSize * scale,
             color: AppColors.narText3,
@@ -395,7 +396,7 @@ class AdBadge extends StatelessWidget {
       child: Text(
         'AD',
         style: TextStyle(
-          fontFamily: 'Pretendard',
+          fontFamily: WardingFonts.pretendard,
           fontWeight: FontWeight.w600,
           fontSize: 9 * scale,
           height: 1.2,

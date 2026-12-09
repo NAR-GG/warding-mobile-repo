@@ -12,7 +12,8 @@ import {
 import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
 import { resolveImageUrl } from '@/shared/lib';
-import { FadeImg, WebLink } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
+import { WebLink } from '@/shared/web-link';
 
 import { AppInfo } from './AppInfo';
 import { GuestLock } from './GuestLock';

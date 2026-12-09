@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -143,14 +144,14 @@ class NarButton extends StatelessWidget {
 
   TextStyle _textStyle(double scale) => _isSubscribe
       ? TextStyle(
-          fontFamily: 'Pretendard',
+          fontFamily: WardingFonts.pretendard,
           fontWeight: FontWeight.w500,
           fontSize: AppDimens.componentButtonFontSize * scale,
           height: 1,
           color: _textColor,
         )
       : TextStyle(
-          fontFamily: 'Open Sans',
+          fontFamily: WardingFonts.openSans,
           fontWeight: FontWeight.w400,
           fontSize: AppDimens.componentButtonFontSize * scale,
           letterSpacing: 0,

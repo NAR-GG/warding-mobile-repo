@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_callout.dart';
 import 'package:warding/features/guide/presentation/widgets/guide_progress_bar.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
@@ -12,6 +12,7 @@ import 'package:warding/features/guide/presentation/screens/page/guide_page_3.da
 import 'package:warding/features/guide/presentation/screens/page/guide_page_4.dart';
 import 'package:warding/features/guide/presentation/screens/page/guide_page_5.dart';
 import 'package:warding/features/guide/presentation/screens/page/guide_page_6.dart';
+import 'package:warding_assets/warding_assets.dart';
 
 Widget _host({int pages = 1}) {
   return MaterialApp(
@@ -189,19 +190,19 @@ void main() {
   testWidgets('가이드가 쓰는 에셋이 모두 번들에 실려 있다', (tester) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     for (final asset in const [
-      'assets/images/guide/guide-1.png',
-      'assets/images/guide/guide-1-2.png',
-      'assets/images/guide/guide-2.png',
-      'assets/images/guide/guide-3.png',
-      'assets/images/guide/guide-3-2.png',
-      'assets/images/guide/guide-4.png',
-      'assets/images/guide/guide-4-2.png',
-      'assets/images/guide/guide-5.png',
-      'assets/images/guide/guide-5-2.png',
-      'assets/images/guide/guide-5-3.png',
-      'assets/images/guide/guide-6.png',
-      'assets/icons/empty-stars.svg',
-      'assets/icons/user.svg',
+      WardingImages.guide1,
+      WardingImages.guide1b,
+      WardingImages.guide2,
+      WardingImages.guide3,
+      WardingImages.guide3b,
+      WardingImages.guide4,
+      WardingImages.guide4b,
+      WardingImages.guide5,
+      WardingImages.guide5b,
+      WardingImages.guide5c,
+      WardingImages.guide6,
+      WardingIcons.emptyStars,
+      WardingIcons.user,
     ]) {
       final data = await rootBundle.load(asset);
       expect(data.lengthInBytes, greaterThan(0), reason: asset);
@@ -227,7 +228,7 @@ void main() {
       // 1x 만 있으면 2~3x 기기에서 확대돼 흐려진다. Flutter 가 배율에 맞는
       // 파일을 고를 수 있도록 3.0x/ 변형이 함께 실려 있어야 한다.
       final variants =
-          manifest.getAssetVariants('assets/images/guide/$name') ?? [];
+          manifest.getAssetVariants('${WardingImages.guideDir}/$name') ?? [];
       expect(
         variants.any((v) => v.targetDevicePixelRatio == 3.0),
         isTrue,

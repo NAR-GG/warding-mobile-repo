@@ -1,4 +1,4 @@
-import { SkeletonBox, SkeletonLine } from '@/shared/ui';
+import { SkeletonBox, SkeletonLine } from 'warding-ui';
 
 /**
  * 실제 `PostCard`(`post-item`)와 같은 뼈대의 스켈레톤 — 제목 16/1.4, 미리보기 14/1.5 2줄,

@@ -10,7 +10,7 @@ import 'package:warding/core/config/secure_storage.dart';
 /// 민감 정보는 아니지만 기존 관례대로 [FlutterSecureStorage] 를 재사용한다.
 class SpoilerPreferenceRepository {
   SpoilerPreferenceRepository({FlutterSecureStorage? storage})
-      : _storage = storage ?? secureStorage;
+    : _storage = storage ?? secureStorage;
 
   static final SpoilerPreferenceRepository instance =
       SpoilerPreferenceRepository();

@@ -2,10 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { CommonButton } from 'warding-ui';
+import { CommonButton, useSnackBar } from 'warding-ui';
 
 import { withdraw } from '@/shared/bridge';
-import { useSnackBar } from '@/shared/ui';
 
 /**
  * 와딩 회원 탈퇴하기 — **누르는 즉시 탈퇴된다**(Dart 와 같다. 안내를 이미

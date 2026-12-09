@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { Ad } from 'warding-api';
 
 import { getPref, requestNavigate, setPref } from '@/shared/bridge';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 import { RecruitCard, RegisteredAd } from '@/widgets/cheer-ad-banner';
 

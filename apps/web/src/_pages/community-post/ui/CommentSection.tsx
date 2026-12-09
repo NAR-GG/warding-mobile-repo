@@ -7,7 +7,7 @@ import type { Comment } from 'warding-api';
 
 import { requestNavigate } from '@/shared/bridge';
 import { useDismissKeyboard } from '@/shared/lib';
-import { useSnack } from '@/shared/ui';
+import { useSnack } from 'warding-ui';
 
 import {
   blockAction,

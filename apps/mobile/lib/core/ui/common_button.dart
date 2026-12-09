@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -61,7 +62,7 @@ class CommonButton extends StatelessWidget {
           background: AppColors.narBgTertiary,
           textColor: AppColors.narText,
           icon: SvgPicture.asset(
-            'assets/icons/logout.svg',
+            WardingIcons.logout,
             width: AppDimens.componentCommonButtonIconSize * scale,
             height: AppDimens.componentCommonButtonIconSize * scale,
           ),
@@ -103,7 +104,7 @@ class CommonButton extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: WardingFonts.pretendard,
             fontWeight: FontWeight.w400,
             fontSize: AppDimens.componentCommonButtonFontSize * scale,
             height: 48 / 18,
@@ -138,7 +139,7 @@ class CommonButton extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: WardingFonts.pretendard,
             fontWeight: FontWeight.w400,
             fontSize: AppDimens.componentCommonButtonFontSize * scale,
             height: 48 / 18,
@@ -179,7 +180,7 @@ class CommonButton extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontFamily: 'Pretendard',
+                fontFamily: WardingFonts.pretendard,
                 fontWeight: FontWeight.w500,
                 fontSize: AppDimens.componentCommonButtonCompactFontSize * scale,
                 height: 25 / 14,

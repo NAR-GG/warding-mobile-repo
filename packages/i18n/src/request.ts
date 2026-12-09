@@ -15,6 +15,6 @@ import { LANG_COOKIE, parseLocale } from './locale';
  */
 export default getRequestConfig(async () => {
   const locale = parseLocale((await cookies()).get(LANG_COOKIE)?.value);
-  const messages = (await import(`./messages/${locale}.json`)).default;
+  const messages = (await import(`../build/web.${locale}.json`)).default;
   return { locale, messages };
 });

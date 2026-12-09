@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { RatingPlayerDetail } from 'warding-api';
-import { FadeImg } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
 
 import {
   championSplashUrl,

@@ -7,7 +7,7 @@
  */
 import type { FinishedSoloPlayer, LiveSoloPlayer, PlayerSubscription, SoloRankSnapshot } from 'warding-api';
 
-import type { Tx } from '@/shared/i18n';
+import type { Tx } from 'warding-i18n';
 
 export type MyPlayerStatus = 'live' | 'played' | 'quiet';
 

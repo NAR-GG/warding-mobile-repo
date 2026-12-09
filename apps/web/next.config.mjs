@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 // 로케일은 쿠키(`warding_lang`)에서 읽는다 — URL 접두어 없는 구성이다.
-const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
+const withNextIntl = createNextIntlPlugin('../../packages/i18n/src/request.ts');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -25,6 +25,6 @@ const nextConfig = {
   // 패키지마다 두면 토큰 변경 → UI 빌드 → 웹 빌드로 단계가 늘고, 그 중간
   // 산출물을 캐시 앵커로 또 관리해야 한다(토큰 쪽에서 겪은 문제다).
   // Next 가 직접 컴파일하게 두는 편이 단계가 하나 적다.
-  transpilePackages: ['warding-ui', 'warding-api', 'warding-api-contract'],
+  transpilePackages: ['warding-ui', 'warding-i18n', 'warding-api', 'warding-api-contract'],
 };
 export default withNextIntl(nextConfig);

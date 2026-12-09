@@ -1,11 +1,12 @@
 import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 
 import 'package:warding/core/ui/common_button.dart';
 import 'package:warding/core/ui/nar_detail_header.dart';
 import 'package:warding/app/di_container.dart';
 import 'package:warding/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/onboarding/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:warding/features/onboarding/presentation/widgets/onboarding_progress_bar.dart';
@@ -102,7 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 NarDetailHeader(
                   title: _headerTitle(context, _viewModel.currentStep),
                   onBack: _onBack,
-                  backIconAsset: 'assets/icons/chevron-left.svg',
+                  backIconAsset: WardingIcons.chevronLeft,
                   trailing: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: _viewModel.skip,
@@ -114,7 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       child: Text(
                         l.skipButton,
                         style: TextStyle(
-                          fontFamily: 'Pretendard',
+                          fontFamily: WardingFonts.pretendard,
                           fontWeight: FontWeight.w400,
                           fontSize: 14 * scale,
                           height: 1,

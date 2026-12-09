@@ -4,7 +4,7 @@ import { isLiveMatchStatus, type ScheduleMatch } from 'warding-api';
 
 import { requestNavigate } from '@/shared/bridge';
 import { cloudinaryScaled } from '@/shared/lib';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 import { useMatchAlarm } from '@/widgets/match-alarm';
 
 import { MatchScore } from './MatchScore';

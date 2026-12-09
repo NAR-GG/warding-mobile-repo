@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SEARCH_MIN_LENGTH } from 'warding-api';
 
 import { goBack } from '@/shared/bridge';
-import { CircularProgress } from '@/shared/ui';
+import { CircularProgress } from 'warding-ui';
 
 import { searchAction, type SearchPage } from '../api/searchAction';
 

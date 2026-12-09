@@ -3,133 +3,114 @@
   "entries": [
     {
       "id": "icons/mypage/calendar-event.svg",
-      "app": "icons/calendar-event.svg",
       "web": [
         "icons/mypage/calendar-event.svg"
       ]
     },
     {
       "id": "icons/close.svg",
-      "app": "icons/close.svg",
       "web": [
         "icons/close.svg"
       ]
     },
     {
       "id": "icons/heart-empty.svg",
-      "app": "icons/empty-heart.svg",
       "web": [
         "icons/heart-empty.svg"
       ]
     },
     {
       "id": "icons/mypage/empty-stars.svg",
-      "app": "icons/empty-stars.svg",
       "web": [
         "icons/mypage/empty-stars.svg"
       ]
     },
     {
       "id": "images/warding.svg",
-      "app": "images/warding.svg",
       "web": [
         "images/warding.svg"
       ]
     },
     {
       "id": "images/objectives/baron.png",
-      "app": "images/baron.png",
       "web": [
         "images/objectives/baron.png"
       ]
     },
     {
       "id": "images/objectives/turret.png",
-      "app": "images/turret.png",
       "web": [
         "images/objectives/turret.png"
       ]
     },
     {
       "id": "images/objectives/inhibitor.png",
-      "app": "images/inhibitor.png",
       "web": [
         "images/objectives/inhibitor.png"
       ]
     },
     {
       "id": "images/objectives/nexus.png",
-      "app": "images/nexus.png",
       "web": [
         "images/objectives/nexus.png"
       ]
     },
     {
       "id": "images/objectives/cloud-dragon.png",
-      "app": "images/cloud-dragon.png",
       "web": [
         "images/objectives/cloud-dragon.png"
       ]
     },
     {
       "id": "images/objectives/ocean-dragon.png",
-      "app": "images/ocean-dragon.png",
       "web": [
         "images/objectives/ocean-dragon.png"
       ]
     },
     {
       "id": "images/objectives/mountain-dragon.png",
-      "app": "images/mountain-dragon.png",
       "web": [
         "images/objectives/mountain-dragon.png"
       ]
     },
     {
       "id": "images/objectives/infernal-dragon.png",
-      "app": "images/infernal-dragon.png",
       "web": [
         "images/objectives/infernal-dragon.png"
       ]
     },
     {
       "id": "images/objectives/hextech-dragon.png",
-      "app": "images/hextech-dragon.png",
       "web": [
         "images/objectives/hextech-dragon.png"
       ]
     },
     {
       "id": "images/objectives/chemtech-dragon.png",
-      "app": "images/chemtech-dragon.png",
       "web": [
         "images/objectives/chemtech-dragon.png"
       ]
     },
     {
       "id": "images/objectives/elder-dragon.png",
-      "app": "images/elder-dragon.png",
       "web": [
         "images/objectives/elder-dragon.png"
       ]
     },
     {
       "id": "images/cheer-ad/banner.png",
-      "app": "images/cheer_ad/banner.png",
       "web": [
         "images/cheer-ad/banner.png"
       ]
     },
     {
       "id": "images/cheer-ad/popup.png",
-      "app": "images/cheer_ad/popup.png",
       "web": [
         "images/cheer-ad/popup.png"
       ]
     },
     {
       "id": "images/cheer-ad/splash.png",
-      "app": "images/cheer_ad/splash.png",
       "web": [
         "images/cheer-ad/splash.png"
       ]

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:warding/core/error/failure_exception.dart';
-import 'package:warding/l10n/app_strings.dart';
+import 'package:warding/core/util/app_strings.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:warding/features/onboarding/domain/league.dart';

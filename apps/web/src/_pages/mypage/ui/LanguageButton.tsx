@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { isInWebView, setPref } from '@/shared/bridge';
-import { LANG_COOKIE, LOCALES, parseLocale, type Locale } from '@/shared/i18n';
-import { Sheet } from '@/shared/ui';
+import { LANG_COOKIE, LOCALES, parseLocale, type Locale } from 'warding-i18n';
+import { Sheet } from 'warding-ui';
 
 /**
  * 헤더 지구본 + 언어 시트 — Dart `showLanguageSettingSheet` 와 같은 모양이다.

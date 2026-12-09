@@ -4,7 +4,7 @@ import { parseBlocks } from 'warding-api';
 import { fetchComments, fetchPostDetail } from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
-import { RouterPullRefresh } from '@/shared/ui';
+import { RouterPullRefresh } from 'warding-ui';
 import { cloudinaryScaled, timeAgo } from '@/shared/lib';
 import { readUtcOffset } from '@/shared/lib/index.server';
 

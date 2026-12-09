@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/guide/presentation/screens/guide_page_data.dart';
+import 'package:warding_assets/warding_assets.dart';
 
 /// 6장 — 위젯 소개.
 ///
@@ -40,7 +41,7 @@ class _Stage extends StatelessWidget {
               top: 108 * stageScale,
               left: 59 * wScale,
               child: Image.asset(
-                'assets/images/guide/guide-6.png',
+                WardingImages.guide6,
                 width: 258 * wScale,
                 height: 559 * stageScale,
                 fit: BoxFit.fill,

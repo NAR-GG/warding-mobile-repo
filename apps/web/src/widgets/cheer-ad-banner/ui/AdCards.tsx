@@ -2,7 +2,7 @@ import { preload } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { Ad } from 'warding-api';
 
-import { FadeImg } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
 
 /** 광고 자리임을 알리는 둥근 'AD' 뱃지 — 스토어 심사 정책상 광고는 알아볼 수 있어야 한다. */
 function AdBadge() {

@@ -252,18 +252,6 @@ body {
 .ag-fail__msg { margin: 0; color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); }
 .ag-fail__retry { margin-top: calc(12 * var(--scale)); padding: calc(8 * var(--scale)); border: 0; background: none; color: var(--color-nar-text-tertiary); font-size: calc(14 * var(--scale)); font-weight: 600; }
 
-/* 네이티브 `_Retry` — 알약 버튼: 패딩 9/18, 배경 dark600, 테두리 line2, 13/700. */
-.post-retry {
-  padding: calc(9 * var(--scale)) calc(18 * var(--scale));
-  border: 1px solid var(--color-nar-line2);
-  border-radius: 999px;
-  background: var(--color-nar-dark600);
-  color: var(--color-nar-text);
-  font-size: calc(13 * var(--scale));
-  font-weight: 700;
-  line-height: 1.45;
-}
-
 /* ── 투표 카드 ────────────────────────────────────────────
  * 수치는 Flutter `poll_card.dart` 와 맞춘다 — 선택지 radius 9. */
 
@@ -848,32 +836,6 @@ body {
   height: calc(16 * var(--scale));
 }
 
-/* ── 스켈레톤 ─────────────────────────────────────────────
- * Flutter `post_list_item_skeleton.dart` — 1100ms 동안 투명도 0.3 ↔ 0.6
- * 펄스. 실데이터로 바뀔 때 목록이 튀지 않게 `PostCard` 와 같은 패딩·구분선
- * 안에서 그린다. */
-
-.skeleton {
-  border-radius: calc(4 * var(--scale));
-  /* Dart 스켈레톤은 `narLine2` 의 알파를 AnimationController(선형, 1100ms, repeat(reverse))로 돌린다. */
-  background: var(--color-nar-line2);
-  animation: skeleton-pulse 1.1s linear infinite alternate;
-}
-
-/* Flutter `NarSkeleton`: 1.1초 주기, 투명도 0.5 ↔ 1.0, easeInOut. */
-@keyframes skeleton-pulse {
-  from { opacity: 0.5; }
-  to { opacity: 1; }
-}
-
-/* 기기 "동작 줄이기" 를 켰으면 깜빡이지 않는다 — Dart 도 불투명(1)로 고정한다. */
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-    opacity: 1;
-  }
-}
-
 /* 커뮤니티·내 평점의 이미지는 Dart `CachedNetworkImage(fadeInDuration: 150ms)` 처럼 150ms 동안
    페이드인한다(기본 `fadeInCurve` = easeIn). 이미지가 늦게 도착하면 도착한 순간 바로 보인다. */
 .post-item img,
@@ -903,33 +865,11 @@ body {
   }
 }
 
-/* `CircularProgress` — Material 무한 진행 표시(strokeWidth 2/크기 20~24 → viewBox 48 에서 4). */
-.wd-cpi { display: inline-block; vertical-align: middle; }
-.wd-cpi__svg { display: block; width: 100%; height: 100%; animation: wd-cpi-rotate 1333ms linear infinite; }
-.wd-cpi__arc {
-  stroke: var(--color-nar-text2);
-  stroke-dasharray: 3 138;
-  stroke-dashoffset: 0;
-  animation: wd-cpi-dash 1333ms ease-in-out infinite;
-}
-@keyframes wd-cpi-rotate { to { transform: rotate(360deg); } }
-@keyframes wd-cpi-dash {
-  0% { stroke-dasharray: 3 138; stroke-dashoffset: 0; }
-  50% { stroke-dasharray: 94 47; stroke-dashoffset: -25; }
-  100% { stroke-dasharray: 3 138; stroke-dashoffset: -136; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wd-cpi__svg { animation-duration: 3s; }
-  .wd-cpi__arc { animation: none; stroke-dasharray: 60 78; }
-}
 .wd-cpi-row { display: flex; justify-content: center; padding: calc(16 * var(--scale)) 0; }
 .wd-cpi-center { display: flex; align-items: center; justify-content: center; padding: calc(48 * var(--scale)) 0; }
 
 /* 내 활동 탭 본문 슬라이드(`TabSlide`) — 밀려 들어오는 동안 가로 스크롤이 생기지 않게 자른다. */
 .act-clip { overflow-x: clip; }
-
-/* `SkeletonBox` — 인라인 span 이라 크기가 먹도록 블록으로 둔다. */
-.sk-box { display: block; flex: none; max-width: 100%; }
 
 .skeleton--line {
   width: 100%;
@@ -3589,55 +3529,6 @@ span.pe-team__logo {
   padding-left: calc(12 * var(--scale));
 }
 
-/* `NarToggle` — 트랙 34×19 패딩 2, 노브 15. ON 은 그라데이션+흰 노브, OFF 는 text2+#25262B. */
-.pref-switch {
-  position: relative;
-  flex: none;
-  box-sizing: border-box;
-  width: calc(34 * var(--scale));
-  height: calc(19 * var(--scale));
-  padding: 0;
-  border: 0;
-  border-radius: calc(19 * var(--scale) / 2);
-  background: var(--color-nar-text2);
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* ON 트랙의 그라데이션은 `background` 로는 전환이 안 되므로 덮개로 깔고 투명도만 150ms 오간다
- * (Flutter `AnimatedContainer`: 150ms easeInOut). */
-.pref-switch::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--gradient-nar-bg);
-  opacity: 0;
-  transition: opacity 0.15s ease-in-out;
-}
-
-.pref-switch::after {
-  content: '';
-  position: absolute;
-  top: calc(2 * var(--scale));
-  left: calc(2 * var(--scale));
-  width: calc(15 * var(--scale));
-  height: calc(15 * var(--scale));
-  border-radius: 50%;
-  background: var(--color-nar-dark600);
-  transition:
-    transform 0.15s ease-in-out,
-    background 0.15s ease-in-out;
-}
-
-.pref-switch--on::before {
-  opacity: 1;
-}
-
-.pref-switch--on::after {
-  background: var(--color-nar-text);
-  transform: translateX(calc(15 * var(--scale)));
-}
-
 /* '완료' — 네이티브처럼 좌우 24·아래 32 에 고정하고 본문만 스크롤한다. */
 .pref-done {
   position: fixed;
@@ -5040,141 +4931,6 @@ span.pe-team__logo {
   background: var(--color-nar-dark500);
 }
 
-/* 바닥 시트 — 선수 구독·경기 알림 공용. Dart `AppBottomSheet`(`app_bottom_sheet.dart`)와 맞춘다 —
-   위쪽 모서리 38, 배경 narBgSecondary, 그림자 `0 4 20 narBottomSheetShadow`. */
-.pl-sheet {
-  box-sizing: border-box;
-  /* `<dialog>` 기본 가운데 배치를 바닥 붙임으로 바꾼다. */
-  inset: auto 0 0 0;
-  width: 100%;
-  max-width: none;
-  /* `isScrollControlled: true` — 시트는 화면 높이까지 커질 수 있다. */
-  max-height: 100dvh;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: calc(38 * var(--scale)) calc(38 * var(--scale)) 0 0;
-  background: var(--color-nar-bg-secondary);
-  box-shadow: 0 calc(4 * var(--scale)) calc(20 * var(--scale)) var(--color-nar-bottom-sheet-shadow);
-  color: var(--color-nar-text);
-  /* `pointer-events` 는 상속된다 — 카드 행처럼 `none` 인 조상 안에서 열려도 시트는 터치를 받아야 한다. */
-  pointer-events: auto;
-  overscroll-behavior: contain;
-}
-
-/* 네이티브 모달 바텀시트(Material 3): 올라올 때 250ms, 내려갈 때 200ms, 배경도 같이 번진다. */
-.pl-sheet[open] {
-  animation: pl-sheet-in var(--motion-base) cubic-bezier(0, 0, 0.2, 1);
-}
-.pl-sheet[open]::backdrop {
-  animation: pl-sheet-fade-in var(--motion-base) cubic-bezier(0.4, 0, 0.2, 1);
-}
-.pl-sheet--closing {
-  animation: pl-sheet-out 200ms cubic-bezier(0.8, 0, 1, 1) forwards !important;
-}
-.pl-sheet--closing::backdrop {
-  animation: pl-sheet-fade-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards !important;
-}
-@keyframes pl-sheet-in {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
-@keyframes pl-sheet-out {
-  from { transform: translateY(var(--pl-sheet-drag, 0)); }
-  to { transform: translateY(100%); }
-}
-@keyframes pl-sheet-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes pl-sheet-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pl-sheet[open],
-  .pl-sheet[open]::backdrop { animation: none; }
-}
-
-/* 스크림은 Flutter 기본(`Colors.black54`). */
-.pl-sheet::backdrop {
-  background: rgba(0, 0, 0, 0.54);
-}
-
-.pl-sheet__body {
-  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(28 * var(--scale) + var(--nav-clear));
-}
-
-/* 신고 사유 시트 — Dart `_ReasonPicker`(`report_sheet.dart`). 시트 틀(위 12·좌우 16) 안쪽. */
-.rs__title {
-  margin: 0 0 calc(6 * var(--scale));
-  font-size: calc(16 * var(--scale));
-  font-weight: 700;
-  line-height: 1.45;
-}
-.rs__row {
-  display: flex;
-  align-items: center;
-  gap: calc(10 * var(--scale));
-  width: 100%;
-  padding: calc(10 * var(--scale)) 0;
-  border: 0;
-  background: none;
-  color: var(--color-nar-text);
-  font: inherit;
-  font-size: calc(14 * var(--scale));
-  font-weight: 500;
-  line-height: 1.45;
-  text-align: left;
-  cursor: pointer;
-}
-.rs__radio {
-  flex: none;
-  box-sizing: border-box;
-  width: calc(18 * var(--scale));
-  height: calc(18 * var(--scale));
-  border: 2px solid var(--color-nar-line2);
-  border-radius: 50%;
-}
-.rs__radio--on {
-  border: 5px solid var(--color-nar-chip-active);
-}
-.rs__detail {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  margin-top: calc(4 * var(--scale));
-  padding: calc(11 * var(--scale));
-  border: 1px solid var(--color-nar-line2);
-  border-radius: calc(8 * var(--scale));
-  background: var(--color-nar-dark600);
-  color: var(--color-nar-text);
-  font: inherit;
-  font-size: calc(13 * var(--scale));
-  line-height: 1.5;
-  resize: none;
-}
-.rs__detail::placeholder { color: var(--color-nar-dark300); }
-.rs__detail:focus { outline: none; border-color: var(--color-nar-chip-active); }
-.rs__submit {
-  width: 100%;
-  height: calc(48 * var(--scale));
-  margin-top: calc(8 * var(--scale));
-  border: 0;
-  border-radius: calc(10 * var(--scale));
-  background: var(--color-nar-button1-bg);
-  color: var(--color-nar-button1-text);
-  font: inherit;
-  font-size: calc(15 * var(--scale));
-  font-weight: 700;
-  cursor: pointer;
-}
-.rs__submit:disabled {
-  background: var(--color-nar-dark500);
-  color: var(--color-nar-button-disabled-text);
-  cursor: default;
-}
-
 /* 구독 시트 — Dart `WorldsPlayerSheet`: 안쪽 패딩 4/12/4 위에 시트 틀(위 12·좌우 16)이 얹힌다.
    아래는 틀의 `8 + --nav-clear` 로 모자란 만큼 Dart 의 60 까지 채운다. */
 .pl-sub {
@@ -5284,10 +5040,6 @@ img.ma-team__logo { background: none; }
 .ma-kind--on .ma-kind__check { background: var(--gradient-nar-bg); }
 .ma-confirm { margin-top: calc(24 * var(--scale)); }
 .ma-off { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(48 * var(--scale)); padding: 0; border: 0; background: none; color: var(--color-nar-text-red); font-size: calc(15 * var(--scale)); font-weight: 600; }
-
-/* `AppBottomSheet` 틀의 안쪽 여백: 위 12·좌우 16. 아래는 네이티브 네비 위에 버튼이 오도록 `--nav-clear` 에 8 을 더한다.
- * 시트가 열려 네비가 숨으면 `--nav-clear` 가 0 이라 버튼이 홈 인디케이터에 가려졌다 — 홈 인디케이터 높이(`--safe-bottom`)를 바닥 최소값으로 둔다. */
-.pl-sheet--frame .pl-sheet__body { padding: calc(12 * var(--scale)) calc(16 * var(--scale)) calc(8 * var(--scale) + max(var(--nav-clear), var(--safe-bottom))); }
 
 /* ─────────────────────────────────────────────────────────────
  * 내 선수 (`mp-`)
@@ -6791,23 +6543,6 @@ span.ss-logo {
 .sc-fs__team { display: flex; flex-direction: column; gap: calc(8 * var(--scale)); }
 .sc-fs__note { margin: 0; color: var(--color-nar-text3); font-size: calc(13 * var(--scale)); }
 .sc-fs__apply { padding: calc(24 * var(--scale)) calc(8 * var(--scale)) 0; }
-/* 라벨 + 셀렉트 박스 + 펼침 드롭다운 — Dart `LabeledField`·`AppSelectBox`·`NarSelectDropdownField`. */
-.nsf { display: flex; flex-direction: column; }
-.nsf__label { margin-bottom: calc(var(--component-select-field-label-gap) * var(--scale)); color: var(--color-nar-text-secondary); font-size: calc(var(--component-select-field-font-size) * var(--scale)); font-weight: 500; line-height: var(--component-select-field-line-height); }
-.nsf__box { box-sizing: border-box; width: 100%; height: calc(var(--component-select-field-box-height) * var(--scale)); padding: 0; border: 0; border-radius: calc(var(--component-select-field-box-radius) * var(--scale)); background: var(--color-nar-bg-last); text-align: left; }
-.nsf__box--selected { padding: calc(var(--component-select-field-box-border-width) * var(--scale)); background: var(--gradient-nar-bg); }
-.nsf__boxin { display: flex; align-items: center; gap: calc(var(--component-select-field-box-gap) * var(--scale)); box-sizing: border-box; width: 100%; height: 100%; padding: 0 calc(var(--component-select-field-box-padding-x) * var(--scale)); border-radius: calc(var(--component-select-field-box-radius) * var(--scale)); background: var(--color-nar-bg-last); }
-.nsf__box--selected .nsf__boxin { border-radius: calc((var(--component-select-field-box-radius) - var(--component-select-field-box-border-width)) * var(--scale)); }
-.nsf__text { flex: 1; min-width: 0; overflow: hidden; color: var(--color-nar-text3); font-size: calc(var(--component-select-field-font-size) * var(--scale)); font-weight: 400; line-height: var(--component-select-field-line-height); text-overflow: ellipsis; white-space: nowrap; }
-.nsf__chev { flex: none; width: calc(16 * var(--scale)); height: calc(16 * var(--scale)); background: url('/icons/chevron-down.svg') center / contain no-repeat; }
-.nsf__list { box-sizing: border-box; max-height: calc(45 * 5 * var(--scale)); margin: calc(4 * var(--scale)) 0 0; padding: 0; overflow-y: auto; border-radius: calc(10 * var(--scale)); background: var(--color-nar-bg-last); list-style: none; }
-.nsf__list { scrollbar-width: none; }
-.nsf__list::-webkit-scrollbar { display: none; }
-.nsf__item { display: flex; align-items: center; box-sizing: border-box; width: 100%; padding: calc(11.5 * var(--scale)) calc(16 * var(--scale)); border: 0; background: none; color: var(--color-nar-text3); font-size: calc(16 * var(--scale)); font-weight: 400; line-height: calc(22 / 16); text-align: left; }
-.nsf__item--on { background: var(--color-nar-red-opacity25); color: var(--color-nar-text); }
-.nsf__lead { flex: none; width: calc(22 * var(--scale)); height: calc(22 * var(--scale)); margin-right: calc(6 * var(--scale)); background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
-.nsf__check { flex: none; width: calc(16 * var(--scale)); height: calc(16 * var(--scale)); margin-right: calc(4 * var(--scale)); background: var(--color-nar-text); -webkit-mask: url('/icons/check.svg') center / contain no-repeat; mask: url('/icons/check.svg') center / contain no-repeat; }
-.nsf__name { flex: 1; min-width: 0; }
 /* 날짜 피커 — Dart `month_picker_sheet.dart`(375 기준). 좌우 31.5 들여쓰기, 날짜 칸 40x40. */
 .sc-mp { padding: 0 0 calc(8 * var(--scale)); }
 .sc-mp__nav { display: flex; align-items: center; justify-content: center; gap: calc(15.5 * var(--scale)); margin-bottom: calc(24 * var(--scale)); }
@@ -6882,11 +6617,6 @@ span.ss-logo {
 .hm-ad__frame--img::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-nar-line2) 60%, transparent); animation: hm-sk-pulse 1.1s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .hm-ad__frame--img::before { animation: none; } }
 
-/* 네트워크 이미지 페이드인 — `shared/ui/FadeImg`(Flutter `CachedNetworkImage` fadeInDuration, 곡선 easeIn).
- * 로드 전에 `--wait` 로 숨기고, 로드되면 클래스를 떼어 0 → 1 로 전환한다. */
-.fade-img { transition: opacity var(--fade-ms, 150ms) ease-in; }
-.fade-img--wait { opacity: 0; transition: none; }
-@media (prefers-reduced-motion: reduce) { .fade-img { transition: none; } }
 .hm-ad__badge { position: absolute; top: calc(8 * var(--scale)); right: calc(8 * var(--scale)); padding: calc(2 * var(--scale)) calc(6 * var(--scale)); border-radius: 999px; background: var(--color-nar-ad-badge-bg); color: var(--color-nar-ad-badge-text); font-size: calc(9 * var(--scale)); font-weight: 600; line-height: 1.2; letter-spacing: 0.3px; }
 .hm-ad__example { position: absolute; top: 0; right: 0; width: 45%; height: 100%; object-fit: cover; object-position: right center; opacity: 0.9; -webkit-mask-image: linear-gradient(to right, transparent, #000 50%); mask-image: linear-gradient(to right, transparent, #000 50%); }
 .hm-ad__text { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(4 * var(--scale)); padding: calc(16 * var(--scale)); width: 60%; }
@@ -7385,28 +7115,6 @@ span.ss-logo {
 .md-top { position: fixed; right: calc(23 * var(--scale)); bottom: calc(23 * var(--scale) + var(--nav-clear)); z-index: 5; display: block; width: calc(34 * var(--scale)); height: calc(34 * var(--scale)); padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; transition: opacity var(--motion-fast) linear; -webkit-tap-highlight-color: transparent; }
 .md-top.is-on { opacity: 1; pointer-events: auto; }
 .md-top img { display: block; width: 100%; height: 100%; }
-/* 네이티브 `SnackBar` 기본 모양(Material 3, fixed) — `shared/ui/SnackBar.tsx`. */
-.snackbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: var(--nav-clear);
-  z-index: 60;
-  box-sizing: border-box;
-  min-height: calc(48 * var(--scale));
-  display: flex;
-  align-items: center;
-  padding: calc(14 * var(--scale)) calc(16 * var(--scale));
-  background: #322f35;
-  color: #f5eff7;
-  font-size: calc(14 * var(--scale));
-  line-height: calc(20 / 14);
-  animation: snackbar-in var(--motion-base) cubic-bezier(0.4, 0, 0.2, 1);
-}
-@keyframes snackbar-in {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
 
 /* 선수 평점 — 헤더 세트 드롭다운(`NarDropdown.round`)과 세트 선택 시트(`_showSetSheet`). */
 .pr-set { display: inline-flex; align-items: center; justify-content: center; gap: calc(4 * var(--scale)); height: calc(34 * var(--scale)); padding: 0 calc(8 * var(--scale)) 0 calc(16 * var(--scale)); border: 0; border-radius: 999px; background: var(--color-nar-bg-tertiary); }
@@ -7417,32 +7125,6 @@ span.ss-logo {
 .pr-setlist__item.is-on { color: var(--color-nar-text); font-weight: 600; }
 .comment-sentinel { height: 1px; list-style: none; }
 
-/* 당겨서 새로고침 인디케이터 — Material `RefreshIndicator` 모양(원형 40, narDark600, 스피너 narText). */
-.ptr {
-  position: fixed;
-  top: calc(-48 * var(--scale));
-  left: 50%;
-  z-index: 55;
-  width: calc(40 * var(--scale));
-  height: calc(40 * var(--scale));
-  border-radius: 50%;
-  background: var(--color-nar-dark600);
-  box-shadow: 0 calc(2 * var(--scale)) calc(6 * var(--scale)) rgba(0, 0, 0, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.ptr__spinner {
-  width: calc(24 * var(--scale));
-  height: calc(24 * var(--scale));
-  border: calc(2.5 * var(--scale)) solid var(--color-nar-text);
-  border-right-color: transparent;
-  border-radius: 50%;
-  box-sizing: border-box;
-}
-.ptr__spinner.is-busy { animation: ptr-spin 0.9s linear infinite; }
-@keyframes ptr-spin { to { transform: rotate(360deg); } }
 
 /* 더보기 메뉴·신고 시트 — Dart `report_sheet.dart`(`_MenuRow`·`_ReasonPicker`). */
 .cm-menu {

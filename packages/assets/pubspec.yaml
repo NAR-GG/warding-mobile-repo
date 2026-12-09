@@ -1,0 +1,35 @@
+name: warding_assets
+description: Warding shared assets (fonts, images, icons)
+publish_to: none
+environment:
+  sdk: ^3.11.5
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  assets:
+    - source/icons/
+    - source/icons/mypage/
+    - source/images/
+    - source/images/cheer-ad/
+    - source/images/guide/
+    - source/images/guide/3.0x/
+    - source/images/objectives/
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: source/fonts/Pretendard/Pretendard-Regular.otf
+          weight: 400
+        - asset: source/fonts/Pretendard/Pretendard-Medium.otf
+          weight: 500
+        - asset: source/fonts/Pretendard/Pretendard-SemiBold.otf
+          weight: 600
+        - asset: source/fonts/Pretendard/Pretendard-Bold.otf
+          weight: 700
+    - family: Open Sans
+      fonts:
+        - asset: source/fonts/OpenSans/OpenSans-Regular.ttf
+          weight: 400
+        - asset: source/fonts/OpenSans/OpenSans-SemiBold.ttf
+          weight: 600

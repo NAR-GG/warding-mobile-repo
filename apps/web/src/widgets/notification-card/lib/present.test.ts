@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { createTranslator } from 'next-intl';
 import { toMemberNotification } from 'warding-api';
 
-import en from '../../../shared/i18n/messages/en.json';
-import ko from '../../../shared/i18n/messages/ko.json';
+import en from 'warding-i18n/messages/en';
+import ko from 'warding-i18n/messages/ko';
 import type { Translate } from '../../../shared/lib/time/timeAgo';
 import {
   formatAbsolute,

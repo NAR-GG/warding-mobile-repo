@@ -4,8 +4,11 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
+  goBack,
+  hasWebDepth,
   installBridgeReceiver,
   installSoftRefresh,
+  installSwipeBack,
   installTabActive,
   notifyReady,
 } from '@/shared/bridge';
@@ -27,8 +30,13 @@ export function BridgeProvider({ children }: { children: React.ReactNode }) {
     notifyReady(Date.now());
 
     const uninstallSoftRefresh = installSoftRefresh(() => router.refresh());
+    const uninstallSwipeBack = installSwipeBack(() => {
+      if (document.documentElement.dataset.nav === '1' && !hasWebDepth()) return;
+      goBack();
+    });
 
     return () => {
+      uninstallSwipeBack();
       uninstallSoftRefresh();
       uninstallTabActive();
       uninstall();

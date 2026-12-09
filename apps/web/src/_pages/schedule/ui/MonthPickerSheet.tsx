@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { usePref } from '@/shared/bridge';
-import { Sheet } from '@/shared/ui';
+import { Sheet } from 'warding-ui';
 
 import { loadCalendarChipsAction } from '../api/actions';
 import { monthGrid, monthOf, shiftMonth, toWeekStart, weekdayKeys } from '../lib/calendar';

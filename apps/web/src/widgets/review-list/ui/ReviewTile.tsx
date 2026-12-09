@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { StarRating } from 'warding-ui';
+import { StarRating, FadeImg } from 'warding-ui';
 
 import { cloudinaryScaled } from '@/shared/lib';
-import { FadeImg } from '@/shared/ui';
 
 /**
  * 평점·코멘트 한 건 — Flutter `player_comment_section.dart` 타일의 웹 구현.

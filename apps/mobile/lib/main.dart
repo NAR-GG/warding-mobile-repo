@@ -16,7 +16,7 @@ import 'package:warding/app/di_container.dart';
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/core/config/app_language.dart';
 import 'package:warding/firebase_options.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/cheer_ad/data/ad_repository.dart';
 import 'package:warding/app/deeplink/fcm_service.dart';
 import 'package:warding/features/live_activity/data/live_activity_logo_prefetcher.dart';

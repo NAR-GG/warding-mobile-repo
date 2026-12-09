@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { SkeletonBox } from '@/shared/ui';
+import { SkeletonBox } from 'warding-ui';
 
 import { NotificationsHeader } from './NotificationsHeader';
 

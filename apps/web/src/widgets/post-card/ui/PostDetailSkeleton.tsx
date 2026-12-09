@@ -2,10 +2,9 @@
 import type { ReactNode } from 'react';
 
 import { useTranslations } from 'next-intl';
-import { DetailHeader } from 'warding-ui';
+import { DetailHeader, SkeletonBox } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
-import { SkeletonBox } from '@/shared/ui';
 
 /**
  * 글 상세 스켈레톤 — 실제 `CommunityPostPage` 와 같은 뼈대다.

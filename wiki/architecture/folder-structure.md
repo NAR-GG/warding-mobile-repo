@@ -34,7 +34,6 @@ lib/
 │   ├── config/             앱 설정 (API URL, 키 등) 5개
 │   ├── error/              Failure 계층, API 상태 예외 3개
 │   └── data/               예외 → Failure 매퍼
-├── l10n/         생성물 (아래 예외 참고)
 ├── main.dart     진입점
 └── firebase_options.dart   생성물
 ```
@@ -202,7 +201,7 @@ Clean Architecture 원전의 가장 안쪽 원(Entities)에 해당하는 자리�
 
 | 대상 | 경로를 못박는 설정 |
 |---|---|
-| `apps/mobile/lib/l10n/` | `l10n.yaml` 의 `output-dir` (ARB 는 `arb-dir` 이 `packages/i18n/build` 를 직접 가리킴, `app_localizations*.dart` 는 `flutter gen-l10n`) |
+| `packages/i18n/lib/` | `packages/i18n/l10n.yaml` 의 `output-dir` (ARB 는 같은 패키지의 `build/`, `app_localizations*.dart` 는 `flutter gen-l10n`). 앱은 `package:warding_i18n/app_localizations.dart` 로 읽는다 |
 | `apps/mobile/lib/firebase_options.dart` | `firebase.json` 의 `flutter.platforms.dart` 키 |
 | `apps/mobile/lib/main.dart` | 진입점 |
 | `apps/mobile/lib/app/` | 앱 셸. 의존 방향상 `core` 밖이어야 한다 (위 절) |

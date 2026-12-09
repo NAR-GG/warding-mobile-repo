@@ -1,5 +1,31 @@
 # Bundle Update Log
 
+## 2026-12-09 (웹 shared/ui 를 packages/ui 로)
+
+* `apps/web/src/shared/ui` 의 도메인 무관 컴포넌트 15개를 `packages/ui` 로 옮기고 웹 96개 파일의 `@/shared/ui` import 를 `warding-ui` 로 바꿨다. `shared/ui` 는 없앴다.
+* `WebLink` 는 브리지·분석(`@/shared/bridge`·`@/shared/analytics`)에 묶여 있어 `shared/web-link` 로 옮겼다.
+* `PullToRefresh`·`RetryButton` 이 `next/navigation` 을 쓰므로 `packages/ui` 에 `next` peerDependency(+ 타입용 devDependency)를 추가했다. `refreshDone`·신고 시트 문구는 `UiLabels` 로 받는다(`RootLayout` 이 공급).
+* 컴포넌트 전용 CSS(`.pl-sheet`·`.pref-switch`·`.skeleton`·`.nsf`·`.rs`·`.ptr`·`.snackbar`·`.wd-cpi`·`.fade-img`·`.post-retry`, 클래스명 불변)를 `globals.css` 에서 `packages/ui/src/styles.css` 로 옮겼다. 확인하지 못한 것: 시각 회귀(캐스케이드 순서가 앞당겨졌다).
+
+## 2026-12-09 (웹 i18n 런타임 packages/i18n 으로 이동)
+
+* `apps/web/src/shared/i18n/`(Lines·locale·tx·request·testing 헬퍼·메시지 JSON 사본)을 없애고 `packages/i18n/src/` 로 옮겼다. `warding-i18n`(`.`·`./request`·`./testing`·`./messages/{ko,en}`)이 TS 소스를 내보내고 웹은 `transpilePackages` 로 컴파일한다. `@/shared/i18n` import 는 전부 `warding-i18n` 으로 바꿨다.
+* 웹이 `build/web.*.json` 을 직접 읽으므로 `sync.mjs`·`syncTargets`·turbo `sync` 태스크를 없앴다. `createNextIntlPlugin` 은 `../../packages/i18n/src/request.ts` 를 가리킨다.
+* 메시지 키 테스트(`messages.test`)·`locale.test` 는 패키지로 옮겨 `pnpm --filter warding-i18n test` 에서 돈다.
+
+## 2026-12-09 (앱 에셋 전체를 packages/assets 로)
+
+* `apps/mobile/assets/`(폰트·이미지·아이콘)를 없애고 `packages/assets` 를 Dart 패키지(`warding_assets`, `pubspec.yaml` 이 `package.json` 과 공존)로 만들어 앱이 경로 의존성으로 읽게 했다. 모든 파일을 `packages/assets/source/` 로 `git mv` 했고 앱·웹 중복 19개는 한 곳만 남겼다.
+* Dart 경로·폰트는 `packages/assets/lib/warding_assets.dart` 의 상수(`WardingIcons`·`WardingImages`·`WardingFonts`)로만 쓴다. 폰트는 `packages/warding_assets/Pretendard` 이름이라 `fontFamily` 문자열 41곳도 상수로 바꿨다. 앱 `pubspec.yaml` 의 `assets:`·`fonts:` 는 지웠다.
+* `manifest.json` 의 `app` 필드와 앱 복사를 없애고 웹 복사(19개)만 남겼다. 검증은 "source 의 폰트 외 모든 파일이 pubspec 의 assets 디렉터리에 선언됐는가"로 바꿨다. `ci-assets.yml` 에서 `apps/mobile` 경로를 뺐다.
+* `core/ui` 22개 위젯은 `main.dart` 에서 닿지 않는 파일이 0개였고 에셋 참조 외에 확실한 정리 대상이 없어 건드리지 않았다.
+
+## 2026-12-09 (앱 l10n 생성물을 packages/i18n Dart 패키지로)
+
+* `apps/mobile/lib/l10n/app_localizations*.dart` 를 `packages/i18n/lib/` 로 옮기고 `packages/i18n` 을 Dart 패키지(`warding_i18n`, `pubspec.yaml`)로 만들었다(`design-tokens` 와 같은 방식). `l10n.yaml` 도 패키지로 이동해 `arb-dir: build` → `output-dir: lib` 이 한 패키지 안에서 닫힌다. 앱은 경로 의존성으로 받고 `package:warding_i18n/app_localizations.dart` 로 가져온다.
+* `app_strings.dart`(navigatorKey 의존)는 `apps/mobile/lib/core/util/` 로 옮겼고 `apps/mobile/lib/l10n/`·`apps/mobile/l10n.yaml` 은 없앴다. `ci-i18n.yml` 의 `gen-l10n-in-sync` 는 `packages/i18n` 에서 재생성해 `packages/i18n/lib` diff 를 본다. 변이 테스트 도구(`tool/mutation/mutate.py`)의 l10n.yaml 복사·경로 보정은 지웠다.
+* 확인하지 못한 것: 실제 CI 실행, `flutter build apk --debug`(`naver_secrets.xml` 없음).
+
 ## 2026-12-09 (앱·웹 공용 에셋 단일 출처 packages/assets)
 
 * 앱(`apps/mobile/assets`)과 웹(`apps/web/public`)에 같은 바이트로 들어 있던 파일 중 양쪽 코드가 모두 참조하는 19개(294KB)를 `packages/assets/source` 한 소스로 모으고, `pnpm assets:sync` 가 앱·웹의 같은 자리로 복사한다(`i18n` 방식, 사본 커밋). 앱·웹 파일·`pubspec.yaml` 은 바뀌지 않았다.

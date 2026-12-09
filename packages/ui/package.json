@@ -13,10 +13,12 @@
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
+    "next": "^15.1.0",
     "typescript": "^5.7.0",
     "warding-design-tokens": "workspace:*"
   },
   "peerDependencies": {
+    "next": "^15.1.0",
     "react": "^19.0.0"
   }
 }

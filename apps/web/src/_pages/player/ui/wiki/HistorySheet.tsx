@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { Sheet } from '@/shared/ui';
+import { Sheet } from 'warding-ui';
 
 import type { WikiRevision } from '../../lib/wiki';
 import { MoreChevron } from '../MoreChevron';

@@ -1,10 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { DetailHeader } from 'warding-ui';
+import { DetailHeader, SkeletonBox, SkeletonLine } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
-import { SkeletonBox, SkeletonLine } from '@/shared/ui';
 
 function ReviewTileSkeleton() {
   return (

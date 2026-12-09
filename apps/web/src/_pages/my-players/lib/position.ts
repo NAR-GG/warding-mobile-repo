@@ -1,4 +1,4 @@
-import type { Tx } from '@/shared/i18n';
+import type { Tx } from 'warding-i18n';
 
 /**
  * 포지션 라벨 — `shared/lib` 의 `positionFromRole` 은 한국어 고정이라, 번역이 필요한 이 화면은

@@ -3,10 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { DetailHeader } from 'warding-ui';
+import { DetailHeader, Sheet } from 'warding-ui';
 
 import { goBack } from '@/shared/bridge';
-import { Sheet } from '@/shared/ui';
 
 import { selectSetAction } from '../api/ratingActions';
 

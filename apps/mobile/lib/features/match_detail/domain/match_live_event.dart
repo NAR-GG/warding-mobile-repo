@@ -1,6 +1,7 @@
-import 'package:warding/l10n/app_strings.dart';
+import 'package:warding/core/util/app_strings.dart';
 import 'package:warding/core/util/champion_image.dart';
 import 'package:warding/features/match_detail/domain/dragon_type.dart';
+import 'package:warding_assets/warding_assets.dart';
 
 /// 라이브 이벤트 종류.
 enum LiveEventType { kill, dragon, baron, tower, inhibitor, nexus, unknown }
@@ -136,13 +137,13 @@ class MatchLiveEvent {
       case LiveEventType.dragon:
         return dragonAssetFor(subType);
       case LiveEventType.baron:
-        return 'assets/images/baron.png';
+        return WardingImages.baron;
       case LiveEventType.tower:
-        return 'assets/images/turret.png';
+        return WardingImages.turret;
       case LiveEventType.inhibitor:
-        return 'assets/images/inhibitor.png';
+        return WardingImages.inhibitor;
       case LiveEventType.nexus:
-        return 'assets/images/nexus.png';
+        return WardingImages.nexus;
       case LiveEventType.kill:
       case LiveEventType.unknown:
         return null;

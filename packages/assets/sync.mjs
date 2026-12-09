@@ -2,12 +2,12 @@
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
 
-import { loadManifest, orphanSources, plan, repoRoot, validate } from './lib.mjs';
+import { loadManifest, plan, repoRoot, undeclaredSources, validate } from './lib.mjs';
 
 const check = process.argv.includes('--check');
 const manifest = loadManifest();
 
-const errors = [...validate(manifest), ...orphanSources(manifest).map((file) => `source/${file}: manifest 에 없는 소스 파일이다`)];
+const errors = [...validate(manifest), ...undeclaredSources().map((file) => `source/${file}: pubspec 의 assets: 에 선언된 디렉터리 밖이라 앱 번들에 안 실린다`)];
 if (errors.length > 0) {
   for (const error of errors) console.error(`🔴 ${error}`);
   process.exit(1);

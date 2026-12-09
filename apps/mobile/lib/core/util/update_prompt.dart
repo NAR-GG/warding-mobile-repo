@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:warding/core/ui/nar_alert_dialog.dart';
 import 'package:warding/core/config/app_globals.dart';
 import 'package:warding/core/config/app_language.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 
 const String kIosStoreUrl = 'https://apps.apple.com/app/id6786755741';
 const String kAndroidStoreUrl =

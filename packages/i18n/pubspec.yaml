@@ -1,0 +1,14 @@
+name: warding_i18n
+description: Warding i18n (generated Dart localizations)
+publish_to: none
+environment:
+  sdk: ^3.11.5
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+flutter:
+  generate: true

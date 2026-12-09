@@ -4,9 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { embedProviderOf } from 'warding-api';
-import { ConfirmDialog, DetailHeader } from 'warding-ui';
+import { ConfirmDialog, DetailHeader, useSnack } from 'warding-ui';
 
-import { useSnack } from '@/shared/ui';
 
 import { goBack } from '@/shared/bridge';
 import { resizeImage, uploadToCloudinary, useDismissKeyboard } from '@/shared/lib';

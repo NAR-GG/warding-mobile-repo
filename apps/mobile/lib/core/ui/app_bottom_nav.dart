@@ -1,9 +1,10 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -66,13 +67,13 @@ class AppBottomNav extends StatefulWidget {
   /// 없어졌다. [AppNavTab.matchList] 와 라우팅은 그대로 둬 홈 '전체 대진'
   /// 같은 진입 경로에는 영향이 없다.
   static const List<({String icon, AppNavTab tab})> _items = [
-    (icon: 'assets/icons/home.svg', tab: AppNavTab.home),
-    (icon: 'assets/icons/calendar-event.svg', tab: AppNavTab.schedule),
+    (icon: WardingIcons.home, tab: AppNavTab.home),
+    (icon: WardingIcons.calendarEvent, tab: AppNavTab.schedule),
     // (icon: 'assets/icons/layout-list.svg', tab: AppNavTab.matchList),
-    (icon: 'assets/icons/empty-heart.svg', tab: AppNavTab.myPlayer),
-    (icon: 'assets/icons/message-circle-heart.svg', tab: AppNavTab.community),
+    (icon: WardingIcons.emptyHeart, tab: AppNavTab.myPlayer),
+    (icon: WardingIcons.messageCircleHeart, tab: AppNavTab.community),
     // (icon: 'assets/icons/empty-stars.svg', tab: AppNavTab.subscription),
-    (icon: 'assets/icons/user.svg', tab: AppNavTab.mypage),
+    (icon: WardingIcons.user, tab: AppNavTab.mypage),
   ];
 
   /// 하단 네비에 실제로 그려지는 탭 수. [AppNavTab.values.length]와 다를 수
@@ -91,7 +92,7 @@ class AppBottomNav extends StatefulWidget {
   /// `empty-heart.svg`(22x20)는 캔버스를 가득 채워 24 박스에서 더 크게 보이므로 줄인다.
   /// 같은 에셋을 프로필 수정·알림 피드도 쓰므로 파일을 고치지 않고 여기서만 보정한다.
   static double _iconFit(String icon) =>
-      icon == 'assets/icons/empty-heart.svg' ? 0.75 : 1.0;
+      icon == WardingIcons.emptyHeart ? 0.75 : 1.0;
 
   @override
   State<AppBottomNav> createState() => _AppBottomNavState();
@@ -203,7 +204,7 @@ class _AppBottomNavState extends State<AppBottomNav>
   }
 
   static TextStyle _labelStyle(double scale) => TextStyle(
-    fontFamily: 'Pretendard',
+    fontFamily: WardingFonts.pretendard,
     fontWeight: FontWeight.w600,
     fontSize: 14 * scale,
     height: 24 / 14,

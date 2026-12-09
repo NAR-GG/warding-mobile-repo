@@ -4,7 +4,7 @@ import { fetchMyComments, fetchMyPosts, fetchScraps } from 'warding-api/server';
 
 import { AuthRecover } from '@/shared/auth';
 import { readAuthToken } from '@/shared/auth/index.server';
-import { RetryButton, RouterPullRefresh } from '@/shared/ui';
+import { RetryButton, RouterPullRefresh } from 'warding-ui';
 
 import { isMyActivityTab, type MyActivityTab } from '../model/tabs';
 import { LoadMoreActivity } from './LoadMoreActivity';

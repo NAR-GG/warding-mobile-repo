@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/util/app_image.dart';
 
@@ -104,7 +105,7 @@ class _CommunityPhotoViewerState extends State<CommunityPhotoViewer> {
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: SvgPicture.asset(
-                        'assets/icons/close.svg',
+                        WardingIcons.close,
                         width: 22,
                         height: 22,
                         colorFilter: const ColorFilter.mode(
@@ -119,7 +120,7 @@ class _CommunityPhotoViewerState extends State<CommunityPhotoViewer> {
                     Text(
                       '${_index + 1} / ${widget.urls.length}',
                       style: const TextStyle(
-                        fontFamily: 'Pretendard',
+                        fontFamily: WardingFonts.pretendard,
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
                         color: AppColors.narText,

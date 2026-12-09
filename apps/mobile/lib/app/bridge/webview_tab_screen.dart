@@ -8,6 +8,7 @@ import 'package:warding/app/bridge/bridge_account.dart';
 import 'package:warding/app/bridge/bridge_handler.dart';
 import 'package:warding/app/bridge/web_permissions.dart' as permissions;
 import 'package:warding/app/bridge/web_prefs.dart';
+import 'package:warding/app/bridge/web_edge_swipe_back.dart';
 import 'package:warding/app/bridge/webview_auth.dart';
 import 'package:warding/app/bridge/webview_warmup.dart';
 import 'package:warding/app/navigation/tab_navigation.dart';
@@ -18,7 +19,7 @@ import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/core/ui/app_bottom_nav.dart';
 import 'package:warding/core/ui/app_bottom_nav_dock.dart';
 import 'package:warding/core/ui/load_error.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/core/ui/community_photo_viewer.dart';
 import 'package:warding/app/bridge/post_list_item_skeleton.dart';
 
@@ -205,7 +206,8 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
     )..attach();
   }
 
-  static Widget _realWebView(WebViewController c) => WebViewWidget(controller: c);
+  static Widget _realWebView(WebViewController c) =>
+      WebViewWidget(controller: c);
 
   /// 웹이 뜨기 전 가림막. **커뮤니티만 목록 스켈레톤**을 쓴다 — 다른 탭에 커뮤니티 모양이
   /// 보이면 엉뚱한 화면이 뜬 것처럼 보인다. 나머지는 무늬 없는 배경이다.
@@ -225,7 +227,9 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
   /// 모양이 보여야 "다른 화면" 처럼 느껴지지 않는다.
   Widget _skeleton(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
+    final scale =
+        width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) /
+        AppDimens.scaleBase;
 
     return ColoredBox(
       color: AppColors.narDark800,
@@ -265,6 +269,9 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
       child: Stack(
         children: [
           (WebViewTabScreen.debugWebViewBuilder ?? _realWebView)(controller),
+          WebEdgeSwipeBack(
+            onSwipeBack: () => controller.runJavaScript(kSwipeBackScript),
+          ),
           // 웹이 아직 안 떴으면 **네이티브 스켈레톤**을 덮는다.
           //
           // 전에는 불투명 검정이었는데, 워밍업이 끝나기 전에 탭을

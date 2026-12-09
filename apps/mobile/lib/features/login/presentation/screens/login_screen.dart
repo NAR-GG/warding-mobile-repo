@@ -3,12 +3,13 @@ import 'dart:io' show Platform;
 
 import 'package:warding/app/navigation/home_entry.dart';
 import 'package:flutter/material.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/app/deeplink/fcm_service.dart';
 import 'package:warding/features/onboarding/data/onboarding_sync_service.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:warding/features/login/presentation/widgets/login_consent_notice.dart';
@@ -105,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const Spacer(flex: 199),
               SvgPicture.asset(
-                'assets/images/warding.svg',
+                WardingImages.warding,
                 width: 220,
                 height: 44,
               ),
@@ -130,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 backgroundColor: AppColors.kakaoBg,
                 foregroundColor: AppColors.kakaoText,
                 icon: SvgPicture.asset(
-                  'assets/icons/kakao.svg',
+                  WardingIcons.kakao,
                   width: 18,
                   height: 18,
                 ),
@@ -142,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 backgroundColor: AppColors.naverBg,
                 foregroundColor: AppColors.naverText,
                 icon: SvgPicture.asset(
-                  'assets/icons/naver.svg',
+                  WardingIcons.naver,
                   width: 16,
                   height: 16,
                 ),
@@ -154,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 backgroundColor: AppColors.googleBg,
                 foregroundColor: AppColors.gray100,
                 icon: SvgPicture.asset(
-                  'assets/icons/google.svg',
+                  WardingIcons.google,
                   width: 20,
                   height: 20,
                 ),

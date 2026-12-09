@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -47,7 +48,7 @@ class AppSelectBox extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis, // 한 줄, 넘치면 ... 으로 줄임
       style: TextStyle(
-        fontFamily: 'Pretendard',
+        fontFamily: WardingFonts.pretendard,
         fontWeight: FontWeight.w400,
         fontSize: AppDimens.componentSelectFieldFontSize * scale,
         height: AppDimens.componentSelectFieldLineHeight,

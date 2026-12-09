@@ -6,7 +6,7 @@ import type { Poll } from 'warding-api';
 
 import { requestNavigate } from '@/shared/bridge';
 import type { Translate } from '@/shared/lib';
-import { useSnack } from '@/shared/ui';
+import { useSnack } from 'warding-ui';
 
 import { voteAction } from '../api/actions';
 

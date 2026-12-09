@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { SkeletonBox } from '@/shared/ui';
+import { SkeletonBox } from 'warding-ui';
 import { PostItemSkeleton } from '@/widgets/post-card';
 
 /**

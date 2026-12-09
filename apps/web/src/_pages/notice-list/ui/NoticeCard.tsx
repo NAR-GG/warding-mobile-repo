@@ -3,7 +3,7 @@ import type { Notice } from 'warding-api';
 
 import { formatDate } from '@/shared/lib';
 import { readUtcOffset } from '@/shared/lib/index.server';
-import { WebLink } from '@/shared/ui';
+import { WebLink } from '@/shared/web-link';
 
 /**
  * 공지 한 줄 — Flutter `notice_screen.dart` 의 `_NoticeCard` 와 같은 모양이다.

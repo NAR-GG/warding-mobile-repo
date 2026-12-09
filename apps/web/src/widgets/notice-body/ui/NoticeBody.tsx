@@ -1,4 +1,4 @@
-import { FadeImg } from '@/shared/ui';
+import { FadeImg } from 'warding-ui';
 
 import { type Inline, parseNoticeMarkdown } from '../lib/markdown';
 

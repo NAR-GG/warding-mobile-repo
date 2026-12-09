@@ -5,7 +5,7 @@ import test from 'node:test';
 import { createTranslator } from 'next-intl';
 import { toMemberNotification } from 'warding-api';
 
-import ko from '../../../shared/i18n/messages/ko.json';
+import ko from 'warding-i18n/messages/ko';
 import type { Translate } from '../../../shared/lib/time/timeAgo';
 import { particleEuro, toView } from './present';
 

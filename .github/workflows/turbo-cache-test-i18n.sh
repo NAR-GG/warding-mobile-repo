@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 ARB=packages/i18n/build/app_ko.arb
-WEB=apps/web/src/shared/i18n/messages/ko.json
+WEB=packages/i18n/build/web.ko.json
 SOURCE=packages/i18n/source/messages.json
 PASS=0
 FAIL=0

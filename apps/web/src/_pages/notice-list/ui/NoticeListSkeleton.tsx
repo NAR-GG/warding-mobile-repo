@@ -1,4 +1,4 @@
-import { SkeletonLine } from '@/shared/ui';
+import { SkeletonLine } from 'warding-ui';
 
 import { NoticeListHeader } from './NoticeListHeader';
 

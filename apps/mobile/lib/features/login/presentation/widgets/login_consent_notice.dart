@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:warding/core/config/api_config.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
+import 'package:warding_assets/warding_assets.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding_tokens/app_dimens.dart';
 
@@ -27,7 +28,7 @@ class LoginConsentNotice extends StatelessWidget {
     final scale = width.clamp(AppDimens.scaleMin, AppDimens.scaleMax) / AppDimens.scaleBase;
 
     const base = TextStyle(
-      fontFamily: 'Pretendard',
+      fontFamily: WardingFonts.pretendard,
       fontWeight: FontWeight.w400,
       color: AppColors.narText2,
       height: 1.5,

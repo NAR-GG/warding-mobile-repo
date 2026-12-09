@@ -10,7 +10,7 @@ import 'package:warding/core/util/analytics.dart';
 import 'package:warding/core/util/analytics_events.dart';
 import 'package:warding/core/util/analytics_route_observer.dart';
 import 'package:warding/core/util/tab_route.dart';
-import 'package:warding/l10n/app_localizations.dart';
+import 'package:warding_i18n/app_localizations.dart';
 
 /// 하단 네비를 탭 화면 밖 공통 셸로 올린 구조의 회귀 테스트.
 ///
