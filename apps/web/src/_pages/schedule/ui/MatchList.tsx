@@ -47,8 +47,8 @@ export function MatchList({
   onUserScroll,
   onUserScrollStart,
   onVisibleDate,
-  onReachEnd,
-  onReachStart,
+  endAction,
+  emptyAction,
   jumpTo,
 }: {
   /** 서버가 받은 첫 페이지. null 이면 조회 실패. */
@@ -69,10 +69,10 @@ export function MatchList({
   onUserScrollStart?: () => void;
   /** 목록 맨 위에 보이는 날짜가 바뀔 때(캘린더가 따라가는 용도). */
   onVisibleDate?: (date: string) => void;
-  /** 사용자가 이어 받을 데이터가 더 없는 맨 아래까지 밀었을 때(최근순이 아닐 때만 — 그때 아래가 미래다). */
-  onReachEnd?: () => void;
-  /** 사용자가 이어 받을 과거가 더 없는 맨 위에서 더 올렸을 때(오래된 순일 때만 — 그때 위가 과거다). */
-  onReachStart?: () => void;
+  /** 목록 아래쪽 끝까지 다 받았을 때 끝에 보여 줄 안내·버튼(다른 시즌으로 가기). */
+  endAction?: SeasonAction | null;
+  /** 목록이 비었을 때 "경기가 없어요" 아래 버튼. */
+  emptyAction?: SeasonAction | null;
   /** 이 날짜 범위(`from`~`to`)의 첫 날짜 그룹으로 목록을 데려간다. `seq` 가 바뀔 때마다 한 번. 범위에 경기가 없으면 그대로 둔다. */
   jumpTo?: { from: string; to: string; seq: number } | null;
 }) {
@@ -102,8 +102,6 @@ export function MatchList({
   const touching = useRef(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastVisible = useRef<string | null>(null);
-  const reachedEnd = useRef(false);
-  const reachedStart = useRef(false);
 
   const groups = useMemo(() => orient(groupByDate(matches), filter.sort), [matches, filter.sort]);
   const alarmSet = useMemo(() => new Set(alarmCodes), [alarmCodes]);
@@ -291,38 +289,6 @@ export function MatchList({
       onUserScroll?.(delta, y <= 1);
     }
 
-    if (
-      onReachEnd !== undefined &&
-      userScrolling.current &&
-      !reachedEnd.current &&
-      !busy.current &&
-      ready &&
-      !failed &&
-      filter.sort !== 0 &&
-      !cur.hasFuture &&
-      el.scrollTop + el.clientHeight >= el.scrollHeight - 2
-    ) {
-      reachedEnd.current = true;
-      onReachEnd();
-    }
-
-    if (
-      onReachStart !== undefined &&
-      userScrolling.current &&
-      !reachedStart.current &&
-      !busy.current &&
-      ready &&
-      !failed &&
-      filter.sort === 1 &&
-      !cur.hasPast &&
-      // iOS 는 맨 위에서 더 당기면 고무줄처럼 음수로 간다. 안드로이드는 위로 미끄러져 0 에 닿을 때다.
-      delta < 0 &&
-      y <= 0
-    ) {
-      reachedStart.current = true;
-      onReachStart();
-    }
-
     // 맨 위에 보이는 날짜 — 첫 그룹 중 아래쪽이 화면 위 끝을 넘은 것.
     if (onVisibleDate !== undefined) {
       const top = el.getBoundingClientRect().top;
@@ -373,7 +339,10 @@ export function MatchList({
           </button>
         </div>
       ) : groups.length === 0 ? (
-        <p className="sc-empty">{loading ? t('loading') : t('noMatches')}</p>
+        <div className="sc-empty">
+          <p>{loading ? t('loading') : t('noMatches')}</p>
+          {!loading && emptyAction ? <SeasonButton action={emptyAction} /> : null}
+        </div>
       ) : (
         groups.map((g, i) => {
           const date = g.date;
@@ -416,7 +385,24 @@ export function MatchList({
         })
       )}
       {loading ? <p className="sc-more">{t('loading')}</p> : null}
+      {!loading && !failed && groups.length > 0 && endAction && (filter.sort === 0 ? !cur.hasPast : !cur.hasFuture) ? (
+        <div className="sc-empty">
+          {endAction.note !== undefined ? <p>{endAction.note}</p> : null}
+          <SeasonButton action={endAction} />
+        </div>
+      ) : null}
       <div ref={bottomEl} className="sc-sentinel" aria-hidden />
     </div>
+  );
+}
+
+/** 다른 시즌으로 가는 버튼 — 스크롤이 시즌(필터)을 몰래 바꾸지 않게, 시즌 이동은 이 버튼으로만 한다. */
+export type SeasonAction = { label: string; note?: string; onClick: () => void };
+
+function SeasonButton({ action }: { action: SeasonAction }) {
+  return (
+    <button type="button" className="sc-retry" onClick={action.onClick}>
+      {action.label}
+    </button>
   );
 }

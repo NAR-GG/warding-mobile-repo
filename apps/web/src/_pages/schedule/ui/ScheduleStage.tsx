@@ -12,12 +12,12 @@ import type { ListChunk } from '../api/load';
 import { loadCalendarChipsAction } from '../api/actions';
 import { addDays, monthOf, shiftMonth, weekRow, monthGrid } from '../lib/calendar';
 import { collapseStep, type CalendarMode } from '../lib/collapse';
-import { ALL_LEAGUES, filterQuery, parseSavedFilter, sameFilter, serializeFilter, type ScheduleFilter } from '../lib/filter';
+import { ALL_LEAGUES, alignSeason, filterQuery, parseSavedFilter, sameFilter, serializeFilter, type ScheduleFilter } from '../lib/filter';
 import { scheduleHref } from '../lib/href';
 
 import { CalendarGrid, type DayChip } from './CalendarGrid';
 import { FilterSheet } from './FilterSheet';
-import { MatchList } from './MatchList';
+import { MatchList, type SeasonAction } from './MatchList';
 import { MonthPickerSheet } from './MonthPickerSheet';
 import { ScheduleHeader } from './ScheduleHeader';
 import { SpoilerScope } from './SpoilerScope';
@@ -28,10 +28,13 @@ type League = { code: string; name: string };
 const TOAST_MS = 2000;
 
 /**
- * 시즌 경계를 넘어 다시 마운트되는 화면에 "캘린더가 처음부터 목록을 따라가라" 고 넘긴다. URL 이 바뀌면 화면이
- * 통째로 다시 만들어져(`SchedulePage` 의 `key`) 컴포넌트 상태로는 못 넘긴다.
+ * 다시 마운트되는 화면에 넘기는 값 — URL 이 바뀌면 화면이 통째로 다시 만들어져(`SchedulePage` 의 `key`)
+ * 컴포넌트 상태로는 못 넘긴다. 다음 마운트가 한 번 읽고 지운다.
+ * - `followListOnMount`: 시즌 버튼으로 넘어왔다 — 캘린더가 고른 달(빈 12월 등)에 머물지 않고 목록을 따라간다.
+ * - `weekOnMount`: 주간 스와이프로 해를 넘겼다 — 주간으로 접힌 채 시작한다.
  */
 let followListOnMount = false;
+let weekOnMount = false;
 
 /**
  * 일정의 클라이언트 경계 — 캘린더(접기·월 이동)·목록·필터 시트·월 선택·토스트를 묶는다.
@@ -83,8 +86,8 @@ export function ScheduleStage({
   const saveChain = useRef<Promise<void>>(Promise.resolve());
   const filterQs = filterQuery(filter);
 
-  const [mode, setMode] = useState<CalendarMode>('month');
-  const modeRef = useRef<CalendarMode>('month');
+  const [mode, setMode] = useState<CalendarMode>(() => (weekOnMount ? 'week' : 'month'));
+  const modeRef = useRef<CalendarMode>(mode);
   const accRef = useRef(0);
 
   // 캘린더 높이 — 월간(6줄)·주간(1줄)을 **하나의 height 전환**으로 잇는다(네이티브 AnimatedSize).
@@ -124,6 +127,7 @@ export function ScheduleStage({
   const pickedByUser = useRef(!followList);
   useEffect(() => {
     followListOnMount = false;
+    weekOnMount = false;
   }, []);
 
   // 모드·달·주가 바뀌어 내용 높이가 달라지면 px 로 다시 넣는다(layout effect 라 페인트 전이다).
@@ -165,7 +169,8 @@ export function ScheduleStage({
       seasonYears,
       thisYear: Number(today.slice(0, 4)),
     });
-    if (saved !== null && !sameFilter(saved, filter)) {
+    // 시즌은 보는 달의 연도를 따르므로(`alignSeason`) 저장된 시즌만 다른 것은 되살릴 게 없다.
+    if (saved !== null && !sameFilter(alignSeason(saved, month, seasonYears), filter)) {
       router.replace(scheduleHref({ month, filterQs: filterQuery(saved) }));
     }
   }, [explicit, pref.value, pref.error, leagues, seasonYears, today, filter, month, router]);
@@ -179,7 +184,9 @@ export function ScheduleStage({
     // 연속으로 저장해도 마지막 선택이 마지막에 쓰이도록 줄을 세운다.
     const value = serializeFilter(next, leagues);
     saveChain.current = saveChain.current.then(() => pref.save(value)).then(() => undefined);
-    router.replace(scheduleHref({ month: displayMonth, filterQs: filterQuery(next) }));
+    // 시즌을 바꿨으면 캘린더도 그 해 같은 달로 간다 — 시즌은 보는 달의 연도를 따른다.
+    const month = Number(displayMonth.slice(0, 4)) === next.season ? displayMonth : `${next.season}${displayMonth.slice(4)}`;
+    router.replace(scheduleHref({ month, filterQs: filterQuery(next) }));
   }
 
   /** 주간 스와이프로 고른 주 — 이 동안은 목록 위치가 캘린더를 끌고 가지 않는다. */
@@ -204,15 +211,25 @@ export function ScheduleStage({
           displayMonthRef.current = monthOf(next);
           setDisplayMonth(monthOf(next));
         }
+        // 해를 넘기면 목록이 그 해 시즌으로 바뀌어야 한다(시즌 = 보는 달의 연도) — 그 주로 다시 받고 주간을 유지한다.
+        const year = Number(next.slice(0, 4));
+        if (year !== filter.season && seasonYears.includes(year)) {
+          weekOnMount = true;
+          router.replace(
+            scheduleHref({ month: monthOf(next), date: next, filterQs: filterQuery(alignSeason(filter, next, seasonYears)) }),
+          );
+          return;
+        }
         setJumpTo((j) => ({ from: cells[0] ?? next, to: cells[cells.length - 1] ?? next, seq: (j?.seq ?? 0) + 1 }));
         return;
       }
       const next = shiftMonth(displayMonthRef.current, dir);
       displayMonthRef.current = next;
       setDisplayMonth(next);
-      router.replace(scheduleHref({ month: next, filterQs }));
+      // 시즌은 보는 달의 연도를 따른다(서버도 맞추지만 URL 도 맞춰 둔다).
+      router.replace(scheduleHref({ month: next, filterQs: filterQuery(alignSeason(filter, next, seasonYears)) }));
     },
-    [router, filterQs],
+    [router, filter, seasonYears],
   );
   // 헤더 필터 버튼의 테두리는 **캘린더** 필터 상태다(네이티브 `_viewModel.hasActiveFilter`).
   // 버튼이 여는 것은 목록 필터지만 테두리는 거기에 반응하지 않는다 — 캘린더 필터는 위젯
@@ -254,26 +271,29 @@ export function ScheduleStage({
   }, []);
 
   /**
-   * 목록 끝까지 밀었다 — 다음 시즌이 있으면 그 시즌 1월로 넘어간다.
-   *
-   * 목록이 끝났다는 것은 이 시즌·필터에 더 받을 경기가 없다는 뜻이다. 전에는 같은 시즌의 다음 달로 넘겼는데,
-   * 그 달에도 새 경기는 없어서 목록은 그대로인 채 캘린더만 빈 달로 한 달씩 밀려 갔고('오늘 이후' 정렬이면
-   * 목록까지 비어 "경기가 없어요" 가 떴다). 새 경기가 나올 수 있는 건 시즌이 바뀔 때뿐이다.
+   * 시즌 이동은 목록 끝·빈 화면의 버튼으로만 한다. 전에는 목록 끝까지 밀면 시즌 필터를 몰래 바꿔 다음 시즌으로
+   * 넘겼는데, 그 리그의 다음 시즌 경기가 아직 없으면(예: WORLDS 2027) 빈 목록에 갇혔고 필터가 왜 바뀌었는지도
+   * 알 수 없었다. `edge` 는 그 시즌의 어느 끝으로 들어가는가(1월·12월).
    */
-  const onReachEnd = useCallback(() => {
-    const season = filter.season + 1;
-    if (!seasonYears.includes(season)) return;
-    router.replace(scheduleHref({ month: `${season}-01`, filterQs: filterQuery({ ...filter, season }) }));
-  }, [filter, seasonYears, router]);
-
-  /** 목록 맨 위(이 시즌의 첫 경기)에서 더 올렸다 — 이전 시즌이 있으면 그 시즌의 끝(12월)으로 간다. */
-  const onReachStart = useCallback(() => {
-    const season = filter.season - 1;
-    if (!seasonYears.includes(season)) return;
-    // 12월엔 경기가 없을 수 있다 — 새 화면의 캘린더는 고른 달에 머물지 않고 목록이 보여 주는 달을 따라간다.
-    followListOnMount = true;
-    router.replace(scheduleHref({ month: `${season}-12`, filterQs: filterQuery({ ...filter, season }) }));
-  }, [filter, seasonYears, router]);
+  const goSeason = useCallback(
+    (season: number, edge: 'start' | 'end') => {
+      followListOnMount = true;
+      router.replace(
+        scheduleHref({ month: `${season}-${edge === 'start' ? '01' : '12'}`, filterQs: filterQuery({ ...filter, season }) }),
+      );
+    },
+    [filter, router],
+  );
+  const seasonAction = (season: number, edge: 'start' | 'end', label: string, note?: string): SeasonAction | null =>
+    seasonYears.includes(season) ? { label, ...(note === undefined ? {} : { note }), onClick: () => goSeason(season, edge) } : null;
+  // 목록 아래 끝 — 최근순이면 과거 쪽이라 이전 시즌, 아니면 미래 쪽이라 다음 시즌.
+  const endAction =
+    filter.sort === 0
+      ? seasonAction(filter.season - 1, 'end', t('seeSeason', { season: filter.season - 1 }))
+      : seasonAction(filter.season + 1, 'start', t('seeSeason', { season: filter.season + 1 }), t('seasonEnd', { season: filter.season }));
+  // 빈 목록 — 이 시즌·필터에 경기가 없다(예: 아직 안 열린 다음 시즌). '오늘 이후' 는 지난 시즌으로 가도 비므로 두지 않는다.
+  const emptyAction =
+    filter.sort === 2 ? null : seasonAction(filter.season - 1, 'end', t('backToSeason', { season: filter.season - 1 }));
 
   /** 목록 맨 위 날짜로 캘린더를 맞춘다(네이티브 `_followListDate`). */
   const onVisibleDate = useCallback((date: string) => {
@@ -356,8 +376,8 @@ export function ScheduleStage({
           onUserScroll={onUserScroll}
           onUserScrollStart={onUserScrollStart}
           onVisibleDate={onVisibleDate}
-          onReachEnd={onReachEnd}
-          onReachStart={onReachStart}
+          endAction={endAction}
+          emptyAction={emptyAction}
           jumpTo={jumpTo}
         />
 

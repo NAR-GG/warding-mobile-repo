@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  alignSeason,
   filterFromSearch,
   filterQuery,
   hasFilterParams,
@@ -66,4 +67,11 @@ test('저장 형식은 네이티브와 같다', () => {
   assert.deepEqual(s, { season: '2026', league: '전체', teams: [], sortOrder: 1 });
   const t = JSON.parse(serializeFilter({ league: 'LCK', teams: ['T1'], season: 2025, sort: 0 }, leagues));
   assert.deepEqual(t, { season: '2025', league: 'LCK', teams: ['T1'], sortOrder: 0 });
+});
+
+test('alignSeason: 시즌은 보는 달의 연도를 따르고, 그 연도 시즌이 없으면 그대로다', () => {
+  const f = { league: 'ALL', teams: [], season: 2027, sort: 1 as const };
+  assert.equal(alignSeason(f, '2026-12', [2025, 2026, 2027]).season, 2026);
+  assert.equal(alignSeason(f, '2027-01', [2025, 2026, 2027]), f);
+  assert.equal(alignSeason(f, '2028-01', [2025, 2026, 2027]), f);
 });
