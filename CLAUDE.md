@@ -139,6 +139,7 @@ git push --follow-tags
 
 ```
 [1] verify          태그 ↔ pubspec 버전 일치 · annotated 태그 확인 · analyze · test
+                    (태그 커밋이 PR 머지 커밋이고 그 PR 의 Flutter CI 가 통과했으면 analyze·test 는 생략)
 [2] e2e ∥ build-ios ∥ build-android     e2e 와 빌드가 동시에 돈다 (약 22분)
                     빌드는 `flutter build` 까지 하고, **업로드 직전에 e2e 결과를 본다**
                     e2e 가 실패하면 업로드하지 않고 멈춘다
