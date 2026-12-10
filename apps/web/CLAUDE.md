@@ -72,9 +72,9 @@ prod 111KB** 로 **17배** 차이였고 로드도 423ms 대 75ms 였다. "웹뷰
 스택만으로는 알 수 없다). 대신 **고쳐도 반영되지 않는다** — UI 를 반복해
 고칠 때는 `web:dev` 다.
 
-`app:*` 은 `apps/mobile/tool/run.sh` 로 위임만 한다 — Flutter 는 turbo 그래프
+`app:*` 은 `apps/mobile/tool/run.mjs` 로 위임만 한다 — Flutter 는 turbo 그래프
 밖이라(Dart 를 모른다) 캐시 이득이 없다. `apps/mobile/` 안에서 작업 중이면
-`./tool/run.sh local` 을 직접 불러도 같다.
+`./tool/run.mjs local` 을 직접 불러도 같다.
 
 **웹앱 e2e 는 Playwright 다 — `pnpm e2e:web`.** 웹뷰로 전환한 화면 전부를 Chromium(Android 웹뷰 근사)·
 WebKit(`WKWebView`) 두 프로젝트로 띄워 검증한다. 서버가 API 를 부르므로 브라우저 쪽 가로채기가 안 통해,

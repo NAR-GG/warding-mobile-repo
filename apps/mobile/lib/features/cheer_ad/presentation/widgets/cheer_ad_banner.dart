@@ -176,6 +176,7 @@ class _CheerAdSlotViewState extends State<CheerAdSlotView> {
   Widget build(BuildContext context) {
     final ad = _ad;
     if (ad == null) {
+      if (widget.slot == CheerAdSlot.splash) return const SizedBox.shrink();
       return CheerAdBannerCard(scale: widget.scale, slot: widget.slot);
     }
     return RegisteredAdCard(ad: ad, scale: widget.scale, slot: widget.slot);

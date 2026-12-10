@@ -92,7 +92,7 @@ DART
 pnpm app:local -t lib/webview_probe.dart
 ```
 
-`apps/mobile/` 안에서 작업 중이면 `./tool/run.sh local -t ...` 도 같다.
+`apps/mobile/` 안에서 작업 중이면 `./tool/run.mjs local -t ...` 도 같다.
 
 `local` 은 웹뷰가 `localhost:3100` 을 보게 한다. `prod` 면 배포된 웹을 본다
 (인자를 생략해도 `prod` 다 — **기본값이 운영이라 빼먹어도 안전하다**).
@@ -104,7 +104,7 @@ pnpm app:local -t lib/webview_probe.dart
 > 문서가 권하는 `--dart-define` 을 쓴다.
 
 > 실기기는 `localhost` 가 기기 자신을 가리키므로 맥의 LAN IP 를 넣는다:
-> `LOCAL_WEB_HOST=http://$(ipconfig getifaddr en0):3100 ./tool/run.sh local ...`
+> `LOCAL_WEB_HOST=http://$(ipconfig getifaddr en0):3100 ./tool/run.mjs local ...`
 
 ## 4. 브리지가 도는지 확인
 

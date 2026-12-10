@@ -1,5 +1,14 @@
 # Bundle Update Log
 
+## 2026-12-10 (상세 화면 렉 · 일정 다음 달 · 탭 재탭 스크롤 · Windows 스크립트)
+
+* 상세 화면이 위에 올라오면 아래 탭 웹뷰를 비활성으로 돌린다(`MainTabShell` 이 라우트 `secondaryAnimation` 을 구독해 `WebViewWarmup.setActive`). 가려진 탭의 폴링·애니메이션이 상세 로드와 경쟁하던 것을 막는다.
+* 일정: 목록 맨 아래(이어 받을 데이터 없음)까지 밀면 다음 달을 조회한다. 12월이면 다음 해 1월이고 시즌 연도가 있으면 시즌 필터도 따라간다. `.sc-listbox` 에 `contain: layout`.
+* 하단 네비에서 이미 선택된 탭을 다시 누르면 그 탭 웹뷰를 맨 위로 스크롤한다(`WebViewWarmup.scrollToTop`).
+* 스플래시 광고가 없으면 회색 자리 카드를 그리지 않는다(스플래시만).
+* `pnpm web:prod`·`app:local|prod` 가 Windows 에서 돈다(`tools/web-prod.mjs`·`apps/mobile/tool/run.mjs`, `cross-env`). profile 빌드가 로컬 http 웹을 열도록 profile 매니페스트에 cleartext 를 허용했다.
+* 웹 루트 `/` 가 랜딩 페이지로 바뀌고 `/ads` 광고 안내 페이지가 생겼다.
+
 ## 2026-12-10 (네이티브 느낌 보강 · 일정 캘린더 따라가기)
 
 * iOS 가장자리 스와이프 뒤로가기가 손가락을 따라 화면을 민다(전에는 48px 넘으면 바로 뒤로 갔다). 놓을 때 35% 미만이고 느리면 제자리로 돌아온다. 웹에 `__wardingCanSwipeBack` 을 더했고, 스와이프로 갈 때는 웹 역방향 전환을 끈다(`goBackFromSwipe`).

@@ -6818,7 +6818,7 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
 .sc-handle--collapsed img { transform: none; }
 
 /* 목록 — 날짜 헤더(38, 16 패딩) · 리그 헤더(아이콘 50 + 이름 18/700 + 2px 페이드 선) · 카드(전폭). */
-.sc-listbox { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--component-bottom-nav-height) * var(--scale)); }
+.sc-listbox { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; contain: layout; padding-bottom: calc(var(--component-bottom-nav-height) * var(--scale)); }
 .sc-listbox::after { content: ''; display: block; height: 34px; }
 .sc-group { padding: 0; }
 .sc-date { display: flex; align-items: center; gap: calc(8 * var(--scale)); height: calc(38 * var(--scale)); margin: 0; padding: calc(8 * var(--scale)) calc(16 * var(--scale)); color: var(--color-nar-text-tertiary); font: 600 calc(14 * var(--scale)) / calc(22 / 14) 'Pretendard', var(--sc-sys); }

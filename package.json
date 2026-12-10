@@ -4,13 +4,13 @@
   "packageManager": "pnpm@10.8.1",
   "scripts": {
     "api-contract:build": "turbo run build --filter=warding-api-contract",
-    "app:local": "bash apps/mobile/tool/run.sh local",
-    "app:prod": "bash apps/mobile/tool/run.sh prod",
+    "app:local": "node apps/mobile/tool/run.mjs local",
+    "app:prod": "node apps/mobile/tool/run.mjs prod",
     "assets:check": "turbo run check --filter=warding-assets",
     "assets:sync": "turbo run sync --filter=warding-assets",
     "build": "turbo run build",
     "e2e:web": "pnpm tokens:build && pnpm --filter warding-web e2e:build && pnpm --filter warding-web e2e",
-    "e2e:web:record": "E2E_MODE=record pnpm --filter warding-web e2e",
+    "e2e:web:record": "cross-env E2E_MODE=record pnpm --filter warding-web e2e",
     "i18n:build": "turbo run build --filter=warding-i18n",
     "lint:fsd": "turbo run lint:fsd",
     "test": "turbo run test",
@@ -19,11 +19,12 @@
     "typecheck": "turbo run typecheck",
     "web:build": "turbo run build --filter=warding-web",
     "web:dev": "turbo run dev --filter=warding-web",
-    "web:prod": "bash tools/web-prod.sh"
+    "web:prod": "node tools/web-prod.mjs"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/typescript-checker": "^10.1.1",
+    "cross-env": "^10.1.0",
     "turbo": "^2.11.11",
     "typescript": "^5.7.0"
   }
