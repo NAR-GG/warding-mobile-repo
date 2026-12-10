@@ -64,6 +64,7 @@ class AuthService {
 
   static const _jwtKey = 'jwt';
   static const _refreshKey = 'refreshToken';
+  static const _signOutStepTimeout = Duration(seconds: 3);
 
   final _storage = secureStorage;
 
@@ -657,23 +658,27 @@ class AuthService {
     // JWT 가 아직 살아있을 때 FCM 기기를 먼저 비활성화한다.
     if (deactivateDevice) {
       try {
-        await DeviceRepository.instance.deactivateDevice();
+        await DeviceRepository.instance.deactivateDevice().timeout(
+          _signOutStepTimeout,
+        );
       } catch (_) {
         // 기기 비활성화 실패가 로그아웃을 막지 않도록 무시한다.
       }
     }
     try {
-      await UserApi.instance.logout();
+      await UserApi.instance.logout().timeout(_signOutStepTimeout);
     } catch (_) {
       // 카카오 세션이 이미 끊겼더라도 자체 토큰은 지움
     }
     try {
-      await FlutterNaverLogin.logOut();
+      await FlutterNaverLogin.logOut().timeout(_signOutStepTimeout);
     } catch (_) {
       // 네이버 세션이 이미 끊겼더라도 자체 토큰은 지움
     }
     try {
-      if (_googleInitialized) await GoogleSignIn.instance.signOut();
+      if (_googleInitialized) {
+        await GoogleSignIn.instance.signOut().timeout(_signOutStepTimeout);
+      }
     } catch (_) {
       // 구글 세션이 이미 끊겼더라도 자체 토큰은 지움
     }
