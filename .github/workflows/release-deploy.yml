@@ -50,7 +50,7 @@ env:
   BUILD_FLUTTER_VERSION: '3.44.6'
 
 jobs:
-  # ── [1] 태그 ↔ pubspec 버전 일치 + 단위/위젯 테스트 ────────────────────────
+  # ── [1] 태그 ↔ pubspec 버전 일치 + 단위/위젯 테스트(PR 에서 통과했으면 생략) ────────────────────────
   verify:
     runs-on: ubuntu-latest
     outputs:
@@ -86,16 +86,46 @@ jobs:
             exit 1
           fi
 
-      - uses: subosito/flutter-action@v2
+      # analyze·test 는 PR 의 Flutter CI(ci-flutter-test.yml)가 이미 같은 명령을 같은 Flutter 버전으로
+      # 돌린다. 태그 커밋이 PR 머지 커밋이고 그 PR 의 Flutter CI 가 통과했으면 같은 테스트를
+      # 다시 돌리지 않는다. 확인이 하나라도 안 되면(PR 없음·Flutter CI 가 안 돌았음·API 실패)
+      # skip=false 로 두어 기존처럼 돌린다 — 확인 실패가 릴리즈를 막거나 검증을 빼먹게 하지 않는다.
+      # 한계: PR 의 CI 이후 main 이 움직였다면 머지 결과는 CI 가 본 코드와 다를 수 있다.
+      - name: PR 에서 같은 커밋의 Flutter CI 가 통과했는지 확인
+        id: prci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          PR=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq "[.[] | select(.merged_at != null and .merge_commit_sha == \"$SHA\")] | first | .number // empty") || exit 0
+          if [ -z "$PR" ]; then echo "태그 커밋이 PR 머지 커밋이 아니다 — 테스트를 돌린다"; exit 0; fi
+          HEAD_SHA=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha) || exit 0
+          CONCLUSION=$(gh api "repos/$REPO/actions/runs?head_sha=$HEAD_SHA" \
+            --jq '[.workflow_runs[] | select(.name == "Flutter CI")] | sort_by(.created_at) | last | .conclusion // empty') || exit 0
+          echo "PR #$PR 의 Flutter CI: ${CONCLUSION:-없음}"
+          if [ "$CONCLUSION" = "success" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "PR 에서 통과한 analyze·test 를 다시 돌리지 않는다"
+          fi
+
+      - if: steps.prci.outputs.skip != 'true'
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: 'stable'
 
-      - run: flutter pub get
+      - if: steps.prci.outputs.skip != 'true'
+        run: flutter pub get
         working-directory: apps/mobile
-      - run: flutter analyze
+      - if: steps.prci.outputs.skip != 'true'
+        run: flutter analyze
         working-directory: apps/mobile
-      - run: flutter test
+      - if: steps.prci.outputs.skip != 'true'
+        run: flutter test
         working-directory: apps/mobile
 
   # ── [2] e2e — 빌드와 **동시에** 돌고, 스토어 업로드 앞에서 결과를 본다 ─────
