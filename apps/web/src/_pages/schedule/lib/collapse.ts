@@ -33,23 +33,26 @@ export function visibleChips(count: number, rowHeight: number): { chips: number;
   return { chips: fitWithDots, dots: true };
 }
 
-// ── 캘린더 접기(3단계) ────────────────────────────────────────
-
-export type CalendarMode = 'month' | 'week' | 'hidden';
+// ── 캘린더 접기(2단계) ────────────────────────────────────────
 
 /**
- * 같은 방향으로 이만큼 움직여야 한 단계 접고 편다(px). 네이티브 `_collapseToggleDelta` 는 12 였는데,
+ * 월간 ↔ 주간. 네이티브에는 주간 아래 **숨김** 단계(추가 160px)가 있었는데, 관성 스크롤까지 세서
+ * 한 번 휙 쓸기만 해도 캘린더가 통째로 사라졌고(측정: 손가락 60px + 관성 300px 에서 숨김), 되찾으려면
+ * 손잡이를 눌러야 했다. 주간 한 줄(137px)은 남겨 둔다.
+ */
+export type CalendarMode = 'month' | 'week';
+
+/**
+ * 같은 방향으로 이만큼 움직여야 접는다(px). 네이티브 `_collapseToggleDelta` 는 12 였는데,
  * 웹에서 손가락이 살짝만 움직여도 캘린더가 접혀 목록이 270px 튀어 올랐다 — 의도한 스크롤일 때만 접는다.
  */
 export const COLLAPSE_DELTA = 40;
-/** 주간 → 숨김에 필요한 추가 양(px) — 네이티브 `_hideScrollDelta`. */
-export const HIDE_DELTA = 160;
 
 /**
- * 사용자가 민 스크롤 한 번(`delta`)을 반영한다. 네이티브 `_handleListScroll` 과 같은 규칙이다.
+ * 사용자가 민 스크롤 한 번(`delta`)을 반영한다.
  * - 맨 위(`atTop`)면 항상 월간으로 되돌린다.
- * - 내리는 중: 월간 → 주간(40px), 주간 → 숨김(추가 160px). 한 번에 한 단계만 간다.
- * - 올리는 중: 숨김에서만 주간으로 되돌린다. 월간까지 펴는 것은 손잡이의 몫이다.
+ * - 내리는 중: 월간 → 주간(40px).
+ * - 올리는 중에는 펴지 않는다. 월간으로 펴는 것은 맨 위에 닿거나 손잡이의 몫이다(보던 자리가 밀려나지 않게).
  */
 export function collapseStep(
   state: { mode: CalendarMode; acc: number },
@@ -62,11 +65,6 @@ export function collapseStep(
   const down = delta > 0;
   const acc = down === state.acc > 0 ? state.acc + delta : delta;
 
-  if (acc >= COLLAPSE_DELTA) {
-    if (state.mode === 'month') return { mode: 'week', acc: 0 };
-    if (state.mode === 'week' && acc >= HIDE_DELTA) return { mode: 'hidden', acc: 0 };
-    return { mode: state.mode, acc };
-  }
-  if (acc <= -COLLAPSE_DELTA && state.mode === 'hidden') return { mode: 'week', acc: 0 };
+  if (acc >= COLLAPSE_DELTA && state.mode === 'month') return { mode: 'week', acc: 0 };
   return { mode: state.mode, acc };
 }

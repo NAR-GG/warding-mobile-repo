@@ -23,6 +23,7 @@ import {
 } from '../api/actions';
 import { LIVE_POLL_MS } from '../lib/live';
 import { HeroCard, NextMatchCard } from './HeroCards';
+import { HeroSwipe } from './HeroSwipe';
 import type { PlayerTab } from '../lib/tabs';
 import { PlayerHeader } from './PlayerHeader';
 import { PlayerHero } from './PlayerHero';
@@ -60,6 +61,8 @@ export function PlayerStage({
   activeTab,
   tabRoot = false,
   topSlot,
+  prevHref = null,
+  nextHref = null,
   children,
 }: {
   initial: PlayerDetail;
@@ -75,6 +78,9 @@ export function PlayerStage({
   tabRoot?: boolean;
   /** 헤더 아래 "내 선수" 줄 — 서버가 그려 넘긴다. */
   topSlot: ReactNode;
+  /** 히어로를 오른쪽·왼쪽으로 밀면 갈 이전·다음 선수(줄 순서). 없으면 그 방향으로 넘기지 않는다. */
+  prevHref?: string | null;
+  nextHref?: string | null;
   /** 활성 탭 내용 — 서버가 그려 넘긴다. */
   children: ReactNode;
 }) {
@@ -352,7 +358,9 @@ export function PlayerStage({
         hideBack={tabRoot}
       />
       {topSlot}
-      <PlayerHero detail={detail} host={host} weeklyCheer={weeklyCheer} />
+      <HeroSwipe prevHref={prevHref} nextHref={nextHref}>
+        <PlayerHero detail={detail} host={host} weeklyCheer={weeklyCheer} />
+      </HeroSwipe>
       {/* 배너 자리 — 솔랭 중이면 응원 카드, 아니면 다음 경기, 둘 다 없으면 비운다. */}
       {detail.live !== null || next !== null ? (
         <div className="pl-slot">

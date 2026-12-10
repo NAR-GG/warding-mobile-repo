@@ -7,6 +7,7 @@ import { PullToRefresh } from 'warding-ui';
 
 import { loadCheerSummary } from '../api/cheerLoad';
 import { loadStoryPlayers, type StoryPlayer } from '../api/load';
+import { neighborHrefs } from '../lib/neighbors';
 import type { PlayerTab } from '../lib/tabs';
 import { MyPlayersRow } from './MyPlayersRow';
 import { PlayerHeader } from './PlayerHeader';
@@ -73,6 +74,11 @@ export async function PlayerPage({
   const weeklyCheer = cheers.ok ? cheers.value.weekTotal : null;
   const loggedIn = token !== null;
   const pending = <TabPending label={t('loading')} />;
+  const { prev, next } = neighborHrefs(
+    stories.map((p) => p.playerId),
+    playerId,
+    tabRoot,
+  );
 
   return (
     // key — 내 선수 줄·만난 선수 링크로 다른 선수에게 이동하면 같은 인스턴스가 재사용돼 이전 선수의
@@ -86,6 +92,8 @@ export async function PlayerPage({
       weeklyCheer={weeklyCheer}
       activeTab={tab}
       tabRoot={tabRoot}
+      prevHref={prev}
+      nextHref={next}
       topSlot={
         <MyPlayersRow players={stories} currentId={playerId} host={API_HOST} tabRoot={tabRoot} />
       }
