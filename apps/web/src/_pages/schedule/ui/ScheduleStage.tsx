@@ -226,13 +226,17 @@ export function ScheduleStage({
     pickedByUser.current = false;
   }, []);
 
-  /** 목록 끝까지 밀었다 — 다음 달을 조회한다. 12월이면 다음 해 1월이고, 그 해 시즌이 있으면 시즌도 따라간다. */
+  /**
+   * 목록 끝까지 밀었다 — 다음 시즌이 있으면 그 시즌 1월로 넘어간다.
+   *
+   * 목록이 끝났다는 것은 이 시즌·필터에 더 받을 경기가 없다는 뜻이다. 전에는 같은 시즌의 다음 달로 넘겼는데,
+   * 그 달에도 새 경기는 없어서 목록은 그대로인 채 캘린더만 빈 달로 한 달씩 밀려 갔고('오늘 이후' 정렬이면
+   * 목록까지 비어 "경기가 없어요" 가 떴다). 새 경기가 나올 수 있는 건 시즌이 바뀔 때뿐이다.
+   */
   const onReachEnd = useCallback(() => {
-    const next = shiftMonth(displayMonthRef.current, 1);
-    const year = Number(next.slice(0, 4));
-    if (year !== filter.season && !seasonYears.includes(year)) return;
-    const nextFilter = year === filter.season ? filter : { ...filter, season: year };
-    router.replace(scheduleHref({ month: next, filterQs: filterQuery(nextFilter) }));
+    const season = filter.season + 1;
+    if (!seasonYears.includes(season)) return;
+    router.replace(scheduleHref({ month: `${season}-01`, filterQs: filterQuery({ ...filter, season }) }));
   }, [filter, seasonYears, router]);
 
   /** 목록 맨 위 날짜로 캘린더를 맞춘다(네이티브 `_followListDate`). */
