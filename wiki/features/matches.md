@@ -21,6 +21,12 @@ timestamp: 2026-06-21T00:00:00Z
   탭하면 아래 목록이 그 날짜로 스크롤한다. 시즌·리그·팀 필터와 정렬은 헤더 필터 버튼 뒤
   시트로, 스포방지 토글은 헤더로 옮겼다. 네이티브 `MatchListScreen` 은 2026-12-07 에 지웠고
   웹 `/schedule` 이 대체한다.
+  캘린더를 **좌우로 밀면 손가락을 따라 끌리고** 이전·다음 페이지가 옆에 보인다(네이티브 `PageView`).
+  끌던 방향으로 튕기면(200px/s 이상) 조금만 끌어도 넘어가고, 반대로 튕기면 절반을 넘겼어도 돌아오며, 튕기지 않으면
+  폭 절반이 기준이다. 넘어갈 때 300ms easeOutCubic(`lib/swipe.ts`). 월간은 그 달로 목록을 다시 받고, **주간은 접힌 채
+  한 주씩** 넘어가며 목록이 그 주로 스크롤한다(아직 안 받은 쪽이면 이어 받는다). 그 주에 경기가 없으면 목록은 그대로다.
+  목록 끝에서는 같은 시즌의 빈 달로 넘기지 않고 **시즌 경계만** 넘는다 — 맨 아래에서 다음 시즌 1월, 맨 위(오래된
+  순)에서 더 올리면 이전 시즌 12월로 가고 캘린더는 목록이 보여 주는 달을 따라간다.
 - **경기 상세는 웹 `/match/:id` 가 그린다(2026-12-07).** 네이티브 `MatchDetailScreen`·`match_detail/presentation/widgets/` 20개·`gold_format` 과 `MatchDetailRouter.useWeb` 네이티브 분기는 지웠고 `MatchDetailRouter.open()` 은 웹 상세만 연다. 웹 `match-detail/lib/derive.ts` 에 Dart 규칙을 옮겼다 — 넥서스 이벤트 합성(`synthesizeNexusEvent`), 새로고침 때 사라진 세트를 기본 규칙으로 되돌리는 `reselectSet`, 딥링크 세트·탭 판단(`deepLinkSet`), 재방문 세트 비우기(`withoutSet`), 골드 표기(`formatGold`) — 이들은 `viewmodel.parity.test.ts`·`derive.parity.test.ts` 가 Dart 테스트 입력값으로 같은 결과를 확인한다. **의도된 차이(결정됨): 앱은 보지 않은 탭의 데이터를 받지 않는 지연 로딩이고, 웹은 세트마다 픽·이벤트(종료 세트는 평점)를 미리 받는다(3요청 선로딩). 화면 결과는 같고 요청 수만 다르다.** 웹 SSR 이 첫 화면을 한 번에 그리는 구조라 지연 로딩을 옮기지 않기로 했고, `api/actions.parity.test.ts` 의 지연 로딩 `todo` 는 이 결정의 표시다. 네이티브 `match_detail_viewmodel` 과 그 테스트는 정리 대기 중이다.
 - 경기 페이지 구현 (#8).
 - 경기 상세 헤더 **스코어/세트를 라이브 기준으로 연동** (#14).

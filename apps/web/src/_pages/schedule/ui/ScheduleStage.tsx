@@ -10,7 +10,7 @@ import { usePref } from '@/shared/bridge';
 
 import type { ListChunk } from '../api/load';
 import { loadCalendarChipsAction } from '../api/actions';
-import { monthOf, shiftMonth, weekRow, monthGrid } from '../lib/calendar';
+import { addDays, monthOf, shiftMonth, weekRow, monthGrid } from '../lib/calendar';
 import { collapseStep, type CalendarMode } from '../lib/collapse';
 import { ALL_LEAGUES, filterQuery, parseSavedFilter, sameFilter, serializeFilter, type ScheduleFilter } from '../lib/filter';
 import { scheduleHref } from '../lib/href';
@@ -26,6 +26,12 @@ import { SpoilerToggle } from './SpoilerToggle';
 type League = { code: string; name: string };
 
 const TOAST_MS = 2000;
+
+/**
+ * 시즌 경계를 넘어 다시 마운트되는 화면에 "캘린더가 처음부터 목록을 따라가라" 고 넘긴다. URL 이 바뀌면 화면이
+ * 통째로 다시 만들어져(`SchedulePage` 의 `key`) 컴포넌트 상태로는 못 넘긴다.
+ */
+let followListOnMount = false;
 
 /**
  * 일정의 클라이언트 경계 — 캘린더(접기·월 이동)·목록·필터 시트·월 선택·토스트를 묶는다.
@@ -114,7 +120,11 @@ export function ScheduleStage({
     [month]: chips,
   });
   /** 사용자가 방금 고른 달이다 — 목록이 다른 달 경기를 보여 줘도 캘린더는 여기 머문다. */
-  const pickedByUser = useRef(true);
+  const [followList] = useState(() => followListOnMount);
+  const pickedByUser = useRef(!followList);
+  useEffect(() => {
+    followListOnMount = false;
+  }, []);
 
   // 모드·달·주가 바뀌어 내용 높이가 달라지면 px 로 다시 넣는다(layout effect 라 페인트 전이다).
   // 주 시작 요일 설정이 늦게 도착해 줄 수가 바뀌는 경우처럼 코드 밖의 크기 변화는 ResizeObserver 가 잡는다.
@@ -172,24 +182,38 @@ export function ScheduleStage({
     router.replace(scheduleHref({ month: displayMonth, filterQs: filterQuery(next) }));
   }
 
-  // 달력을 좌우로 쓸면 달이 넘어간다(네이티브 월 페이저). 목록 스크롤과 섞이지 않게 가로가
-  // 세로의 1.5배를 넘고 50px 이상일 때만 센다.
-  const swipeAt = useRef<{ x: number; y: number } | null>(null);
-  const onSwipeStart = (e: React.TouchEvent) => {
-    const t0 = e.touches[0];
-    swipeAt.current = t0 ? { x: t0.clientX, y: t0.clientY } : null;
-  };
-  const onSwipeEnd = (e: React.TouchEvent) => {
-    const from = swipeAt.current;
-    swipeAt.current = null;
-    const t1 = e.changedTouches[0];
-    if (from === null || !t1) return;
-    const dx = t1.clientX - from.x;
-    const dy = t1.clientY - from.y;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    router.replace(scheduleHref({ month: shiftMonth(displayMonth, dx < 0 ? 1 : -1), filterQs }));
-  };
+  /** 주간 스와이프로 고른 주 — 이 동안은 목록 위치가 캘린더를 끌고 가지 않는다. */
+  const weekPinned = useRef(false);
+  const [jumpTo, setJumpTo] = useState<{ from: string; to: string; seq: number } | null>(null);
 
+  /**
+   * 캘린더를 손가락으로 밀어 넘겼다(네이티브 월 `PageView`·주 `ScheduleWeekCalendar`).
+   * 월간은 그 달로 목록을 다시 받고(URL), 주간은 캘린더만 그 주로 옮기고 목록을 그 주로 스크롤한다 —
+   * URL 을 바꾸면 화면이 다시 만들어져 주간이 월간으로 펴진다.
+   */
+  const onShift = useCallback(
+    (dir: 1 | -1, cells: readonly string[]) => {
+      setPickedSelected(null);
+      if (modeRef.current === 'week') {
+        const next = addDays(weekFocusRef.current, dir * 7);
+        weekFocusRef.current = next;
+        setWeekFocus(next);
+        // 목록이 그 주로 따라올 때까지(또는 사용자가 다시 밀 때까지) 목록 위치가 이 주를 덮지 않게 한다.
+        weekPinned.current = true;
+        if (monthOf(next) !== displayMonthRef.current) {
+          displayMonthRef.current = monthOf(next);
+          setDisplayMonth(monthOf(next));
+        }
+        setJumpTo((j) => ({ from: cells[0] ?? next, to: cells[cells.length - 1] ?? next, seq: (j?.seq ?? 0) + 1 }));
+        return;
+      }
+      const next = shiftMonth(displayMonthRef.current, dir);
+      displayMonthRef.current = next;
+      setDisplayMonth(next);
+      router.replace(scheduleHref({ month: next, filterQs }));
+    },
+    [router, filterQs],
+  );
   // 헤더 필터 버튼의 테두리는 **캘린더** 필터 상태다(네이티브 `_viewModel.hasActiveFilter`).
   // 버튼이 여는 것은 목록 필터지만 테두리는 거기에 반응하지 않는다 — 캘린더 필터는 위젯
   // 딥링크로만 바뀌고, 웹에는 그 입구가 없어 늘 꺼져 있다.
@@ -197,15 +221,17 @@ export function ScheduleStage({
 
   // 따라간 달의 칩이 없으면 받아 온다(URL·목록은 그대로 둔다). 캘린더는 목록 필터와 무관하게
   // 전체 리그다(위 주석).
+  // 스와이프로 끌 때 옆 페이지에도 칩이 보이게 앞뒤 달까지 받아 둔다.
+  const chipsLoading = useRef(new Set<string>());
   useEffect(() => {
-    if (chipCache[displayMonth] !== undefined) return;
-    let alive = true;
-    void loadCalendarChipsAction({ month: displayMonth, league: ALL_LEAGUES, teamIds: [] }).then((r) => {
-      if (alive) setChipCache((prev) => ({ ...prev, [displayMonth]: r ?? {} }));
-    });
-    return () => {
-      alive = false;
-    };
+    for (const m of [displayMonth, shiftMonth(displayMonth, -1), shiftMonth(displayMonth, 1)]) {
+      if (chipCache[m] !== undefined || chipsLoading.current.has(m)) continue;
+      chipsLoading.current.add(m);
+      void loadCalendarChipsAction({ month: m, league: ALL_LEAGUES, teamIds: [] }).then((r) => {
+        chipsLoading.current.delete(m);
+        setChipCache((prev) => ({ ...prev, [m]: r ?? {} }));
+      });
+    }
   }, [displayMonth, chipCache]);
 
   /** 접힘은 **사용자가 민 스크롤만** 센다(네이티브 `_handleListScroll`). */
@@ -224,6 +250,7 @@ export function ScheduleStage({
     accRef.current = 0;
     // 목록을 직접 밀기 시작하면 '고른 달' 고정을 푼다 — 이제부터는 보는 위치를 따라간다.
     pickedByUser.current = false;
+    weekPinned.current = false;
   }, []);
 
   /**
@@ -239,8 +266,19 @@ export function ScheduleStage({
     router.replace(scheduleHref({ month: `${season}-01`, filterQs: filterQuery({ ...filter, season }) }));
   }, [filter, seasonYears, router]);
 
+  /** 목록 맨 위(이 시즌의 첫 경기)에서 더 올렸다 — 이전 시즌이 있으면 그 시즌의 끝(12월)으로 간다. */
+  const onReachStart = useCallback(() => {
+    const season = filter.season - 1;
+    if (!seasonYears.includes(season)) return;
+    // 12월엔 경기가 없을 수 있다 — 새 화면의 캘린더는 고른 달에 머물지 않고 목록이 보여 주는 달을 따라간다.
+    followListOnMount = true;
+    router.replace(scheduleHref({ month: `${season}-12`, filterQs: filterQuery({ ...filter, season }) }));
+  }, [filter, seasonYears, router]);
+
   /** 목록 맨 위 날짜로 캘린더를 맞춘다(네이티브 `_followListDate`). */
   const onVisibleDate = useCallback((date: string) => {
+    // 주간 스와이프로 고른 주를 지킨다 — 목록을 그 주로 데려가는 스크롤도 여기를 지나간다.
+    if (weekPinned.current) return;
     // 경기 없는 달로 넘겨도 목록엔 다른 달 내용이 남는다 — 그 달에서 도로 끌려 나오지 않게 하는 것은
     // 아래 `pickedByUser` 다. 전에는 "경기 없는 달이면 따라가지 않는다" 를 따로 걸었는데, 사용자가 목록을
     // 직접 밀어도 풀리지 않아 비시즌(이번 달에 경기 없음)에는 목록을 몇 달 거슬러 올라가도 캘린더가
@@ -278,8 +316,6 @@ export function ScheduleStage({
         <div
           ref={calRef}
           className="sc-calwrap"
-          onTouchStart={onSwipeStart}
-          onTouchEnd={onSwipeEnd}
         >
           <div ref={calInnerRef} className="sc-calwrap__inner">
             <CalendarGrid
@@ -287,9 +323,10 @@ export function ScheduleStage({
               selected={pickedSelected ?? today}
               today={today}
               filterQs={filterQs}
-              chips={chipCache[displayMonth] ?? {}}
+              chipsByMonth={chipCache}
               week={mode === 'week'}
               focus={weekFocus}
+              onShift={onShift}
             />
             <button
               type="button"
@@ -320,6 +357,8 @@ export function ScheduleStage({
           onUserScrollStart={onUserScrollStart}
           onVisibleDate={onVisibleDate}
           onReachEnd={onReachEnd}
+          onReachStart={onReachStart}
+          jumpTo={jumpTo}
         />
 
         {toast !== null ? (
