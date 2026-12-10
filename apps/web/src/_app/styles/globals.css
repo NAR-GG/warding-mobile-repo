@@ -4639,6 +4639,10 @@ span.pe-team__logo {
 }
 
 /* 히어로 — 컷아웃을 크게, 팀 로고는 워터마크. 아래쪽은 배경색으로 녹인다. */
+/* 선수 히어로 좌우 스와이프(이전·다음 선수) — 끄는 동안은 transition 을 끄고(인라인), 놓으면 제자리로 돌아오거나 빠진다.
+   세로 스크롤은 브라우저에 맡긴다. */
+.pl-heroswipe { touch-action: pan-y; transition: transform 0.25s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pl-heroswipe { transition: none; } }
 .pl-hero2 {
   position: relative;
   height: calc(262 * var(--scale));
@@ -6674,14 +6678,12 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
 .hm-pop__bar button { flex: 1; height: 100%; padding: 0 calc(8 * var(--scale)); border: 0; background: none; color: var(--color-nar-text); font-size: calc(15 * var(--scale)); font-weight: 600; white-space: nowrap; cursor: pointer; }
 .hm-pop__sep { width: 1px; height: calc(24 * var(--scale)); background: var(--color-nar-line); }
 
-/* 일정 캘린더 접기 — 월간 → 주간 → 숨김. 높이는 350ms ease-in-out 으로 이어진다. 네이티브 AnimatedSize 는
+/* 일정 캘린더 접기 — 월간 ↔ 주간. 높이는 350ms ease-in-out 으로 이어진다. 네이티브 AnimatedSize 는
    240ms easeOutCubic 이었는데, 출발 속도가 평균의 3배라 270px 가 한순간에 접히며 목록이 튀어 보였다.
-   height 는 ScheduleStage 가 안쪽 내용의 자연 높이(숨김이면 0)를 px 로 넣고 여기서 전환한다.
+   height 는 ScheduleStage 가 안쪽 내용의 자연 높이를 px 로 넣고 여기서 전환한다.
    값이 들어가기 전(SSR·첫 페인트)에는 auto 라 첫 화면은 그대로다. */
-.sc-calwrap { overflow: hidden; transition: height 0.35s cubic-bezier(0.45, 0, 0.55, 1), visibility 0s; }
-/* 접힌 뒤에는 탭 순서에서도 빠진다 — 접히는 350ms 동안은 보이게 둔다. */
-.sc-calwrap--hidden { visibility: hidden; transition: height 0.35s cubic-bezier(0.45, 0, 0.55, 1), visibility 0s 0.35s; }
-@media (prefers-reduced-motion: reduce) { .sc-calwrap, .sc-calwrap--hidden, .sc-handle img { transition: none; } }
+.sc-calwrap { overflow: hidden; transition: height 0.35s cubic-bezier(0.45, 0, 0.55, 1); }
+@media (prefers-reduced-motion: reduce) { .sc-calwrap, .sc-handle img { transition: none; } }
 /* 날짜 칸 높이 — 월간 56, 주간 64(네이티브 monthRowHeight · ScheduleWeekCalendar.rowHeight). */
 
 /* 홈 로딩 스켈레톤 — 섹션별 실제 크기(Dart home_skeletons.dart). 박스는 narLine2 60%. */

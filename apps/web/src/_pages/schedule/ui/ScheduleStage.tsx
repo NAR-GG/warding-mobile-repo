@@ -81,7 +81,7 @@ export function ScheduleStage({
   const modeRef = useRef<CalendarMode>('month');
   const accRef = useRef(0);
 
-  // 캘린더 높이 — 월간(6줄)·주간(1줄)·숨김(0)을 **하나의 height 전환**으로 잇는다(네이티브 AnimatedSize).
+  // 캘린더 높이 — 월간(6줄)·주간(1줄)을 **하나의 height 전환**으로 잇는다(네이티브 AnimatedSize).
   // 전에는 grid-template-rows 1fr↔0fr 만 전환해서 월간↔주간은 높이가 한 프레임에 바뀌고 아래 목록이
   // 292px 튀었다(측정). 안쪽 내용의 자연 높이를 재서 px 로 넣고, CSS transition 이 사이를 채운다.
   const calRef = useRef<HTMLDivElement>(null);
@@ -90,7 +90,7 @@ export function ScheduleStage({
     const wrap = calRef.current;
     const inner = calInnerRef.current;
     if (wrap === null || inner === null) return;
-    const h = modeRef.current === 'hidden' ? 0 : inner.getBoundingClientRect().height;
+    const h = inner.getBoundingClientRect().height;
     wrap.style.height = `${h}px`;
   }, []);
 
@@ -105,8 +105,8 @@ export function ScheduleStage({
   const changeMode = useCallback((next: CalendarMode) => {
     modeRef.current = next;
     accRef.current = 0;
-    // 숨김에서 주간으로 돌아올 때 주간 줄이 숨은 사이 따라간 기준 날짜로 바로 그려지게 한다
-    // (숨김·월간 중에는 setWeekFocus 를 부르지 않고 ref 만 갱신한다).
+    // 주간으로 접힐 때 월간 동안 따라간 기준 날짜로 바로 그려지게 한다
+    // (월간 중에는 setWeekFocus 를 부르지 않고 ref 만 갱신한다).
     if (next === 'week') setWeekFocus(weekFocusRef.current);
     setMode(next);
   }, []);
@@ -273,8 +273,7 @@ export function ScheduleStage({
 
         <div
           ref={calRef}
-          className={`sc-calwrap${mode === 'hidden' ? ' sc-calwrap--hidden' : ''}`}
-          aria-hidden={mode === 'hidden' ? true : undefined}
+          className="sc-calwrap"
           onTouchStart={onSwipeStart}
           onTouchEnd={onSwipeEnd}
         >
@@ -285,9 +284,7 @@ export function ScheduleStage({
               today={today}
               filterQs={filterQs}
               chips={chipCache[displayMonth] ?? {}}
-              // 숨김은 주간 모양을 그대로 둔 채 높이만 0 으로 접는다. 전에는 숨기는 순간 월간 격자로
-              // 바뀌어 높이가 147 → 438 로 튀었다가 0 으로 접혔다(측정).
-              week={mode !== 'month'}
+              week={mode === 'week'}
               focus={weekFocus}
             />
             <button
