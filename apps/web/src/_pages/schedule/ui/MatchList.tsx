@@ -89,6 +89,8 @@ export function MatchList({
   const lastTop = useRef(0);
   /** 사용자가 직접 미는 중인가 — 터치·휠로 시작하고 스크롤이 멎으면 끝난다. */
   const userScrolling = useRef(false);
+  /** 손가락이 화면에 닿아 있는가. 닿은 채 멈춰도 같은 스크롤이다. */
+  const touching = useRef(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastVisible = useRef<string | null>(null);
 
@@ -199,14 +201,24 @@ export function MatchList({
     };
   }, [more, ready, filter.sort, matches.length]);
 
-  /** 터치·휠이 시작됐다 — 이후 멎을 때까지의 스크롤을 사용자 것으로 본다(손을 뗀 뒤 미끄러짐 포함). */
+  /**
+   * 터치가 시작됐다 — 이후 멎을 때까지의 스크롤을 사용자 것으로 본다(손을 뗀 뒤 미끄러짐 포함).
+   * **터치마다** 시작을 알린다: 직전 미끄러짐이 아직 추적 중(180ms 안)이어도 새 터치는 새 스크롤이다.
+   */
   function beginUserScroll() {
-    if (!userScrolling.current) onUserScrollStart?.();
+    onUserScrollStart?.();
     userScrolling.current = true;
+    touching.current = true;
     if (idleTimer.current !== null) clearTimeout(idleTimer.current);
   }
-  /** 손을 뗐다 — 스크롤 이벤트가 더 안 오면 사용자 스크롤을 끝낸다. */
+  /** 손을 뗐다 — 미끄러짐이 끝나 스크롤 이벤트가 더 안 오면 사용자 스크롤을 끝낸다. */
+  function endTouch() {
+    touching.current = false;
+    endUserScrollSoon();
+  }
+  /** 스크롤 이벤트가 더 안 오면 사용자 스크롤을 끝낸다. 손을 댄 동안에는 멈춰 있어도 끝내지 않는다. */
   function endUserScrollSoon() {
+    if (touching.current) return;
     if (idleTimer.current !== null) clearTimeout(idleTimer.current);
     idleTimer.current = setTimeout(() => {
       userScrolling.current = false;
@@ -261,10 +273,12 @@ export function MatchList({
       className="sc-listbox"
       onScroll={onScroll}
       onTouchStart={beginUserScroll}
-      onTouchEnd={endUserScrollSoon}
-      onTouchCancel={endUserScrollSoon}
+      onTouchEnd={endTouch}
+      onTouchCancel={endTouch}
       onWheel={() => {
-        beginUserScroll();
+        // 휠은 한 칸마다 이벤트가 와서 칸마다 새 스크롤로 치지 않는다 — 멎은 뒤에만 다음 스크롤이다.
+        if (!userScrolling.current) onUserScrollStart?.();
+        userScrolling.current = true;
         endUserScrollSoon();
       }}
     >
