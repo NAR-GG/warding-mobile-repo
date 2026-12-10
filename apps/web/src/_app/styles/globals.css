@@ -7615,8 +7615,8 @@ html[data-vt='back']::view-transition-old(root) {
 }
 
 @keyframes vt-push-under {
-  from { transform: none; filter: brightness(1); }
-  to { transform: translateX(-33.3333%); filter: brightness(0.906); }
+  from { transform: none; }
+  to { transform: translateX(-33.3333%); }
 }
 
 @keyframes vt-push-over {
@@ -7625,8 +7625,8 @@ html[data-vt='back']::view-transition-old(root) {
 }
 
 @keyframes vt-pop-under {
-  from { transform: translateX(-33.3333%); filter: brightness(0.906); }
-  to { transform: none; filter: brightness(1); }
+  from { transform: translateX(-33.3333%); }
+  to { transform: none; }
 }
 
 @keyframes vt-pop-over {
