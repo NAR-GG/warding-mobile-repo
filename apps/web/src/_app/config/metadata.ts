@@ -9,9 +9,17 @@ import colors from 'warding-design-tokens/build/colors.json';
  * 파일만 두고, 설정 자체는 `_app` 레이어가 갖는다.
  */
 export const metadata: Metadata = {
-  title: 'Warding',
-  // 웹뷰 안에서 쓰는 페이지라 검색 노출 대상이 아니다. SSR 은 SEO 가 아니라
-  // 첫 페인트 속도를 위한 것이다(→ spec Decisions).
+  metadataBase: new URL('https://warding.kr'),
+  title: { default: '와딩 Warding - LCK·월즈 경기 일정과 솔랭 알림', template: '%s | 와딩' },
+  description: '응원하는 팀과 선수의 경기 일정, 솔랭 소식을 가장 먼저 알려주는 e스포츠 팬 앱, 와딩.',
+  applicationName: '와딩',
+  openGraph: {
+    type: 'website',
+    siteName: '와딩',
+    locale: 'ko_KR',
+    images: [{ url: '/opengraph-image.png', width: 1200, height: 630, alt: '와딩 Warding' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/twitter-image.png'] },
   robots: { index: false, follow: false },
 };
 

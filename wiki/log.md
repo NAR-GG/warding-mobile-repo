@@ -1,5 +1,14 @@
 # Bundle Update Log
 
+## 2026-12-10 (랜딩 SEO · 브라우저 접속 시 `/` 로 · 링크 썸네일 · 파비콘)
+
+* 웹 `/`(랜딩)·`/ads`(광고 안내)만 검색 노출한다(`robots` index). 나머지 웹뷰 화면은 기본 noindex 그대로다. 메타데이터(제목·설명·OG·트위터·canonical)와 `robots.txt`·`sitemap.xml` 을 더했고, 기준 도메인은 `https://warding.kr` 이다.
+* 링크 공유 썸네일은 `app/opengraph-image.png`·`twitter-image.png`(1200×630, 앱 아이콘 기반)다. 페이지가 `openGraph` 를 직접 지정하면 파일 규약 이미지가 합쳐지지 않아 `images` 를 명시했다.
+* 파비콘은 `app/icon.png`·`apple-icon.png`(앱 아이콘 180px)다.
+* 일반 브라우저로 공개 경로(`/`·`/ads`) 밖에 접속하면 `/` 로 307 한다(`apps/web/middleware.ts`, 판별은 `shared/lib/appWebView.ts`). 앱 웹뷰는 안드로이드 UA 의 `; wv)`, iOS UA 에 `Safari/` 가 없는 것, 또는 앱이 심는 쿠키 `warding_utc_offset` 으로 알아본다. dev 서버에서는 꺼져 있다. 브라우저로 화면을 보려면 `web:dev` 를 쓰거나 쿠키 `warding_utc_offset` 을 직접 넣는다. e2e 는 UA 를 웹뷰 모양으로 바꿨다.
+* `/` 에 홈 스켈레톤이 뜨던 것은 옛 `(index)/loading.tsx` 때문이라 지웠다.
+* 랜딩 히어로 사진을 가로형 2560px 로 교체하고 오버레이를 줄였다. 제목 색은 새 토큰 `narLandingAccent` 다.
+
 ## 2026-12-10 (상세 화면 렉 · 일정 다음 달 · 탭 재탭 스크롤 · Windows 스크립트)
 
 * 상세 화면이 위에 올라오면 아래 탭 웹뷰를 비활성으로 돌린다(`MainTabShell` 이 라우트 `secondaryAnimation` 을 구독해 `WebViewWarmup.setActive`). 가려진 탭의 폴링·애니메이션이 상세 로드와 경쟁하던 것을 막는다.

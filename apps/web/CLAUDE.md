@@ -76,6 +76,11 @@ prod 111KB** 로 **17배** 차이였고 로드도 423ms 대 75ms 였다. "웹뷰
 밖이라(Dart 를 모른다) 캐시 이득이 없다. `apps/mobile/` 안에서 작업 중이면
 `./tool/run.mjs local` 을 직접 불러도 같다.
 
+**일반 브라우저는 공개 경로(`/`·`/ads`) 밖에서 `/` 로 간다.** `apps/web/middleware.ts` 가 프로덕션에서만 307 한다.
+앱 웹뷰는 UA(안드로이드 `; wv)`, iOS 는 `Safari/` 없음) 또는 앱이 심는 쿠키 `warding_utc_offset` 으로 가른다 — 판별 함수는
+`shared/lib/appWebView.ts`. **새 공개(검색 노출) 경로를 만들면 그 파일의 `PUBLIC_PATHS` 에 넣고, 해당 페이지에서 `robots` 를 index 로 덮는다**
+(루트 기본은 noindex). 브라우저로 웹뷰 화면을 보려면 `web:dev`(미들웨어가 꺼진다)를 쓴다.
+
 **웹앱 e2e 는 Playwright 다 — `pnpm e2e:web`.** 웹뷰로 전환한 화면 전부를 Chromium(Android 웹뷰 근사)·
 WebKit(`WKWebView`) 두 프로젝트로 띄워 검증한다. 서버가 API 를 부르므로 브라우저 쪽 가로채기가 안 통해,
 `WARDING_API_HOST` 환경변수로 **목 API 서버**(`apps/web/e2e/mock-api/`)를 가리키고(기본값은 운영이라 빼먹어도
