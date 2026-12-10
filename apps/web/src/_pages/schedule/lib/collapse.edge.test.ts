@@ -27,9 +27,9 @@ test('collapseStep: delta 0 은 상태를 그대로 돌려준다(누적도 유�
   assert.deepEqual(collapseStep({ mode: 'hidden', acc: -7 }, 0, false), { mode: 'hidden', acc: -7 });
 });
 
-test('collapseStep: 12 정확히에서 접고 11 은 누적만 한다', () => {
+test('collapseStep: 40 정확히에서 접고 39 는 누적만 한다', () => {
   assert.deepEqual(collapseStep({ mode: 'month', acc: 0 }, COLLAPSE_DELTA, false), { mode: 'week', acc: 0 });
-  assert.deepEqual(collapseStep({ mode: 'month', acc: 0 }, COLLAPSE_DELTA - 1, false), { mode: 'month', acc: 11 });
+  assert.deepEqual(collapseStep({ mode: 'month', acc: 0 }, COLLAPSE_DELTA - 1, false), { mode: 'month', acc: COLLAPSE_DELTA - 1 });
 });
 
 test('collapseStep: 주간 → 숨김은 누적 160 정확히부터', () => {
@@ -47,7 +47,7 @@ test('collapseStep: 방향이 바뀌면 누적을 새로 센다(큰 누적에서
   assert.deepEqual(collapseStep({ mode: 'week', acc: -100 }, 5, false), { mode: 'week', acc: 5 });
 });
 
-test('collapseStep: 올릴 때는 숨김에서만 -12 정확히 부터 주간으로, 다른 모드는 누적만', () => {
+test('collapseStep: 올릴 때는 숨김에서만 -40 정확히 부터 주간으로, 다른 모드는 누적만', () => {
   assert.deepEqual(collapseStep({ mode: 'hidden', acc: 0 }, -COLLAPSE_DELTA, false), { mode: 'week', acc: 0 });
   assert.deepEqual(collapseStep({ mode: 'hidden', acc: 0 }, -5, false), { mode: 'hidden', acc: -5 });
   assert.deepEqual(collapseStep({ mode: 'week', acc: 0 }, -20, false), { mode: 'week', acc: -20 });

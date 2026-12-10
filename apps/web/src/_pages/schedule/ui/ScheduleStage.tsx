@@ -219,6 +219,9 @@ export function ScheduleStage({
   );
 
   const onUserScrollStart = useCallback(() => {
+    // 새 스크롤마다 누적을 새로 센다(네이티브는 ScrollEnd 에서 0 으로 되돌렸다). 전에는 남은 양이
+    // 다음 스크롤로 넘어가, 조금씩 나눠 내려도 합이 문턱을 넘으면 캘린더가 갑자기 접혔다.
+    accRef.current = 0;
     // 목록을 직접 밀기 시작하면 '고른 달' 고정을 푼다 — 이제부터는 보는 위치를 따라간다.
     pickedByUser.current = false;
   }, []);

@@ -6674,12 +6674,13 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
 .hm-pop__bar button { flex: 1; height: 100%; padding: 0 calc(8 * var(--scale)); border: 0; background: none; color: var(--color-nar-text); font-size: calc(15 * var(--scale)); font-weight: 600; white-space: nowrap; cursor: pointer; }
 .hm-pop__sep { width: 1px; height: calc(24 * var(--scale)); background: var(--color-nar-line); }
 
-/* 일정 캘린더 접기 — 월간 → 주간 → 숨김. 높이는 240ms 로 이어진다(네이티브 AnimatedSize).
+/* 일정 캘린더 접기 — 월간 → 주간 → 숨김. 높이는 350ms ease-in-out 으로 이어진다. 네이티브 AnimatedSize 는
+   240ms easeOutCubic 이었는데, 출발 속도가 평균의 3배라 270px 가 한순간에 접히며 목록이 튀어 보였다.
    height 는 ScheduleStage 가 안쪽 내용의 자연 높이(숨김이면 0)를 px 로 넣고 여기서 전환한다.
    값이 들어가기 전(SSR·첫 페인트)에는 auto 라 첫 화면은 그대로다. */
-.sc-calwrap { overflow: hidden; transition: height 0.24s cubic-bezier(0.33, 1, 0.68, 1), visibility 0s; }
-/* 접힌 뒤에는 탭 순서에서도 빠진다 — 접히는 240ms 동안은 보이게 둔다. */
-.sc-calwrap--hidden { visibility: hidden; transition: height 0.24s cubic-bezier(0.33, 1, 0.68, 1), visibility 0s 0.24s; }
+.sc-calwrap { overflow: hidden; transition: height 0.35s cubic-bezier(0.45, 0, 0.55, 1), visibility 0s; }
+/* 접힌 뒤에는 탭 순서에서도 빠진다 — 접히는 350ms 동안은 보이게 둔다. */
+.sc-calwrap--hidden { visibility: hidden; transition: height 0.35s cubic-bezier(0.45, 0, 0.55, 1), visibility 0s 0.35s; }
 @media (prefers-reduced-motion: reduce) { .sc-calwrap, .sc-calwrap--hidden, .sc-handle img { transition: none; } }
 /* 날짜 칸 높이 — 월간 56, 주간 64(네이티브 monthRowHeight · ScheduleWeekCalendar.rowHeight). */
 
@@ -6813,7 +6814,7 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
 .sc-mini i { padding: 0 calc(1 * var(--scale)); color: var(--color-nar-text-score); font-style: normal; }
 .sc-day__more { flex: none; width: calc(13 * var(--scale)); height: calc(13 * var(--scale)); margin-top: auto; background: url('/icons/dots.svg') center / contain no-repeat; }
 .sc-handle { flex: none; display: grid; place-items: center; width: 100%; padding: calc(6 * var(--scale)) 0; border: 0; background: none; }
-.sc-handle img { width: calc(20 * var(--scale)); height: calc(20 * var(--scale)); transform: rotate(180deg); transition: transform 0.24s cubic-bezier(0.33, 1, 0.68, 1); }
+.sc-handle img { width: calc(20 * var(--scale)); height: calc(20 * var(--scale)); transform: rotate(180deg); transition: transform 0.35s cubic-bezier(0.45, 0, 0.55, 1); }
 .sc-handle--collapsed img { transform: none; }
 
 /* 목록 — 날짜 헤더(38, 16 패딩) · 리그 헤더(아이콘 50 + 이름 18/700 + 2px 페이드 선) · 카드(전폭). */

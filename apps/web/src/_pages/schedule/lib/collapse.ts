@@ -37,15 +37,18 @@ export function visibleChips(count: number, rowHeight: number): { chips: number;
 
 export type CalendarMode = 'month' | 'week' | 'hidden';
 
-/** 같은 방향으로 이만큼 움직여야 한 단계 접고 편다(px) — 네이티브 `_collapseToggleDelta`. */
-export const COLLAPSE_DELTA = 12;
+/**
+ * 같은 방향으로 이만큼 움직여야 한 단계 접고 편다(px). 네이티브 `_collapseToggleDelta` 는 12 였는데,
+ * 웹에서 손가락이 살짝만 움직여도 캘린더가 접혀 목록이 270px 튀어 올랐다 — 의도한 스크롤일 때만 접는다.
+ */
+export const COLLAPSE_DELTA = 40;
 /** 주간 → 숨김에 필요한 추가 양(px) — 네이티브 `_hideScrollDelta`. */
 export const HIDE_DELTA = 160;
 
 /**
  * 사용자가 민 스크롤 한 번(`delta`)을 반영한다. 네이티브 `_handleListScroll` 과 같은 규칙이다.
  * - 맨 위(`atTop`)면 항상 월간으로 되돌린다.
- * - 내리는 중: 월간 → 주간(12px), 주간 → 숨김(추가 160px). 한 번에 한 단계만 간다.
+ * - 내리는 중: 월간 → 주간(40px), 주간 → 숨김(추가 160px). 한 번에 한 단계만 간다.
  * - 올리는 중: 숨김에서만 주간으로 되돌린다. 월간까지 펴는 것은 손잡이의 몫이다.
  */
 export function collapseStep(
