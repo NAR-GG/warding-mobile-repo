@@ -212,6 +212,11 @@
       "$type": "color",
       "$description": "활성 필터칩 보더·텍스트"
     },
+    "narLandingAccent": {
+      "$value": "#8C5CFF",
+      "$type": "color",
+      "$description": "웹 랜딩 히어로 강조 텍스트"
+    },
     "narChipBadgeBg": {
       "$value": "#7048E84D",
       "$type": "color"

@@ -1,1 +1,1 @@
-export { AdInfoPage as default } from '@/_pages/ad-info';
+export { AdInfoPage as default, adInfoMetadata as metadata } from '@/_pages/ad-info';

@@ -34,12 +34,21 @@ export default defineConfig({
     {
       // 안드로이드 웹뷰(크로미움) 근사 + 설계 기준 402×874.
       name: 'chromium-mobile',
-      use: { ...devices['Pixel 7'], viewport: { width: 402, height: 874 } },
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 402, height: 874 },
+        userAgent:
+          'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UP1A.231105.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.0.0 Mobile Safari/537.36',
+      },
     },
     {
       // iOS 는 WKWebView 라 WebKit 이 가장 가깝다.
       name: 'webkit-iphone',
-      use: { ...devices['iPhone 14 Pro'], viewport: { width: 402, height: 874 } },
+      use: {
+        ...devices['iPhone 14 Pro'],
+        viewport: { width: 402, height: 874 },
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
+      },
     },
   ],
   webServer: [

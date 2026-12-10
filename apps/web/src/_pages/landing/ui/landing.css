@@ -4,7 +4,7 @@ body:has(.lp) {
 
 .lp {
   --lp-ink: #101113;
-  --lp-purple: #7048e8;
+  --lp-purple: var(--color-nar-chip-active);
   font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   color: var(--lp-ink);
   letter-spacing: -0.02em;
@@ -156,8 +156,8 @@ body:has(.lp) {
 }
 .lp-sec--hero {
   background:
-    linear-gradient(90deg, rgba(16, 17, 19, 0.82) 0%, rgba(16, 17, 19, 0.35) 60%, rgba(16, 17, 19, 0.2) 100%),
-    linear-gradient(180deg, rgba(16, 17, 19, 0.5) 0%, transparent 28%, rgba(16, 17, 19, 0.45) 100%),
+    linear-gradient(90deg, rgba(16, 17, 19, 0.5) 0%, rgba(16, 17, 19, 0.15) 60%, rgba(16, 17, 19, 0.05) 100%),
+    linear-gradient(180deg, rgba(16, 17, 19, 0.3) 0%, transparent 28%, rgba(16, 17, 19, 0.25) 100%),
     url('/landing/hero.jpg') center / cover no-repeat, #101113;
   color: #fff;
 }
@@ -217,7 +217,7 @@ body:has(.lp) {
 }
 .lp-hero-title span {
   display: block;
-  color: var(--color-nar-guide-accent);
+  color: var(--color-nar-landing-accent);
   opacity: 0;
   transform: translateY(32px);
   animation: lp-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;

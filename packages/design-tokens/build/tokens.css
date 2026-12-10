@@ -52,6 +52,7 @@
   --color-nar-red500: #ff6b6b; /* nar_red_500 */
   --color-nar-chip-selected-bg: rgba(112, 72, 232, 0.502);
   --color-nar-chip-active: #7048e8; /* 활성 필터칩 보더·텍스트 */
+  --color-nar-landing-accent: #8c5cff; /* 웹 랜딩 히어로 강조 텍스트 */
   --color-nar-chip-badge-bg: rgba(112, 72, 232, 0.302);
   --color-nar-ad-badge-bg: rgba(0, 0, 0, 0.6); /* rgba(0,0,0,0.6) */
   --color-nar-ad-badge-text: rgba(255, 255, 255, 0.8); /* rgba(255,255,255,0.8) */

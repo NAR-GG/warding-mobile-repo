@@ -66,6 +66,8 @@ class AppColors {
   static const Color narChipSelectedBg = Color(0x807048E8);
   /// 활성 필터칩 보더·텍스트
   static const Color narChipActive = Color(0xFF7048E8);
+  /// 웹 랜딩 히어로 강조 텍스트
+  static const Color narLandingAccent = Color(0xFF8C5CFF);
   static const Color narChipBadgeBg = Color(0x4D7048E8);
   /// rgba(0,0,0,0.6)
   static const Color narAdBadgeBg = Color(0x99000000);
