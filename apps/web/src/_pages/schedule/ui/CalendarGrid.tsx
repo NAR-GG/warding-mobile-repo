@@ -151,6 +151,8 @@ const SLOP_PX = 10;
 const DIRECTION_RATIO = 1.5;
 /** 놓은 뒤 미끄러지는 시간 — globals.css `.sc-swipe__track--settle` 과 같다. */
 const SETTLE_MS = 300;
+/** 마지막 움직임이 이보다 오래됐으면 놓을 때 속도를 0 으로 본다. */
+const RELEASE_STALE_MS = 100;
 
 /**
  * 손가락을 따라 트랙을 끌고, 놓으면 [swipeCommit] 대로 이웃 페이지까지 미끄러지거나 제자리로 돌아온다.
@@ -205,7 +207,7 @@ function usePageSwipe(onCommit: (dir: 1 | -1) => void) {
       samples.current = [...samples.current.slice(-1), { x: p.clientX, t: e.timeStamp }];
       setDx(mx);
     },
-    onTouchEnd: () => {
+    onTouchEnd: (e: React.TouchEvent) => {
       if (start.current === null) return;
       const wasHorizontal = horizontal.current === true;
       start.current = null;
@@ -213,7 +215,9 @@ function usePageSwipe(onCommit: (dir: 1 | -1) => void) {
       if (!wasHorizontal) return;
       dragged.current = true;
       const [a, b] = samples.current;
-      const vx = a !== undefined && b !== undefined && b.t > a.t ? ((b.x - a.x) / (b.t - a.t)) * 1000 : 0;
+      // 멈췄다가 놓으면 touchmove 가 더 오지 않아 마지막 속도가 남는다 — 놓기 직전에 움직이지 않았으면 튕김이 아니다.
+      const fresh = b !== undefined && e.timeStamp - b.t <= RELEASE_STALE_MS;
+      const vx = fresh && a !== undefined && b.t > a.t ? ((b.x - a.x) / (b.t - a.t)) * 1000 : 0;
       setTarget(swipeCommit(dx, vx, width.current));
     },
     onTouchCancel: () => {

@@ -230,6 +230,8 @@ export function MatchList({
     const last = dates[dates.length - 1];
     const toFuture = last !== undefined && jumpTo.from > last && cur.hasFuture;
     const toPast = first !== undefined && jumpTo.to < first && cur.hasPast;
+    // 받은 것이 (팀 필터 등으로) 비었는데 더 받을 것이 있으면 기다린다 — 이어 받으면 다시 찾는다.
+    if (dates.length === 0 && (cur.hasFuture || cur.hasPast)) return;
     if (!toFuture && !toPast) {
       // 그 주엔 경기가 없다(받은 범위 안의 빈 주이거나 더 받을 것이 없다) — 목록은 그대로 둔다.
       jumpDone.current = jumpTo.seq;
@@ -240,11 +242,17 @@ export function MatchList({
     el.scrollTo({ top: toBottom ? el.scrollHeight : 0, behavior: 'smooth' });
   }, [jumpTo, ready, groups, cur.hasFuture, cur.hasPast, filter.sort]);
 
+  /** 사용자가 목록을 직접 밀면 진행 중인 점프(이어 받는 중)를 버린다 — 받아 온 뒤 사용자 위치를 덮지 않게. */
+  function cancelJump() {
+    if (jumpTo != null) jumpDone.current = jumpTo.seq;
+  }
+
   /**
    * 터치가 시작됐다 — 이후 멎을 때까지의 스크롤을 사용자 것으로 본다(손을 뗀 뒤 미끄러짐 포함).
    * **터치마다** 시작을 알린다: 직전 미끄러짐이 아직 추적 중(180ms 안)이어도 새 터치는 새 스크롤이다.
    */
   function beginUserScroll() {
+    cancelJump();
     onUserScrollStart?.();
     userScrolling.current = true;
     touching.current = true;
@@ -348,7 +356,10 @@ export function MatchList({
       onTouchCancel={endTouch}
       onWheel={() => {
         // 휠은 한 칸마다 이벤트가 와서 칸마다 새 스크롤로 치지 않는다 — 멎은 뒤에만 다음 스크롤이다.
-        if (!userScrolling.current) onUserScrollStart?.();
+        if (!userScrolling.current) {
+          cancelJump();
+          onUserScrollStart?.();
+        }
         userScrolling.current = true;
         endUserScrollSoon();
       }}
