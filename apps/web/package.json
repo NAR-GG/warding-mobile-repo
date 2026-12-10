@@ -9,7 +9,7 @@
     "start": "next start -p 3100",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "e2e:build": "NEXT_DIST_DIR=.next-e2e next build",
+    "e2e:build": "cross-env NEXT_DIST_DIR=.next-e2e next build",
     "e2e": "playwright test"
   },
   "dependencies": {
@@ -27,6 +27,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "cross-env": "^10.1.0",
     "steiger": "^0.10.0",
     "tsx": "^4.23.15",
     "typescript": "^5.7.0",

@@ -248,6 +248,21 @@ class WebViewWarmup {
     await _loadWithAuth(c, query: query);
   }
 
+  static const String _scrollToTopScript =
+      '(function(){window.scrollTo({top:0,behavior:"smooth"});'
+      'document.querySelectorAll("*").forEach(function(e){'
+      'if(e.scrollTop>0)e.scrollTo({top:0,behavior:"smooth"})})})()';
+
+  Future<void> scrollToTop() async {
+    final c = _controller;
+    if (c == null) return;
+    try {
+      await c.runJavaScript(_scrollToTopScript);
+    } catch (e) {
+      debugPrint('[Warmup:${tab.name}] 맨 위로 스크롤 실패: $e');
+    }
+  }
+
   /// 탭에 (다시) 들어왔다. [reload] 면 이미 떠 있는 문서를 다시 받는다 — 문서가 살아
   /// 있어 웹이 재진입을 알 수 없는 화면(마이구독 피드·일정의 라이브 점수)만 켠다.
   Future<void> enter({bool reload = false, Duration? staleAfter}) async {

@@ -102,6 +102,8 @@ class _MainTabShellState extends State<MainTabShell> {
   final ValueNotifier<bool> _navVisible = ValueNotifier<bool>(true);
 
   Route<dynamic>? _route;
+  Animation<double>? _coverAnimation;
+  bool _covered = false;
 
   @override
   void initState() {
@@ -120,6 +122,9 @@ class _MainTabShellState extends State<MainTabShell> {
         AnalyticsRouteObserver.instance.unbindTabShell(_route!);
       }
       _route = route;
+      _coverAnimation?.removeStatusListener(_onCoverStatus);
+      _coverAnimation = route.secondaryAnimation
+        ?..addStatusListener(_onCoverStatus);
       AnalyticsRouteObserver.instance.bindTabShell(
         route,
         () => analyticsPageOfTab(_tab),
@@ -128,8 +133,16 @@ class _MainTabShellState extends State<MainTabShell> {
     TabShellController.instance._state = this;
   }
 
+  void _onCoverStatus(AnimationStatus status) {
+    final covered = status != AnimationStatus.dismissed;
+    if (covered == _covered) return;
+    _covered = covered;
+    unawaited(WebViewWarmup.of(_tab).setActive(!covered));
+  }
+
   @override
   void dispose() {
+    _coverAnimation?.removeStatusListener(_onCoverStatus);
     final route = _route;
     if (route != null) AnalyticsRouteObserver.instance.unbindTabShell(route);
     if (TabShellController.instance._state == this) {
@@ -158,7 +171,7 @@ class _MainTabShellState extends State<MainTabShell> {
     AnalyticsRouteObserver.instance.trackPage(analyticsPageOfTab(next));
     if (next != previous) {
       unawaited(WebViewWarmup.of(previous).setActive(false));
-      unawaited(WebViewWarmup.of(next).setActive(true));
+      unawaited(WebViewWarmup.of(next).setActive(!_covered));
     }
     if (returning && reenter) {
       unawaited(

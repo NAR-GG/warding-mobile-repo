@@ -29,7 +29,10 @@ void handleNavTabSelected(
     AnalyticsProp.tabName: tab.analyticsValue,
   });
 
-  if (tab == current) return;
+  if (tab == current) {
+    unawaited(WebViewWarmup.of(tab).scrollToTop());
+    return;
+  }
   showTab(Navigator.of(context), tab);
 }
 

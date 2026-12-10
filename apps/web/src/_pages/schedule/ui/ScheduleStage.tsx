@@ -226,6 +226,15 @@ export function ScheduleStage({
     pickedByUser.current = false;
   }, []);
 
+  /** 목록 끝까지 밀었다 — 다음 달을 조회한다. 12월이면 다음 해 1월이고, 그 해 시즌이 있으면 시즌도 따라간다. */
+  const onReachEnd = useCallback(() => {
+    const next = shiftMonth(displayMonthRef.current, 1);
+    const year = Number(next.slice(0, 4));
+    if (year !== filter.season && !seasonYears.includes(year)) return;
+    const nextFilter = year === filter.season ? filter : { ...filter, season: year };
+    router.replace(scheduleHref({ month: next, filterQs: filterQuery(nextFilter) }));
+  }, [filter, seasonYears, router]);
+
   /** 목록 맨 위 날짜로 캘린더를 맞춘다(네이티브 `_followListDate`). */
   const onVisibleDate = useCallback((date: string) => {
     // 경기 없는 달로 넘겨도 목록엔 다른 달 내용이 남는다 — 그 달에서 도로 끌려 나오지 않게 하는 것은
@@ -309,6 +318,7 @@ export function ScheduleStage({
           onUserScroll={onUserScroll}
           onUserScrollStart={onUserScrollStart}
           onVisibleDate={onVisibleDate}
+          onReachEnd={onReachEnd}
         />
 
         {toast !== null ? (

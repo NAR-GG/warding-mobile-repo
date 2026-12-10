@@ -1,1 +1,1 @@
-export { HomePage as default } from '@/_pages/home';
+export { LandingPage as default } from '@/_pages/landing';

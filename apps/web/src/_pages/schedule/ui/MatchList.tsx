@@ -47,6 +47,7 @@ export function MatchList({
   onUserScroll,
   onUserScrollStart,
   onVisibleDate,
+  onReachEnd,
 }: {
   /** 서버가 받은 첫 페이지. null 이면 조회 실패. */
   initial: ListChunk | null;
@@ -66,6 +67,8 @@ export function MatchList({
   onUserScrollStart?: () => void;
   /** 목록 맨 위에 보이는 날짜가 바뀔 때(캘린더가 따라가는 용도). */
   onVisibleDate?: (date: string) => void;
+  /** 사용자가 이어 받을 데이터가 더 없는 맨 아래까지 밀었을 때(최근순이 아닐 때만 — 그때 아래가 미래다). */
+  onReachEnd?: () => void;
 }) {
   const t = useTranslations('schedule');
   const [matches, setMatches] = useState<ScheduleMatch[]>(initial?.matches ?? []);
@@ -93,6 +96,7 @@ export function MatchList({
   const touching = useRef(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastVisible = useRef<string | null>(null);
+  const reachedEnd = useRef(false);
 
   const groups = useMemo(() => orient(groupByDate(matches), filter.sort), [matches, filter.sort]);
   const alarmSet = useMemo(() => new Set(alarmCodes), [alarmCodes]);
@@ -242,6 +246,21 @@ export function MatchList({
       // 미끄러지는 동안에도 이벤트가 이어지므로 멎는 시점을 다시 잰다.
       endUserScrollSoon();
       onUserScroll?.(delta, y <= 1);
+    }
+
+    if (
+      onReachEnd !== undefined &&
+      userScrolling.current &&
+      !reachedEnd.current &&
+      !busy.current &&
+      ready &&
+      !failed &&
+      filter.sort !== 0 &&
+      !cur.hasFuture &&
+      el.scrollTop + el.clientHeight >= el.scrollHeight - 2
+    ) {
+      reachedEnd.current = true;
+      onReachEnd();
     }
 
     // 맨 위에 보이는 날짜 — 첫 그룹 중 아래쪽이 화면 위 끝을 넘은 것.
