@@ -42,9 +42,21 @@ export function HeroSwipe({
 
   const targetFor = (d: number) => (d < 0 ? nextHref : prevHref);
 
+  /** 진행 중인 제스처를 버리고 제자리로 돌린다 — 두 번째 손가락·터치 취소는 이동을 확정하지 않는다. */
+  const reset = () => {
+    start.current = null;
+    horizontal.current = null;
+    setDragging(false);
+    setDx(0);
+  };
+
   const onStart = (e: React.TouchEvent) => {
     const p = e.touches[0];
-    if (leaving !== null || !p || e.touches.length !== 1) return;
+    if (e.touches.length !== 1) {
+      reset();
+      return;
+    }
+    if (leaving !== null || !p) return;
     start.current = { x: p.clientX, y: p.clientY };
     horizontal.current = null;
   };
@@ -63,6 +75,7 @@ export function HeroSwipe({
     setDx(targetFor(mx) === null ? mx * EDGE_RESISTANCE : mx);
   };
   const onEnd = () => {
+    if (start.current === null) return;
     const wasHorizontal = horizontal.current === true;
     start.current = null;
     horizontal.current = null;
@@ -93,7 +106,7 @@ export function HeroSwipe({
       onTouchStart={onStart}
       onTouchMove={onMove}
       onTouchEnd={onEnd}
-      onTouchCancel={onEnd}
+      onTouchCancel={reset}
     >
       {children}
     </div>
