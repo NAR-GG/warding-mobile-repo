@@ -83,6 +83,15 @@ export const filterFromSearch = (sp: FilterSearch, opts: Parameters<typeof resol
     opts,
   );
 
+/**
+ * 시즌은 캘린더가 보는 달의 연도를 따른다(롤 시즌 = 연도). 스크롤·스와이프가 필터를 몰래 바꾸지 않고도
+ * "2026.12 인데 2027 시즌" 처럼 달과 시즌이 어긋나 목록이 비는 일이 없게 한다. 그 연도 시즌이 없으면 그대로 둔다.
+ */
+export function alignSeason(f: ScheduleFilter, month: string, seasonYears: readonly number[]): ScheduleFilter {
+  const year = Number(month.slice(0, 4));
+  return year === f.season || !seasonYears.includes(year) ? f : { ...f, season: year };
+}
+
 /** 필터를 쿼리 문자열 조각으로(`&` 로 시작하지 않는다). 항상 전부 싣는다. */
 export function filterQuery(f: ScheduleFilter): string {
   const q = new URLSearchParams();

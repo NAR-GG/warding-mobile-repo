@@ -8,6 +8,7 @@ import { alarmLeagueCodes } from '../lib/alarm';
 import { isValidDate, isValidMonth, monthOf, todayKst } from '../lib/calendar';
 import {
   ALL_LEAGUES,
+  alignSeason,
   filterFromSearch,
   filterQuery,
   hasFilterParams,
@@ -51,7 +52,8 @@ export async function SchedulePage({ searchParams }: { searchParams: Promise<Sea
 
   const opts = { leagues, seasonYears, thisYear };
   const defaults = resolveFilter({}, opts);
-  const filter = filterFromSearch(sp, opts);
+  // 시즌은 보는 달의 연도를 따른다 — 캘린더로 해를 넘기면 목록도 그 해 시즌이 된다.
+  const filter = alignSeason(filterFromSearch(sp, opts), month, seasonYears);
 
   // 팀 목록은 고른 리그의 것. LCK 면 방금 받은 것을 재사용한다.
   const teamsRes =

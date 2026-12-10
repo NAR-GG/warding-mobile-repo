@@ -79,6 +79,9 @@
   },
   "schedule": {
     "noMatches": "No matches found",
+    "seasonEnd": "That's all for the {season} season",
+    "seeSeason": "View {season} season",
+    "backToSeason": "Back to {season} season",
     "yearMonthDay": "{month}/{day}/{year}",
     "clickToSeeScore": "Tap to reveal score",
     "weekMon": "Mon",

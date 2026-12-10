@@ -79,6 +79,9 @@
   },
   "schedule": {
     "noMatches": "경기가 없어요",
+    "seasonEnd": "{season} 시즌 일정은 여기까지예요",
+    "seeSeason": "{season} 시즌 보기",
+    "backToSeason": "{season} 시즌으로 돌아가기",
     "yearMonthDay": "{year}년 {month}월 {day}일",
     "clickToSeeScore": "클릭시 스코어 확인 가능",
     "weekMon": "월",
