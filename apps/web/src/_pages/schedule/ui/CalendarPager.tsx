@@ -12,6 +12,14 @@ type Page = { kind: Kind; key: string; node: ReactNode };
 let memo: (Page & { at: number }) | null = null;
 /** 이 시간 안의 마운트만 같은 이동으로 본다. 새 인스턴스가 이전 것의 정리(cleanup)보다 먼저 렌더되므로 언마운트 시각이 아니라 마지막 커밋 시각 기준이다. */
 const CONTINUE_MS = 60_000;
+/** 다음 페이지 변경 한 번은 미끄러지지 않는다 — 손가락으로 이미 밀어 넘긴 이동이다. */
+let skipOnce = false;
+
+/** 스와이프로 넘긴 직후 부른다. 같은 인스턴스의 다음 변경과, 다시 마운트될 때의 이어짐을 둘 다 건너뛴다. */
+export function skipNextSlide() {
+  skipOnce = true;
+  memo = null;
+}
 
 /** 페이지 번호 — 월간은 연·월, 주간은 주 시작일(UTC 일수 / 7). */
 function indexOf(kind: Kind, key: string): number {
@@ -35,8 +43,8 @@ type Anim = { node: ReactNode; dir: 1 | -1; id: number };
  * `ScheduleWeekCalendar`(주간 280ms `easeOutCubic`)의 웹 구현.
  *
  * 월간은 한 달 차이, 주간은 두 주 이내일 때만 미끄러지고, 그보다 멀면(달 이동 등) 곧바로 바뀐다.
- * 나가는 페이지는 슬라이드가 끝날 때까지 남겨 둔다. 손가락을 따라오는 실시간 스와이프는 아니고,
- * 손을 뗀 뒤 정착 애니메이션만 같다.
+ * 나가는 페이지는 슬라이드가 끝날 때까지 남겨 둔다. 코드가 바꾼 이동(목록 따라가기·월 선택)용이고,
+ * 손가락 스와이프는 `CalendarGrid` 가 직접 끌고 [skipNextSlide] 로 여기를 건너뛴다.
  */
 export function CalendarPager({ kind, pageKey, children }: { kind: Kind; pageKey: string; children: ReactNode }) {
   const seq = useRef(0);
@@ -58,7 +66,8 @@ export function CalendarPager({ kind, pageKey, children }: { kind: Kind; pageKey
     const prev = pending.current;
     pending.current = null;
     if (prev !== null) {
-      const d = slideDir(kind, prev, pageKey);
+      const d = skipOnce ? 0 : slideDir(kind, prev, pageKey);
+      skipOnce = false;
       if (d !== 0) {
         seq.current += 1;
         setAnim({ node: prev.node, dir: d, id: seq.current });

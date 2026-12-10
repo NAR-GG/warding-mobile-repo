@@ -48,6 +48,8 @@ export function MatchList({
   onUserScrollStart,
   onVisibleDate,
   onReachEnd,
+  onReachStart,
+  jumpTo,
 }: {
   /** 서버가 받은 첫 페이지. null 이면 조회 실패. */
   initial: ListChunk | null;
@@ -69,6 +71,10 @@ export function MatchList({
   onVisibleDate?: (date: string) => void;
   /** 사용자가 이어 받을 데이터가 더 없는 맨 아래까지 밀었을 때(최근순이 아닐 때만 — 그때 아래가 미래다). */
   onReachEnd?: () => void;
+  /** 사용자가 이어 받을 과거가 더 없는 맨 위에서 더 올렸을 때(오래된 순일 때만 — 그때 위가 과거다). */
+  onReachStart?: () => void;
+  /** 이 날짜 범위(`from`~`to`)의 첫 날짜 그룹으로 목록을 데려간다. `seq` 가 바뀔 때마다 한 번. 범위에 경기가 없으면 그대로 둔다. */
+  jumpTo?: { from: string; to: string; seq: number } | null;
 }) {
   const t = useTranslations('schedule');
   const [matches, setMatches] = useState<ScheduleMatch[]>(initial?.matches ?? []);
@@ -97,6 +103,7 @@ export function MatchList({
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastVisible = useRef<string | null>(null);
   const reachedEnd = useRef(false);
+  const reachedStart = useRef(false);
 
   const groups = useMemo(() => orient(groupByDate(matches), filter.sort), [matches, filter.sort]);
   const alarmSet = useMemo(() => new Set(alarmCodes), [alarmCodes]);
@@ -205,6 +212,34 @@ export function MatchList({
     };
   }, [more, ready, filter.sort, matches.length]);
 
+  // 주간 캘린더를 밀어 고른 주로 목록을 데려간다(네이티브 `scrollToDate`). 아직 안 받은 쪽이면 그쪽 끝으로
+  // 데려가 이어 받기를 깨우고, 받아 오면(groups 변경) 다시 찾는다. 요청(seq)마다 한 번 끝낸다.
+  const jumpDone = useRef<number | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (jumpTo == null || el === null || !ready || jumpDone.current === jumpTo.seq) return;
+    const i = groups.findIndex((g) => g.date !== null && g.date >= jumpTo.from && g.date <= jumpTo.to);
+    const target = i < 0 ? null : el.querySelector<HTMLElement>(`[data-group="${i}"]`);
+    if (target !== null) {
+      jumpDone.current = jumpTo.seq;
+      el.scrollTo({ top: el.scrollTop + target.getBoundingClientRect().top - el.getBoundingClientRect().top, behavior: 'smooth' });
+      return;
+    }
+    const dates = groups.flatMap((g) => (g.date === null ? [] : [g.date])).sort();
+    const first = dates[0];
+    const last = dates[dates.length - 1];
+    const toFuture = last !== undefined && jumpTo.from > last && cur.hasFuture;
+    const toPast = first !== undefined && jumpTo.to < first && cur.hasPast;
+    if (!toFuture && !toPast) {
+      // 그 주엔 경기가 없다(받은 범위 안의 빈 주이거나 더 받을 것이 없다) — 목록은 그대로 둔다.
+      jumpDone.current = jumpTo.seq;
+      return;
+    }
+    // 화면 아래쪽 끝 = 최근순이면 과거, 아니면 미래(`bottomDir`).
+    const toBottom = toFuture === (filter.sort !== 0);
+    el.scrollTo({ top: toBottom ? el.scrollHeight : 0, behavior: 'smooth' });
+  }, [jumpTo, ready, groups, cur.hasFuture, cur.hasPast, filter.sort]);
+
   /**
    * 터치가 시작됐다 — 이후 멎을 때까지의 스크롤을 사용자 것으로 본다(손을 뗀 뒤 미끄러짐 포함).
    * **터치마다** 시작을 알린다: 직전 미끄러짐이 아직 추적 중(180ms 안)이어도 새 터치는 새 스크롤이다.
@@ -261,6 +296,23 @@ export function MatchList({
     ) {
       reachedEnd.current = true;
       onReachEnd();
+    }
+
+    if (
+      onReachStart !== undefined &&
+      userScrolling.current &&
+      !reachedStart.current &&
+      !busy.current &&
+      ready &&
+      !failed &&
+      filter.sort === 1 &&
+      !cur.hasPast &&
+      // iOS 는 맨 위에서 더 당기면 고무줄처럼 음수로 간다. 안드로이드는 위로 미끄러져 0 에 닿을 때다.
+      delta < 0 &&
+      y <= 0
+    ) {
+      reachedStart.current = true;
+      onReachStart();
     }
 
     // 맨 위에 보이는 날짜 — 첫 그룹 중 아래쪽이 화면 위 끝을 넘은 것.

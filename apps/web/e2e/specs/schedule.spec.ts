@@ -1,4 +1,35 @@
+import type { Page } from '@playwright/test';
+
 import { expect, expectNoBrokenImages, test } from '../support/test';
+
+/** 캘린더를 가로로 민다 — `frac` 은 폭 대비 이동량(음수면 왼쪽 = 다음), `stepMs` 가 짧을수록 빠르게 튕긴다. */
+async function swipeCalendar(page: Page, frac: number, stepMs: number) {
+  await page.evaluate(
+    async ({ frac, stepMs }) => {
+      const el = document.querySelector('.sc-swipe')!;
+      const box = el.getBoundingClientRect();
+      const y = box.top + box.height / 2;
+      const x0 = box.left + box.width * (frac < 0 ? 0.85 : 0.15);
+      const dx = box.width * frac;
+      const fire = (type: string, x: number) => {
+        const t = { clientX: x, clientY: y, target: el };
+        const e = new Event(type, { bubbles: true, cancelable: true });
+        Object.defineProperty(e, 'touches', { value: type === 'touchend' ? [] : [t] });
+        Object.defineProperty(e, 'changedTouches', { value: [t] });
+        el.dispatchEvent(e);
+      };
+      const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      fire('touchstart', x0);
+      for (let i = 1; i <= 8; i++) {
+        fire('touchmove', x0 + (dx * i) / 8);
+        await sleep(stepMs);
+      }
+      fire('touchend', x0 + dx);
+    },
+    { frac, stepMs },
+  );
+}
+
 
 // 일정 페이지는 `month` 가 없으면 서버의 오늘(KST) 달을 쓰고 `date` 는 그 달과 같을 때만 받는다 — 서버 시계라
 // Playwright clock 으로 못 고정한다. 날짜 의존을 없애려고 모든 진입 URL 에 month 를 명시한다.
@@ -42,6 +73,41 @@ test.describe('경기 일정', () => {
     const vh = page.viewportSize()!.height;
     // 시트가 올라오는 애니메이션이 끝날 때까지 기다린 뒤 잰다.
     await expect.poll(async () => { const b = await apply.boundingBox(); return b ? b.y + b.height : 9999; }).toBeLessThanOrEqual(vh);
+  });
+
+  test('캘린더를 좌우로 밀면 다음·이전 달로 넘어가고, 조금만 끌고 놓으면 제자리다', async ({ page }) => {
+    await page.goto('/schedule?month=2026-11&date=2026-11-04');
+    await expect(page.getByRole('button', { name: '2026.11' })).toBeVisible();
+
+    await swipeCalendar(page, -0.2, 120);
+    await page.waitForTimeout(600);
+    await expect(page.getByRole('button', { name: '2026.11' })).toBeVisible();
+
+    await swipeCalendar(page, -0.6, 16);
+    await expect(page.getByRole('button', { name: '2026.12' })).toBeVisible();
+    await expect(page).toHaveURL(/month=2026-12/);
+
+    await swipeCalendar(page, 0.6, 16);
+    await expect(page.getByRole('button', { name: '2026.11' })).toBeVisible();
+    await expect(page).toHaveURL(/month=2026-11/);
+  });
+
+  test('주간으로 접힌 채 좌우로 밀면 주가 넘어가고 접힌 채로 남는다', async ({ page }) => {
+    await page.goto('/schedule?month=2026-11&date=2026-11-04');
+    await page.getByRole('button', { name: '캘린더 접기/펴기' }).click();
+    await expect(page.locator('.sc-handle--collapsed')).toBeVisible();
+    const days = page.locator('.sc-pager .sc-day__num');
+    await expect(days).toHaveCount(7);
+    const before = await days.first().textContent();
+
+    await swipeCalendar(page, -0.6, 16);
+    await expect(days.first()).not.toHaveText(before ?? '');
+    await expect(days).toHaveCount(7);
+    await expect(page.locator('.sc-handle--collapsed')).toBeVisible();
+
+    await swipeCalendar(page, 0.6, 16);
+    await expect(days.first()).toHaveText(before ?? '');
+    await expect(page).toHaveURL(/month=2026-11/);
   });
 
   test('월 선택 시트: 이전·다음 달 화살표와 날짜 선택', async ({ page }) => {
