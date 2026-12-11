@@ -22,7 +22,6 @@
   {"scope": "web", "webPaths": ["schedule.seeSeason"], "ko": "{season} 시즌 보기", "en": "View {season} season"},
   {"scope": "web", "webPaths": ["schedule.backToSeason"], "ko": "{season} 시즌으로 돌아가기", "en": "Back to {season} season"},
   {"scope": "web", "webPaths": ["schedule.dayHeader"], "ko": "{month}월 {day}일 {weekday}", "en": "{weekday}, {month}/{day}"},
-  {"scope": "web", "webPaths": ["schedule.matchCount"], "ko": "{count}경기", "en": "{count, plural, one {# match} other {# matches}}"},
   {"scope": "web", "webPaths": ["schedule.noMatchDay"], "ko": "경기 없음", "en": "No matches"},
   {"scope": "web", "webPaths": ["schedule.revealResult"], "ko": "결과 보기", "en": "Show result"},
   {"scope": "web", "webPaths": ["matchAlarm.setStart", "mySubscriptionSetting.setStart"], "ko": "세트 시작 알림", "en": "Set Start Alarm"},

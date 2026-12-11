@@ -367,7 +367,7 @@ export function MatchList({
                   {date === null ? '' : dayHeader(date)}
                   {date === today ? <b>{t('today')}</b> : null}
                 </span>
-                <small>{g.matches.length > 0 ? t('matchCount', { count: g.matches.length }) : t('noMatchDay')}</small>
+                {g.matches.length > 0 ? null : <small>{t('noMatchDay')}</small>}
               </h2>
               {g.matches.length > 0 ? (
                 <ul className="sc-rows">

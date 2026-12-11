@@ -83,7 +83,6 @@
     "seeSeason": "View {season} season",
     "backToSeason": "Back to {season} season",
     "dayHeader": "{weekday}, {month}/{day}",
-    "matchCount": "{count, plural, one {# match} other {# matches}}",
     "noMatchDay": "No matches",
     "revealResult": "Show result",
     "weekMon": "Mon",

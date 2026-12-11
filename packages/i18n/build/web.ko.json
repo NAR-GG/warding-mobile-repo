@@ -83,7 +83,6 @@
     "seeSeason": "{season} 시즌 보기",
     "backToSeason": "{season} 시즌으로 돌아가기",
     "dayHeader": "{month}월 {day}일 {weekday}",
-    "matchCount": "{count}경기",
     "noMatchDay": "경기 없음",
     "revealResult": "결과 보기",
     "weekMon": "월",
