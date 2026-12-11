@@ -6559,8 +6559,6 @@ span.ss-logo {
 
 .sc-sentinel { height: 1px; }
 
-.sc-date em { background: var(--color-nar-text); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; font-weight: 700; }
-.sc-date hr { flex: 1; height: 1px; margin: 0; border: 0; background: var(--color-nar-line2); }
 .sc-more { margin: 0; padding: calc(12 * var(--scale)); color: var(--color-nar-text2); font-size: calc(12 * var(--scale)); text-align: center; }
 .sc-retry { margin-top: calc(8 * var(--scale)); padding: calc(8 * var(--scale)) calc(16 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(var(--radius-lg) * var(--scale)); background: none; color: var(--color-nar-text); font-size: calc(13 * var(--scale)); }
 
@@ -6577,19 +6575,6 @@ span.ss-logo {
 .sc-fs__team { display: flex; flex-direction: column; gap: calc(8 * var(--scale)); }
 .sc-fs__note { margin: 0; color: var(--color-nar-text3); font-size: calc(13 * var(--scale)); }
 .sc-fs__apply { padding: calc(24 * var(--scale)) calc(8 * var(--scale)) 0; }
-/* 날짜 피커 — Dart `month_picker_sheet.dart`(375 기준). 좌우 31.5 들여쓰기, 날짜 칸 40x40. */
-.sc-mp { padding: 0 0 calc(8 * var(--scale)); }
-.sc-mp__nav { display: flex; align-items: center; justify-content: center; gap: calc(15.5 * var(--scale)); margin-bottom: calc(24 * var(--scale)); }
-.sc-mp__nav strong { color: var(--color-nar-text-gnb-default); font-size: calc(16 * var(--scale)); font-weight: 700; line-height: 1.5; }
-.sc-mp__nav button { display: flex; padding: 0; border: 0; background: none; }
-.sc-mp__nav img { display: block; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
-.sc-mp__dow, .sc-mp__grid { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 calc(31.5 * var(--scale)); }
-.sc-mp__dow span { display: flex; align-items: center; justify-content: center; height: calc(32 * var(--scale)); padding: 0 calc(12.5 * var(--scale)); color: var(--color-nar-text-gnb-default); font-size: calc(16 * var(--scale)); line-height: 1.5; white-space: nowrap; }
-.sc-mp__blank { height: calc(40 * var(--scale)); }
-.sc-mp__day { display: flex; flex-direction: column; align-items: center; justify-content: center; justify-self: center; width: calc(40 * var(--scale)); height: calc(40 * var(--scale)); padding: 0; border: 0; background: none; color: var(--color-nar-button-disabled-text); font-size: calc(16 * var(--scale)); line-height: 1.5; }
-.sc-mp__day--has { color: var(--color-nar-text); }
-.sc-mp__day i { display: block; width: calc(4 * var(--scale)); height: calc(4 * var(--scale)); margin-top: calc(2 * var(--scale)); border-radius: 50%; }
-.sc-mp__day--has i { background: var(--gradient-nar-bg); }
 
 /* 위쪽에 붙일 때 scrollTop 을 직접 보정하므로 브라우저 기본 앵커링을 끈다(이중 보정 방지). */
 
@@ -6683,8 +6668,7 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
    height 는 ScheduleStage 가 안쪽 내용의 자연 높이를 px 로 넣고 여기서 전환한다.
    값이 들어가기 전(SSR·첫 페인트)에는 auto 라 첫 화면은 그대로다. */
 .sc-calwrap { overflow: hidden; transition: height 0.35s cubic-bezier(0.45, 0, 0.55, 1); }
-@media (prefers-reduced-motion: reduce) { .sc-calwrap, .sc-handle img { transition: none; } }
-/* 날짜 칸 높이 — 월간 56, 주간 64(네이티브 monthRowHeight · ScheduleWeekCalendar.rowHeight). */
+@media (prefers-reduced-motion: reduce) { .sc-calwrap, .sc-head__chev { transition: none; } }
 
 /* 홈 로딩 스켈레톤 — 섹션별 실제 크기(Dart home_skeletons.dart). 박스는 narLine2 60%. */
 .hm-sk__box { display: block; flex: none; background: color-mix(in srgb, var(--color-nar-line2) 60%, transparent); animation: hm-sk-pulse 1.1s ease-in-out infinite alternate; }
@@ -6783,24 +6767,21 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
 .sc-head__filter--on { padding: 2px; background: var(--gradient-nar-bg); }
 .sc-head__filter--on span { background: var(--color-nar-bg-tertiary); }
 
-/* 캘린더 — 좌우 8 여백 · 요일 줄(14/10 패딩, 16/600) · 1px 그라데이션 선 · 0.5px 격자. */
-.sc-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 calc(8 * var(--scale)); text-align: center; }
-.sc-grid__dow { padding: calc(14 * var(--scale)) 0 calc(10 * var(--scale)); color: var(--color-nar-text-tertiary); font: 600 calc(16 * var(--scale)) / 1 var(--sc-sys); }
-.sc-grid__rule { grid-column: 1 / -1; height: 1px; background: var(--gradient-nar-bg); }
-.sc-day { display: flex; flex-direction: column; align-items: center; gap: 1px; height: calc(56 * var(--scale)); padding: calc(2 * var(--scale)) 0 0; overflow: hidden; border-right: 0.5px solid var(--color-nar-text4); border-bottom: 0.5px solid var(--color-nar-text4); color: var(--color-nar-text4); font: 600 calc(14 * var(--scale)) / 1 var(--sc-sys); }
-.sc-day--lastcol { border-right: 0; }
-.sc-day--firstrow { border-top: 0.5px solid var(--color-nar-text4); }
-.sc-grid--week .sc-day { height: calc(64 * var(--scale)); }
-.sc-day__num { align-self: flex-start; margin-left: calc(4 * var(--scale)); padding-bottom: calc(2 * var(--scale)); }
-.sc-day--today { background: linear-gradient(to right, rgba(232, 117, 88, 0.08), rgba(200, 101, 201, 0.08), rgba(121, 27, 184, 0.08)); }
-.sc-day--today .sc-day__num { color: var(--color-nar-text-red); }
-.sc-day--on { background: var(--color-nar-dark500, #2c2e33); }
-.sc-day--badge { position: relative; overflow: visible; z-index: 1; }
-/* 오늘 배지 — Dart `CalendarTodayBadge`: 4초 보이다 300ms(linear) 사라지고 제거된다. */
-.sc-today { position: absolute; top: calc(-24 * var(--scale)); left: calc(-30 * var(--scale)); width: calc(30 * var(--scale)); height: auto; pointer-events: none; animation: sc-today-fade 300ms linear 4s forwards; }
-.sc-today--firstcol { left: 0; }
-.sc-today--firstrow { top: 0; }
-@keyframes sc-today-fade { to { opacity: 0; visibility: hidden; } }
+/* 캘린더(목업 v3) — 격자선 없음. 칸 50 높이·radius 12, 숫자 아래 표시 한 줄(내 팀 로고 또는 경기 수 점 ≤3).
+   고른 날은 칩 스타일(narChipSelectedBg + narChipActive 테두리), 오늘 숫자 빨강, 경기 없는 날 숫자 흐림. */
+.sc-head__chev { width: calc(18 * var(--scale)); height: calc(18 * var(--scale)); margin-left: calc(4 * var(--scale)); vertical-align: middle; transition: transform 0.35s cubic-bezier(0.45, 0, 0.55, 1); }
+.sc-head__chev--open { transform: rotate(180deg); }
+.sc-grid { display: grid; grid-template-columns: repeat(7, 1fr); column-gap: calc(4 * var(--scale)); row-gap: calc(2 * var(--scale)); padding: calc(10 * var(--scale)) calc(12 * var(--scale)) 0; text-align: center; }
+.sc-grid__dow { padding-bottom: calc(8 * var(--scale)); color: var(--color-nar-dark200); font: 500 calc(12 * var(--scale)) / 1 var(--sc-sys); }
+.sc-grid__dow--sun { color: var(--color-nar-text-red); }
+.sc-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(5 * var(--scale)); height: calc(50 * var(--scale)); padding: 0; border: 1px solid transparent; border-radius: calc(12 * var(--scale)); background: none; color: var(--color-nar-text-tertiary); font: 600 calc(16 * var(--scale)) / 1 var(--sc-sys); }
+.sc-day--blank { visibility: hidden; }
+.sc-day--none { color: var(--color-nar-dark300); }
+.sc-day--today { color: var(--color-nar-text-red); }
+.sc-day--on { border-color: var(--color-nar-chip-active); background: var(--color-nar-chip-selected-bg); }
+.sc-day__mk { display: flex; align-items: center; justify-content: center; gap: calc(3 * var(--scale)); height: calc(14 * var(--scale)); }
+.sc-day__mk i { width: calc(4 * var(--scale)); height: calc(4 * var(--scale)); border-radius: 50%; background: var(--color-nar-text2); }
+.sc-day__mk img { width: calc(14 * var(--scale)); height: calc(14 * var(--scale)); object-fit: contain; }
 
 /* 캘린더 페이지 전환 — 월간 300ms easeOut, 주간 280ms easeOutCubic(네이티브 PageView.animateToPage). */
 .sc-pager { position: relative; overflow: hidden; }
@@ -6810,60 +6791,43 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
 .sc-pager__out { position: absolute; top: 0; right: 0; left: 0; pointer-events: none; animation: sc-pg-out var(--pg-ms) var(--pg-ease) both; }
 @keyframes sc-pg-in { from { transform: translateX(calc(var(--pg-from) * 100%)); } to { transform: none; } }
 @keyframes sc-pg-out { from { transform: none; } to { transform: translateX(calc(var(--pg-from) * -100%)); } }
-@media (prefers-reduced-motion: reduce) { .sc-pager__in, .sc-pager__out, .sc-today { animation: none; } .sc-today { display: none; } }
-.sc-mini { display: flex; flex: none; align-items: center; width: calc(50 * var(--scale)); height: calc(15 * var(--scale)); padding: 0 calc(2 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(8 * var(--scale)); background: var(--color-nar-bg-tertiary); color: var(--color-nar-text); font: 400 calc(8 * var(--scale)) / 1 var(--sc-sys); white-space: nowrap; }
-.sc-mini span { flex: 1; overflow: hidden; text-align: center; }
-.sc-mini i { padding: 0 calc(1 * var(--scale)); color: var(--color-nar-text-score); font-style: normal; }
-.sc-day__more { flex: none; width: calc(13 * var(--scale)); height: calc(13 * var(--scale)); margin-top: auto; background: url('/icons/dots.svg') center / contain no-repeat; }
-.sc-handle { flex: none; display: grid; place-items: center; width: 100%; padding: calc(6 * var(--scale)) 0; border: 0; background: none; }
-.sc-handle img { width: calc(20 * var(--scale)); height: calc(20 * var(--scale)); transform: rotate(180deg); transition: transform 0.35s cubic-bezier(0.45, 0, 0.55, 1); }
-.sc-handle--collapsed img { transform: none; }
+@media (prefers-reduced-motion: reduce) { .sc-pager__in, .sc-pager__out { animation: none; } }
 
-/* 목록 — 날짜 헤더(38, 16 패딩) · 리그 헤더(아이콘 50 + 이름 18/700 + 2px 페이드 선) · 카드(전폭). */
+.sc-handle { flex: none; display: grid; place-items: center; width: 100%; padding: calc(8 * var(--scale)) 0 calc(10 * var(--scale)); border: 0; background: none; }
+.sc-handle i { width: calc(36 * var(--scale)); height: calc(4 * var(--scale)); border-radius: 2px; background: var(--color-nar-line2); }
+
+/* 목록(목업 v3) — 날짜 헤더("10월 29일 목요일 오늘" · 오른쪽 N경기) · 68 높이 한 줄 행. */
 .sc-listbox { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; contain: layout; padding-bottom: calc(var(--component-bottom-nav-height) * var(--scale)); }
 .sc-listbox::after { content: ''; display: block; height: 34px; }
 .sc-group { padding: 0; }
-.sc-date { display: flex; align-items: center; gap: calc(8 * var(--scale)); height: calc(38 * var(--scale)); margin: 0; padding: calc(8 * var(--scale)) calc(16 * var(--scale)); color: var(--color-nar-text-tertiary); font: 600 calc(14 * var(--scale)) / calc(22 / 14) 'Pretendard', var(--sc-sys); }
-.sc-league { display: flex; flex-direction: column; }
-.sc-league__row { display: flex; align-items: center; gap: calc(10 * var(--scale)); padding: 0 calc(20 * var(--scale)) calc(4 * var(--scale)); }
-.sc-league__icon { display: grid; flex: none; place-items: center; width: calc(50 * var(--scale)); height: calc(50 * var(--scale)); }
-.sc-league__icon img { width: calc(30 * var(--scale)); height: calc(30 * var(--scale)); object-fit: contain; filter: brightness(0) invert(1); }
-.sc-league__name { color: var(--color-nar-text); font: 700 calc(18 * var(--scale)) / calc(21 / 18) var(--sc-sys); }
-.sc-league__rule { height: calc(2 * var(--scale)); background: var(--gradient-nar-fade-line); }
-.sc-cards { display: block; margin: 0; padding: 0; list-style: none; }
-.sc-card { position: relative; padding: calc(10 * var(--scale)) calc(16 * var(--scale)) calc(14 * var(--scale)); border-top: 1px solid var(--color-nar-line2); background: var(--color-nar-bg-tertiary); }
-.sc-cards li:first-child .sc-card { border-top: 0; }
-.sc-card--live { border-top: 0; border-left: 3px solid var(--color-live-side-border); background: var(--color-nar-dark600); }
-.sc-card__hit { position: absolute; inset: 0; z-index: 0; }
-.sc-card__meta, .sc-card__row { position: relative; z-index: 1; pointer-events: none; }
-.sc-card__meta .sc-bell, .sc-card__row .sc-score--hidden { pointer-events: auto; }
-.sc-card__meta { display: flex; align-items: center; gap: calc(8 * var(--scale)); }
-.sc-bell { display: grid; flex: none; place-items: center; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); margin: 0; padding: 0; border: 0; background: none; }
-.sc-bell img { width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
-.sc-timebadge { display: inline-flex; flex: none; align-items: center; height: calc(24 * var(--scale)); padding: 0 calc(10 * var(--scale)); border: 1px solid var(--color-nar-line2); border-radius: 8px; background: var(--color-nar-bg-tertiary); color: var(--color-nar-text-tertiary); font: 600 calc(12 * var(--scale)) / 1 var(--sc-sys); }
+.sc-dh { display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(10 * var(--scale)); color: var(--color-nar-text); font: 700 calc(15 * var(--scale)) / 1.3 var(--sc-sys); }
+.sc-dh b { margin-left: calc(6 * var(--scale)); background: var(--gradient-nar-bg); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sc-dh small { color: var(--color-nar-text2); font: 500 calc(12 * var(--scale)) / 1 var(--sc-sys); }
+.sc-rows { margin: 0; padding: 0; list-style: none; }
+.sc-row { position: relative; display: flex; align-items: center; gap: calc(14 * var(--scale)); margin: 0 calc(16 * var(--scale)) calc(8 * var(--scale)); padding: calc(12 * var(--scale)) calc(14 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(12 * var(--scale)); background: var(--color-nar-bg-tertiary); }
+.sc-row--my { border-color: var(--color-nar-solo-line); background: var(--gradient-nar-solo-tint-soft), var(--color-nar-bg-tertiary); }
+.sc-row__hit { position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
+.sc-row__time, .sc-row__teams, .sc-row__end { position: relative; z-index: 1; pointer-events: none; }
+.sc-row__end .sc-bell, .sc-row__peek { pointer-events: auto; }
+.sc-row__time { display: flex; flex: none; flex-direction: column; width: calc(58 * var(--scale)); }
+.sc-row__time b { color: var(--color-nar-text); font: 600 calc(15 * var(--scale)) / 1.2 var(--sc-sys); }
+.sc-row__time small { margin-top: calc(3 * var(--scale)); overflow: hidden; color: var(--color-nar-dark200); font: 600 calc(10.5 * var(--scale)) / 1.2 var(--sc-sys); text-overflow: ellipsis; white-space: nowrap; }
+.sc-row__time .sc-livebadge { align-self: flex-start; height: calc(20 * var(--scale)); padding: 0 calc(6 * var(--scale)); gap: calc(4 * var(--scale)); font-size: calc(11 * var(--scale)); }
+.sc-row__teams { display: flex; flex: 1; flex-direction: column; gap: calc(6 * var(--scale)); min-width: 0; }
+.sc-row__team { display: flex; align-items: center; gap: calc(8 * var(--scale)); color: var(--color-nar-text); font: 600 calc(15 * var(--scale)) / 1.2 var(--sc-sys); }
+.sc-row__team--lose { color: var(--color-nar-text2); }
+.sc-row__logo { display: grid; flex: none; place-items: center; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); border-radius: calc(6 * var(--scale)); background: var(--color-nar-dark600); }
+.sc-row__logo img { width: calc(18 * var(--scale)); height: calc(18 * var(--scale)); object-fit: contain; }
+.sc-row__code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-row__score { margin-left: auto; color: var(--color-nar-dark200); font: 700 calc(16 * var(--scale)) / 1 var(--sc-sys); }
+.sc-row__team--win .sc-row__score { color: var(--color-score-win); }
+.sc-row__peek { position: relative; z-index: 1; flex: none; height: calc(28 * var(--scale)); padding: 0 calc(10 * var(--scale)); border: 0; border-radius: calc(8 * var(--scale)); background: var(--color-nar-dark500); color: var(--color-nar-text2); font: 500 calc(12 * var(--scale)) / calc(28 * var(--scale)) var(--sc-sys); white-space: nowrap; }
+.sc-row__end { display: grid; flex: none; place-items: center; width: calc(22 * var(--scale)); }
+.sc-row__end > img { width: calc(20 * var(--scale)); height: calc(20 * var(--scale)); opacity: 0.5; }
+.sc-bell { display: grid; flex: none; place-items: center; width: calc(22 * var(--scale)); height: calc(22 * var(--scale)); margin: 0; padding: 0; border: 0; background: none; }
+.sc-bell img { width: calc(20 * var(--scale)); height: calc(20 * var(--scale)); }
 .sc-livebadge { display: inline-flex; flex: none; align-items: center; gap: calc(6 * var(--scale)); height: calc(24 * var(--scale)); padding: 0 calc(10 * var(--scale)); border: 1px solid var(--color-nar-red500); border-radius: 8px; background: var(--color-live-badge-bg); color: var(--color-live-accent); font: 500 calc(12 * var(--scale)) / 1 var(--sc-sys); }
 .sc-livebadge i { width: calc(6 * var(--scale)); height: calc(6 * var(--scale)); border-radius: 50%; background: var(--color-live-accent); }
-.sc-card__label { flex: 1; min-width: 0; overflow: hidden; color: var(--color-nar-text2); font: 600 calc(12 * var(--scale)) / calc(18 / 12) 'Open Sans', var(--sc-sys); text-overflow: ellipsis; white-space: nowrap; }
-.sc-card__chev { flex: none; width: calc(18 * var(--scale)); height: calc(18 * var(--scale)); }
-.sc-card__row { display: flex; align-items: center; justify-content: space-between; margin-top: calc(12 * var(--scale)); padding: 0 calc(16 * var(--scale)); }
-.sc-card__team { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--scale)); width: calc(80 * var(--scale)); }
-.sc-card__logobox { display: grid; place-items: center; width: calc(50 * var(--scale)); height: calc(50 * var(--scale)); border-radius: 8px; background: var(--color-nar-line2); }
-.sc-card__logobox img { width: calc(40 * var(--scale)); height: calc(40 * var(--scale)); border-radius: 8px; object-fit: contain; }
-.sc-card__code { max-width: 100%; overflow: hidden; color: var(--color-nar-text-tertiary); font: 600 calc(16 * var(--scale)) / calc(19 / 16) var(--sc-sys); text-overflow: ellipsis; white-space: nowrap; }
-.sc-score { display: inline-flex; align-items: center; justify-content: center; gap: calc(14 * var(--scale)); width: calc(116 * var(--scale)); height: calc(77 * var(--scale)); color: var(--color-nar-dark200); font: 700 calc(28 * var(--scale)) / calc(33 / 28) var(--sc-sys); }
-.sc-score i { font-style: normal; }
-.sc-score--live i { color: var(--color-nar-text); }
-.sc-score__n { color: var(--color-nar-dark200); font-weight: 700; }
-.sc-score--live .sc-score__n { color: var(--color-nar-text); }
-.sc-score .sc-score__n--win { color: var(--color-score-win); }
-/* 스포방지 가림막 — Dart `_SpoilerOverlay`(116×77): 0:0 더미를 σ2.5 로 흐리고(narDark600 바탕·radius 14),
-   그 위에 narDark800 40% 를 얹어 두 줄 문구를 쓴다. 더미 흐림은 칸 밖으로 번지지 않게 잘라 낸다. */
-.sc-score--hidden { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: calc(14 * var(--scale)); background: transparent; cursor: pointer; }
-.sc-score__dummy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--scale)); border-radius: calc(14 * var(--scale)); background: var(--color-nar-dark600); color: var(--color-nar-text2); font: 700 calc(36 * var(--scale)) / calc(43 / 36) var(--sc-sys); filter: blur(2.5px); }
-.sc-score__dummy i { font-style: normal; }
-.sc-score__hint { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: calc(11 * var(--scale)); border-radius: calc(14 * var(--scale)); background: var(--color-nar-spoiler-overlay-bg); font-family: 'Open Sans', var(--sc-sys); font-weight: 400; line-height: 1; white-space: nowrap; }
-.sc-score__hint b { display: block; color: var(--color-nar-text-tertiary); font-size: calc(14 * var(--scale)); font-weight: 400; }
-.sc-score__hint em { display: block; margin-top: calc(4 * var(--scale)); color: var(--color-nar-text2); font-size: calc(10 * var(--scale)); font-style: normal; }
 
 :root {
   --safe-bottom: env(safe-area-inset-bottom, 0px);

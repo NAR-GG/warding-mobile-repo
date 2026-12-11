@@ -26,6 +26,23 @@ export function groupByDate(matches: readonly ScheduleMatch[]): DayGroup[] {
   return out;
 }
 
+/**
+ * 오늘 경기가 없어도 받은 범위 안이면 오늘 자리에 빈 그룹을 끼운다(목업 v3 — 경기 없는 날은 건너뛰고 오늘만
+ * "경기 없음" 으로 남긴다). 받은 범위 밖이면 끼우지 않는다(그 너머를 아직 모른다). 화면 방향(`sort`)을 따른다.
+ */
+export function withToday(oriented: readonly DayGroup[], today: string, sort: ScheduleFilter['sort']): DayGroup[] {
+  const dates = oriented.flatMap((g) => (g.date === null ? [] : [g.date]));
+  if (dates.length === 0 || dates.includes(today)) return [...oriented];
+  const first = dates.reduce((a, b) => (a < b ? a : b));
+  const last = dates.reduce((a, b) => (a > b ? a : b));
+  if (today < first || today > last) return [...oriented];
+  const desc = sort === 0;
+  const at = oriented.findIndex((g) => g.date !== null && (desc ? g.date < today : g.date > today));
+  const out = [...oriented];
+  out.splice(at < 0 ? out.length : at, 0, { date: today, matches: [] });
+  return out;
+}
+
 /** 뒤(미래 쪽)에 이어 붙인다. 경계 날짜가 겹치면 한 그룹으로 합친다. */
 export function appendGroups(base: readonly DayGroup[], next: readonly DayGroup[]): DayGroup[] {
   if (next.length === 0) return [...base];

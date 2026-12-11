@@ -1,63 +1,73 @@
 'use client';
 
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { usePref } from '@/shared/bridge';
+import { cloudinaryScaled } from '@/shared/lib';
 
 import { CalendarPager, skipNextSlide } from './CalendarPager';
 
 import { addDays, monthGrid, monthOf, shiftMonth, toWeekStart, weekRow, weekdayKeys } from '../lib/calendar';
-import { MONTH_ROW_HEIGHT, WEEK_ROW_HEIGHT, visibleChips } from '../lib/collapse';
-import { scheduleHref } from '../lib/href';
 import { swipeCommit } from '../lib/swipe';
 
-/** 칸에 그릴 경기 칩 하나 — 청팀·홍팀 코드. */
+/** 칸에 그릴 경기 하나 — 청팀·홍팀 코드. */
 export type DayChip = { blue: string; red: string };
 
+/** 내 팀(응원팀) — 그 팀이 뛰는 날은 점 대신 로고를 찍는다. */
+export type MyTeam = { code: string; imageUrl: string | null };
+
+/** 날짜 칸의 점 최대 개수(목업 v3). */
+const MAX_DOTS = 3;
+
 /**
- * 월 격자. 주 시작 요일이 **기기 로컬 설정**(`calendarWeekStart`)이라 SSR 이 모른다 —
- * 격자 계산·렌더만 클라이언트로 두고, 날짜별 경기 칩은 서버가 `chips` 로 넘긴다.
+ * 캘린더(목업 v3) — **길찾기만 한다.** 칸에는 날짜와 표식 하나만 둔다: 내 팀 경기가 있으면 팀 로고, 아니면
+ * 경기 수만큼 점(최대 3). 경기 없는 날은 숫자를 흐리게. 격자선 없이 고른 날만 칩 모양으로 칠한다.
  *
- * `week` 면 [focus] 가 든 한 주만 그린다(네이티브의 주간 모드). 칸 높이(월간 56·주간 64)에서
- * 들어가는 칩 수는 네이티브 `CalendarMatchChipStack` 과 같은 계산이다([visibleChips]). 설정을 받기 전·실패
- * 시에는 네이티브 기본값(월요일)으로 그린다. 인접 달 날짜는 칩 없이 흐리게 그리고,
- * 누르면 그 달로 간다.
+ * 주 시작 요일이 **기기 로컬 설정**(`calendarWeekStart`)이라 SSR 이 모른다 — 격자 계산·렌더만 클라이언트로 두고,
+ * 날짜별 경기는 서버가 `chipsByMonth` 로 넘긴다. 설정을 받기 전·실패 시에는 월요일로 그린다.
+ * `week` 면 [focus] 가 든 한 주만 그린다. 월간은 그 달 날짜만 그리고 앞뒤 달 칸은 비워 두며, 그 달이 안 걸친
+ * 마지막 줄은 그리지 않는다.
  */
 export function CalendarGrid({
   month,
   selected,
   today,
-  filterQs,
   chipsByMonth,
   week,
   focus,
+  myTeam,
+  onPick,
   onShift,
 }: {
   month: string;
   selected: string | null;
   today: string;
-  filterQs: string;
-  /** 달별 경기 칩. 이웃 페이지(이전·다음 달/주)도 여기서 읽는다. */
+  /** 달별 경기. 이웃 페이지(이전·다음 달/주)도 여기서 읽는다. */
   chipsByMonth: Record<string, Record<string, DayChip[]>>;
   week: boolean;
   /** 접었을 때 보여 줄 주의 기준 날짜. */
   focus: string;
+  myTeam: MyTeam | null;
+  /** 날짜 칸을 눌렀다. */
+  onPick: (date: string) => void;
   /** 손가락으로 밀어 넘겼다 — 1: 다음, -1: 이전. `cells` 는 넘어간 페이지의 날짜들이다. */
   onShift?: (dir: 1 | -1, cells: readonly string[]) => void;
 }) {
   const t = useTranslations('schedule');
-  const locale = useLocale();
   const { value } = usePref('calendarWeekStart');
   const start = toWeekStart(value);
-  const rowHeight = week ? WEEK_ROW_HEIGHT : MONTH_ROW_HEIGHT;
 
   /** [offset] 페이지(0: 지금, ±1: 이웃)의 기준 달과 칸. 주간은 기준 날짜의 달 격자에서 그 주를 뽑는다. */
   const cellsAt = (offset: number) => {
     if (!week) {
       const m = shiftMonth(month, offset);
-      return { pageMonth: m, cells: monthGrid(m, start) };
+      const full = monthGrid(m, start);
+      // 그 달 날짜가 하나도 없는 줄(6주 격자의 끝)은 그리지 않는다.
+      const rows = Array.from({ length: 6 }, (_, r) => full.slice(r * 7, r * 7 + 7)).filter((row) =>
+        row.some((d) => monthOf(d) === m),
+      );
+      return { pageMonth: m, cells: rows.flat() };
     }
     const f = addDays(focus, offset * 7);
     return { pageMonth: monthOf(f), cells: weekRow(monthGrid(monthOf(f), start), f) };
@@ -66,51 +76,37 @@ export function CalendarGrid({
   const grid = (pageMonth: string, cells: readonly string[]) => (
     <div className={`sc-grid${week ? ' sc-grid--week' : ''}`} role="grid">
       {weekdayKeys(start).map((k) => (
-        <span key={k} className="sc-grid__dow">
+        <span key={k} className={`sc-grid__dow${k === 'weekSun' ? ' sc-grid__dow--sun' : ''}`}>
           {t(k)}
         </span>
       ))}
-      <span className="sc-grid__rule" aria-hidden />
-      {cells.map((cell, idx) => {
-        // 주간은 두 달에 걸친 주도 칸마다 제 달의 칩을 그린다(네이티브 `ScheduleWeekCalendar`).
-        const other = !week && monthOf(cell) !== pageMonth;
-        const list = other ? [] : (chipsByMonth[monthOf(cell)]?.[cell] ?? []);
-        const shown = visibleChips(list.length, rowHeight);
+      {cells.map((cell) => {
+        // 월간은 그 달 날짜만 — 앞뒤 달 칸은 자리만 지킨다.
+        if (!week && monthOf(cell) !== pageMonth) return <span key={cell} className="sc-day sc-day--blank" aria-hidden />;
+        const list = chipsByMonth[monthOf(cell)]?.[cell] ?? [];
+        const mine = myTeam !== null && list.some((c) => c.blue === myTeam.code || c.red === myTeam.code);
         return (
-          <Link
+          <button
             key={cell}
+            type="button"
             className={
               'sc-day' +
               (cell === selected ? ' sc-day--on' : '') +
               (cell === today ? ' sc-day--today' : '') +
-              (!week && cell === today ? ' sc-day--badge' : '') +
-              (other ? ' sc-day--other' : '') +
-              (idx % 7 === 6 ? ' sc-day--lastcol' : '') +
-              (idx < 7 ? ' sc-day--firstrow' : '')
+              (list.length === 0 ? ' sc-day--none' : '')
             }
-            href={scheduleHref({ month: monthOf(cell), date: cell, filterQs })}
-            replace
+            aria-pressed={cell === selected}
+            onClick={() => onPick(cell)}
           >
-            {/* 오늘 배지 — 네이티브 `CalendarTodayBadge`(월간만): 4초 뒤 300ms 동안 사라진다. 오늘 칸 왼쪽 세로선에
-                배지 폭(30)만큼 왼쪽, 윗 선 위로 24 띄운다(첫 열·첫 행이면 0 으로 막는다). */}
-            {!week && cell === today ? (
-              <img
-                className={`sc-today${idx % 7 === 0 ? ' sc-today--firstcol' : ''}${idx < 7 ? ' sc-today--firstrow' : ''}`}
-                src={locale === 'ko' ? '/icons/today-ko.svg' : '/icons/today-en.svg'}
-                alt=""
-                aria-hidden
-              />
-            ) : null}
             <span className="sc-day__num">{Number(cell.slice(8, 10))}</span>
-            {list.slice(0, shown.chips).map((c, i) => (
-              <span key={i} className="sc-mini">
-                <span>{c.blue}</span>
-                <i>VS</i>
-                <span>{c.red}</span>
-              </span>
-            ))}
-            {shown.dots ? <span className="sc-day__more" aria-hidden /> : null}
-          </Link>
+            <span className="sc-day__mk" aria-hidden>
+              {mine && myTeam.imageUrl ? (
+                <img src={cloudinaryScaled(myTeam.imageUrl, 28)} alt="" />
+              ) : (
+                Array.from({ length: Math.min(list.length, MAX_DOTS) }, (_, i) => <i key={i} />)
+              )}
+            </span>
+          </button>
         );
       })}
     </div>

@@ -1,4 +1,9 @@
-import { fetchScheduleCalendar, fetchScheduleFilters } from 'warding-api/server';
+import {
+  fetchMyProfile,
+  fetchOnboardingTeams,
+  fetchScheduleCalendar,
+  fetchScheduleFilters,
+} from 'warding-api/server';
 
 import { readAuthToken } from '@/shared/auth/index.server';
 import { readUtcOffset } from '@/shared/lib/index.server';
@@ -17,7 +22,7 @@ import {
 } from '../lib/filter';
 import { anchorDate } from '../lib/list';
 
-import type { DayChip } from './CalendarGrid';
+import type { DayChip, MyTeam } from './CalendarGrid';
 import { ScheduleStage } from './ScheduleStage';
 
 type Search = FilterSearch & { month?: string; date?: string; sheet?: string };
@@ -81,7 +86,9 @@ export async function SchedulePage({ searchParams }: { searchParams: Promise<Sea
     filter.league === ALL_LEAGUES ? null : (leagues.find((l) => l.code === filter.league)?.name ?? null);
 
   const entry = await loadEntry({ filter, anchor, today, leagueName, utcOffset });
-  const loggedIn = (await readAuthToken()) !== null;
+  const token = await readAuthToken();
+  const loggedIn = token !== null;
+  const myTeam = await loadMyTeam(token);
 
   return (
     <ScheduleStage
@@ -103,6 +110,19 @@ export async function SchedulePage({ searchParams }: { searchParams: Promise<Sea
       chips={chips}
       initial={entry.ok ? entry.chunk : null}
       loggedIn={loggedIn}
+      myTeam={myTeam}
     />
   );
+}
+
+/** 내 팀(응원팀) — 캘린더 칸 로고·목록 행 강조용. 실패하면 없는 것으로 그린다. */
+async function loadMyTeam(token: string | null): Promise<MyTeam | null> {
+  if (token === null) return null;
+  const [profile, teams] = await Promise.all([
+    fetchMyProfile({ token, cache: 'no-store' }),
+    fetchOnboardingTeams({ revalidate: 3600 }),
+  ]);
+  if (!profile.ok || !teams.ok || profile.value.favoriteTeamId === null) return null;
+  const team = teams.value.find((t) => t.id === profile.value.favoriteTeamId);
+  return team === undefined ? null : { code: team.code, imageUrl: team.imageUrl };
 }
