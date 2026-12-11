@@ -4,6 +4,11 @@ import { expect, expectNoBrokenImages, test } from '../support/test';
 
 /** 캘린더를 가로로 민다 — `frac` 은 폭 대비 이동량(음수면 왼쪽 = 다음), `stepMs` 가 짧을수록 빠르게 튕긴다. */
 async function swipeCalendar(page: Page, frac: number, stepMs: number) {
+  // 하이드레이션 전(SSR 마크업만 있을 때) 쏜 터치는 핸들러가 없어 버려진다 — React 가 붙을 때까지 기다린다.
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.sc-swipe');
+    return el !== null && Object.keys(el).some((k) => k.startsWith('__reactProps'));
+  });
   await page.evaluate(
     async ({ frac, stepMs }) => {
       const el = document.querySelector('.sc-swipe')!;
