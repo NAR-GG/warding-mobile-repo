@@ -315,23 +315,7 @@ function pkgPoll(optionId) {
 
 /** 녹화한 평점 상세에 지금까지 저장한 내 평점을 얹는다(저장 → 화면 다시 그림 흐름이 이어지게). */
 export function patchRecorded(path, json, loggedIn) {
-  // 일정 목록 녹화본(2026 월즈)은 전부 끝난 경기다. 일정 행은 예정 경기에만 알림 벨을 달므로(목업 v3),
-  // 마지막 경기(결승)를 예정으로 돌려 벨·알림 시트 흐름을 검증할 수 있게 한다.
-  if (path === '/api/mobile/matches') {
-    try {
-      const d = JSON.parse(json);
-      const last = d.matches?.at(-1);
-      if (last) {
-        last.matchStatus = 'unstarted';
-        last.blueTeam.score = 0;
-        last.redTeam.score = 0;
-      }
-      return JSON.stringify(d);
-    } catch {
-      return json;
-    }
-  }
-  const m =path.replace(/^\/api/, '').match(/^(\/mobile\/live\/games\/\d+\/participants\/\d+)\/ratings$/);
+  const m = path.replace(/^\/api/, '').match(/^(\/mobile\/live\/games\/\d+\/participants\/\d+)\/ratings$/);
   if (!m || !loggedIn) return json;
   const mine = state.myRatings.get(m[1]);
   if (!mine) return json;
