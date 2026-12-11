@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ScheduleMatch } from 'warding-api';
 
@@ -13,10 +13,10 @@ import {
   groupByDate,
   orient,
   prependGroups,
+  withToday,
 } from '../lib/list';
 import { isAlarmLeague } from '../lib/alarm';
 
-import { LeagueHeader, leagueRuns } from './LeagueHeader';
 import { MatchCard } from './MatchCard';
 
 type Cursors = { next: string | null; prev: string | null; hasFuture: boolean; hasPast: boolean };
@@ -50,6 +50,7 @@ export function MatchList({
   endAction,
   emptyAction,
   jumpTo,
+  myTeamCode,
 }: {
   /** 서버가 받은 첫 페이지. null 이면 조회 실패. */
   initial: ListChunk | null;
@@ -75,8 +76,11 @@ export function MatchList({
   emptyAction?: SeasonAction | null;
   /** 이 날짜 범위(`from`~`to`)의 첫 날짜 그룹으로 목록을 데려간다. `seq` 가 바뀔 때마다 한 번. 범위에 경기가 없으면 그대로 둔다. */
   jumpTo?: { from: string; to: string; seq: number } | null;
+  /** 내 팀(응원팀) 코드 — 그 팀 경기 행을 강조한다. 없으면 null. */
+  myTeamCode: string | null;
 }) {
   const t = useTranslations('schedule');
+  const locale = useLocale();
   const [matches, setMatches] = useState<ScheduleMatch[]>(initial?.matches ?? []);
   const [cur, setCur] = useState<Cursors>({
     next: initial?.nextCursor ?? null,
@@ -103,7 +107,10 @@ export function MatchList({
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastVisible = useRef<string | null>(null);
 
-  const groups = useMemo(() => orient(groupByDate(matches), filter.sort), [matches, filter.sort]);
+  const groups = useMemo(
+    () => withToday(orient(groupByDate(matches), filter.sort), today, filter.sort),
+    [matches, filter.sort, today],
+  );
   const alarmSet = useMemo(() => new Set(alarmCodes), [alarmCodes]);
 
   // 구독 중인 경기 id 는 한 번만 받는다(카드마다 받지 않는다).
@@ -310,7 +317,14 @@ export function MatchList({
   // 첫 페이지는 서버가 URL 로 받는다 — 다시 받으려면 문서를 새로 읽는 수밖에 없다.
   const retry = () => window.location.reload();
 
-  const yearOf = (d: string) => d.slice(0, 4);
+  // '10월 29일 목요일' — 요일은 날짜 문자열을 UTC 로 읽어 시간대에 흔들리지 않게 한다.
+  const weekdayFmt = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }), [locale]);
+  const dayHeader = (d: string) =>
+    t('dayHeader', {
+      month: Number(d.slice(5, 7)),
+      day: Number(d.slice(8, 10)),
+      weekday: weekdayFmt.format(new Date(`${d}T00:00:00Z`)),
+    });
 
   return (
     <div
@@ -346,40 +360,31 @@ export function MatchList({
       ) : (
         groups.map((g, i) => {
           const date = g.date;
-          // 네이티브는 연도가 같아도 항상 'yyyy년 M월 d일' 이다(`_formatDate`).
-          const text =
-            date === null
-              ? ''
-              : t('yearMonthDay', {
-                  year: Number(yearOf(date)),
-                  month: Number(date.slice(5, 7)),
-                  day: Number(date.slice(8, 10)),
-                });
           return (
             <section key={date ?? `none-${i}`} data-group={i} className="sc-group">
-              <h2 className="sc-date">
-                <span>{text}</span>
-                {date === today ? <em>{t('today')}</em> : null}
-                <hr />
+              <h2 className="sc-dh">
+                <span>
+                  {date === null ? '' : dayHeader(date)}
+                  {date === today ? <b>{t('today')}</b> : null}
+                </span>
+                {g.matches.length > 0 ? null : <small>{t('noMatchDay')}</small>}
               </h2>
-              {leagueRuns(g.matches).map((run, ri) => (
-                <div key={`${run.league}-${ri}`}>
-                  <LeagueHeader name={run.league} />
-                  <ul className="sc-cards">
-                    {run.matches.map((m) => (
-                      <MatchCard
-                        key={m.matchId}
-                        match={m}
-                        showBell={isAlarmLeague(m.leagueInfo, alarmSet)}
-                        loggedIn={loggedIn}
-                        alarmOn={alarmIds === null ? null : alarmIds.has(m.matchId)}
-                        alarmLabel={t('alarmBell')}
-                        onToast={onToast}
-                      />
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              {g.matches.length > 0 ? (
+                <ul className="sc-rows">
+                  {g.matches.map((m) => (
+                    <MatchCard
+                      key={m.matchId}
+                      match={m}
+                      mine={myTeamCode !== null && (m.teamA.teamCode === myTeamCode || m.teamB.teamCode === myTeamCode)}
+                      showBell={isAlarmLeague(m.leagueInfo, alarmSet)}
+                      loggedIn={loggedIn}
+                      alarmOn={alarmIds === null ? null : alarmIds.has(m.matchId)}
+                      alarmLabel={t('alarmBell')}
+                      onToast={onToast}
+                    />
+                  ))}
+                </ul>
+              ) : null}
             </section>
           );
         })

@@ -75,9 +75,14 @@ test.describe('경기 일정', () => {
     await expect.poll(async () => { const b = await apply.boundingBox(); return b ? b.y + b.height : 9999; }).toBeLessThanOrEqual(vh);
   });
 
-  test('캘린더를 좌우로 밀면 다음·이전 달로 넘어가고, 조금만 끌고 놓으면 제자리다', async ({ page }) => {
+  test('월 라벨을 누르면 그 자리에서 월간이 펴지고, 좌우로 밀면 달이 넘어가며 조금만 끌고 놓으면 제자리다', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
-    await expect(page.getByRole('button', { name: '2026.11' })).toBeVisible();
+    const label = page.locator('button.sc-head__month');
+    await expect(label).toHaveAttribute('aria-expanded', 'false');
+    await label.click();
+    await expect(label).toHaveAttribute('aria-expanded', 'true');
+    // 월간은 그 달 날짜만 그린다(다른 달 칸은 비운다) — 11월은 30칸.
+    await expect(page.locator('.sc-pager .sc-day:not(.sc-day--blank)')).toHaveCount(30);
 
     await swipeCalendar(page, -0.2, 120);
     await page.waitForTimeout(600);
@@ -85,17 +90,16 @@ test.describe('경기 일정', () => {
 
     await swipeCalendar(page, -0.6, 16);
     await expect(page.getByRole('button', { name: '2026.12' })).toBeVisible();
-    await expect(page).toHaveURL(/month=2026-12/);
 
     await swipeCalendar(page, 0.6, 16);
     await expect(page.getByRole('button', { name: '2026.11' })).toBeVisible();
-    await expect(page).toHaveURL(/month=2026-11/);
+    await expect(label).toHaveAttribute('aria-expanded', 'true');
   });
 
-  test('주간으로 접힌 채 좌우로 밀면 주가 넘어가고 접힌 채로 남는다', async ({ page }) => {
+  test('기본은 주간 한 줄이고, 좌우로 밀면 주가 넘어가며 주간으로 남는다', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
-    await page.getByRole('button', { name: '캘린더 접기/펴기' }).click();
-    await expect(page.locator('.sc-handle--collapsed')).toBeVisible();
+    const label = page.locator('button.sc-head__month');
+    await expect(label).toHaveAttribute('aria-expanded', 'false');
     const days = page.locator('.sc-pager .sc-day__num');
     await expect(days).toHaveCount(7);
     const before = await days.first().textContent();
@@ -103,35 +107,43 @@ test.describe('경기 일정', () => {
     await swipeCalendar(page, -0.6, 16);
     await expect(days.first()).not.toHaveText(before ?? '');
     await expect(days).toHaveCount(7);
-    await expect(page.locator('.sc-handle--collapsed')).toBeVisible();
+    await expect(label).toHaveAttribute('aria-expanded', 'false');
 
     await swipeCalendar(page, 0.6, 16);
     await expect(days.first()).toHaveText(before ?? '');
-    await expect(page).toHaveURL(/month=2026-11/);
   });
 
-  test('월 선택 시트: 이전·다음 달 화살표와 날짜 선택', async ({ page }) => {
+  test('월간에서 날짜를 누르면 주간으로 접히고 목록이 그 날짜로 간다', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
-    await page.getByRole('button', { name: '2026.11' }).click();
-    const sheet = page.getByRole('dialog', { name: '월 선택' });
-    await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole('button', { name: '2026-10' })).toBeVisible();
-    await expect(sheet.getByRole('button', { name: '2026-12' })).toBeVisible();
-    await sheet.getByRole('button', { name: '15', exact: true }).click();
-    await expect(sheet).toBeHidden();
-    await expect(page).toHaveURL(/date=2026-11-15/);
+    const label = page.locator('button.sc-head__month');
+    await label.click();
+    await expect(label).toHaveAttribute('aria-expanded', 'true');
+    await page.locator('.sc-pager .sc-day', { hasText: /^15/ }).click();
+    await expect(label).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.sc-pager .sc-day--on .sc-day__num')).toHaveText('15');
+    const header = page.locator('.sc-dh', { hasText: '11월 15일' });
+    await expect(header).toBeInViewport();
   });
 
-  test('스포방지 스위치는 켜면 스코어를 가린다', async ({ page }) => {
+  test('스포방지를 켜면 스코어 대신 "결과 보기" 가 나오고, 누른 행만 드러난다', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
     const sw = page.getByRole('switch', { name: '스포방지' });
     await expect(sw).toHaveAttribute('aria-checked', 'false');
+    await expect(page.locator('.sc-row__score').first()).toBeVisible();
     await sw.click();
     await expect(sw).toHaveAttribute('aria-checked', 'true');
-    // 켜면 스코어가 가려지고, 끄면 다시 드러난다 — 스위치 상태만 보면 가림 로직이 깨져도 통과한다.
-    await expect(page.locator('.sc-score--hidden').first()).toBeVisible();
+    // 가리면 스코어가 DOM 에 아예 없다 — 스위치 상태만 보면 가림 로직이 깨져도 통과한다.
+    const peeks = page.getByRole('button', { name: '결과 보기' });
+    const count = await peeks.count();
+    expect(count).toBeGreaterThan(0);
+    // 드러나면 "결과 보기" 가 사라지므로, 행은 경기 링크로 붙잡는다.
+    const href = await page.locator('.sc-row', { has: page.getByRole('button', { name: '결과 보기' }) }).first().locator('.sc-row__hit').getAttribute('href');
+    const row = page.locator('.sc-row', { has: page.locator(`.sc-row__hit[href="${href}"]`) });
+    await row.getByRole('button', { name: '결과 보기' }).click();
+    await expect(row.locator('.sc-row__score')).toHaveCount(2);
+    await expect(peeks).toHaveCount(count - 1);
     await sw.click();
-    await expect(page.locator('.sc-score--hidden')).toHaveCount(0);
+    await expect(peeks).toHaveCount(0);
   });
 
   test('경기 알림 벨 → 알림 설정 시트가 열리고 ✕/배경으로 닫힌다', async ({ page }) => {

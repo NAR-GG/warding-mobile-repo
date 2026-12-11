@@ -52,8 +52,7 @@ test.describe('기기 시간대(쿠키 warding_utc_offset)', () => {
       await context.clearCookies({ name: 'warding_utc_offset' });
       await setOffset(context, off);
       await page.goto('/schedule');
-      const href = await page.locator('.sc-day--today').first().getAttribute('href');
-      return /date=(\d{4}-\d{2}-\d{2})/.exec(href ?? '')?.[1] ?? '';
+      return (await page.locator('.sc-pager .sc-day--today').first().getAttribute('data-date')) ?? '';
     };
     const east = await todayOf('840');
     const west = await todayOf('-720');

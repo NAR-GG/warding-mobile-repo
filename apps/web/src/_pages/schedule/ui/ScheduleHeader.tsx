@@ -8,16 +8,19 @@ let lastLabel: { text: string; at: number } | null = null;
 import { SpoilerToggle } from './SpoilerToggle';
 
 /**
- * 일정 탭 헤더 — 네이티브 `ScheduleHeader`: 왼쪽 큰 월 라벨(누르면 월 선택), 오른쪽에 스포방지
+ * 일정 탭 헤더 — 네이티브 `ScheduleHeader`: 왼쪽 큰 월 라벨(누르면 그 자리에서 월간 ↔ 주간), 오른쪽에 스포방지
  * 토글과 44×44 원형 필터 버튼. **탭 화면이라 뒤로가기가 없다**(하단 네비가 있다).
  */
 export function ScheduleHeader({
   monthLabel,
+  open,
   onMonthTap,
   onFilterTap,
   filterActive,
 }: {
   monthLabel: string;
+  /** 월간이 펼쳐져 있는가 — 라벨 옆 화살표가 뒤집힌다. */
+  open: boolean;
   onMonthTap: () => void;
   onFilterTap: () => void;
   filterActive: boolean;
@@ -39,7 +42,7 @@ export function ScheduleHeader({
   }, [monthLabel]);
   return (
     <header className="sc-head">
-      <button type="button" className="sc-head__month" onClick={onMonthTap}>
+      <button type="button" className="sc-head__month" aria-expanded={open} onClick={onMonthTap}>
         <span
           key={slide?.id ?? 0}
           className={slide !== null ? 'sc-head__label sc-head__label--slide' : 'sc-head__label'}
@@ -47,6 +50,7 @@ export function ScheduleHeader({
         >
           {monthLabel}
         </span>
+        <img className={`sc-head__chev${open ? ' sc-head__chev--open' : ''}`} src="/icons/chevron-down.svg" alt="" />
       </button>
       <SpoilerToggle />
       <button

@@ -10,15 +10,14 @@ import { usePref } from '@/shared/bridge';
 
 import type { ListChunk } from '../api/load';
 import { loadCalendarChipsAction } from '../api/actions';
-import { addDays, monthOf, shiftMonth, weekRow, monthGrid } from '../lib/calendar';
+import { addDays, monthOf, shiftMonth } from '../lib/calendar';
 import { collapseStep, type CalendarMode } from '../lib/collapse';
 import { ALL_LEAGUES, alignSeason, filterQuery, parseSavedFilter, sameFilter, serializeFilter, type ScheduleFilter } from '../lib/filter';
 import { scheduleHref } from '../lib/href';
 
-import { CalendarGrid, type DayChip } from './CalendarGrid';
+import { CalendarGrid, type DayChip, type MyTeam } from './CalendarGrid';
 import { FilterSheet } from './FilterSheet';
 import { MatchList, type SeasonAction } from './MatchList';
-import { MonthPickerSheet } from './MonthPickerSheet';
 import { ScheduleHeader } from './ScheduleHeader';
 import { SpoilerScope } from './SpoilerScope';
 import { SpoilerToggle } from './SpoilerToggle';
@@ -31,10 +30,10 @@ const TOAST_MS = 2000;
  * 다시 마운트되는 화면에 넘기는 값 — URL 이 바뀌면 화면이 통째로 다시 만들어져(`SchedulePage` 의 `key`)
  * 컴포넌트 상태로는 못 넘긴다. 다음 마운트가 한 번 읽고 지운다.
  * - `followListOnMount`: 시즌 버튼으로 넘어왔다 — 캘린더가 고른 달(빈 12월 등)에 머물지 않고 목록을 따라간다.
- * - `weekOnMount`: 주간 스와이프로 해를 넘겼다 — 주간으로 접힌 채 시작한다.
+ * - `modeOnMount`: 펼친 월간에서 해를 넘겼다 — 다시 만들어진 화면도 월간으로 시작한다(기본은 주간).
  */
 let followListOnMount = false;
-let weekOnMount = false;
+let modeOnMount: CalendarMode = 'week';
 
 /**
  * 일정의 클라이언트 경계 — 캘린더(접기·월 이동)·목록·필터 시트·월 선택·토스트를 묶는다.
@@ -61,6 +60,7 @@ export function ScheduleStage({
   chips,
   initial,
   loggedIn,
+  myTeam,
 }: {
   month: string;
   selected: string | null;
@@ -79,6 +79,8 @@ export function ScheduleStage({
   chips: Record<string, DayChip[]>;
   initial: ListChunk | null;
   loggedIn: boolean;
+  /** 내 팀(응원팀). 비회원·미설정이면 null. */
+  myTeam: MyTeam | null;
 }) {
   const t = useTranslations('schedule');
   const router = useRouter();
@@ -86,7 +88,8 @@ export function ScheduleStage({
   const saveChain = useRef<Promise<void>>(Promise.resolve());
   const filterQs = filterQuery(filter);
 
-  const [mode, setMode] = useState<CalendarMode>(() => (weekOnMount ? 'week' : 'month'));
+  // 기본은 주간 한 줄이다(목업 v3). 월간은 월 라벨·손잡이로 그 자리에서 편다.
+  const [mode, setMode] = useState<CalendarMode>(() => modeOnMount);
   const modeRef = useRef<CalendarMode>(mode);
   const accRef = useRef(0);
 
@@ -107,7 +110,6 @@ export function ScheduleStage({
   const initialFocus = selected ?? (today.startsWith(month) ? today : `${month}-01`);
   const [displayMonth, setDisplayMonth] = useState(month);
   const displayMonthRef = useRef(month);
-  const [pickedSelected, setPickedSelected] = useState<string | null>(selected);
   const [weekFocus, setWeekFocus] = useState(initialFocus);
   const weekFocusRef = useRef(initialFocus);
 
@@ -119,6 +121,15 @@ export function ScheduleStage({
     if (next === 'week') setWeekFocus(weekFocusRef.current);
     setMode(next);
   }, []);
+  /** 월 라벨·손잡이 — 월간 ↔ 주간. 월간은 보는 날짜의 달을 편다. */
+  const toggleMode = useCallback(() => {
+    if (modeRef.current === 'week') {
+      setWeekFocus(weekFocusRef.current);
+      changeMode('month');
+    } else {
+      changeMode('week');
+    }
+  }, [changeMode]);
   const [chipCache, setChipCache] = useState<Record<string, Record<string, DayChip[]>>>({
     [month]: chips,
   });
@@ -127,7 +138,7 @@ export function ScheduleStage({
   const pickedByUser = useRef(!followList);
   useEffect(() => {
     followListOnMount = false;
-    weekOnMount = false;
+    modeOnMount = 'week';
   }, []);
 
   // 모드·달·주가 바뀌어 내용 높이가 달라지면 px 로 다시 넣는다(layout effect 라 페인트 전이다).
@@ -141,7 +152,6 @@ export function ScheduleStage({
     return () => ro.disconnect();
   }, [syncCalHeight]);
   const [filterOpen, setFilterOpen] = useState(openFilter === true);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restored = useRef(false);
@@ -193,44 +203,66 @@ export function ScheduleStage({
   const weekPinned = useRef(false);
   const [jumpTo, setJumpTo] = useState<{ from: string; to: string; seq: number } | null>(null);
 
+  /** 캘린더가 보는 날짜를 옮긴다 — 강조·주간 기준·헤더 달이 함께 간다. */
+  const moveFocus = useCallback((date: string) => {
+    weekFocusRef.current = date;
+    setWeekFocus(date);
+    if (monthOf(date) !== displayMonthRef.current) {
+      displayMonthRef.current = monthOf(date);
+      setDisplayMonth(monthOf(date));
+    }
+  }, []);
+
+  /** 해를 넘기는 이동이면 그 해 시즌으로 다시 받는다(시즌 = 보는 달의 연도). 넘겼으면 true. */
+  const crossSeason = useCallback(
+    (date: string, opts: { month: string; date?: string; mode: CalendarMode }) => {
+      const year = Number(date.slice(0, 4));
+      if (year === filter.season || !seasonYears.includes(year)) return false;
+      modeOnMount = opts.mode;
+      router.replace(
+        scheduleHref({
+          month: opts.month,
+          ...(opts.date === undefined ? {} : { date: opts.date }),
+          filterQs: filterQuery(alignSeason(filter, date, seasonYears)),
+        }),
+      );
+      return true;
+    },
+    [filter, seasonYears, router],
+  );
+
   /**
-   * 캘린더를 손가락으로 밀어 넘겼다(네이티브 월 `PageView`·주 `ScheduleWeekCalendar`).
-   * 월간은 그 달로 목록을 다시 받고(URL), 주간은 캘린더만 그 주로 옮기고 목록을 그 주로 스크롤한다 —
-   * URL 을 바꾸면 화면이 다시 만들어져 주간이 월간으로 펴진다.
+   * 캘린더를 손가락으로 밀어 넘겼다(네이티브 월 `PageView`·주 `ScheduleWeekCalendar`). 화면을 다시 받지 않고
+   * 캘린더만 옮긴 뒤 목록을 그 주·그 달의 첫 경기로 스크롤한다 — 네이티브 #426 과 같고, 연속으로 밀어도
+   * 서버 왕복과 경합하지 않는다. 그 범위에 경기가 없으면 목록은 그대로다. 해를 넘길 때만 다시 받는다.
    */
   const onShift = useCallback(
     (dir: 1 | -1, cells: readonly string[]) => {
-      setPickedSelected(null);
-      if (modeRef.current === 'week') {
-        const next = addDays(weekFocusRef.current, dir * 7);
-        weekFocusRef.current = next;
-        setWeekFocus(next);
-        // 목록이 그 주로 따라올 때까지(또는 사용자가 다시 밀 때까지) 목록 위치가 이 주를 덮지 않게 한다.
-        weekPinned.current = true;
-        if (monthOf(next) !== displayMonthRef.current) {
-          displayMonthRef.current = monthOf(next);
-          setDisplayMonth(monthOf(next));
-        }
-        // 해를 넘기면 목록이 그 해 시즌으로 바뀌어야 한다(시즌 = 보는 달의 연도) — 그 주로 다시 받고 주간을 유지한다.
-        const year = Number(next.slice(0, 4));
-        if (year !== filter.season && seasonYears.includes(year)) {
-          weekOnMount = true;
-          router.replace(
-            scheduleHref({ month: monthOf(next), date: next, filterQs: filterQuery(alignSeason(filter, next, seasonYears)) }),
-          );
-          return;
-        }
-        setJumpTo((j) => ({ from: cells[0] ?? next, to: cells[cells.length - 1] ?? next, seq: (j?.seq ?? 0) + 1 }));
-        return;
-      }
-      const next = shiftMonth(displayMonthRef.current, dir);
-      displayMonthRef.current = next;
-      setDisplayMonth(next);
-      // 시즌은 보는 달의 연도를 따른다(서버도 맞추지만 URL 도 맞춰 둔다).
-      router.replace(scheduleHref({ month: next, filterQs: filterQuery(alignSeason(filter, next, seasonYears)) }));
+      const week = modeRef.current === 'week';
+      const next = week ? addDays(weekFocusRef.current, dir * 7) : `${shiftMonth(displayMonthRef.current, dir)}-01`;
+      moveFocus(next);
+      if (crossSeason(next, { month: monthOf(next), date: week ? next : undefined, mode: modeRef.current })) return;
+      // 목록이 그 범위로 따라올 때까지(또는 사용자가 다시 밀 때까지) 목록 위치가 캘린더를 끌고 가지 않는다.
+      weekPinned.current = true;
+      const from = week ? (cells[0] ?? next) : next;
+      const to = week ? (cells[cells.length - 1] ?? next) : `${monthOf(next)}-31`;
+      setJumpTo((j) => ({ from, to, seq: (j?.seq ?? 0) + 1 }));
     },
-    [router, filter, seasonYears],
+    [moveFocus, crossSeason],
   );
+
+  /** 날짜 칸을 눌렀다 — 그 날짜(경기가 없으면 그 뒤 첫 경기)로 목록을 데려가고 주간으로 접는다(목업 v3). */
+  const onPick = useCallback(
+    (date: string) => {
+      moveFocus(date);
+      if (crossSeason(date, { month: monthOf(date), date, mode: 'week' })) return;
+      weekPinned.current = true;
+      if (modeRef.current === 'month') changeMode('week');
+      setJumpTo((j) => ({ from: date, to: '9999-12-31', seq: (j?.seq ?? 0) + 1 }));
+    },
+    [moveFocus, crossSeason, changeMode],
+  );
+
   // 헤더 필터 버튼의 테두리는 **캘린더** 필터 상태다(네이티브 `_viewModel.hasActiveFilter`).
   // 버튼이 여는 것은 목록 필터지만 테두리는 거기에 반응하지 않는다 — 캘린더 필터는 위젯
   // 딥링크로만 바뀌고, 웹에는 그 입구가 없어 늘 꺼져 있다.
@@ -253,8 +285,8 @@ export function ScheduleStage({
 
   /** 접힘은 **사용자가 민 스크롤만** 센다(네이티브 `_handleListScroll`). */
   const onUserScroll = useCallback(
-    (delta: number, atTop: boolean) => {
-      const r = collapseStep({ mode: modeRef.current, acc: accRef.current }, delta, atTop);
+    (delta: number) => {
+      const r = collapseStep({ mode: modeRef.current, acc: accRef.current }, delta);
       accRef.current = r.acc;
       if (r.mode !== modeRef.current) changeMode(r.mode);
     },
@@ -308,18 +340,9 @@ export function ScheduleStage({
       if (pickedByUser.current) return;
       displayMonthRef.current = monthOf(date);
       setDisplayMonth(monthOf(date));
-      // 달이 바뀌면 선택 강조는 더 이상 보이는 범위가 아니다.
-      setPickedSelected(null);
     }
 
-    // 고른 날짜의 주를 벗어나도록 스크롤했으면 선택 강조를 놓는다.
-    setPickedSelected((sel) => {
-      if (sel === null) return sel;
-      const grid = monthGrid(displayMonthRef.current);
-      return weekRow(grid, sel).includes(date) ? sel : null;
-    });
-
-    // 주간 줄이 안 보이는 동안은 기준 날짜만 조용히 갱신하고, 보일 때만 다시 그린다.
+    // 강조(고른 날)와 주는 목록 맨 위 날짜를 따라간다(목업 v3). 펼친 월간 동안은 기준만 조용히 갱신한다.
     weekFocusRef.current = date;
     if (modeRef.current === 'week') setWeekFocus(date);
   }, []);
@@ -328,7 +351,8 @@ export function ScheduleStage({
       <main className="sc sc--stage">
         <ScheduleHeader
           monthLabel={displayMonth.replace('-', '.')}
-          onMonthTap={() => setPickerOpen(true)}
+          open={mode === 'month'}
+          onMonthTap={toggleMode}
           onFilterTap={() => setFilterOpen(true)}
           filterActive={hasActiveFilter}
         />
@@ -340,26 +364,23 @@ export function ScheduleStage({
           <div ref={calInnerRef} className="sc-calwrap__inner">
             <CalendarGrid
               month={displayMonth}
-              selected={pickedSelected ?? today}
+              selected={weekFocus}
               today={today}
-              filterQs={filterQs}
               chipsByMonth={chipCache}
               week={mode === 'week'}
               focus={weekFocus}
+              myTeam={myTeam}
+              onPick={onPick}
               onShift={onShift}
             />
             <button
               type="button"
-              className={`sc-handle${mode === 'week' ? ' sc-handle--collapsed' : ''}`}
+              className="sc-handle"
               aria-label={t('calendarToggle')}
               aria-expanded={mode === 'month'}
-              onClick={() => {
-                // 월간으로 펴는 길은 손잡이뿐이다. 월간 ↔ 주간을 뒤집는다.
-                if (mode === 'week') setWeekFocus(weekFocusRef.current);
-                changeMode(modeRef.current === 'month' ? 'week' : 'month');
-              }}
+              onClick={toggleMode}
             >
-              <img src="/icons/chevron-down.svg" alt="" />
+              <i />
             </button>
           </div>
         </div>
@@ -379,6 +400,7 @@ export function ScheduleStage({
           endAction={endAction}
           emptyAction={emptyAction}
           jumpTo={jumpTo}
+          myTeamCode={myTeam?.code ?? null}
         />
 
         {toast !== null ? (
@@ -396,16 +418,6 @@ export function ScheduleStage({
           teams={teams}
           seasonYears={seasonYears}
           onApply={apply}
-        />
-        <MonthPickerSheet
-          open={pickerOpen}
-          onClose={() => setPickerOpen(false)}
-          month={displayMonth}
-          onPick={(d) => {
-            setPickerOpen(false);
-            // 고른 날짜의 달로 본 캘린더를 옮기고 그 날짜를 고른다(네이티브 `selectDate`).
-            router.replace(scheduleHref({ month: monthOf(d), date: d, filterQs }));
-          }}
         />
       </main>
     </SpoilerScope>

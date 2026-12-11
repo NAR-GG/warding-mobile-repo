@@ -12,6 +12,7 @@ import {
   applyClientFilters,
   groupByDate,
   orient,
+  withToday,
   prependGroups,
 } from './list';
 
@@ -105,4 +106,20 @@ test('알림 벨: 서버 메타가 있으면 그것만, 없으면 폴백 목록'
   ]);
   assert.ok(!isAlarmLeague('LCK', meta));
   assert.ok(isAlarmLeague(' lpl spring', meta));
+});
+
+test('withToday: 받은 범위 안이면 오늘 자리에 빈 그룹을 끼우고, 밖이거나 이미 있으면 그대로다', () => {
+  const g = (date: string) => ({ date, matches: [] as never[] });
+  const asc = [g('2026-10-27'), g('2026-10-29')];
+  assert.deepEqual(
+    withToday(asc, '2026-10-28', 1).map((x) => x.date),
+    ['2026-10-27', '2026-10-28', '2026-10-29'],
+  );
+  assert.deepEqual(
+    withToday([...asc].reverse(), '2026-10-28', 0).map((x) => x.date),
+    ['2026-10-29', '2026-10-28', '2026-10-27'],
+  );
+  assert.equal(withToday(asc, '2026-10-30', 1).length, 2);
+  assert.equal(withToday(asc, '2026-10-27', 1).length, 2);
+  assert.equal(withToday([], '2026-10-28', 1).length, 0);
 });
