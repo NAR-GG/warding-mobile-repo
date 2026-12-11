@@ -77,7 +77,7 @@ test.describe('경기 일정', () => {
 
   test('월 라벨을 누르면 그 자리에서 월간이 펴지고, 좌우로 밀면 달이 넘어가며 조금만 끌고 놓으면 제자리다', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
-    const label = page.locator('.sc-head__month');
+    const label = page.locator('button.sc-head__month');
     await expect(label).toHaveAttribute('aria-expanded', 'false');
     await label.click();
     await expect(label).toHaveAttribute('aria-expanded', 'true');
@@ -98,7 +98,7 @@ test.describe('경기 일정', () => {
 
   test('기본은 주간 한 줄이고, 좌우로 밀면 주가 넘어가며 주간으로 남는다', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
-    const label = page.locator('.sc-head__month');
+    const label = page.locator('button.sc-head__month');
     await expect(label).toHaveAttribute('aria-expanded', 'false');
     const days = page.locator('.sc-pager .sc-day__num');
     await expect(days).toHaveCount(7);
@@ -115,7 +115,7 @@ test.describe('경기 일정', () => {
 
   test('월간에서 날짜를 누르면 주간으로 접히고 목록이 그 날짜로 간다', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
-    const label = page.locator('.sc-head__month');
+    const label = page.locator('button.sc-head__month');
     await label.click();
     await expect(label).toHaveAttribute('aria-expanded', 'true');
     await page.locator('.sc-pager .sc-day', { hasText: /^15/ }).click();
