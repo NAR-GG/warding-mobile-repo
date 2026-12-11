@@ -137,7 +137,7 @@ test.describe('경기 일정', () => {
     const count = await peeks.count();
     expect(count).toBeGreaterThan(0);
     // 드러나면 "결과 보기" 가 사라지므로, 행은 경기 링크로 붙잡는다.
-    const href = await page.locator('.sc-row', { has: peeks.first() }).locator('.sc-row__hit').getAttribute('href');
+    const href = await page.locator('.sc-row', { has: page.getByRole('button', { name: '결과 보기' }) }).first().locator('.sc-row__hit').getAttribute('href');
     const row = page.locator('.sc-row', { has: page.locator(`.sc-row__hit[href="${href}"]`) });
     await row.getByRole('button', { name: '결과 보기' }).click();
     await expect(row.locator('.sc-row__score')).toHaveCount(2);

@@ -95,6 +95,7 @@ export function CalendarGrid({
               (cell === today ? ' sc-day--today' : '') +
               (list.length === 0 ? ' sc-day--none' : '')
             }
+            data-date={cell}
             aria-pressed={cell === selected}
             onClick={() => onPick(cell)}
           >
