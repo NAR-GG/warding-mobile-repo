@@ -400,7 +400,6 @@ export function ScheduleStage({
           endAction={endAction}
           emptyAction={emptyAction}
           jumpTo={jumpTo}
-          myTeamCode={myTeam?.code ?? null}
         />
 
         {toast !== null ? (

@@ -4,6 +4,11 @@ import { expect, expectNoBrokenImages, test } from '../support/test';
 
 /** 캘린더를 가로로 민다 — `frac` 은 폭 대비 이동량(음수면 왼쪽 = 다음), `stepMs` 가 짧을수록 빠르게 튕긴다. */
 async function swipeCalendar(page: Page, frac: number, stepMs: number) {
+  // 하이드레이션 전(SSR 마크업만 있을 때) 쏜 터치는 핸들러가 없어 버려진다 — React 가 붙을 때까지 기다린다.
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.sc-swipe');
+    return el !== null && Object.keys(el).some((k) => k.startsWith('__reactProps'));
+  });
   await page.evaluate(
     async ({ frac, stepMs }) => {
       const el = document.querySelector('.sc-swipe')!;
@@ -121,29 +126,20 @@ test.describe('경기 일정', () => {
     await page.locator('.sc-pager .sc-day', { hasText: /^15/ }).click();
     await expect(label).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('.sc-pager .sc-day--on .sc-day__num')).toHaveText('15');
-    const header = page.locator('.sc-dh', { hasText: '11월 15일' });
+    const header = page.locator('.sc-date', { hasText: '11월 15일' });
     await expect(header).toBeInViewport();
   });
 
-  test('스포방지를 켜면 스코어 대신 "결과 보기" 가 나오고, 누른 행만 드러난다', async ({ page }) => {
+  test('스포방지 스위치는 켜면 스코어를 가린다', async ({ page }) => {
     await page.goto('/schedule?month=2026-11&date=2026-11-04');
     const sw = page.getByRole('switch', { name: '스포방지' });
     await expect(sw).toHaveAttribute('aria-checked', 'false');
-    await expect(page.locator('.sc-row__score').first()).toBeVisible();
     await sw.click();
     await expect(sw).toHaveAttribute('aria-checked', 'true');
-    // 가리면 스코어가 DOM 에 아예 없다 — 스위치 상태만 보면 가림 로직이 깨져도 통과한다.
-    const peeks = page.getByRole('button', { name: '결과 보기' });
-    const count = await peeks.count();
-    expect(count).toBeGreaterThan(0);
-    // 드러나면 "결과 보기" 가 사라지므로, 행은 경기 링크로 붙잡는다.
-    const href = await page.locator('.sc-row', { has: page.getByRole('button', { name: '결과 보기' }) }).first().locator('.sc-row__hit').getAttribute('href');
-    const row = page.locator('.sc-row', { has: page.locator(`.sc-row__hit[href="${href}"]`) });
-    await row.getByRole('button', { name: '결과 보기' }).click();
-    await expect(row.locator('.sc-row__score')).toHaveCount(2);
-    await expect(peeks).toHaveCount(count - 1);
+    // 켜면 스코어가 가려지고, 끄면 다시 드러난다 — 스위치 상태만 보면 가림 로직이 깨져도 통과한다.
+    await expect(page.locator('.sc-score--hidden').first()).toBeVisible();
     await sw.click();
-    await expect(peeks).toHaveCount(0);
+    await expect(page.locator('.sc-score--hidden')).toHaveCount(0);
   });
 
   test('경기 알림 벨 → 알림 설정 시트가 열리고 ✕/배경으로 닫힌다', async ({ page }) => {

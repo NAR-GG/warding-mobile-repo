@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { toWeekStart, weekdayKeys } from '../lib/calendar';
 
 /**
- * 일정 로딩 — 실제 첫 화면(목업 v3)과 같은 틀: 헤더 · 주간 한 줄(칸 50) · 손잡이 · 날짜 헤더 · 한 줄 행(68).
+ * 일정 로딩 — 실제 첫 화면과 같은 틀: 헤더 · 주간 한 줄(칸 50) · 손잡이 · 날짜 헤더 · 리그 헤더 · 경기 카드.
  * 높이를 맞춰 로딩이 끝나도 목록이 밀리지 않는다.
  */
 const bx = (w: number | string, h: number, r = 4) => (
@@ -44,23 +44,27 @@ export function ScheduleSkeleton() {
         <i />
       </div>
       <div aria-hidden="true">
-        <div className="sc-dh">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'calc(12 * var(--scale))', padding: 'calc(8 * var(--scale)) calc(16 * var(--scale)) 0' }}>
           {bx(130, 18)}
-          {bx(36, 12)}
+          <span style={{ flex: 1, height: 1, background: 'var(--color-nar-line)' }} />
         </div>
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="sc-row">
-            <span className="sc-row__time">
-              {bx(40, 15)}
-              <span style={{ height: 'calc(5 * var(--scale))' }} />
-              {bx(44, 10)}
-            </span>
-            <span className="sc-row__teams">
-              {bx('60%', 20)}
-              {bx('60%', 20)}
-            </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'calc(16 * var(--scale))', padding: 'calc(26 * var(--scale)) calc(28 * var(--scale)) calc(10 * var(--scale))' }}>
+          {bx(30, 30, 15)}
+          {bx(90, 20)}
+        </div>
+        <div style={{ height: 1, background: 'var(--color-nar-line)' }} />
+        <div style={{ height: 'calc(138 * var(--scale))', boxSizing: 'border-box', padding: 'calc(10 * var(--scale)) calc(16 * var(--scale))', background: 'var(--color-nar-bg-tertiary)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'calc(10 * var(--scale))' }}>
+            {bx(26, 26, 6)}
+            {bx(58, 26, 8)}
+            {bx(130, 14)}
           </div>
-        ))}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 calc(24 * var(--scale))', marginTop: 'calc(10 * var(--scale))' }}>
+            {bx(50, 50, 10)}
+            {bx(60, 28)}
+            {bx(50, 50, 10)}
+          </div>
+        </div>
       </div>
     </main>
   );
