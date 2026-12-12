@@ -11,56 +11,52 @@ const BELL_CHECK =
   'M10.2682 21C10.4438 21.304 10.6963 21.5565 11.0003 21.732C11.3043 21.9075 11.6492 21.9999 12.0002 21.9999C12.3513 21.9999 12.6962 21.9075 13.0002 21.732C13.3042 21.5565 13.5567 21.304 13.7322 21M15.0002 7.99999L17.0002 9.99999L21.0002 5.99999M16.8609 4.48239C16.1175 3.45513 15.0678 2.68981 13.8624 2.29627C12.6569 1.90273 11.3578 1.90121 10.1515 2.29192C8.94516 2.68264 7.89362 3.4455 7.1478 4.47101C6.40199 5.49652 6.00025 6.73195 6.00025 7.99999C6.00025 12.499 4.58925 13.956 3.26225 15.326C3.13161 15.4692 3.0454 15.6472 3.0141 15.8385C2.9828 16.0298 3.00777 16.226 3.08595 16.4034C3.16414 16.5807 3.29218 16.7315 3.4545 16.8375C3.61682 16.9434 3.80642 16.9998 4.00025 17H20.0002C20.194 17.0001 20.3837 16.9438 20.5461 16.8381C20.7085 16.7324 20.8367 16.5817 20.9151 16.4045C20.9935 16.2273 21.0187 16.0311 20.9877 15.8398C20.9566 15.6485 20.8707 15.4703 20.7402 15.327L20.7379 15.3246C20.2077 14.7774 19.6646 14.2169 19.2032 13.454';
 
 /**
- * 선수 페이지 헤더 — 제목은 뒤로가기 옆(Dart `centerTitle: false`).
- *
- * 구독 벨은 `onBell` 이 있을 때만 버튼이다(누르면 구독 시트). 없으면(404·오류
- * 화면) 벨 자체를 그리지 않는다.
+ * 선수 페이지 헤더 — 뒤로가기만 있다(제목은 히어로의 이름이 대신한다). 구독 벨은 히어로 오른쪽 위로
+ * 옮겼다(`SubscribeBell`) — 벨 하나 때문에 헤더 한 줄을 쓰던 것을 없앤다. 탭 루트(`/my-player`)는
+ * 되돌아갈 곳이 없어 선수 화면에서는 헤더 자체를 그리지 않는다.
  */
 export function PlayerHeader({
   title,
-  playerName = title,
-  subscribed,
-  onBell,
   onBack = goBack,
   hideBack = false,
 }: {
   title: string;
-  /** 벨 접근성 라벨에 쓰는 이름. 제목을 비워 둔 화면(이름이 히어로에 있다)이 넘긴다. */
-  playerName?: string;
-  subscribed?: boolean;
-  onBell?: () => void;
   /** 기본은 바로 뒤로가기. 쌓인 응원을 먼저 보내야 하는 화면이 바꾼다. */
   onBack?: () => void;
   /** 탭 루트(`/my-player`)에서는 되돌아갈 곳이 없어 뒤로가기를 그리지 않는다. */
   hideBack?: boolean;
 }) {
+  return <DetailHeader title={title} align="start" onBack={hideBack ? undefined : onBack} />;
+}
+
+/** 히어로 오른쪽 위 구독 벨 — 누르면 구독 시트가 열린다. 네이티브 `SubscribeBell` 과 같은 아이콘. */
+export function SubscribeBell({
+  playerName,
+  subscribed,
+  onClick,
+}: {
+  playerName: string;
+  subscribed: boolean;
+  onClick: () => void;
+}) {
   const t = useTranslations('player');
   return (
-    <DetailHeader
-      title={title}
-      align="start"
-      onBack={hideBack ? undefined : onBack}
-      trailing={
-        subscribed === undefined ? undefined : (
-          <button
-            type="button"
-            className={`pl-bell${subscribed ? ' pl-bell--on' : ''}`}
-            aria-label={subscribed ? t('unsubscribeAria', { name: playerName }) : t('subscribeAria', { name: playerName })}
-            onClick={onBell}
-          >
-            {/* 네이티브 `SubscribeBell` 과 같은 아이콘(assets/icons/bell-plus·bell-check.svg). */}
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d={subscribed ? BELL_CHECK : BELL_PLUS}
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        )
-      }
-    />
+    <button
+      type="button"
+      className={`pl-bell pl-bell--hero${subscribed ? ' pl-bell--on' : ''}`}
+      aria-label={subscribed ? t('unsubscribeAria', { name: playerName }) : t('subscribeAria', { name: playerName })}
+      onClick={onClick}
+    >
+      {/* assets/icons/bell-plus·bell-check.svg */}
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d={subscribed ? BELL_CHECK : BELL_PLUS}
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
   );
 }

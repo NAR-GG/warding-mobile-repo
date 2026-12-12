@@ -15,15 +15,15 @@ function Box({ w, h, r = 4 }: { w: number; h: number; r?: number }) {
 
 /**
  * 선수 페이지 첫 로딩 틀. 실제 화면과 같은 순서로 둔다 — 내 선수 줄 → 히어로 → 탭 5개 → 섹션
- * 제목 + 카드. 헤더는 제목·벨 없이 뒤로가기만 있다(Dart 도 `detail == null` 이면 제목 `''`, 벨 없음).
+ * 제목 + 카드. 헤더는 뒤로가기만 있고, 탭 루트는 헤더가 없다(실제 화면과 같다).
  */
 export function PlayerSkeleton({ tabRoot = false, bare = false }: { tabRoot?: boolean; bare?: boolean }) {
   const t = useTranslations('player');
   return (
     <>
-      {bare ? null : <PlayerHeader title="" hideBack={tabRoot} subscribed={false} />}
+      {bare || tabRoot ? null : <PlayerHeader title="" />}
       <div className="pl-sk" aria-busy="true" aria-label={t('loading')}>
-        <div className="pl-sk__stories" style={{ justifyContent: 'space-between' }}>
+        <div className={`pl-sk__stories${tabRoot ? ' pl-sk__stories--root' : ''}`} style={{ justifyContent: 'space-between' }}>
           {[0, 1].map((i) => (
             <span key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(6 * var(--scale))' }}>
               <Box w={58} h={58} r={29} />
