@@ -4538,7 +4538,7 @@ span.pe-team__logo {
   padding-bottom: calc(24 * var(--scale));
 }
 
-/* "+ 관리" 는 목록 맨 끝 칸이다 — 줄 전체가 가로로 밀리도록 좌우 여백은 목록 안쪽에 둔다. */
+/* "+ 관리" 는 목록 맨 앞 칸이다 — 줄 전체가 가로로 밀리도록 좌우 여백은 목록 안쪽에 둔다. */
 .pl-story {
   padding: calc(4 * var(--scale)) 0 calc(12 * var(--scale));
 }
