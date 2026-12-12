@@ -4,10 +4,12 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { UiLabelsProvider } from 'warding-ui';
 
+import { AppOnlyDialog } from '@/shared/app-only';
 import { UtcOffsetProvider } from '@/shared/lib';
 import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { BridgeProvider } from './BridgeProvider';
+import { BrowserNav } from './BrowserNav';
 import { NavBridge } from './NavBridge';
 import { NavClearProvider } from './NavClearProvider';
 import { PageViewTracker } from './PageViewTracker';
@@ -61,6 +63,8 @@ export async function RootLayout({ children }: { children: React.ReactNode }) {
           >
             <UtcOffsetProvider minutes={utcOffset}>
               <BridgeProvider>{children}</BridgeProvider>
+              <BrowserNav />
+              <AppOnlyDialog />
             </UtcOffsetProvider>
           </UiLabelsProvider>
         </NextIntlClientProvider>

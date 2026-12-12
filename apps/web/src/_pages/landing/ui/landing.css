@@ -156,8 +156,8 @@ body:has(.lp) {
 }
 .lp-sec--hero {
   background:
-    linear-gradient(90deg, rgba(16, 17, 19, 0.5) 0%, rgba(16, 17, 19, 0.15) 60%, rgba(16, 17, 19, 0.05) 100%),
-    linear-gradient(180deg, rgba(16, 17, 19, 0.3) 0%, transparent 28%, rgba(16, 17, 19, 0.25) 100%),
+    linear-gradient(90deg, rgba(16, 17, 19, 0.78) 0%, rgba(16, 17, 19, 0.5) 60%, rgba(16, 17, 19, 0.35) 100%),
+    linear-gradient(180deg, rgba(16, 17, 19, 0.5) 0%, rgba(16, 17, 19, 0.15) 28%, rgba(16, 17, 19, 0.5) 100%),
     url('/landing/hero.jpg') center / cover no-repeat, #101113;
   color: #fff;
 }
@@ -217,7 +217,7 @@ body:has(.lp) {
 }
 .lp-hero-title span {
   display: block;
-  color: var(--color-nar-landing-accent);
+  color: #fff;
   opacity: 0;
   transform: translateY(32px);
   animation: lp-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
@@ -230,7 +230,7 @@ body:has(.lp) {
   font-size: clamp(17px, 1.6vw, 22px);
   font-weight: 600;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.86);
+  color: #fff;
   opacity: 0;
   animation: lp-up 0.9s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }

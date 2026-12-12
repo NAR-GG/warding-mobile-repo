@@ -2,10 +2,10 @@ import './landing.css';
 
 import type { ReactNode } from 'react';
 
+import { ANDROID_URL, IOS_URL } from '@/shared/lib/storeLinks';
+
 import { Pager } from './Pager';
 
-const IOS_URL = 'https://apps.apple.com/app/id6786755741';
-const ANDROID_URL = 'https://play.google.com/store/apps/details?id=com.warding.app';
 
 type Feature = {
   id: string;

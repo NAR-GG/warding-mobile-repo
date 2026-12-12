@@ -1,5 +1,13 @@
 # Bundle Update Log
 
+## 2026-12-12 (일반 브라우저에서 웹 화면 열기 · 430px 열 · 하단 네비 · 앱 설치 QR 스마트 링크)
+
+* `middleware.ts`(일반 브라우저를 `/` 로 307)와 `shared/lib/appWebView.ts` 를 지웠다. 이제 모든 경로가 브라우저에서 열린다(루트 기본 noindex 는 그대로).
+* 폭 600px 이상이면 화면을 430px 열로 보여 준다(`globals.css` 끝의 `--frame-gutter` 블록). 랜딩 `/`·광고 안내 `/ads` 는 전체 폭. 좌우로 붙는 `position: fixed` 요소는 그 블록에서 따로 안쪽으로 민다.
+* 브리지·앱 쿠키가 없는 브라우저에서만 탭 화면(`/home`·`/schedule`·`/my-player`·`/community`·`/mypage`)에 하단 네비(`_app/layout/BrowserNav`)가 뜬다. 네이티브 `AppBottomNav` 와 같은 치수·색·스크롤 축소.
+* 브라우저에서 로그인(브리지 `navigate login`)을 누르면 앱 설치 QR 모달(`shared/app-only`)이 뜬다. QR 은 스마트 링크 `/download` 를 가리킨다 — User-Agent 로 iPhone·iPad 는 App Store, Android 는 Play, 그 외는 `/` 로 보낸다(`app/download/route.ts`, 스토어 주소는 `shared/lib/storeLinks.ts`).
+* 랜딩 히어로 글자를 흰색으로, 배경 오버레이를 짙게 했다.
+
 ## 2026-12-12 (일정 목록을 v3 이전으로 되돌림)
 
 * 일정 탭 v3(#485)에서 목록만 되돌렸다 — 날짜 헤더 "2026년 11월 5일" · 리그 헤더 · 210px 경기 카드 · 스포방지 가림막. 캘린더(주간 기본 · 그 자리 월간 · 점/내 팀 로고 · 칩 스타일 선택)는 v3 그대로다.

@@ -823,6 +823,19 @@
     "refreshDone": "반영 완료!",
     "toTop": "맨 위로"
   },
+  "appOnly": {
+    "title": "해당 기능은 앱에서 사용 가능해요!",
+    "sub": "앱을 설치하고 더 편하게 이용해 보세요",
+    "scan": "휴대폰으로 QR 코드를 스캔해서 설치해 보세요"
+  },
+  "browserNav": {
+    "home": "홈",
+    "schedule": "경기일정",
+    "myPlayer": "내 선수",
+    "community": "커뮤니티",
+    "mypage": "마이페이지",
+    "label": "메인 메뉴"
+  },
   "playerWiki": {
     "infoTitle": "기본 정보",
     "infoLocked": "잠금",
