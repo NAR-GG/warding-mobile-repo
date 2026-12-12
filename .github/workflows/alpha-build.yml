@@ -1,0 +1,223 @@
+name: 알파 빌드 (PR 프리뷰 메뉴)
+
+# 팀원 전용 iOS 빌드 — 화면 왼쪽 아래 "PR" 버튼으로 열린 PR 의 Vercel 프리뷰를 앱 웹뷰에 띄운다
+# (`apps/mobile/lib/app/preview/`). 스토어 빌드와 다른 점은 `--dart-define=PREVIEW_MENU=true` 하나다.
+#
+# **스토어로 나가지 않게 막는 장치:**
+# - 버전을 `99.0.<run_number>` 으로 올린다. 심사 제출(`submit-for-review.yml`)은 릴리즈 태그의 버전만
+#   고르므로 이 빌드를 집을 일이 없고, App Store Connect 에서도 릴리즈 버전과 다른 줄에 쌓인다.
+# - TestFlight 내부 테스트(App Store Connect 팀원)로만 쓴다. 외부 테스트·심사에 넣지 않는다.
+# - 같은 번들 ID 라 설치하면 스토어 앱을 덮어쓴다. 되돌리려면 앱을 지우고 App Store 에서 다시 받는다.
+#
+# 서명·프로파일 스텝은 `release-deploy.yml` 의 build-ios 를 그대로 옮겼다.
+# ponytail: 두 곳에 같은 서명 스텝이 있다. 한쪽을 고치면 다른 쪽도 본다 — 세 번째가 생기면 composite action 으로 뺀다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '빌드할 브랜치·커밋 (기본 main)'
+        required: false
+        default: main
+
+concurrency:
+  group: alpha-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # release-deploy.yml 과 같은 빌드 툴체인.
+  BUILD_FLUTTER_VERSION: '3.44.6'
+
+jobs:
+  build-ios:
+    runs-on: macos-26
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.BUILD_FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - run: flutter pub get
+        working-directory: apps/mobile
+
+      - name: 배포 인증서 키체인에 설치
+        env:
+          CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # 러너 전용 임시 키체인 — 러너가 폐기되면 같이 사라진다.
+          KEYCHAIN="$RUNNER_TEMP/build.keychain"
+          KEYCHAIN_PASSWORD=$(uuidgen)
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+
+          echo -n "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          # .p12 는 'openssl pkcs12 -export -legacy' 로 만들어야 한다. OpenSSL 3 의
+          # 기본 암호화(AES-256-CBC + PBKDF2)로 만들면 macOS 의 security 가 못 열고
+          # "MAC verification failed during PKCS12 import" 로 여기서 실패한다.
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          # codesign 이 매번 암호를 묻지 않게 한다 (헤드리스라 물으면 그대로 멈춘다).
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychain -d user -s "$KEYCHAIN" login.keychain
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+          COUNT=$(security find-identity -v -p codesigning "$KEYCHAIN" | grep -c 'Distribution' || true)
+          if [ "$COUNT" -lt 1 ]; then
+            echo "::error::배포 인증서가 키체인에 안 들어갔다. IOS_DIST_CERT_P12 / PASSWORD 를 확인하라."
+            security find-identity -v -p codesigning "$KEYCHAIN"
+            exit 1
+          fi
+
+      - name: App Store Connect API 키 배치
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          set -euo pipefail
+          # altool/xcodebuild 가 이 경로에서 키를 찾는다.
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo -n "$ASC_KEY_P8" | base64 --decode \
+            > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+      - name: 프로비저닝 프로파일 설치
+        env:
+          PROFILE_RUNNER: ${{ secrets.IOS_PROFILE_RUNNER }}
+          PROFILE_WIDGET: ${{ secrets.IOS_PROFILE_WIDGET }}
+        run: |
+          set -euo pipefail
+          # 프로파일이 2개다 — 앱 본체(com.nar.wardingapp)와 위젯 익스텐션
+          # (com.nar.wardingapp.WardingScheduleWidget). 하나라도 빠지면 아카이브에서
+          # 실패한다. RunnerTests 는 아카이브에 안 들어가 프로파일이 필요 없다.
+          DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$DIR"
+          echo -n "$PROFILE_RUNNER" | base64 --decode > "$DIR/runner.mobileprovision"
+          echo -n "$PROFILE_WIDGET" | base64 --decode > "$DIR/widget.mobileprovision"
+          for f in runner widget; do
+            if [ ! -s "$DIR/$f.mobileprovision" ]; then
+              echo "::error::$f 프로파일이 비어 있다. Secret 을 확인하라."
+              exit 1
+            fi
+          done
+
+      # 아카이브 단계를 수동 서명으로 바꾼다.
+      #
+      # --export-options-plist 는 **export 단계에만** 적용된다. 그 앞의 archive 는
+      # 프로젝트 설정(CODE_SIGN_STYLE = Automatic)을 그대로 따라서, Xcode 계정이
+      # 없는 CI 에서는 이렇게 죽는다:
+      #   Error (Xcode): No Accounts: Add a new account in Accounts settings.
+      #   Error (Xcode): No profiles for 'com.nar.wardingapp' were found
+      #
+      # 그래서 빌드 직전에 Release 구성만 Manual 로 바꾸고 설치해 둔 프로파일 이름을
+      # 박는다. 커밋하지 않고 러너 위에서만 고치므로 로컬 Xcode 개발 흐름은 그대로다.
+      - name: Release 구성을 수동 서명으로 전환
+        run: |
+          set -euo pipefail
+          PBX=apps/mobile/ios/Runner.xcodeproj/project.pbxproj
+          python3 - "$PBX" <<'PYEOF'
+          import re, sys
+          path = sys.argv[1]
+          src = open(path).read()
+
+          # Release 구성 블록만 고른다. 각 블록은 'name = Release;' 로 끝난다.
+          def fix_release_blocks(text):
+              out, count = [], 0
+              for block in re.split(r'(?=\t\t[0-9A-F]{24} /\* )', text):
+                  if 'name = Release;' in block and 'PRODUCT_BUNDLE_IDENTIFIER' in block:
+                      bundle = re.search(r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);', block)
+                      bid = bundle.group(1).strip('"') if bundle else ''
+                      profile = {
+                          'com.nar.wardingapp': 'Warding App Store',
+                          'com.nar.wardingapp.WardingScheduleWidget': 'Warding Widget App Store',
+                      }.get(bid)
+                      if profile:
+                          block = block.replace('CODE_SIGN_STYLE = Automatic;', 'CODE_SIGN_STYLE = Manual;')
+                          block = re.sub(r'CODE_SIGN_IDENTITY = "[^"]*";',
+                                         'CODE_SIGN_IDENTITY = "Apple Distribution";', block)
+                          # 위젯 타깃처럼 이 키가 아예 없는 블록도 있다. 있으면 바꾸고
+                          # 없으면 새로 넣는다 — 없으면 Xcode 가 프로파일을 못 찾는다.
+                          spec = f'PROVISIONING_PROFILE_SPECIFIER = "{profile}";'
+                          if 'PROVISIONING_PROFILE_SPECIFIER' in block:
+                              block = re.sub(r'PROVISIONING_PROFILE_SPECIFIER = "[^"]*";', spec, block)
+                          else:
+                              block = block.replace('CODE_SIGN_STYLE = Manual;',
+                                                    f'CODE_SIGN_STYLE = Manual;\n\t\t\t\t{spec}')
+                          count += 1
+                          print(f'  {bid} -> {profile}')
+                  out.append(block)
+              return ''.join(out), count
+
+          src, n = fix_release_blocks(src)
+          if n == 0:
+              print('::error::Release 구성을 하나도 못 고쳤다. project.pbxproj 구조를 확인하라.')
+              sys.exit(1)
+          open(path, 'w').write(src)
+          print(f'  Release 구성 {n}개를 Manual 서명으로 바꿨다')
+          PYEOF
+
+          # 바뀐 내용을 눈으로 확인할 수 있게 남긴다.
+          grep -c 'CODE_SIGN_STYLE = Manual;' "$PBX" | xargs -I{} echo "  Manual 서명 구성: {}개"
+
+      - name: Secrets.xcconfig 복원 (네이버 Client Secret)
+        env:
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          # apps/mobile/ios/Flutter/Secrets.xcconfig 는 .gitignore 라 CI 체크아웃에 없다.
+          # Release.xcconfig 의 '#include?' 는 파일이 없어도 조용히 넘어가서
+          # NidClientSecret 이 빈 값으로 빌드된다 — 1.0.14+21 때 네이버 로그인만
+          # 침묵 실패한 사고의 원인이다. 그 뒤 프로젝트에 Release 면 빌드를
+          # 실패시키는 가드 스크립트가 들어갔으므로, 여기서 복원하지 않으면
+          # 아카이브 단계에서 그 가드에 걸려 멈춘다.
+          if [ -z "${NAVER_CLIENT_SECRET:-}" ]; then
+            echo "::error::NAVER_CLIENT_SECRET Secret 이 비어 있다. 등록하지 않으면 Release 아카이브가 실패한다."
+            exit 1
+          fi
+          printf 'NAVER_CLIENT_SECRET = %s\n' "$NAVER_CLIENT_SECRET" > apps/mobile/ios/Flutter/Secrets.xcconfig
+
+      - name: flutter build ipa (PREVIEW_MENU)
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          flutter build ipa --release \
+            --export-options-plist=ios/ExportOptions-ci.plist \
+            --dart-define=PREVIEW_MENU=true \
+            --build-name=99.0.${{ github.run_number }} \
+            --build-number=${{ github.run_number }} \
+            2>&1 | tee /tmp/ios-build.log
+
+      - name: TestFlight 업로드
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          IPA=$(find build/ios/ipa -name '*.ipa' -maxdepth 1 | head -1)
+          if [ -z "$IPA" ]; then
+            echo "::error::ipa 를 못 찾았다. 빌드 로그를 확인하라."
+            exit 1
+          fi
+          xcrun altool --upload-app --type ios --file "$IPA" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "### 알파 99.0.${{ github.run_number }} 업로드 완료 — TestFlight 처리(10~30분) 뒤 내부 테스터에게 뜬다" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 실패 로그 업로드
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alpha-ios-log
+          path: /tmp/ios-build.log
+          if-no-files-found: ignore

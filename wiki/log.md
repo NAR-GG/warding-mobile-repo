@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-12 (알파 빌드 · 앱에서 PR 프리뷰 보기)
+
+* `alpha-build.yml`(수동) 이 `PREVIEW_MENU=true` 로 iOS 를 빌드해 TestFlight 에 올린다(버전 `99.0.N`). 그 앱의 "PR" 버튼 → 열린 PR → Vercel 프리뷰로 웹뷰 주소를 바꾼다(`app/preview/preview_menu.dart`, 재시작 후 적용). `ApiConfig.webViewHost` 는 상수에서 getter 로 바뀌었다(스토어 빌드는 그대로 빌드 값).
+
 ## 2026-12-12 (내 선수 줄 "+ 관리" 를 맨 앞으로)
 
 * 내 선수 줄의 "+ 관리" 를 목록 맨 끝에서 맨 앞 칸으로 옮겼다. 처음 열 때 항상 보인다.

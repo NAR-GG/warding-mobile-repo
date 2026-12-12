@@ -339,12 +339,24 @@ class ApiConfig {
   /// 앱에 박힌 주소라 바꾸려면 앱 업데이트가 필요하다.
   static const String webViewDefaultHost = 'https://warding.kr';
 
-  /// 웹뷰가 여는 웹앱의 오리진. 미지정이면 [webViewDefaultHost](릴리즈 빌드는 지정하지 않는다).
+  /// 빌드 때 정한 웹앱 오리진. 미지정이면 [webViewDefaultHost](릴리즈 빌드는 지정하지 않는다).
   /// 로컬 개발은 `--dart-define=WEBVIEW_HOST=http://localhost:3100`.
-  static const String webViewHost = String.fromEnvironment(
+  static const String webViewBuildHost = String.fromEnvironment(
     'WEBVIEW_HOST',
     defaultValue: webViewDefaultHost,
   );
+
+  /// 알파 빌드(`alpha-build.yml`)만 켠다 — PR 프리뷰 버튼(`app/preview`)이 생긴다.
+  /// **스토어 빌드는 지정하지 않아 false 고, 그러면 버튼·덮어쓰기 코드가 통째로 빠진다.**
+  static const bool previewMenu = bool.fromEnvironment('PREVIEW_MENU');
+
+  /// 알파 빌드에서 고른 PR 프리뷰 오리진. 앱 시작 때 한 번 정하고(`PreviewHost.load`) 바꾸면 앱을
+  /// 다시 켠다 — 미리 데워 둔 웹뷰가 옛 주소를 들고 있어서다.
+  static String? webViewHostOverride;
+
+  /// 웹뷰가 여는 웹앱의 오리진.
+  static String get webViewHost =>
+      previewMenu ? (webViewHostOverride ?? webViewBuildHost) : webViewBuildHost;
 
   static const String termsUrl = '$webHost/terms';
 
