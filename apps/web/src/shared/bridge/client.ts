@@ -21,6 +21,9 @@ import { claimRecoverAttempt } from './recoverGate';
  * 않는다 — Stage A 는 조용히 무시하고, Stage C 는 실패를 돌려준다.
  */
 
+/** 브리지 없는 브라우저에서 앱 전용 동작이 불렸다는 신호 — `shared/app-only` 의 모달이 받는다. */
+export const APP_ONLY_EVENT = 'warding:app-only';
+
 type Channel = { postMessage(message: string): void };
 
 declare global {
@@ -109,6 +112,11 @@ export const notifyReady = (at: number): void => {
  * 보낸다. 네이티브도 비로그인이거나 구앱(능력 없음)이면 기존대로 곧바로 이동한다.
  */
 export const requestNavigate = (route: string): void => {
+  // 브리지 없는 브라우저 — 로그인은 앱에서만 된다. 앱 설치 QR 을 띄운다(`shared/app-only`).
+  if (route === 'login' && !channel()) {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(APP_ONLY_EVENT));
+    return;
+  }
   if (route === 'login' && recoverBeforeLogin()) return;
   send({ stage: 'a', type: 'navigate', route });
 };

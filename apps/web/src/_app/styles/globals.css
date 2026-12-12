@@ -7972,3 +7972,63 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 .sc-swipe__pane--prev { right: 100%; }
 .sc-swipe__pane--next { left: 100%; }
 @media (prefers-reduced-motion: reduce) { .sc-swipe__track--settle { transition: none; } }
+
+/* ── 넓은 브라우저에서는 앱 화면을 430px 열로 보여 준다 ─────────────────────────────
+ * `--scale` 이 이미 430px 에서 멈춰(`clamp(320px, 100vw, 430px)`) 글자·여백은 커지지 않는데
+ * 레이아웃 폭만 화면을 따라 늘어난다. 폭만 열에 맞춘다. 웹뷰(폰)는 600px 미만이라 영향이 없고,
+ * 랜딩(`.lp`)·광고 안내(`.ai`, `/ads`)는 웹 전용 화면이라 뺀다.
+ *
+ * `transform` 으로 `position: fixed` 를 열에 가두는 방법은 쓰지 않는다 — 기준이 화면이 아니라
+ * 페이지 전체 높이의 body 가 되어 하단 고정 요소가 페이지 맨 아래로 간다. 대신 열 양옆 여백
+ * (`--frame-gutter`)을 변수로 두고, 좌우로 붙는 고정 요소만 그만큼 안쪽으로 민다.
+ * 새 `position: fixed` 에 left/right 를 쓰면 여기에 한 줄 보태야 한다. */
+:root {
+  --frame-gutter: 0px;
+}
+@media (min-width: 600px) {
+  :root:not(:has(.lp, .ai)) {
+    --frame-gutter: calc((100vw - 430px) / 2);
+    background: color-mix(in srgb, var(--color-nar-dark800) 55%, #000);
+  }
+  body:not(:has(.lp, .ai)) {
+    max-width: 430px;
+    min-height: 100vh;
+    margin: 0 auto;
+    box-shadow: 0 0 0 1px var(--color-nar-line);
+  }
+  :root .write-fab { right: calc(20 * var(--scale) + var(--frame-gutter)); }
+  :root .ss-top { right: calc(20 * var(--scale) + var(--frame-gutter)); }
+  :root .md-top { right: calc(23 * var(--scale) + var(--frame-gutter)); }
+  :root .md-toc { right: calc(9 * var(--scale) + var(--frame-gutter)); }
+  :root .bottom-action,
+  :root .pe-bottom,
+  :root .snackbar { left: var(--frame-gutter); right: var(--frame-gutter); }
+  :root .pref-done { left: calc(24 * var(--scale) + var(--frame-gutter)); right: calc(24 * var(--scale) + var(--frame-gutter)); }
+  :root .write-lock { left: calc(16 * var(--scale) + var(--frame-gutter)); right: calc(16 * var(--scale) + var(--frame-gutter)); }
+  :root .sc-toast { left: calc(15 * var(--scale) + var(--frame-gutter)); right: calc(15 * var(--scale) + var(--frame-gutter)); }
+}
+
+/* ── 앱 설치 QR 모달(shared/app-only) ── */
+.ao-pop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 0 calc(20 * var(--scale)); background: var(--color-nar-popup-barrier); }
+.ao-card { box-sizing: border-box; width: 100%; max-width: calc(335 * var(--scale)); padding: calc(28 * var(--scale)) calc(20 * var(--scale)) calc(20 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(16 * var(--scale)); background: var(--color-nar-dark600); text-align: center; }
+.ao-title { margin: 0; color: var(--color-nar-text); font-size: calc(18 * var(--scale)); font-weight: 700; line-height: 1.4; }
+.ao-sub { margin: calc(6 * var(--scale)) 0 0; color: var(--color-nar-text3); font-size: calc(14 * var(--scale)); line-height: 1.5; }
+.ao-qr { display: inline-flex; margin: calc(20 * var(--scale)) 0 calc(14 * var(--scale)); padding: calc(14 * var(--scale)); border-radius: calc(14 * var(--scale)); background: #fff; }
+.ao-scan { margin: 0 0 calc(20 * var(--scale)); color: var(--color-nar-text3); font-size: calc(13 * var(--scale)); line-height: 1.5; }
+.ao-ok { width: 100%; height: calc(48 * var(--scale)); border: 0; border-radius: calc(8 * var(--scale)); background: var(--color-nar-text); color: var(--color-nar-dark800); font-size: calc(15 * var(--scale)); font-weight: 700; cursor: pointer; }
+
+/* ── 브라우저용 하단 네비(_app/layout/BrowserNav) — 네이티브 `AppBottomNav` 와 같은 치수·색 ──
+ * 바 335x72 · 안쪽 여백 12 · 칸 높이 48 · 비활성 칸 40 · 반지름 38 · 블러 12 + 채도 1.1 · 위에서 아래로 옅어지는 1px 테두리.
+ * 활성은 아이콘+라벨 알약(반지름 26, 패딩 16, 간격 8). 스크롤을 내리면 0.82 배로 줄어든다(`data-compact`). */
+.bn { position: fixed; bottom: var(--nav-gap); left: 50%; z-index: 30; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: calc(335 * var(--scale)); height: calc(var(--component-bottom-nav-height) * var(--scale)); padding: calc(12 * var(--scale)); transform: translateX(-50%); transform-origin: 50% 100%; transition: transform 220ms cubic-bezier(0.215, 0.61, 0.355, 1); border-radius: calc(38 * var(--scale)); background: var(--color-nar-nav-bg); -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1); }
+.bn[data-compact] { transform: translateX(-50%) scale(0.82); }
+.bn::before { content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.14)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.bn__item { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(40 * var(--scale)); height: calc(48 * var(--scale)); border-radius: calc(26 * var(--scale)); color: var(--color-nar-dark200); text-decoration: none; transition: background-color 280ms cubic-bezier(0.215, 0.61, 0.355, 1), padding 280ms cubic-bezier(0.215, 0.61, 0.355, 1), color 280ms linear; -webkit-tap-highlight-color: transparent; }
+.bn__item--on { padding: 0 calc(16 * var(--scale)); background: var(--color-nar-nav-selected-bg); color: var(--color-nar-gray400); }
+.bn__ico { display: block; flex: none; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.bn__ico--fit { -webkit-mask-size: 75%; mask-size: 75%; }
+.bn__text { display: grid; grid-template-columns: 0fr; min-width: 0; transition: grid-template-columns 280ms cubic-bezier(0.215, 0.61, 0.355, 1); }
+.bn__item--on .bn__text { grid-template-columns: 1fr; }
+.bn__label { min-width: 0; overflow: hidden; padding-left: calc(8 * var(--scale)); font-size: calc(14 * var(--scale)); font-weight: 600; line-height: calc(24 * var(--scale)); white-space: nowrap; opacity: 0; transition: opacity 280ms linear; }
+.bn__item--on .bn__label { opacity: 1; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

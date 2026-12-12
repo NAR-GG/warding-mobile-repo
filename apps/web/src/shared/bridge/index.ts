@@ -34,6 +34,7 @@ export {
   openPhotoViewer,
   pushWebDepth,
   refreshAuth,
+  APP_ONLY_EVENT,
   requestNavigate,
   requestNotificationPermission,
   setNavVisible,

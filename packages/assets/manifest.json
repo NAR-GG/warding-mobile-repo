@@ -114,6 +114,18 @@
       "web": [
         "images/cheer-ad/splash.png"
       ]
+    },
+    {
+      "id": "icons/home.svg",
+      "web": [
+        "icons/home.svg"
+      ]
+    },
+    {
+      "id": "icons/user.svg",
+      "web": [
+        "icons/user.svg"
+      ]
     }
   ]
 }

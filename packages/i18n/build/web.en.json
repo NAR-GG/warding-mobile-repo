@@ -823,6 +823,19 @@
     "refreshDone": "Refreshed!",
     "toTop": "Back to top"
   },
+  "appOnly": {
+    "title": "This feature is available in the app!",
+    "sub": "Install the app for a better experience",
+    "scan": "Scan the QR code with your phone to install"
+  },
+  "browserNav": {
+    "home": "Home",
+    "schedule": "Schedule",
+    "myPlayer": "My Players",
+    "community": "Community",
+    "mypage": "Me",
+    "label": "Main menu"
+  },
   "playerWiki": {
     "infoTitle": "Basic info",
     "infoLocked": "Locked",
