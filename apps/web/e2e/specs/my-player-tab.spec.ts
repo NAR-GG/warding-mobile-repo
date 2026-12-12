@@ -32,6 +32,9 @@ test.describe('내 선수 탭', () => {
     await page.goto('/my-player');
     await expect(page.getByRole('heading', { name: 'Deft' })).toBeVisible();
     await expect(page.getByRole('button', { name: '뒤로' })).toHaveCount(0);
+    // 뒤로가기가 없어 헤더 줄을 그리지 않는다 — 벨은 히어로에 있다.
+    await expect(page.locator('.wd-detail-header')).toHaveCount(0);
+    await expect(page.locator('.pl-hero2__action').getByRole('button', { name: /Deft 구독/ })).toBeVisible();
     // 탭 5개는 그대로 있다.
     await expect(page.getByRole('tab')).toHaveCount(5);
   });

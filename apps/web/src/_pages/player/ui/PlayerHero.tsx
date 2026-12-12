@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import type { PlayerDetail } from 'warding-api';
 
 import { resolveImageUrl } from '@/shared/lib';
@@ -17,11 +18,14 @@ export function PlayerHero({
   detail,
   host,
   weeklyCheer,
+  action,
 }: {
   detail: PlayerDetail;
   host: string;
   /** 이번 주 응원 수 — `GET .../cheers` 의 `weekTotal`(응원 탭과 같은 값). 못 받았으면 null 이라 그 칸을 그리지 않는다. */
   weeklyCheer: number | null;
+  /** 오른쪽 위 버튼(구독 벨). */
+  action?: ReactNode;
 }) {
   const t = useTranslations('player');
   const photo = resolveImageUrl(detail.playerImageUrl, host);
@@ -36,6 +40,7 @@ export function PlayerHero({
         <img className="pl-hero2__wm" src={logo} alt="" />
       ) : null}
       {photo !== null && photo !== '' ? <FadeImg className="pl-hero2__photo" src={photo} alt="" /> : null}
+      {action ? <div className="pl-hero2__action">{action}</div> : null}
       <div className="pl-hero2__info">
         <div className="pl-hero2__team">
           {logo !== null && logo !== '' ? (

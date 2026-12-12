@@ -3693,7 +3693,7 @@ span.pe-team__logo {
   font-weight: 700;
 }
 
-/* 헤더 구독 벨(상태 표시) */
+/* 구독 벨(상태 표시) — 히어로 오른쪽 위 */
 .pl-bell {
   /* 버튼이라 기본 테두리·패딩을 지운다(전역 리셋이 폼 요소를 제외한다). */
   padding: 0;
@@ -4478,6 +4478,10 @@ span.pe-team__logo {
   padding: calc(4 * var(--scale)) calc(16 * var(--scale)) calc(12 * var(--scale));
 }
 
+.pl-sk__stories--root {
+  padding-top: calc(16 * var(--scale));
+}
+
 .pl-sk__herobox {
   display: flex;
   flex-direction: column;
@@ -4534,10 +4538,14 @@ span.pe-team__logo {
   padding-bottom: calc(24 * var(--scale));
 }
 
+/* "+ 관리" 는 목록 맨 끝 칸이다 — 줄 전체가 가로로 밀리도록 좌우 여백은 목록 안쪽에 둔다. */
 .pl-story {
-  display: flex;
-  align-items: flex-start;
-  padding: calc(4 * var(--scale)) calc(12 * var(--scale)) calc(12 * var(--scale)) var(--pl-gutter);
+  padding: calc(4 * var(--scale)) 0 calc(12 * var(--scale));
+}
+
+/* 탭 루트는 헤더가 없어 위 여백을 더 준다. */
+.pl-story--root {
+  padding-top: calc(16 * var(--scale));
 }
 
 .pl-story__list {
@@ -4546,13 +4554,13 @@ span.pe-team__logo {
   min-width: 0;
   gap: calc(12 * var(--scale));
   margin: 0;
-  padding: 0;
+  padding: 0 var(--pl-gutter);
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
   /* 오른쪽 끝이 흐려져 더 있다는 걸 알린다. */
-  mask-image: linear-gradient(90deg, #000 88%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 94%, transparent);
 }
 
 .pl-story__list::-webkit-scrollbar {
@@ -4575,10 +4583,6 @@ span.pe-team__logo {
 .pl-story__item--on {
   color: var(--color-nar-text);
   font-weight: 700;
-}
-
-.pl-story__item--add {
-  margin-left: calc(8 * var(--scale));
 }
 
 .pl-story__ring {
@@ -4676,6 +4680,21 @@ span.pe-team__logo {
   height: calc(250 * var(--scale));
   object-fit: contain;
   opacity: 0.07;
+}
+
+.pl-hero2__action {
+  position: absolute;
+  top: calc(12 * var(--scale));
+  right: var(--pl-gutter);
+  z-index: 3;
+}
+
+/* 사진 위라 반투명 유리 원으로 띄운다. */
+.pl-bell--hero:not(.pl-bell--on) {
+  background: color-mix(in srgb, var(--color-nar-dark800) 55%, transparent);
+  color: var(--color-nar-text);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .pl-hero2__photo {

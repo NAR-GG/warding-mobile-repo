@@ -25,7 +25,7 @@ import { LIVE_POLL_MS } from '../lib/live';
 import { HeroCard, NextMatchCard } from './HeroCards';
 import { HeroSwipe } from './HeroSwipe';
 import type { PlayerTab } from '../lib/tabs';
-import { PlayerHeader } from './PlayerHeader';
+import { PlayerHeader, SubscribeBell } from './PlayerHeader';
 import { PlayerHero } from './PlayerHero';
 import { PlayerTabs } from './PlayerTabs';
 import { TabSelectionProvider } from './TabSelection';
@@ -74,7 +74,7 @@ export function PlayerStage({
   weeklyCheer: number | null;
   /** 서버가 `?tab=` 으로 그린 탭. */
   activeTab: PlayerTab;
-  /** 하단 네비 탭의 루트다 — 헤더에 뒤로가기를 그리지 않는다. */
+  /** 하단 네비 탭의 루트다 — 뒤로가기가 없어 헤더를 그리지 않는다. */
   tabRoot?: boolean;
   /** 헤더 아래 "내 선수" 줄 — 서버가 그려 넘긴다. */
   topSlot: ReactNode;
@@ -349,17 +349,22 @@ export function PlayerStage({
 
   return (
     <>
-      <PlayerHeader
-        title=""
-        playerName={detail.playerName}
-        subscribed={detail.subscribed}
-        onBell={() => setSubOpen(true)}
-        onBack={() => void back()}
-        hideBack={tabRoot}
-      />
+      {/* 탭 루트는 뒤로가기가 없어 헤더를 아예 그리지 않는다 — 벨은 히어로에 있다. */}
+      {tabRoot ? null : <PlayerHeader title="" onBack={() => void back()} />}
       {topSlot}
       <HeroSwipe prevHref={prevHref} nextHref={nextHref}>
-        <PlayerHero detail={detail} host={host} weeklyCheer={weeklyCheer} />
+        <PlayerHero
+          detail={detail}
+          host={host}
+          weeklyCheer={weeklyCheer}
+          action={
+            <SubscribeBell
+              playerName={detail.playerName}
+              subscribed={detail.subscribed}
+              onClick={() => setSubOpen(true)}
+            />
+          }
+        />
       </HeroSwipe>
       {/* 배너 자리 — 솔랭 중이면 응원 카드, 아니면 다음 경기, 둘 다 없으면 비운다. */}
       {detail.live !== null || next !== null ? (
