@@ -9,6 +9,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'package:warding/app/preview/preview_menu.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding/app/app_hooks.dart';
 import 'package:warding/app/bridge/webview_warmup.dart';
@@ -84,6 +85,9 @@ Future<void> main() async {
   // 없다(첫 참조 시점에 생성된다).
   configureDependencies();
   configureAppHooks();
+
+  // 알파 빌드만: 지난번에 고른 PR 프리뷰 주소를 첫 웹뷰보다 먼저 되살린다. 스토어 빌드는 상수 false 라 빠진다.
+  if (ApiConfig.previewMenu) await PreviewHost.load();
 
   // 디코딩된 이미지 캐시 상한. Flutter 기본값은 100MB 인데, 이 앱이 다루는
   // 이미지는 팀 로고·선수 사진·챔피언 아이콘처럼 작은 것들이라 그만큼 필요
@@ -257,6 +261,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             }),
           ),
           home: const SplashScreen(),
+          // 알파 빌드만: 모든 화면 위에 PR 프리뷰 버튼(`app/preview`).
+          builder: ApiConfig.previewMenu
+              ? (context, child) => Stack(children: [child!, const PreviewButton()])
+              : null,
           // 이 앱은 named route 를 쓰지 않고 `home:` + Navigator.push 로만
           // 화면을 쌓는다. 그런데 OS 가 초기 라우트를 '/' 가 아닌 값으로
           // 넘겨줄 때가 있다(딥링크·위젯/알림 탭 실행 등). 그러면 라우트를
