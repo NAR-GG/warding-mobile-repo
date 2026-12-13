@@ -18,24 +18,45 @@ function dartValues(cls: string): Map<string, string> {
   return out;
 }
 
-const sorted = (values: Iterable<string>) => [...values].sort();
+// 앱(web_track.dart)은 웹 이벤트를 이름 목록이 아니라 형식 규칙으로 거른다. 그래서 웹은 Dart 에 없는
+// 이벤트·프로퍼티·화면을 **더 가져도 된다**(웹 배포만으로 추가). 대신 두 가지를 지킨다 —
+// ① Dart 와 같은 이름이면 값도 같다(같은 지표를 두 이름으로 쪼개지 않는다) ② 모든 이름이 앱 규칙을 통과한다.
+const RULE = /^[a-z][a-z0-9_]{0,49}$/; // web_track.dart 의 kWebTrackName 과 같다
+const MAX_STRING = 100; // kWebTrackMaxString
 
-describe('analyticsNames — Dart analytics_events.dart 의 짝', () => {
-  it('프로퍼티 이름·값이 Dart AnalyticsProp 와 같다', () => {
-    const dart = dartValues('AnalyticsProp');
-    assert.deepEqual(sorted(Object.values(ANALYTICS_PROP)), sorted(dart.values()));
-    for (const [name, value] of Object.entries(ANALYTICS_PROP)) assert.equal(dart.get(name), value, name);
+function sameWhereShared(web: Record<string, string>, dart: Map<string, string>) {
+  for (const [name, value] of Object.entries(web)) {
+    const d = dart.get(name);
+    if (d !== undefined) assert.equal(value, d, name);
+  }
+}
+
+function followsRule(values: Iterable<string>) {
+  for (const v of values) {
+    assert.match(v, RULE, v);
+    assert.ok(!v.startsWith('mp_'), v);
+  }
+}
+
+describe('analyticsNames — 앱 규칙·Dart 짝', () => {
+  it('프로퍼티: Dart 와 겹치는 이름은 값이 같고, 모두 규칙을 통과한다', () => {
+    sameWhereShared(ANALYTICS_PROP, dartValues('AnalyticsProp'));
+    followsRule(Object.values(ANALYTICS_PROP));
   });
 
-  it('화면 이름이 Dart AnalyticsPage 와 같다(none 제외)', () => {
-    const dart = dartValues('AnalyticsPage');
-    dart.delete('none');
-    assert.deepEqual(sorted(Object.values(ANALYTICS_PAGE)), sorted(dart.values()));
-    for (const [name, value] of Object.entries(ANALYTICS_PAGE)) assert.equal(dart.get(name), value, name);
+  it('화면: Dart 와 겹치는 이름은 값이 같고, 모두 규칙을 통과한다', () => {
+    sameWhereShared(ANALYTICS_PAGE, dartValues('AnalyticsPage'));
+    followsRule(Object.values(ANALYTICS_PAGE));
   });
 
-  it('웹이 보내는 이벤트 이름이 Dart AnalyticsEvent 에 있다', () => {
-    const dart = dartValues('AnalyticsEvent');
-    for (const [name, value] of Object.entries(ANALYTICS_EVENT)) assert.equal(dart.get(name), value, name);
+  it('이벤트: Dart 와 겹치는 이름은 값이 같고, 모두 규칙을 통과한다', () => {
+    sameWhereShared(ANALYTICS_EVENT, dartValues('AnalyticsEvent'));
+    followsRule(Object.values(ANALYTICS_EVENT));
+  });
+
+  it('규칙 상수가 Dart 와 같다', () => {
+    const src = readFileSync(resolve(process.cwd(), '../mobile/lib/app/bridge/web_track.dart'), 'utf8');
+    assert.ok(src.includes(`RegExp(r'${RULE.source}')`), 'kWebTrackName');
+    assert.ok(src.includes(`kWebTrackMaxString = ${MAX_STRING};`), 'kWebTrackMaxString');
   });
 });
