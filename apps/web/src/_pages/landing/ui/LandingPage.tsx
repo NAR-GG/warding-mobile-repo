@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 
 import { ANDROID_URL, IOS_URL } from '@/shared/lib/storeLinks';
 
-import { FAQS } from '../config/faq';
 import { LANDING_JSON_LD } from '../config/jsonLd';
 import { Pager } from './Pager';
 
@@ -78,7 +77,7 @@ const FEATURES: Feature[] = [
   },
 ];
 
-const NAV_LABELS = ['앱 다운로드', '와딩', ...FEATURES.map((f) => f.label), '자주 묻는 질문', '시작하기'];
+const NAV_LABELS = ['앱 다운로드', '와딩', ...FEATURES.map((f) => f.label), '시작하기'];
 
 function StoreButtons({ dark }: { dark?: boolean }) {
   return (
@@ -168,20 +167,6 @@ export function LandingPage() {
           </div>
         </section>
       ))}
-
-      <section className="lp-sec lp-sec--faq" id="faq" data-tone="light">
-        <div className="lp-wrap lp-wrap--faq">
-          <h2 className="lp-display">자주 묻는 질문</h2>
-          <div className="lp-faq">
-            {FAQS.map((f) => (
-              <article key={f.question} className="lp-faq__item">
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="lp-sec lp-sec--footer" id="download" data-tone="dark">
         <div className="lp-wrap lp-wrap--center">
