@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { isInWebView } from '@/shared/bridge';
-import { UTC_OFFSET_COOKIE } from '@/shared/lib';
+import { UTC_OFFSET_COOKIE, stripLocalePrefix } from '@/shared/lib';
 
 /** 네이티브 하단 네비의 탭(`app_bottom_nav.dart` `_items`)과 같은 순서·경로다. */
 const TABS = [
@@ -24,7 +24,7 @@ const TABS = [
  * 탭 경로에서 이미 잡아 주므로 여기서 따로 계산하지 않는다. 브리지 유무는 마운트 뒤에 정한다(SSR 은 브리지를 모른다).
  */
 export function BrowserNav() {
-  const pathname = usePathname();
+  const pathname = stripLocalePrefix(usePathname());
   const t = useTranslations('browserNav');
   const [show, setShow] = useState(false);
   const [compact, setCompact] = useState(false);

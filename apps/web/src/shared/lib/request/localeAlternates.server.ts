@@ -1,18 +1,17 @@
 import 'server-only';
 
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { getLocale } from 'next-intl/server';
-import { LANG_HEADER } from 'warding-i18n';
 
-import { englishPath, vietnamesePath } from '../seo';
+import { RSS_TYPES, englishPath, vietnamesePath } from '../seo';
 
 export async function localeAlternates(path: string): Promise<NonNullable<Metadata['alternates']>> {
-  const lang = (await headers()).get(LANG_HEADER);
+  const locale = await getLocale();
   const paths = { en: englishPath(path), vi: vietnamesePath(path) };
   return {
-    canonical: lang === 'en' || lang === 'vi' ? paths[lang] : path,
+    canonical: locale === 'en' || locale === 'vi' ? paths[locale] : path,
     languages: { 'ko-KR': path, en: paths.en, vi: paths.vi, 'x-default': path },
+    types: RSS_TYPES,
   };
 }
 

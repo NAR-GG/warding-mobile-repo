@@ -21,9 +21,13 @@ const PRIVATE_PATHS = [
   '/download',
 ];
 
+const LOCALE_PREFIXES = ['', '/en', '/vi'];
+
+const DISALLOW = LOCALE_PREFIXES.flatMap((prefix) => PRIVATE_PATHS.map((path) => `${prefix}${path}`));
+
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: '/', disallow: PRIVATE_PATHS },
+    rules: { userAgent: '*', allow: '/', disallow: DISALLOW },
     sitemap: 'https://warding.kr/sitemap.xml',
   };
 }

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { fetchPlayerDetail } from 'warding-api/server';
 
-import { NOINDEX_METADATA, failureMetadata } from '@/shared/lib';
+import { DEFAULT_OG_IMAGES, INDEX_ROBOTS, NOINDEX_METADATA, failureMetadata } from '@/shared/lib';
 import { isClientFetch, localeAlternates, localizedTitle } from '@/shared/lib/index.server';
 
 export async function generatePlayerMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -21,6 +21,7 @@ export async function generatePlayerMetadata({ params }: { params: Promise<{ id:
     title: await localizedTitle(title),
     description,
     alternates,
-    openGraph: { title, description, url: alternates.canonical as string, type: 'profile', ...(playerImageUrl ? { images: [{ url: playerImageUrl }] } : {}) },
+    robots: INDEX_ROBOTS,
+    openGraph: { title, description, url: alternates.canonical as string, type: 'profile', images: playerImageUrl ? [{ url: playerImageUrl }] : DEFAULT_OG_IMAGES },
   };
 }

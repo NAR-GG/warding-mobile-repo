@@ -5,7 +5,7 @@
 * 랜딩 `/` 에 구조화 데이터(JSON-LD: WebSite·Organization)를 더했다. FAQ 섹션은 두지 않기로 해 FAQPage 스키마도 없다.
 * `/llms.txt` 를 더하고 robots 허용 목록에 넣었다. 랜딩 스크린샷 이미지에 `width`·`height`·`loading="lazy"` 를 달았고, 비율이 깨지지 않게 `.lp-bare` 에 `height: auto` 를 줬다.
 * `Organization` 스키마의 `sameAs` 에 공식 X·인스타그램 계정을 넣었다.
-* 검색 노출을 `/`·`/ads` 에서 전체 화면으로 넓혔다. 루트 기본 `robots` 를 index 로 바꾸고, `robots.txt` 는 전체 허용 + 개인 화면(마이페이지·설정·내 활동·알림·글쓰기 등)과 `/api/` 만 막는다. 선수·경기·글·공지 상세는 `generateMetadata` 로 제목·설명·canonical 을 넣었고, 일정·커뮤니티·공지 목록도 제목·canonical 을 갖는다. 사이트맵에 `/schedule`·`/community`·`/notice` 를 더했다. 상세 페이지 URL 은 아직 사이트맵에 없다(목록 API 로 만들어야 한다). 개인 화면은 `robots.txt` 로 크롤링만 막고 페이지 자체의 noindex 는 달지 않았다.
+* 검색 노출을 `/`·`/ads` 에서 전체 화면으로 넓혔다. 루트 기본 `robots` 는 noindex 로 두고 공개 화면(랜딩·일정·커뮤니티·공지·상세)이 `robots` 를 index 로 덮으며, `robots.txt` 는 전체 허용 + 개인 화면(마이페이지·설정·내 활동·알림·글쓰기 등)과 `/api/` 만 막는다. 선수·경기·글·공지 상세는 `generateMetadata` 로 제목·설명·canonical 을 넣었고, 일정·커뮤니티·공지 목록도 제목·canonical 을 갖는다. 사이트맵에 `/schedule`·`/community`·`/notice` 를 더했다. 상세 페이지 URL 은 아직 사이트맵에 없다(목록 API 로 만들어야 한다). 개인 화면은 `robots.txt` 로 크롤링만 막고 페이지 자체의 noindex 는 달지 않았다.
 * 베트남어(`vi`)를 더했다. 웹 `/vi`·hreflang·사이트맵, 문구 1037개(`packages/i18n`, 기계 번역 초안이라 원어민 검수 필요), 네이티브 `AppLang.vi`. 앱 안에서 베트남어를 고르려면 네이티브 변경이 담긴 앱 릴리즈가 필요하다(구버전은 브리지가 거절한다).
 * `/rss.xml`(커뮤니티 최신 글 30 + 공지 20)을 더하고 랜딩 `<head>` 에 선언했다.
 * 상세 `generateMetadata` 는 브라우저 스크립트 요청(`sec-fetch-dest: empty`, Link prefetch·클라이언트 이동)에서는 건너뛴다. Next 15.5 는 서버에 prefetch 헤더를 보여 주지 않아 이 헤더로 가른다. 안 가르면 목록 화면의 상세 링크마다 API 가 한 번씩 더 나가고 e2e 의 목 누락 검사가 깨진다. 대신 링크를 눌러 이동할 때 브라우저 탭 제목은 기본값으로 남는다(직접 열기·로봇은 정상).

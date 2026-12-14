@@ -48,11 +48,18 @@ test.describe('SEO 영어 URL', () => {
     }
   });
 
-  test('사이트맵은 영어 URL 과 상세 URL 을 담는다', async ({ page }) => {
+  test('개인 화면은 noindex, 공개 화면은 index 다', async ({ page }) => {
+    await page.goto('/mypage');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await page.goto('/schedule');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
+  });
+
+  test('사이트맵은 영어·베트남어 URL 을 담는다', async ({ page }) => {
     const xml = await (await page.request.get('/sitemap.xml')).text();
     expect(xml).toContain('https://warding.kr/en</loc>');
-    expect(xml).toContain('/community/post/');
-    expect(xml).toContain('/match/');
+    expect(xml).toContain('https://warding.kr/vi</loc>');
     expect(xml).toContain('hreflang="en"');
+    expect(xml).toContain('hreflang="vi"');
   });
 });

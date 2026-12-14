@@ -1,10 +1,11 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { isInWebView, setPref } from '@/shared/bridge';
+import { stripLocalePrefix } from '@/shared/lib';
 import { LANG_COOKIE, LOCALES, parseLocale, type Locale } from 'warding-i18n';
 import { Sheet } from 'warding-ui';
 
@@ -24,6 +25,7 @@ export function LanguageButton() {
   const t = useTranslations('mypage');
   const locale = parseLocale(useLocale());
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   async function pick(next: Locale) {
@@ -35,7 +37,9 @@ export function LanguageButton() {
       } else {
         document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000`;
       }
-      router.refresh();
+      const unprefixed = stripLocalePrefix(pathname);
+      if (unprefixed === pathname) router.refresh();
+      else router.replace(unprefixed);
     } catch {
       // 저장하지 못하면 언어가 그대로라 사용자가 바로 알아본다. 맞는 문구가 arb 에
       // 없어 따로 안내하지 않는다.

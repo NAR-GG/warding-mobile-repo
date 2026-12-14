@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { fetchNotices } from 'warding-api/server';
 
-import { NOINDEX_METADATA, failureMetadata } from '@/shared/lib';
+import { DEFAULT_OG_IMAGES, INDEX_ROBOTS, NOINDEX_METADATA, RSS_TYPES, failureMetadata } from '@/shared/lib';
 import { isClientFetch } from '@/shared/lib/index.server';
 
 export async function generateNoticeMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -18,7 +18,8 @@ export async function generateNoticeMetadata({ params }: { params: Promise<{ id:
   return {
     title: notice.title,
     description,
-    alternates: { canonical: url },
-    openGraph: { title: notice.title, description, url, type: 'article' },
+    alternates: { canonical: url, types: RSS_TYPES },
+    robots: INDEX_ROBOTS,
+    openGraph: { title: notice.title, description, url, type: 'article', images: DEFAULT_OG_IMAGES },
   };
 }
