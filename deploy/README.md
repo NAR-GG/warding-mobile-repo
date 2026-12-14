@@ -60,6 +60,22 @@ EC2 에서 `deploy-web.sh` 실행.
   ECR 에 남아 있는 태그만 된다(수명 주기 정책으로 지우지 않게 주의).
 - 배포 실패 시 Actions 로그에 컨테이너 로그 마지막 50줄이 나오고, 구 컨테이너는 그대로 서빙한다.
 
+## PR 프리뷰 (`preview-web`)
+
+팀원이 PR 웹 화면을 앱 웹뷰(알파 빌드의 "PR" 버튼)에서 보게 하는 경로다. 2026-12-14 에 Vercel `warding-web` 을 종료하면서 EC2 로 옮겼다.
+
+- Actions 의 `preview-web` → `Run workflow` 에 PR 번호를 넣는다. 그 PR 커밋을 빌드해 ECR 에 `preview-<sha>` 로 올리고, EC2 에서 컨테이너 `warding-web-preview`(127.0.0.1:3200)로 띄운 뒤 GitHub 배포 기록(환경 `preview`, 주소 `https://preview.warding.kr`)을 남긴다. 앱은 그 기록을 읽어 PR 과 프리뷰 커밋이 같을 때만 주소를 바꾼다.
+- **프리뷰는 한 번에 한 PR 만 올라간다.** 다른 PR 을 올리면 앞의 것이 내려간다.
+- 프리뷰도 `/etc/warding/web.env` 를 그대로 써서 **운영 API·데이터**에 붙는다. 프리뷰에서 쓰기를 하면 실제 데이터가 바뀐다. 포크 PR 은 올리지 않는다(워크플로우가 막는다).
+- 배포 스크립트는 PR 이 아니라 실행한 브랜치(`main`)의 것을 쓴다 — PR 이 EC2 에서 도는 스크립트를 바꾸지 못하게 하려는 것이다. 이미지 빌드는 AWS 자격을 설정하기 전에 한다.
+- 한계: 서버 한 대(`t3.small`)에서 운영과 프리뷰가 같이 돈다. 메모리가 부족하면 프리뷰가 운영에 영향을 줄 수 있어 `docker stats` 로 확인한다.
+
+**한 번만 하는 설정(사람이 한다)**
+
+1. DNS(Route 53 `warding.kr` 영역)에 `preview.warding.kr` A 레코드를 EC2 Elastic IP 로 만든다.
+2. EC2 에서 `deploy/nginx-preview.conf` 를 `/etc/nginx/conf.d/` 에 복사하고 `sudo nginx -t && sudo nginx -s reload`, 이어서 `sudo certbot --nginx -d preview.warding.kr` 로 HTTPS 를 붙인다.
+3. `preview-web.yml` 은 `main` 에 머지된 뒤부터 Actions 에서 실행된다. 배포 역할이 `main` 한정이라 다른 브랜치에서 실행하면 AWS 인증이 실패할 수 있다(미확인 — 첫 실행에서 확인한다).
+
 ## 알아 둘 점
 
 - 헬스체크는 `apps/web/app/api/health/route.ts` 다. 서버가 요청을 받는지만 보고 백엔드 API 상태는 보지 않는다 —

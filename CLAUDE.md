@@ -122,8 +122,8 @@ AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/READ
   설정이라 코드로 못 바꾼다. 건다면 paths 필터로 아예 안 도는 PR(웹·packages 를 안 건드린 PR)은 체크가
   생성되지 않아 "Expected" 로 머지가 막힌다는 점을 감안한다. 걸지 않으면 PR 의 빨간불은 사람이 보고 판단해야 한다.
 - 되돌리기는 `deploy-web` 을 `image_tag`(이전 커밋 SHA)로 수동 실행하거나 revert PR 이다.
-- **PR 프리뷰는 Vercel(warding-web 프로젝트)이 main 이 아닌 브랜치마다 배포한다.** 운영(warding.kr)과 무관하고, 앱에서는
-  알파 빌드의 "PR" 버튼으로만 열린다(아래 "알파 빌드"). 프리뷰 서버도 **운영 API·데이터**에 붙는다.
+- **PR 프리뷰는 `preview-web` 워크플로우를 수동 실행해 EC2 의 `preview.warding.kr` 에 올린다**(한 번에 한 PR, Vercel `warding-web` 은 2026-12-14 종료).
+  앱에서는 알파 빌드의 "PR" 버튼으로만 열린다(아래 "알파 빌드"). 프리뷰 서버도 **운영 API·데이터**에 붙는다. 설정과 한계는 [deploy/README.md](./deploy/README.md).
 - 한계: PR 의 `pnpm build` 는 turbo 로 토큰을 다시 만들고 전체 레포에서 돈다. 배포 이미지의 실제 환경(`Dockerfile.web` 이
   `turbo prune warding-web` 이 웹과 의존 패키지만 추려 복사, `next build` 단독, standalone 출력)과 정확히 같지는 않다. `Dockerfile.web.dockerignore`
   를 고쳤다면 `docker build -f Dockerfile.web .` 로 따로 확인한다(패턴을 슬래시 없이 쓰면 어느 깊이든 같은 이름을 지운다 —
@@ -194,7 +194,7 @@ Discord를 못 쓰는 상황이면 Actions 탭의
 ### 알파 빌드 (팀원 전용, PR 프리뷰 메뉴)
 
 Actions 의 **"알파 빌드 (PR 프리뷰 메뉴)"**(`alpha-build.yml`)를 수동 실행하면 `--dart-define=PREVIEW_MENU=true` 로
-iOS 를 빌드해 TestFlight 에 올린다. 그 앱은 화면 왼쪽 아래 "PR" 버튼 → 열린 PR 목록 → 고른 PR 의 Vercel 프리뷰로
+iOS 를 빌드해 TestFlight 에 올린다. 그 앱은 화면 왼쪽 아래 "PR" 버튼 → 열린 PR 목록 → 고른 PR 의 프리뷰(`preview-web` 으로 올려 둔 것)로
 웹뷰 주소를 바꾼다(`apps/mobile/lib/app/preview/`). 바꾸면 앱이 꺼지고 다시 켜면 적용된다. 프리뷰 중에는 버튼이 빨갛다.
 
 - **스토어 빌드에는 버튼이 없다.** `PREVIEW_MENU` 기본값이 false 라 릴리즈 워크플로우는 손대지 않았다.

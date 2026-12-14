@@ -29,7 +29,7 @@ class PreviewHost {
   static const _repo = 'NAR-GG/warding-mobile-repo';
 
   /// 우리 Vercel 팀(`hongbis-projects`)의 warding-web 프리뷰만 받는다.
-  static final _allowed = RegExp(r'^https://warding-web-[a-z0-9-]+-hongbis-projects\.vercel\.app$');
+  static final _allowed = RegExp(r'^https://preview\.warding\.kr$');
 
   /// 앱 시작 때(첫 웹뷰 전에) 저장해 둔 프리뷰 주소를 되살린다.
   static Future<void> load() async {
@@ -72,18 +72,14 @@ class PreviewHost {
 
   /// PR 머리 커밋의 warding-web 프리뷰 주소. 아직 없거나(빌드 중·웹을 안 고친 PR) 실패했으면 null.
   static Future<String?> _previewOrigin(String sha) async {
-    final deployments = await _get('/deployments?sha=$sha&per_page=20') as List;
-    for (final d in deployments) {
-      final env = d['environment'] as String? ?? '';
-      if (!env.startsWith('Preview') || !env.endsWith('warding-web')) continue;
-      final statuses = await _get('/deployments/${d['id']}/statuses?per_page=1') as List;
-      if (statuses.isEmpty || statuses.first['state'] != 'success') return null;
-      final url = statuses.first['environment_url'] as String?;
-      if (url == null) return null;
-      final origin = Uri.parse(url).origin;
-      return _allowed.hasMatch(origin) ? origin : null;
-    }
-    return null;
+    final deployments = await _get('/deployments?environment=preview&per_page=1') as List;
+    if (deployments.isEmpty || deployments.first['sha'] != sha) return null;
+    final statuses = await _get('/deployments/${deployments.first['id']}/statuses?per_page=1') as List;
+    if (statuses.isEmpty || statuses.first['state'] != 'success') return null;
+    final url = statuses.first['environment_url'] as String?;
+    if (url == null) return null;
+    final origin = Uri.parse(url).origin;
+    return _allowed.hasMatch(origin) ? origin : null;
   }
 }
 
@@ -172,7 +168,7 @@ class _PreviewSheetState extends State<_PreviewSheet> {
       final origin = await PreviewHost._previewOrigin(pr.sha);
       if (!mounted) return;
       if (origin == null) {
-        setState(() => _error = '#${pr.number} 프리뷰가 아직 없어요 — 빌드 중이거나 웹을 안 고친 PR 이에요.');
+        setState(() => _error = '#${pr.number} 은 지금 프리뷰에 올라가 있지 않아요 — Actions 의 preview-web 으로 올려 주세요.');
         return;
       }
       await _apply(origin);
