@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-14 (앱 전용 안내 팝업을 공용 ConfirmDialog 로)
+
+* 브라우저에서 앱 전용 동작을 부르면 뜨는 "해당 기능은 앱에서 사용 가능해요!" 팝업(`shared/app-only/AppOnlyDialog`)을 직접 만든 오버레이 대신 `packages/ui` 의 `ConfirmDialog`(`hideCancel`)로 옮겼다. QR·안내 문구는 `ConfirmDialog` 에 더한 `children` 슬롯에 넣는다. 오버레이·카드·버튼 CSS(`ao-pop`·`ao-card`·`ao-title`·`ao-sub`·`ao-ok`)는 걷어냈다. 이제 `<dialog>` 의 포커스 가둠·ESC·바깥 클릭을 공용 컴포넌트가 처리한다.
+
 ## 2026-12-14 (랜딩 SEO·AEO·GEO 보강)
 
 * 랜딩 `/` 에 구조화 데이터(JSON-LD: WebSite·Organization)를 더했다. FAQ 섹션은 두지 않기로 해 FAQPage 스키마도 없다.
@@ -14,9 +18,14 @@
 * 영어 URL `/en/...` 을 더했다. `middleware.ts` 가 `/en` 접두사를 떼고 `x-warding-lang` 헤더·`warding_lang` 쿠키로 영어를 지정하고, `packages/i18n/src/request.ts` 가 헤더를 쿠키보다 먼저 본다. 랜딩·일정·선수·경기에 hreflang(`ko-KR`·`en`·`x-default`)·언어별 canonical 을 달았고, 커뮤니티 글·공지는 한국어 사용자 글이라 한국어만 둔다. 랜딩 문구는 `landing.*` 메시지로 옮겼다(영어 문구는 검수 필요).
 * 아직 못 한 항목은 회사 정보(운영 주체·개인정보처리방침·문의 페이지)가 필요해 정보 확인 뒤로 미뤘다.
 
+
 ## 2026-12-13 (웹 track 검사를 형식 규칙으로)
 
 * `web_track.dart` 가 웹 이벤트를 이름 목록(이벤트 4개·프로퍼티·화면 상수) 대신 형식 규칙(snake_case 50자, 값은 불리언·숫자·100자 이하 문자열, 프로퍼티 20개)으로 거른다. 웹 이벤트 추가에 앱 출시가 필요 없어진다(이 앱 버전부터). `analyticsNames.test.ts` 는 Dart 와 겹치는 이름만 같은지와 규칙 통과를 본다.
+
+## 2026-12-12 (알파 빌드 · 앱에서 PR 프리뷰 보기)
+
+* `alpha-build.yml`(수동) 이 `PREVIEW_MENU=true` 로 iOS 를 빌드해 TestFlight 에 올린다(버전 `99.0.N`). 그 앱의 "PR" 버튼 → 열린 PR → `preview-web` 워크플로우로 EC2(`preview.warding.kr`)에 올려 둔 프리뷰로 웹뷰 주소를 바꾼다(`app/preview/preview_menu.dart`, 재시작 후 적용). `ApiConfig.webViewHost` 는 상수에서 getter 로 바뀌었다(스토어 빌드는 그대로 빌드 값).
 
 ## 2026-12-12 (내 선수 줄 "+ 관리" 를 맨 앞으로)
 

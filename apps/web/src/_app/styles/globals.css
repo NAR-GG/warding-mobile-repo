@@ -8028,13 +8028,8 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 }
 
 /* ── 앱 설치 QR 모달(shared/app-only) ── */
-.ao-pop { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 0 calc(20 * var(--scale)); background: var(--color-nar-popup-barrier); }
-.ao-card { box-sizing: border-box; width: 100%; max-width: calc(335 * var(--scale)); padding: calc(28 * var(--scale)) calc(20 * var(--scale)) calc(20 * var(--scale)); border: 1px solid var(--color-nar-line); border-radius: calc(16 * var(--scale)); background: var(--color-nar-dark600); text-align: center; }
-.ao-title { margin: 0; color: var(--color-nar-text); font-size: calc(18 * var(--scale)); font-weight: 700; line-height: 1.4; }
-.ao-sub { margin: calc(6 * var(--scale)) 0 0; color: var(--color-nar-text3); font-size: calc(14 * var(--scale)); line-height: 1.5; }
-.ao-qr { display: inline-flex; margin: calc(20 * var(--scale)) 0 calc(14 * var(--scale)); padding: calc(14 * var(--scale)); border-radius: calc(14 * var(--scale)); background: #fff; }
-.ao-scan { margin: 0 0 calc(20 * var(--scale)); color: var(--color-nar-text3); font-size: calc(13 * var(--scale)); line-height: 1.5; }
-.ao-ok { width: 100%; height: calc(48 * var(--scale)); border: 0; border-radius: calc(8 * var(--scale)); background: var(--color-nar-text); color: var(--color-nar-dark800); font-size: calc(15 * var(--scale)); font-weight: 700; cursor: pointer; }
+.ao-qr { display: flex; width: fit-content; margin: calc(20 * var(--scale)) auto calc(14 * var(--scale)); padding: calc(14 * var(--scale)); border-radius: calc(14 * var(--scale)); background: #fff; }
+.ao-scan { margin: 0 0 calc(20 * var(--scale)); text-align: center; color: var(--color-nar-text3); font-size: calc(13 * var(--scale)); line-height: 1.5; }
 
 /* ── 브라우저용 하단 네비(_app/layout/BrowserNav) — 네이티브 `AppBottomNav` 와 같은 치수·색 ──
  * 바 335x72 · 안쪽 여백 12 · 칸 높이 48 · 비활성 칸 40 · 반지름 38 · 블러 12 + 채도 1.1 · 위에서 아래로 옅어지는 1px 테두리.
