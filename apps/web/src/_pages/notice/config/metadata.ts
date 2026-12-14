@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { fetchNotices } from 'warding-api/server';
 
+import { isClientFetch } from '@/shared/lib/index.server';
+
 export async function generateNoticeMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  if (await isClientFetch()) return {};
   const { id } = await params;
   const noticeId = Number(id);
   if (!Number.isFinite(noticeId)) return {};

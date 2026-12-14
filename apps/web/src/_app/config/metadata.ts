@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: { default: '와딩 Warding - LCK·월즈 경기 일정과 솔랭 알림', template: '%s | 와딩' },
   description: '응원하는 팀과 선수의 경기 일정, 솔랭 소식을 가장 먼저 알려주는 e스포츠 팬 앱, 와딩.',
   applicationName: '와딩',
+  alternates: { types: { 'application/rss+xml': '/rss.xml' } },
   openGraph: {
     type: 'website',
     siteName: '와딩',

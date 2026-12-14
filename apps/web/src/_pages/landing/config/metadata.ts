@@ -9,7 +9,7 @@ export const landingMetadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   keywords: ['와딩', 'Warding', 'LCK', '월즈', '롤 경기 일정', '솔랭 알림', 'e스포츠', '롤 앱'],
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
   robots: { index: true, follow: true },
   openGraph: { title: TITLE, description: DESCRIPTION, url: '/', type: 'website', siteName: '와딩', locale: 'ko_KR', images: OG_IMAGES },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/twitter-image.png'] },

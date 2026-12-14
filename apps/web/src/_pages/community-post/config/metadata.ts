@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { fetchPostDetail } from 'warding-api/server';
 
+import { isClientFetch } from '@/shared/lib/index.server';
+
 export async function generatePostMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  if (await isClientFetch()) return {};
   const { id } = await params;
   const postId = Number(id);
   if (!Number.isFinite(postId)) return {};

@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { fetchPlayerDetail } from 'warding-api/server';
 
+import { isClientFetch } from '@/shared/lib/index.server';
+
 export async function generatePlayerMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  if (await isClientFetch()) return {};
   const { id } = await params;
   const playerId = Number(id);
   if (!Number.isSafeInteger(playerId) || playerId <= 0) return {};

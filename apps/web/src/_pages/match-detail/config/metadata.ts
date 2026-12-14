@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { fetchMatchInfo } from 'warding-api/server';
 
+import { isClientFetch } from '@/shared/lib/index.server';
+
 export async function generateMatchMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  if (await isClientFetch()) return {};
   const { id } = await params;
   if (!/^[0-9]{1,20}$/.test(id)) return {};
   const info = await fetchMatchInfo(id, { revalidate: 60 });
