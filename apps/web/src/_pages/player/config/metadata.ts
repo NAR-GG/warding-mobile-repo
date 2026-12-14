@@ -1,23 +1,26 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { fetchPlayerDetail } from 'warding-api/server';
 
-import { isClientFetch } from '@/shared/lib/index.server';
+import { NOINDEX_METADATA, failureMetadata } from '@/shared/lib';
+import { isClientFetch, localeAlternates, localizedTitle } from '@/shared/lib/index.server';
 
 export async function generatePlayerMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   if (await isClientFetch()) return {};
   const { id } = await params;
   const playerId = Number(id);
-  if (!Number.isSafeInteger(playerId) || playerId <= 0) return {};
+  if (!Number.isSafeInteger(playerId) || playerId <= 0) return NOINDEX_METADATA;
   const detail = await fetchPlayerDetail(playerId, { revalidate: 300 });
-  if (!detail.ok) return {};
+  if (!detail.ok) return failureMetadata(detail.failure);
   const { playerName, teamName, playerImageUrl } = detail.value;
-  const title = `${playerName} (${teamName}) 선수 정보`;
-  const description = `${teamName} ${playerName} 선수의 경기 일정, 솔랭 기록, 팬 응원을 와딩에서 확인하세요.`;
-  const url = `/player/${playerId}`;
+  const [t, alternates] = await Promise.all([getTranslations('seo.player'), localeAlternates(`/player/${playerId}`)]);
+  const values = { name: playerName, team: teamName };
+  const title = t('title', values);
+  const description = t('description', values);
   return {
-    title,
+    title: await localizedTitle(title),
     description,
-    alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'profile', ...(playerImageUrl ? { images: [{ url: playerImageUrl }] } : {}) },
+    alternates,
+    openGraph: { title, description, url: alternates.canonical as string, type: 'profile', ...(playerImageUrl ? { images: [{ url: playerImageUrl }] } : {}) },
   };
 }

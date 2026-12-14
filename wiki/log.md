@@ -8,6 +8,9 @@
 * 검색 노출을 `/`·`/ads` 에서 전체 화면으로 넓혔다. 루트 기본 `robots` 를 index 로 바꾸고, `robots.txt` 는 전체 허용 + 개인 화면(마이페이지·설정·내 활동·알림·글쓰기 등)과 `/api/` 만 막는다. 선수·경기·글·공지 상세는 `generateMetadata` 로 제목·설명·canonical 을 넣었고, 일정·커뮤니티·공지 목록도 제목·canonical 을 갖는다. 사이트맵에 `/schedule`·`/community`·`/notice` 를 더했다. 상세 페이지 URL 은 아직 사이트맵에 없다(목록 API 로 만들어야 한다). 개인 화면은 `robots.txt` 로 크롤링만 막고 페이지 자체의 noindex 는 달지 않았다.
 * `/rss.xml`(커뮤니티 최신 글 30 + 공지 20)을 더하고 랜딩 `<head>` 에 선언했다.
 * 상세 `generateMetadata` 는 브라우저 스크립트 요청(`sec-fetch-dest: empty`, Link prefetch·클라이언트 이동)에서는 건너뛴다. Next 15.5 는 서버에 prefetch 헤더를 보여 주지 않아 이 헤더로 가른다. 안 가르면 목록 화면의 상세 링크마다 API 가 한 번씩 더 나가고 e2e 의 목 누락 검사가 깨진다. 대신 링크를 눌러 이동할 때 브라우저 탭 제목은 기본값으로 남는다(직접 열기·로봇은 정상).
+* 없는 선수·글·공지·경기 상세는 HTTP 200 으로 내려가는 소프트 404 라, 메타데이터에서 `robots: noindex` 를 내린다(`shared/lib/seo.ts`).
+* `sitemap.xml` 을 동적으로 만든다 — 경기·커뮤니티 글·공지 상세 최대 각 100건(1시간 캐시). 선수 상세는 목록 API 가 로그인 전용이라 넣지 못했다(백엔드에 공개 목록이 필요).
+* 영어 URL `/en/...` 을 더했다. `middleware.ts` 가 `/en` 접두사를 떼고 `x-warding-lang` 헤더·`warding_lang` 쿠키로 영어를 지정하고, `packages/i18n/src/request.ts` 가 헤더를 쿠키보다 먼저 본다. 랜딩·일정·선수·경기에 hreflang(`ko-KR`·`en`·`x-default`)·언어별 canonical 을 달았고, 커뮤니티 글·공지는 한국어 사용자 글이라 한국어만 둔다. 랜딩 문구는 `landing.*` 메시지로 옮겼다(영어 문구는 검수 필요).
 * 아직 못 한 항목은 회사 정보(운영 주체·개인정보처리방침·문의 페이지)가 필요해 정보 확인 뒤로 미뤘다.
 
 ## 2026-12-13 (웹 track 검사를 형식 규칙으로)

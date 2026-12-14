@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
-export const scheduleMetadata: Metadata = {
-  title: '경기 일정',
-  description: 'LCK·월즈 경기 일정과 결과를 날짜별로 확인하고, 응원하는 팀의 경기 알림을 받아 보세요.',
-  alternates: { canonical: '/schedule' },
-  openGraph: { title: '경기 일정', description: 'LCK·월즈 경기 일정과 결과를 날짜별로 확인하고, 응원하는 팀의 경기 알림을 받아 보세요.', url: '/schedule', type: 'website' },
-};
+import { localeAlternates, localizedTitle } from '@/shared/lib/index.server';
+
+export async function generateScheduleMetadata(): Promise<Metadata> {
+  const [t, alternates] = await Promise.all([getTranslations('seo.schedule'), localeAlternates('/schedule')]);
+  const title = t('title');
+  const description = t('description');
+  return { title: await localizedTitle(title), description, alternates, openGraph: { title, description, url: alternates.canonical as string, type: 'website' } };
+}

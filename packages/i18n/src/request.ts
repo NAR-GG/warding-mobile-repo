@@ -1,7 +1,7 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
 
-import { LANG_COOKIE, parseLocale } from './locale';
+import { LANG_COOKIE, LANG_HEADER, parseLocale } from './locale';
 
 /**
  * next-intl 요청 설정 — URL 접두어(`/ko`·`/en`) 없는 방식이다.
@@ -14,7 +14,8 @@ import { LANG_COOKIE, parseLocale } from './locale';
  * 한국어 하드코딩이다**(마이페이지부터 옮기는 중).
  */
 export default getRequestConfig(async () => {
-  const locale = parseLocale((await cookies()).get(LANG_COOKIE)?.value);
+  const fromPath = (await headers()).get(LANG_HEADER);
+  const locale = parseLocale(fromPath ?? (await cookies()).get(LANG_COOKIE)?.value);
   const messages = (await import(`../build/web.${locale}.json`)).default;
   return { locale, messages };
 });

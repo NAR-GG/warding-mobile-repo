@@ -8,7 +8,7 @@ const cookieStore: { value: string | undefined } = { value: undefined };
 const HEADERS_STUB =
   'data:text/javascript,' +
   encodeURIComponent(
-    'export const cookies = async () => ({ get: () => { const v = globalThis.__cookieStore.value; return v === undefined ? undefined : { value: v }; } });',
+    'export const cookies = async () => ({ get: () => { const v = globalThis.__cookieStore.value; return v === undefined ? undefined : { value: v }; } }); export const headers = async () => new Headers();',
   );
 
 registerHooks({

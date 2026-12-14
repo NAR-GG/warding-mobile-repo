@@ -14,6 +14,8 @@ export const DEFAULT_LOCALE: Locale = 'ko';
 /** 네이티브가 JWT 쿠키와 같은 자리에서 심는 언어 쿠키. */
 export const LANG_COOKIE = 'warding_lang';
 
+export const LANG_HEADER = 'x-warding-lang';
+
 /** 모르는 값·비어 있는 값은 기본 언어로 둔다 — 표시 언어일 뿐이라 폴백으로 충분하다. */
 export function parseLocale(raw: string | null | undefined): Locale {
   return LOCALES.find((l) => l === raw) ?? DEFAULT_LOCALE;
