@@ -76,7 +76,7 @@ EC2 에서 `deploy-web.sh` 실행.
 1. DNS(Route 53 `warding.kr` 영역)에 `preview.warding.kr` A 레코드를 EC2 Elastic IP 로 만든다.
 2. 접근 토큰을 만든다. 값을 화면에 찍지 않도록 한 번에 처리한다.
    - 로컬: `t=$(openssl rand -hex 32); printf %s "$t" | gh secret set PREVIEW_TOKEN` (같은 `$t` 로 아래 서버 파일도 만든다).
-   - EC2(`/etc/nginx/warding-preview-token.conf`, 권한 600): `map $cookie_warding_preview $preview_ok { default 0; "<토큰>" 1; }` 한 덩어리. **파일이 없으면 다음 단계의 `nginx -t` 가 실패한다.**
+   - EC2(`/etc/nginx/warding-preview-token.conf`, 권한 600): `map_hash_bucket_size 128;` 한 줄 뒤에 `map $cookie_warding_preview $preview_ok { default 0; "<토큰>" 1; }` (64자 토큰은 기본 버킷 크기 64 를 넘어 `nginx -t` 가 실패한다). **파일이 없으면 다음 단계의 `nginx -t` 가 실패한다.**
 3. EC2 에서 `deploy/nginx-preview.conf` 를 `/etc/nginx/conf.d/` 에 복사하고 `sudo nginx -t && sudo nginx -s reload`, 이어서 `sudo certbot --nginx -d preview.warding.kr` 로 HTTPS 를 붙인다.
 4. `preview-web.yml` 은 `main` 에 머지된 뒤부터 Actions 에서 실행된다. 배포 역할이 `main` 한정이라 다른 브랜치에서 실행하면 AWS 인증이 실패할 수 있다(미확인 — 첫 실행에서 확인한다).
 
