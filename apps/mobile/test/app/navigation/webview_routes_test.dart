@@ -4,7 +4,7 @@ import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
 
 void main() {
-  const host = ApiConfig.webViewHost;
+  final host = ApiConfig.webViewHost;
 
   group('WebRoute.url', () {
     test('파라미터가 없는 경로는 호스트에 경로를 붙인다', () {

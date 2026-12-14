@@ -1,0 +1,113 @@
+name: preview-web
+run-name: 웹 프리뷰 배포 (#${{ inputs.pr }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: '프리뷰에 올릴 PR 번호(이 레포 브랜치의 열린 PR 만). 올리면 앞서 올린 프리뷰는 내려간다'
+        required: true
+
+concurrency:
+  group: preview-web
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+  deployments: write
+
+env:
+  PREVIEW_URL: https://preview.warding.kr
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          case "$PR" in ''|*[!0-9]*) echo "PR 번호가 숫자가 아니다" >&2; exit 1 ;; esac
+          read -r sha repo state < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            --jq '[.head.sha, .head.repo.full_name, .state] | @tsv')
+          if [ "$repo" != "$GITHUB_REPOSITORY" ] || [ "$state" != "open" ]; then
+            echo "이 레포 브랜치의 열린 PR 만 올린다 (head=$repo, state=$state)" >&2
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          path: pr
+
+      - name: 이미지 빌드
+        env:
+          SHA: ${{ steps.pr.outputs.sha }}
+        run: docker build -f pr/Dockerfile.web -t "warding-web-preview:$SHA" pr
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - id: image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          uri="${REGISTRY}/${REPOSITORY}:preview-${SHA}"
+          docker tag "warding-web-preview:$SHA" "$uri"
+          docker push "$uri"
+          echo "uri=$uri" >> "$GITHUB_OUTPUT"
+
+      - name: EC2 에 프리뷰 배포
+        env:
+          IMAGE_URI: ${{ steps.image.outputs.uri }}
+          INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+        run: |
+          params="$(jq -n --arg image "$IMAGE_URI" --rawfile script deploy/deploy-preview.sh \
+            '{commands: [("export IMAGE=" + ($image | @sh)), $script]}')"
+          command_id="$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --timeout-seconds 600 \
+            --parameters "$params" \
+            --query Command.CommandId --output text)"
+
+          status=Pending
+          for _ in $(seq 1 120); do
+            status="$(aws ssm get-command-invocation \
+              --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+              --query Status --output text 2>/dev/null || echo Pending)"
+            case "$status" in
+              Pending|InProgress|Delayed) sleep 5 ;;
+              *) break ;;
+            esac
+          done
+
+          aws ssm get-command-invocation \
+            --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent,StandardErrorContent]' --output text
+          [ "$status" = "Success" ]
+
+      - name: 배포 기록 남기기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          id="$(jq -n --arg ref "$SHA" \
+            '{ref: $ref, environment: "preview", auto_merge: false, required_contexts: [], description: "web preview"}' \
+            | gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)"
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
+            -f state=success -f environment_url="$PREVIEW_URL" \
+            -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

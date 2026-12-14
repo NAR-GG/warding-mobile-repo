@@ -4,6 +4,10 @@
 
 * `web_track.dart` 가 웹 이벤트를 이름 목록(이벤트 4개·프로퍼티·화면 상수) 대신 형식 규칙(snake_case 50자, 값은 불리언·숫자·100자 이하 문자열, 프로퍼티 20개)으로 거른다. 웹 이벤트 추가에 앱 출시가 필요 없어진다(이 앱 버전부터). `analyticsNames.test.ts` 는 Dart 와 겹치는 이름만 같은지와 규칙 통과를 본다.
 
+## 2026-12-12 (알파 빌드 · 앱에서 PR 프리뷰 보기)
+
+* `alpha-build.yml`(수동) 이 `PREVIEW_MENU=true` 로 iOS 를 빌드해 TestFlight 에 올린다(버전 `99.0.N`). 그 앱의 "PR" 버튼 → 열린 PR → `preview-web` 워크플로우로 EC2(`preview.warding.kr`)에 올려 둔 프리뷰로 웹뷰 주소를 바꾼다(`app/preview/preview_menu.dart`, 재시작 후 적용). `ApiConfig.webViewHost` 는 상수에서 getter 로 바뀌었다(스토어 빌드는 그대로 빌드 값).
+
 ## 2026-12-12 (내 선수 줄 "+ 관리" 를 맨 앞으로)
 
 * 내 선수 줄의 "+ 관리" 를 목록 맨 끝에서 맨 앞 칸으로 옮겼다. 처음 열 때 항상 보인다.
