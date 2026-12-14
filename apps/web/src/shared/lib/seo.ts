@@ -8,4 +8,8 @@ export function failureMetadata(failure: Failure): Metadata {
   return gone ? NOINDEX_METADATA : {};
 }
 
-export const englishPath = (path: string): string => (path === '/' ? '/en' : `/en${path}`);
+const prefixed = (prefix: string, path: string): string => (path === '/' ? prefix : `${prefix}${path}`);
+
+export const englishPath = (path: string): string => prefixed('/en', path);
+
+export const vietnamesePath = (path: string): string => prefixed('/vi', path);

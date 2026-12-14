@@ -6,7 +6,7 @@
  * `LANG_COOKIE` 와 `appLanguage` 키는 Dart `kLangCookieName`·`web_prefs.dart` 와
  * 이름을 맞춘다(코드 생성이 없다).
  */
-export const LOCALES = ['ko', 'en'] as const;
+export const LOCALES = ['ko', 'en', 'vi'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'ko';

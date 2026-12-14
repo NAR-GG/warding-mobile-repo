@@ -597,7 +597,8 @@
     "countUnit": "{count}건",
     "languageSetting": "언어 설정",
     "languageKo": "한국어",
-    "languageEn": "English"
+    "languageEn": "English",
+    "languageVi": "Tiếng Việt"
   },
   "profileEdit": {
     "title": "프로필 수정",

@@ -597,7 +597,8 @@
     "countUnit": "{count}",
     "languageSetting": "Language",
     "languageKo": "한국어",
-    "languageEn": "English"
+    "languageEn": "English",
+    "languageVi": "Tiếng Việt"
   },
   "profileEdit": {
     "title": "Edit Profile",

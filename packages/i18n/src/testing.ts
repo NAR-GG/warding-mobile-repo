@@ -2,6 +2,7 @@ import { createTranslator } from 'next-intl';
 
 import en from '../build/web.en.json';
 import ko from '../build/web.ko.json';
+import vi from '../build/web.vi.json';
 import type { Locale } from './locale';
 import type { Tx } from './tx';
 
@@ -12,7 +13,7 @@ import type { Tx } from './tx';
 export function createTestTx(locale: Locale, namespace: string): Tx {
   return createTranslator({
     locale,
-    messages: locale === 'ko' ? ko : en,
+    messages: { ko, en, vi }[locale],
     namespace,
   } as Parameters<typeof createTranslator>[0]) as unknown as Tx;
 }

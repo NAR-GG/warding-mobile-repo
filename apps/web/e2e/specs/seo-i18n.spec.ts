@@ -18,6 +18,14 @@ test.describe('SEO 영어 URL', () => {
     expect(h.alternates).toEqual(expect.arrayContaining(['ko-KR', 'en', 'x-default']));
   });
 
+  test('/vi 는 베트남어 랜딩이고 canonical·hreflang 이 짝을 이룬다', async ({ page }) => {
+    await page.goto('/vi');
+    const h = await head(page);
+    expect(h.lang).toBe('vi');
+    expect(h.canonical).toBe('https://warding.kr/vi');
+    expect(h.alternates).toEqual(expect.arrayContaining(['ko-KR', 'en', 'vi', 'x-default']));
+  });
+
   test('/ 는 한국어 랜딩이다', async ({ page }) => {
     await page.goto('/');
     const h = await head(page);

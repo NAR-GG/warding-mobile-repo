@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { fetchMatches, fetchNotices, fetchPosts } from 'warding-api/server';
 
-import { englishPath } from '@/shared/lib';
+import { englishPath, vietnamesePath } from '@/shared/lib';
 
 const ORIGIN = 'https://warding.kr';
 const CACHE = { revalidate: 3600 };
@@ -12,9 +12,14 @@ type Entry = MetadataRoute.Sitemap[number];
 
 const entry = (path: string, extra: Partial<Entry> = {}): Entry => ({ url: `${ORIGIN}${path}`, ...extra });
 
-function bilingual(path: string, extra: Partial<Entry> = {}): Entry[] {
-  const languages = { 'ko-KR': `${ORIGIN}${path}`, en: `${ORIGIN}${englishPath(path)}`, 'x-default': `${ORIGIN}${path}` };
-  return [entry(path, { ...extra, alternates: { languages } }), entry(englishPath(path), { ...extra, alternates: { languages } })];
+function multilingual(path: string, extra: Partial<Entry> = {}): Entry[] {
+  const languages = {
+    'ko-KR': `${ORIGIN}${path}`,
+    en: `${ORIGIN}${englishPath(path)}`,
+    vi: `${ORIGIN}${vietnamesePath(path)}`,
+    'x-default': `${ORIGIN}${path}`,
+  };
+  return [path, englishPath(path), vietnamesePath(path)].map((p) => entry(p, { ...extra, alternates: { languages } }));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -25,12 +30,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchNotices({ size: 100 }, CACHE),
   ]);
   return [
-    ...bilingual('/', { changeFrequency: 'daily', priority: 1 }),
-    ...bilingual('/schedule', { changeFrequency: 'daily', priority: 0.6 }),
+    ...multilingual('/', { changeFrequency: 'daily', priority: 1 }),
+    ...multilingual('/schedule', { changeFrequency: 'daily', priority: 0.6 }),
     entry('/community', { changeFrequency: 'weekly', priority: 0.6 }),
     entry('/notice', { changeFrequency: 'weekly', priority: 0.6 }),
     entry('/ads', { changeFrequency: 'weekly', priority: 0.6 }),
-    ...(matches.ok ? matches.value.matches.flatMap((m) => bilingual(`/match/${m.matchId}`)) : []),
+    ...(matches.ok ? matches.value.matches.flatMap((m) => multilingual(`/match/${m.matchId}`)) : []),
     ...(posts.ok ? posts.value.posts.map((p) => entry(`/community/post/${p.id}`, p.createdAt ? { lastModified: p.createdAt } : {})) : []),
     ...(notices.ok ? notices.value.notices.map((n) => entry(`/notice/${n.id}`, n.publishedAt ? { lastModified: n.publishedAt } : {})) : []),
   ];

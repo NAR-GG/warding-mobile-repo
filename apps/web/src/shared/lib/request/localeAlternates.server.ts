@@ -5,17 +5,18 @@ import { headers } from 'next/headers';
 import { getLocale } from 'next-intl/server';
 import { LANG_HEADER } from 'warding-i18n';
 
-import { englishPath } from '../seo';
+import { englishPath, vietnamesePath } from '../seo';
 
 export async function localeAlternates(path: string): Promise<NonNullable<Metadata['alternates']>> {
-  const english = (await headers()).get(LANG_HEADER) === 'en';
+  const lang = (await headers()).get(LANG_HEADER);
+  const paths = { en: englishPath(path), vi: vietnamesePath(path) };
   return {
-    canonical: english ? englishPath(path) : path,
-    languages: { 'ko-KR': path, en: englishPath(path), 'x-default': path },
+    canonical: lang === 'en' || lang === 'vi' ? paths[lang] : path,
+    languages: { 'ko-KR': path, en: paths.en, vi: paths.vi, 'x-default': path },
   };
 }
 
 export async function localizedTitle(title: string): Promise<Metadata['title']> {
   const locale = await getLocale();
-  return locale === 'en' ? { absolute: `${title} | Warding` } : title;
+  return locale !== 'ko' ? { absolute: `${title} | Warding` } : title;
 }

@@ -8,6 +8,8 @@ import { isInWebView, setPref } from '@/shared/bridge';
 import { LANG_COOKIE, LOCALES, parseLocale, type Locale } from 'warding-i18n';
 import { Sheet } from 'warding-ui';
 
+const LABEL_KEYS = { ko: 'languageKo', en: 'languageEn', vi: 'languageVi' } as const;
+
 /**
  * 헤더 지구본 + 언어 시트 — Dart `showLanguageSettingSheet` 와 같은 모양이다.
  *
@@ -73,7 +75,7 @@ export function LanguageButton() {
             className={l === locale ? 'mpg-lang__opt mpg-lang__opt--on' : 'mpg-lang__opt'}
             onClick={() => void pick(l)}
           >
-            {l === 'ko' ? t('languageKo') : t('languageEn')}
+            {t(LABEL_KEYS[l])}
           </button>
         ))}
       </Sheet>

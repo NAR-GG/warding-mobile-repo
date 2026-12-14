@@ -8,7 +8,8 @@
     "./request": "./src/request.ts",
     "./testing": "./src/testing.ts",
     "./messages/ko": "./build/web.ko.json",
-    "./messages/en": "./build/web.en.json"
+    "./messages/en": "./build/web.en.json",
+    "./messages/vi": "./build/web.vi.json"
   },
   "scripts": {
     "build": "node build.mjs",

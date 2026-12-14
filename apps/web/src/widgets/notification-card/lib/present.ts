@@ -128,7 +128,7 @@ export function toView(
     absolute: formatAbsolute(n.createdAt, offsetMinutes),
     relative: formatRelative(n.createdAt, now, t),
   };
-  const isEn = locale === 'en';
+  const isEn = locale !== 'ko';
 
   if (n.type === 'playerSoloRank') {
     const champ = isEn ? championToEn(championName(n)) : championName(n);
