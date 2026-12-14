@@ -16,5 +16,6 @@ export const LANDING_JSON_LD = JSON.stringify([
     alternateName: 'Warding',
     url: `${ORIGIN}/`,
     logo: `${ORIGIN}/icon.png`,
+    sameAs: ['https://x.com/warding_lol', 'https://www.instagram.com/warding.official2026/'],
   },
 ]).replace(/</g, '\\u003c');

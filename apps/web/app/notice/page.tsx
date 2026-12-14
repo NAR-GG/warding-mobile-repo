@@ -1,1 +1,1 @@
-export { NoticeListPage as default } from '@/_pages/notice-list';
+export { NoticeListPage as default, noticeListMetadata as metadata } from '@/_pages/notice-list';

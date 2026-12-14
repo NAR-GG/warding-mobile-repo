@@ -4,7 +4,9 @@
 
 * 랜딩 `/` 에 구조화 데이터(JSON-LD: WebSite·Organization)를 더했다. FAQ 섹션은 두지 않기로 해 FAQPage 스키마도 없다.
 * `/llms.txt` 를 더하고 robots 허용 목록에 넣었다. 랜딩 스크린샷 이미지에 `width`·`height`·`loading="lazy"` 를 달았고, 비율이 깨지지 않게 `.lp-bare` 에 `height: auto` 를 줬다.
-* 아직 못 한 항목은 회사 정보(운영 주체·개인정보처리방침·문의 페이지·공식 채널 sameAs)가 필요해 정보 확인 뒤로 미뤘다.
+* `Organization` 스키마의 `sameAs` 에 공식 X·인스타그램 계정을 넣었다.
+* 검색 노출을 `/`·`/ads` 에서 전체 화면으로 넓혔다. 루트 기본 `robots` 를 index 로 바꾸고, `robots.txt` 는 전체 허용 + 개인 화면(마이페이지·설정·내 활동·알림·글쓰기 등)과 `/api/` 만 막는다. 선수·경기·글·공지 상세는 `generateMetadata` 로 제목·설명·canonical 을 넣었고, 일정·커뮤니티·공지 목록도 제목·canonical 을 갖는다. 사이트맵에 `/schedule`·`/community`·`/notice` 를 더했다. 상세 페이지 URL 은 아직 사이트맵에 없다(목록 API 로 만들어야 한다). 개인 화면은 `robots.txt` 로 크롤링만 막고 페이지 자체의 noindex 는 달지 않았다.
+* 아직 못 한 항목은 회사 정보(운영 주체·개인정보처리방침·문의 페이지)가 필요해 정보 확인 뒤로 미뤘다.
 
 ## 2026-12-13 (웹 track 검사를 형식 규칙으로)
 

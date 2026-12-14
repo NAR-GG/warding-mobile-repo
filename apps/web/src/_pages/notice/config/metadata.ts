@@ -1,0 +1,20 @@
+import type { Metadata } from 'next';
+import { fetchNotices } from 'warding-api/server';
+
+export async function generateNoticeMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const noticeId = Number(id);
+  if (!Number.isFinite(noticeId)) return {};
+  const result = await fetchNotices({ size: 100 }, { revalidate: 300 });
+  if (!result.ok) return {};
+  const notice = result.value.notices.find((n) => n.id === noticeId);
+  if (!notice) return {};
+  const description = `${notice.title} - 와딩 공지사항`;
+  const url = `/notice/${noticeId}`;
+  return {
+    title: notice.title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title: notice.title, description, url, type: 'article' },
+  };
+}

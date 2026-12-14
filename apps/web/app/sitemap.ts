@@ -1,8 +1,11 @@
 import type { MetadataRoute } from 'next';
 
+const PATHS = ['/', '/schedule', '/community', '/notice', '/ads'];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: 'https://warding.kr/', changeFrequency: 'weekly', priority: 1 },
-    { url: 'https://warding.kr/ads', changeFrequency: 'monthly', priority: 0.5 },
-  ];
+  return PATHS.map((path) => ({
+    url: `https://warding.kr${path}`,
+    changeFrequency: path === '/' || path === '/schedule' ? 'daily' : 'weekly',
+    priority: path === '/' ? 1 : 0.6,
+  }));
 }
