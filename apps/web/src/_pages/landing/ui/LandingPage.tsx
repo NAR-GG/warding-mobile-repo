@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 
 import { ANDROID_URL, IOS_URL } from '@/shared/lib/storeLinks';
 
+import { FAQS } from '../config/faq';
+import { LANDING_JSON_LD } from '../config/jsonLd';
 import { Pager } from './Pager';
 
 
@@ -18,8 +20,8 @@ type Feature = {
   flip?: boolean;
 };
 
-function Shot({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
-  return <img className={`lp-bare ${className}`} src={src} alt={alt} decoding="async" />;
+function Shot({ src, alt, width, height, className = '' }: { src: string; alt: string; width: number; height: number; className?: string }) {
+  return <img className={`lp-bare ${className}`} src={src} alt={alt} decoding="async" loading="lazy" width={width} height={height} />;
 }
 
 const FEATURES: Feature[] = [
@@ -31,8 +33,8 @@ const FEATURES: Feature[] = [
     lines: ['온보딩에서 선택한 팀과 선수가 자동으로 구독돼요.', '응원하는 팀, 선수가 더 있다면 구독 설정에서 언제든 추가할 수 있어요.'],
     stage: (
       <div className="lp-combo">
-        <Shot src="/landing/guide-2.png" alt="구독 설정 화면" className="lp-bare--crop" />
-        <Shot src="/landing/guide-4.png" alt="팀 알림 설정" className="lp-over lp-over--right" />
+        <Shot src="/landing/guide-2.png" width={780} height={1317} alt="구독 설정 화면" className="lp-bare--crop" />
+        <Shot src="/landing/guide-4.png" width={747} height={876} alt="팀 알림 설정" className="lp-over lp-over--right" />
       </div>
     ),
   },
@@ -44,8 +46,8 @@ const FEATURES: Feature[] = [
     lines: ['응원하는 팀, 선수에 대한 알림 세부 설정을', '마이페이지에서 직접 바꿀 수 있어요.'],
     stage: (
       <div className="lp-combo">
-        <Shot src="/landing/guide-3.png" alt="마이 페이지 화면" className="lp-bare--crop" />
-        <Shot src="/landing/guide-4-2.png" alt="솔랭 알림 설정" className="lp-over lp-over--left" />
+        <Shot src="/landing/guide-3.png" width={780} height={1317} alt="마이 페이지 화면" className="lp-bare--crop" />
+        <Shot src="/landing/guide-4-2.png" width={855} height={384} alt="솔랭 알림 설정" className="lp-over lp-over--left" />
       </div>
     ),
     flip: true,
@@ -58,9 +60,9 @@ const FEATURES: Feature[] = [
     lines: ['방해 금지 모드, 캘린더 시작 요일 설정 등을 이용해', '더 편리하게 앱을 사용해 보세요.'],
     stage: (
       <div className="lp-cards">
-        <Shot src="/landing/guide-5.png" alt="방해 금지 모드" />
-        <Shot src="/landing/guide-5-2.png" alt="스포 방지 카드" />
-        <Shot src="/landing/guide-5-3.png" alt="캘린더 시작 요일" />
+        <Shot src="/landing/guide-5.png" width={916} height={204} alt="방해 금지 모드" />
+        <Shot src="/landing/guide-5-2.png" width={876} height={204} alt="스포 방지 카드" />
+        <Shot src="/landing/guide-5-3.png" width={876} height={369} alt="캘린더 시작 요일" />
       </div>
     ),
   },
@@ -71,12 +73,12 @@ const FEATURES: Feature[] = [
     title: ['잠금화면에서도', '와딩과 함께'],
     lines: ['캘린더 위젯, 라이브 위젯, 배경화면 위젯으로', '와딩을 100% 활용해 보세요.'],
     note: '*위 이미지는 연출된 이미지입니다. 실제 적용 화면은 상이할 수 있습니다.',
-    stage: <Shot src="/landing/guide-6.png" alt="위젯 화면" />,
+    stage: <Shot src="/landing/guide-6.png" width={774} height={1661} alt="위젯 화면" />,
     flip: true,
   },
 ];
 
-const NAV_LABELS = ['앱 다운로드', '와딩', ...FEATURES.map((f) => f.label), '시작하기'];
+const NAV_LABELS = ['앱 다운로드', '와딩', ...FEATURES.map((f) => f.label), '자주 묻는 질문', '시작하기'];
 
 function StoreButtons({ dark }: { dark?: boolean }) {
   return (
@@ -94,6 +96,7 @@ function StoreButtons({ dark }: { dark?: boolean }) {
 export function LandingPage() {
   return (
     <main className="lp" data-tone="dark">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LANDING_JSON_LD }} />
       <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
@@ -165,6 +168,20 @@ export function LandingPage() {
           </div>
         </section>
       ))}
+
+      <section className="lp-sec lp-sec--faq" id="faq" data-tone="light">
+        <div className="lp-wrap lp-wrap--faq">
+          <h2 className="lp-display">자주 묻는 질문</h2>
+          <div className="lp-faq">
+            {FAQS.map((f) => (
+              <article key={f.question} className="lp-faq__item">
+                <h3>{f.question}</h3>
+                <p>{f.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="lp-sec lp-sec--footer" id="download" data-tone="dark">
         <div className="lp-wrap lp-wrap--center">

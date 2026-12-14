@@ -173,6 +173,32 @@ body:has(.lp) {
 .lp-sec--lilac {
   background: var(--color-nar-guide-accent);
 }
+.lp-sec--faq {
+  background: #fff;
+  color: var(--lp-ink);
+}
+.lp-wrap--faq {
+  grid-template-columns: 1fr;
+  gap: clamp(24px, 4vw, 48px);
+}
+.lp-faq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px clamp(24px, 5vw, 80px);
+}
+.lp-faq__item h3 {
+  margin: 0 0 8px;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.lp-faq__item p {
+  margin: 0;
+  font-size: clamp(15px, 1.2vw, 17px);
+  font-weight: 500;
+  line-height: 1.6;
+  opacity: 0.75;
+}
 .lp-sec--violet {
   background: var(--lp-purple);
   color: #fff;
@@ -353,6 +379,7 @@ body:has(.lp) {
 }
 .lp-bare {
   width: auto;
+  height: auto;
   max-height: 74vh;
 }
 
@@ -462,6 +489,9 @@ body:has(.lp) {
   }
   .lp-bare {
     max-height: 60vh;
+  }
+  .lp-faq {
+    grid-template-columns: 1fr;
   }
 }
 

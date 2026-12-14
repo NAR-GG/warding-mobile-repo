@@ -1,5 +1,11 @@
 # Bundle Update Log
 
+## 2026-12-14 (랜딩 SEO·AEO·GEO 보강)
+
+* 랜딩 `/` 에 구조화 데이터(JSON-LD: WebSite·Organization·FAQPage)와 "자주 묻는 질문" 섹션(질문형 소제목 6개, 답은 랜딩 본문에 있던 사실만)을 더했다. 질문·답은 `_pages/landing/config/faq.ts` 한 곳에서 화면과 스키마가 같이 읽는다. 페이저 메뉴에도 항목이 하나 늘었다.
+* `/llms.txt` 를 더하고 robots 허용 목록에 넣었다. 랜딩 스크린샷 이미지에 `width`·`height`·`loading="lazy"` 를 달았고, 비율이 깨지지 않게 `.lp-bare` 에 `height: auto` 를 줬다.
+* 아직 못 한 항목은 회사 정보(운영 주체·개인정보처리방침·문의 페이지·공식 채널 sameAs)가 필요해 정보 확인 뒤로 미뤘다.
+
 ## 2026-12-13 (웹 track 검사를 형식 규칙으로)
 
 * `web_track.dart` 가 웹 이벤트를 이름 목록(이벤트 4개·프로퍼티·화면 상수) 대신 형식 규칙(snake_case 50자, 값은 불리언·숫자·100자 이하 문자열, 프로퍼티 20개)으로 거른다. 웹 이벤트 추가에 앱 출시가 필요 없어진다(이 앱 버전부터). `analyticsNames.test.ts` 는 Dart 와 겹치는 이름만 같은지와 규칙 통과를 본다.
