@@ -123,7 +123,7 @@ AWS·EC2 초기 설정, GitHub Secrets·Variables, 롤백 절차는 [deploy/READ
   생성되지 않아 "Expected" 로 머지가 막힌다는 점을 감안한다. 걸지 않으면 PR 의 빨간불은 사람이 보고 판단해야 한다.
 - 되돌리기는 `deploy-web` 을 `image_tag`(이전 커밋 SHA)로 수동 실행하거나 revert PR 이다.
 - **PR 프리뷰는 `preview-web` 워크플로우를 수동 실행해 EC2 의 `preview.warding.kr` 에 올린다**(한 번에 한 PR, Vercel `warding-web` 은 2026-12-14 종료).
-  앱에서는 알파 빌드의 "PR" 버튼으로만 열린다(아래 "알파 빌드"). 프리뷰 서버도 **운영 API·데이터**에 붙는다. 설정과 한계는 [deploy/README.md](./deploy/README.md).
+  앱에서는 알파 빌드의 "PR" 버튼으로만 열린다(아래 "알파 빌드"). 프리뷰 서버도 **운영 API·데이터**에 붙고, nginx 가 알파 빌드가 심는 비밀 쿠키가 있는 요청만 통과시킨다. 설정과 한계는 [deploy/README.md](./deploy/README.md).
 - 한계: PR 의 `pnpm build` 는 turbo 로 토큰을 다시 만들고 전체 레포에서 돈다. 배포 이미지의 실제 환경(`Dockerfile.web` 이
   `turbo prune warding-web` 이 웹과 의존 패키지만 추려 복사, `next build` 단독, standalone 출력)과 정확히 같지는 않다. `Dockerfile.web.dockerignore`
   를 고쳤다면 `docker build -f Dockerfile.web .` 로 따로 확인한다(패턴을 슬래시 없이 쓰면 어느 깊이든 같은 이름을 지운다 —

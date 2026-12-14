@@ -189,11 +189,14 @@ jobs:
 
       - name: flutter build ipa (PREVIEW_MENU)
         working-directory: apps/mobile
+        env:
+          PREVIEW_TOKEN: ${{ secrets.PREVIEW_TOKEN }}
         run: |
           set -euo pipefail
           flutter build ipa --release \
             --export-options-plist=ios/ExportOptions-ci.plist \
             --dart-define=PREVIEW_MENU=true \
+            --dart-define=PREVIEW_TOKEN="$PREVIEW_TOKEN" \
             --build-name=99.0.${{ github.run_number }} \
             --build-number=${{ github.run_number }} \
             2>&1 | tee /tmp/ios-build.log

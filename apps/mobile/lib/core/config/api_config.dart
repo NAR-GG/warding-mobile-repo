@@ -350,6 +350,8 @@ class ApiConfig {
   /// **스토어 빌드는 지정하지 않아 false 고, 그러면 버튼·덮어쓰기 코드가 통째로 빠진다.**
   static const bool previewMenu = bool.fromEnvironment('PREVIEW_MENU');
 
+  static const String previewToken = String.fromEnvironment('PREVIEW_TOKEN');
+
   /// 알파 빌드에서 고른 PR 프리뷰 오리진. 앱 시작 때 한 번 정하고(`PreviewHost.load`) 바꾸면 앱을
   /// 다시 켠다 — 미리 데워 둔 웹뷰가 옛 주소를 들고 있어서다.
   static String? webViewHostOverride;

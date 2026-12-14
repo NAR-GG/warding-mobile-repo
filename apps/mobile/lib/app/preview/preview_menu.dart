@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'package:warding_tokens/app_colors.dart';
 
 import 'package:warding/core/config/api_config.dart';
@@ -26,6 +27,7 @@ class PreviewHost {
   PreviewHost._();
 
   static const _key = 'preview_web_host';
+  static const _accessCookie = 'warding_preview';
   static const _repo = 'NAR-GG/warding-mobile-repo';
 
   /// 우리 Vercel 팀(`hongbis-projects`)의 warding-web 프리뷰만 받는다.
@@ -35,7 +37,13 @@ class PreviewHost {
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_key);
-    ApiConfig.webViewHostOverride = saved != null && _allowed.hasMatch(saved) ? saved : null;
+    final origin = saved != null && _allowed.hasMatch(saved) ? saved : null;
+    ApiConfig.webViewHostOverride = origin;
+    if (origin != null && ApiConfig.previewToken.isNotEmpty) {
+      await WebViewCookieManager().setCookie(
+        WebViewCookie(name: _accessCookie, value: ApiConfig.previewToken, domain: Uri.parse(origin).host),
+      );
+    }
   }
 
   static Future<void> _save(String? origin) async {
