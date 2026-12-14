@@ -86,17 +86,49 @@ void main() {
     expect(sent.single.$2!['match_id'], '113990000000000001');
   });
 
-  test('허용 목록 밖 이벤트는 버린다', () async {
-    await send({'event': 'app_open', 'props': {'location_page': 'home'}});
-    await send({'event': 'nope'});
+  test('앱이 모르는 새 이벤트·프로퍼티도 형식이 맞으면 통과한다(앱 출시 없이 웹이 추가)', () async {
+    await send({
+      'event': 'cheer_comment_submit',
+      'props': {'location_page': 'player_cheer_tab', 'player_id': 7, 'new_prop': 'ok'},
+    });
+    expect(sent.single.$1, 'cheer_comment_submit');
+    expect(sent.single.$2, {'location_page': 'player_cheer_tab', 'player_id': 7, 'new_prop': 'ok'});
+  });
+
+  test('이벤트 이름이 snake_case 가 아니면 버린다', () async {
+    for (final name in ['PostClick', 'post-click', '1click', '', 'mp_reserved', 'a' * 51, r'$open']) {
+      await send({'event': name});
+    }
+    await send({'event': 12});
     await send({'props': {}});
     expect(sent, isEmpty);
   });
 
-  test('허용 목록 밖 프로퍼티가 하나라도 있으면 이벤트 전체를 버린다', () async {
+  test('프로퍼티 이름 형식이 틀리면 이벤트 전체를 버린다', () async {
     await send({
       'event': 'post_card_click',
-      'props': {'location_page': 'community', 'email': 'x'},
+      'props': {'location_page': 'community', 'Email': 'x'},
+    });
+    expect(sent, isEmpty);
+  });
+
+  test('긴 문자열(사용자 글일 수 있다)은 버린다', () async {
+    await send({
+      'event': 'post_card_click',
+      'props': {'location_page': 'community', 'title': 'x' * (kWebTrackMaxString + 1)},
+    });
+    expect(sent, isEmpty);
+    await send({
+      'event': 'post_card_click',
+      'props': {'location_page': 'community', 'title': 'x' * kWebTrackMaxString},
+    });
+    expect(sent, hasLength(1));
+  });
+
+  test('프로퍼티가 너무 많으면 버린다', () async {
+    await send({
+      'event': 'post_card_click',
+      'props': {for (var i = 0; i <= kWebTrackMaxProps; i++) 'p$i': i},
     });
     expect(sent, isEmpty);
   });
@@ -122,12 +154,17 @@ void main() {
     expect(sent, isEmpty);
   });
 
-  test('모르는 화면 이름은 버린다', () async {
+  test('화면 이름도 형식만 본다', () async {
     await send({
       'event': 'post_card_click',
-      'props': {'location_page': 'admin_panel'},
+      'props': {'location_page': 'Admin Panel'},
     });
     expect(sent, isEmpty);
+    await send({
+      'event': 'post_card_click',
+      'props': {'location_page': 'brand_new_page'},
+    });
+    expect(sent, hasLength(1));
   });
 
   test('props 가 없는 허용 이벤트는 빈 값으로 간다', () async {
@@ -168,12 +205,16 @@ void main() {
       expect(sent, hasLength(1));
     });
 
-    test('location_page 가 없거나 모르는 화면이면 버린다', () async {
+    test('location_page 가 없거나 형식이 틀리면 버린다', () async {
       await send({'event': 'page_view', 'props': {}});
       await send({'event': 'page_view'});
       await send({
         'event': 'page_view',
-        'props': {'location_page': 'none'},
+        'props': {'location_page': 3},
+      });
+      await send({
+        'event': 'page_view',
+        'props': {'location_page': 'My Page'},
       });
       expect(sent, isEmpty);
     });
@@ -202,9 +243,9 @@ void main() {
     });
   });
 
-  test('허용 목록이 Dart 상수와 일치한다', () {
-    expect(kWebTrackEvents, contains(AnalyticsEvent.pageView));
-    expect(kWebTrackPages, isNot(contains(AnalyticsPage.none)));
-    expect(kWebTrackProps, contains(AnalyticsProp.commentLength));
+  test('네이티브 상수 이름은 모두 형식 규칙을 통과한다(웹이 같은 이름을 보내도 안 막힌다)', () {
+    for (final name in [AnalyticsEvent.pageView, AnalyticsProp.commentLength, AnalyticsPage.playerRating]) {
+      expect(kWebTrackName.hasMatch(name), isTrue, reason: name);
+    }
   });
 }

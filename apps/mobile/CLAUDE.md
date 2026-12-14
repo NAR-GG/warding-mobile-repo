@@ -108,13 +108,13 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
 - **분석 이벤트는 `track`(Stage A) 으로 네이티브에 넘긴다.** 식별·세션을 앱 한 곳에 두려고
   웹이 직접 분석 SDK 를 부르지 않는다. 웹 `shared/bridge` 의 `track(event, props)` 는 능력
   `track` 이 없으면(구앱·브라우저) 아무것도 보내지 않고 `false` 를 돌려준다. 네이티브
-  `app/bridge/web_track.dart` 가 **허용 목록**(이벤트 `page_view`·`post_card_click`·
-  `subscribe_button_click`·`review_submit_button_click`, 프로퍼티 키는 `AnalyticsProp` 전체, 값은
-  스칼라, `location_page` 는 `AnalyticsPage` 값)을 검증하고 하나라도 어긋나면 그 이벤트를 통째로
-  버린다(`unsupported` 로 되돌리지 않는다). `page_view` 는 `AnalyticsRouteObserver.reportWebPage`
+  `app/bridge/web_track.dart` 가 **이름 목록이 아니라 형식 규칙**으로 거른다(2026-12-13) — 이벤트·프로퍼티 키·
+  `location_page` 는 소문자 `snake_case` 50자 이하(`mp_` 금지), 값은 불리언·숫자·100자 이하 문자열, 프로퍼티 20개까지.
+  하나라도 어긋나면 그 이벤트를 통째로 버린다(`unsupported` 로 되돌리지 않는다). **어떤 이벤트가 있는지는 웹
+  (`analyticsNames.ts`)이 정하므로 웹 이벤트 추가에 앱 출시가 필요 없다**(이 규칙이 들어간 앱부터. 구앱은 옛 목록 4개만 받는다). `page_view` 는 `AnalyticsRouteObserver.reportWebPage`
   로 들어가 현재 화면과 같으면 무시하고, 웹이 보낸 `prev_page` 는 버린다(네이티브 값만 신뢰).
-  이름은 웹 `shared/bridge/analyticsNames.ts` ↔ Dart `analytics_events.dart` 짝이고, 테스트
-  (`analyticsNames.test.ts`)가 Dart 파일을 읽어 어긋남을 잡는다.
+  이름은 웹 `shared/bridge/analyticsNames.ts` 가 정하고, Dart `analytics_events.dart` 와 **겹치는 이름은 값이 같아야**
+  한다(웹은 더 가져도 된다). 테스트(`analyticsNames.test.ts`)가 Dart 파일을 읽어 그것과 규칙 통과를 본다.
 - **웹의 분석 호출은 `shared/analytics/`(`events`·`pages`) 로 모은다.** 이벤트 payload 빌더와
   라우트 → `AnalyticsPage` 매핑표 `PAGE_ROUTES` 가 여기 있고, `_app/layout/PageViewTracker.tsx` 가
   pathname 이 바뀔 때만 `page_view` 를 보낸다(첫 로드·`document.hidden`·매핑 없는 경로는 안 보냄).
