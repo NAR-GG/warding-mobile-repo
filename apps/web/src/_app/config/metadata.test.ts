@@ -6,7 +6,7 @@ import colors from 'warding-design-tokens/build/colors.json';
 import { metadata, viewport } from './metadata';
 
 describe('metadata', () => {
-  it('웹뷰 화면은 기본이 검색 차단이고 공개 URL 의 기준 도메인을 갖는다', () => {
+  it('웹뷰 화면은 기본이 noindex 이고 공개 URL 의 기준 도메인을 갖는다', () => {
     assert.deepEqual(metadata.robots, { index: false, follow: false });
     assert.equal(String(metadata.metadataBase), 'https://warding.kr/');
   });

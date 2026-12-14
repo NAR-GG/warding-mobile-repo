@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { ROUTE_EVENT, hasWebDepth, onBroadcast } from '@/shared/bridge';
+import { stripLocalePrefix } from '@/shared/lib';
 
 /** 탭 웹뷰가 처음 여는 루트들(`webview_warmup.dart` `_routeFor`). 여기서는 네이티브 하단 네비가 항상 떠 있다. */
 const TAB_ROOTS = ['/', '/home', '/schedule', '/community', '/subscription-feed', '/my-player', '/mypage'];
@@ -23,7 +24,7 @@ export function navVisible(pathname: string): boolean {
  * 센다(`shared/bridge/client.ts`). 첫 페인트 전에는 `RootLayout` 의 인라인 스크립트가 추정 규칙으로 먼저 정한다.
  */
 export function NavClearProvider() {
-  const pathname = usePathname();
+  const pathname = stripLocalePrefix(usePathname());
   // 앱이 알려 준 값. 아직 모르면 null(구앱 포함) — 추정으로 정한다.
   const fromApp = useRef<boolean | null>(null);
 

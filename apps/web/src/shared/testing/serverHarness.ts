@@ -18,7 +18,7 @@ export function installServerHarness(apiNames: string[]): void {
   const stubs: Record<string, string> = {
     'server-only': 'export {};',
     'next/headers':
-      'export const cookies = async () => ({ get: (n) => { const v = globalThis.__serverHarness.cookies[n]; return v === undefined ? undefined : { name: n, value: v }; } });',
+      'export const cookies = async () => ({ get: (n) => { const v = globalThis.__serverHarness.cookies[n]; return v === undefined ? undefined : { name: n, value: v }; } }); export const headers = async () => new Headers();',
     'next/cache': 'export const revalidatePath = (p) => { globalThis.__serverHarness.revalidated.push(p); };',
     'warding-api/server': apiNames
       .map(

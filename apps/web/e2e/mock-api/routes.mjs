@@ -81,6 +81,8 @@ export async function handle({ method, path, query, body, loggedIn }) {
   const p = path.replace(/^\/api/, '');
   let m;
 
+  if (method === 'GET' && /\/999999(\/|$)/.test(p)) return { status: 404, body: { message: 'not found' } };
+
   // 선수 페이지 응원 탭(상태가 있는 목) — recorded/ 보다 먼저.
   const cheer = handleCheer({ method, path, query, body, loggedIn });
   if (cheer) return cheer;

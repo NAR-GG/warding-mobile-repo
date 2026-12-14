@@ -6,6 +6,7 @@ import 'package:warding/core/config/secure_storage.dart';
 enum AppLang {
   ko,
   en,
+  vi,
 }
 
 /// 앱 언어 설정을 관리한다.
@@ -33,11 +34,7 @@ class AppLanguage extends ChangeNotifier {
   Future<void> load() async {
     // 표시 언어일 뿐이라 못 읽으면 ko 폴백으로 충분하다.
     final raw = await readOrNull(_key);
-    if (raw == 'en') {
-      _current = AppLang.en;
-    } else {
-      _current = AppLang.ko;
-    }
+    _current = AppLang.values.where((l) => l.name == raw).firstOrNull ?? AppLang.ko;
   }
 
   /// 언어를 변경하고 저장한다.

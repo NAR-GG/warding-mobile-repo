@@ -42,7 +42,7 @@ python3 - <<'PY'
 import json
 p = 'packages/i18n/source/messages.json'
 items = json.load(open(p, encoding='utf-8'))
-items.append({'scope': 'shared', 'arbKey': 'turboProbe', 'webPaths': ['turboProbe.value'], 'ko': '프로브', 'en': 'Probe'})
+items.append({'scope': 'shared', 'arbKey': 'turboProbe', 'webPaths': ['turboProbe.value'], 'ko': '프로브', 'en': 'Probe', 'vi': 'Probe'})
 open(p, 'w', encoding='utf-8').write(json.dumps(items, ensure_ascii=False, indent=2) + '\n')
 PY
 pnpm i18n:build > /dev/null 2>&1

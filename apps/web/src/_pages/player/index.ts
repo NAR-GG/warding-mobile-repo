@@ -8,3 +8,4 @@ export { MyPlayerTabPage } from './ui/MyPlayerTabPage';
 export { PlayerPage } from './ui/PlayerPage';
 export { PlayerRoute } from './ui/PlayerRoute';
 export { PlayerSkeleton } from './ui/PlayerSkeleton';
+export { generatePlayerMetadata } from './config/metadata';

@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, LANG_COOKIE, LOCALES, parseLocale } from './locale';
 
 describe('locale', () => {
   it('상수 값', () => {
-    assert.deepEqual([...LOCALES], ['ko', 'en']);
+    assert.deepEqual([...LOCALES], ['ko', 'en', 'vi']);
     assert.equal(DEFAULT_LOCALE, 'ko');
     assert.equal(LANG_COOKIE, 'warding_lang');
   });

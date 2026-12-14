@@ -36,3 +36,4 @@ export type { ResizeResult } from './image/resizeImage';
 
 export { uploadToCloudinary } from './image/uploadImage';
 export type { CloudinarySignature } from './image/uploadImage';
+export { DEFAULT_OG_IMAGES, INDEX_ROBOTS, NOINDEX_METADATA, RSS_TYPES, englishPath, failureMetadata, stripLocalePrefix, vietnamesePath } from './seo';

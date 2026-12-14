@@ -1,2 +1,2 @@
-export { landingMetadata } from './config/metadata';
+export { generateLandingMetadata } from './config/metadata';
 export { LandingPage } from './ui/LandingPage';

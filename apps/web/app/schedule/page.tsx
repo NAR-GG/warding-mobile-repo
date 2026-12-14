@@ -1,1 +1,1 @@
-export { SchedulePage as default } from '@/_pages/schedule';
+export { SchedulePage as default, generateScheduleMetadata as generateMetadata } from '@/_pages/schedule';

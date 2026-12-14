@@ -6,13 +6,15 @@
  * `LANG_COOKIE` 와 `appLanguage` 키는 Dart `kLangCookieName`·`web_prefs.dart` 와
  * 이름을 맞춘다(코드 생성이 없다).
  */
-export const LOCALES = ['ko', 'en'] as const;
+export const LOCALES = ['ko', 'en', 'vi'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'ko';
 
 /** 네이티브가 JWT 쿠키와 같은 자리에서 심는 언어 쿠키. */
 export const LANG_COOKIE = 'warding_lang';
+
+export const LANG_HEADER = 'x-warding-lang';
 
 /** 모르는 값·비어 있는 값은 기본 언어로 둔다 — 표시 언어일 뿐이라 폴백으로 충분하다. */
 export function parseLocale(raw: string | null | undefined): Locale {

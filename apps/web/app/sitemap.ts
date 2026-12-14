@@ -1,8 +1,42 @@
 import type { MetadataRoute } from 'next';
+import { fetchMatches, fetchNotices, fetchPosts } from 'warding-api/server';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+import { englishPath, vietnamesePath } from '@/shared/lib';
+
+const ORIGIN = 'https://warding.kr';
+const CACHE = { revalidate: 3600 };
+
+export const revalidate = 3600;
+
+type Entry = MetadataRoute.Sitemap[number];
+
+const entry = (path: string, extra: Partial<Entry> = {}): Entry => ({ url: `${ORIGIN}${path}`, ...extra });
+
+function multilingual(path: string, extra: Partial<Entry> = {}): Entry[] {
+  const languages = {
+    'ko-KR': `${ORIGIN}${path}`,
+    en: `${ORIGIN}${englishPath(path)}`,
+    vi: `${ORIGIN}${vietnamesePath(path)}`,
+    'x-default': `${ORIGIN}${path}`,
+  };
+  return [path, englishPath(path), vietnamesePath(path)].map((p) => entry(p, { ...extra, alternates: { languages } }));
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const today = new Date().toISOString().slice(0, 10);
+  const [matches, posts, notices] = await Promise.all([
+    fetchMatches({ league: 'ALL', size: 100, around: today }, CACHE),
+    fetchPosts({ size: 100 }, CACHE),
+    fetchNotices({ size: 100 }, CACHE),
+  ]);
   return [
-    { url: 'https://warding.kr/', changeFrequency: 'weekly', priority: 1 },
-    { url: 'https://warding.kr/ads', changeFrequency: 'monthly', priority: 0.5 },
+    ...multilingual('/', { changeFrequency: 'daily', priority: 1 }),
+    ...multilingual('/schedule', { changeFrequency: 'daily', priority: 0.6 }),
+    entry('/community', { changeFrequency: 'weekly', priority: 0.6 }),
+    entry('/notice', { changeFrequency: 'weekly', priority: 0.6 }),
+    entry('/ads', { changeFrequency: 'weekly', priority: 0.6 }),
+    ...(matches.ok ? matches.value.matches.flatMap((m) => multilingual(`/match/${m.matchId}`)) : []),
+    ...(posts.ok ? posts.value.posts.map((p) => entry(`/community/post/${p.id}`, p.createdAt ? { lastModified: p.createdAt } : {})) : []),
+    ...(notices.ok ? notices.value.notices.map((n) => entry(`/notice/${n.id}`, n.publishedAt ? { lastModified: n.publishedAt } : {})) : []),
   ];
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const LOCALES = ['ko', 'en'];
+export const LOCALES = ['ko', 'en', 'vi'];
 export const SCOPES = ['shared', 'native', 'web'];
 
 const root = dirname(fileURLToPath(import.meta.url));

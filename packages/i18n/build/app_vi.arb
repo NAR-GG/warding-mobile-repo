@@ -1,0 +1,253 @@
+{
+  "@@locale": "vi",
+  "homeShortsAll": "Tất cả",
+  "homeShortsTeam": "Đội cổ vũ",
+  "homeCheerAdTitle": "Đăng ký quảng cáo Warding",
+  "homeCheerAdSubtitle": "Hãy đăng thông điệp của bạn lên ứng dụng Warding",
+  "homeShortsEmpty": "Chưa có Shorts phù hợp với điều kiện",
+  "homeShortsTeamUnset": "Đặt đội cổ vũ trong Trang cá nhân để xem Shorts của đội bạn",
+  "homeShortsShowAll": "Xem tất cả",
+  "shortsFeedWatchOnYoutube": "Xem trên YouTube",
+  "shortsFeedUnavailable": "Không thể phát video",
+  "shortsFeedOpenYoutube": "Mở trên YouTube",
+  "shortsFeedRetry": "Thử lại",
+  "shortsFeedEnd": "Bạn đã xem hết rồi",
+  "shortsFeedEndHint": "Khám phá thêm tin tức khác ở Trang chủ",
+  "shortsFeedClose": "Đóng",
+  "matchList": "Danh sách trận",
+  "season": "Mùa giải",
+  "league": "Giải đấu",
+  "select": "Chọn",
+  "confirm": "Xác nhận",
+  "spoilerPrevention": "Chống spoil",
+  "filter": "Bộ lọc",
+  "team": "Đội",
+  "sort": "Sắp xếp",
+  "all": "Tất cả",
+  "cancel": "Hủy",
+  "delete": "Xóa",
+  "playerRatingTitle": "Điểm tuyển thủ",
+  "liveEvent": "Sự kiện trực tiếp",
+  "matchDetailTitle": "Chi tiết trận đấu",
+  "myReviewTimeJustNow": "Vừa xong",
+  "playerMinutesAgo": "{minutes} phút trước",
+  "@playerMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playerHoursAgo": "{hours} giờ trước",
+  "@playerHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "playerDaysAgo": "{days} ngày trước",
+  "@playerDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionFeedDeleteFailed": "Không thể xóa.",
+  "subscriptionSettingsTitle": "Cài đặt đăng ký",
+  "player": "Tuyển thủ",
+  "subscribing": "Đã đăng ký",
+  "subscribe": "Đăng ký",
+  "soloRank": "Solo Rank",
+  "notificationsSoloStartTitle": "Tuyển thủ {playerName} đã bắt đầu một ván xếp hạng",
+  "@notificationsSoloStartTitle": {
+    "placeholders": {
+      "playerName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsSoloStartBody": "Đang chơi {queueType} với {champion}{particle}",
+  "@notificationsSoloStartBody": {
+    "placeholders": {
+      "champion": {
+        "type": "String"
+      },
+      "particle": {
+        "type": "String"
+      },
+      "queueType": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsSoloEndTitle": "Tuyển thủ {playerName} đã kết thúc một ván xếp hạng",
+  "@notificationsSoloEndTitle": {
+    "placeholders": {
+      "playerName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsSoloEndResult": "{result} với {champion}{particle}",
+  "@notificationsSoloEndResult": {
+    "placeholders": {
+      "champion": {
+        "type": "String"
+      },
+      "particle": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsSoloEndNoResult": "Kết thúc trận với {champion}",
+  "@notificationsSoloEndNoResult": {
+    "placeholders": {
+      "champion": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsSoloWin": "Thắng",
+  "notificationsSoloLose": "Thua",
+  "notificationsSoloMinutes": "{minutes} phút",
+  "@notificationsSoloMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "withdraw": "Xóa tài khoản",
+  "mySubscriptionSettingTitle": "Cài đặt đăng ký của tôi",
+  "matchListSettingTitle": "Cài đặt danh sách trận",
+  "calendarSettingTitle": "Cài đặt lịch",
+  "accountSettingTitle": "Cài đặt tài khoản",
+  "notice": "Thông báo",
+  "adGuideTitle": "Quảng cáo",
+  "mypageCurrentVersion": "(Phiên bản hiện tại {version})",
+  "@mypageCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "logout": "Đăng xuất",
+  "profileEditTitle": "Chỉnh sửa hồ sơ",
+  "myActivityTitle": "Hoạt động của tôi",
+  "loginFailed": "Đăng nhập thất bại. Vui lòng thử lại sau.",
+  "appleLogin": "Đăng nhập bằng Apple",
+  "kakaoLogin": "Đăng nhập bằng Kakao",
+  "naverLogin": "Đăng nhập bằng Naver",
+  "googleLogin": "Đăng nhập bằng Google",
+  "guestStart": "Bắt đầu với tư cách khách",
+  "easyLogin": "Đăng nhập nhanh",
+  "skipButton": "Bỏ qua",
+  "startWarding": "Bắt đầu với Warding",
+  "next": "Tiếp theo",
+  "preferredLeague": "Giải đấu yêu thích",
+  "preferredTeam": "Đội yêu thích",
+  "preferredPlayer": "Tuyển thủ yêu thích",
+  "notificationPermission": "Quyền thông báo",
+  "favoriteLeagueQuestion": "Bạn thường xem giải đấu nào?",
+  "leagueLoadFailed": "Không thể tải danh sách giải đấu",
+  "favoriteTeamQuestion": "Hãy chọn đội bạn cổ vũ nhất",
+  "domesticTeamNote": "Dựa trên các đội LCK trong nước.",
+  "teamLoadFailed": "Không thể tải danh sách đội",
+  "favoritePlayerQuestion": "Hãy chọn các tuyển thủ bạn cổ vũ",
+  "domesticPlayerNote": "Dựa trên các đội LCK trong nước. (Có thể chọn nhiều)",
+  "playerLoadFailed": "Không thể tải thông tin tuyển thủ",
+  "noPlayerInfo": "Chưa có thông tin tuyển thủ",
+  "teamSelect": "Chọn đội",
+  "notificationQuestion": "Bạn có muốn nhận sự kiện và thông báo từ 'Warding' không?",
+  "notificationConsentMessage": "Khi đồng ý nhận, bạn sẽ nhận được thông báo về sự kiện, trận đấu, đội và tuyển thủ.",
+  "readyComplete": "Đã sẵn sàng!",
+  "enjoyMessage": "Đừng bỏ lỡ các trận đấu của\nđội và tuyển thủ bạn cổ vũ nữa nhé.",
+  "deny": "Không cho phép",
+  "allow": "Cho phép",
+  "retry": "Thử lại",
+  "selected": "Đã chọn",
+  "navHome": "Trang chủ",
+  "navSchedule": "Lịch đấu",
+  "navMatchList": "Danh sách trận",
+  "navMyPlayer": "Tuyển thủ của tôi",
+  "navCommunity": "Cộng đồng",
+  "navSubscription": "Đăng ký của tôi",
+  "navMyPage": "Cá nhân",
+  "defaultCancel": "Hủy",
+  "defaultConfirm": "Xác nhận",
+  "fallbackPlayer": "Tuyển thủ",
+  "fallbackChampionInfo": "Đang kiểm tra thông tin tướng",
+  "liveMatchNotification": "Thông báo trận trực tiếp",
+  "watchBroadcastFallback": "Xem trực tiếp",
+  "matchAlarmDragon": "Rồng",
+  "matchDetailSubDragon": "Rồng {sub}",
+  "@matchDetailSubDragon": {
+    "placeholders": {
+      "sub": {
+        "type": "String"
+      }
+    }
+  },
+  "matchAlarmBaron": "Baron",
+  "matchAlarmTower": "Trụ",
+  "matchAlarmInhibitor": "Nhà lính",
+  "matchDetailNexus": "Nexus",
+  "subscriptionFeedLoadFailed": "Không thể tải thông báo.",
+  "updateAvailableTitle": "Thông báo cập nhật",
+  "updateAvailableMessage": "Đã có phiên bản mới.\nVui lòng cập nhật lên phiên bản mới nhất.",
+  "updateNow": "Cập nhật",
+  "guideExit": "Thoát hướng dẫn",
+  "guide1Section": "Đăng ký của tôi",
+  "guide1Headline": "Đừng bỏ lỡ trận của đội yêu thích và solo rank của tuyển thủ",
+  "guide1Description": "Đội và tuyển thủ bạn chọn khi làm quen sẽ được tự động đăng ký.",
+  "guide1CalloutPage": "1. Tại trang Đăng ký của tôi",
+  "guide1CalloutSettings": "2. Chạm vào biểu tượng cài đặt đăng ký!",
+  "guide2Description": "Nếu bạn còn đội hay tuyển thủ muốn cổ vũ, có thể thêm bất cứ lúc nào trong cài đặt Đăng ký của tôi.",
+  "guide3Section": "Trang cá nhân",
+  "guide3Headline": "Tùy chỉnh thông báo trận đấu và solo rank",
+  "guide3Description": "Bạn có thể tùy chỉnh chi tiết thông báo cho đội và tuyển thủ mình cổ vũ.",
+  "guide5Headline": "Tùy chỉnh Warding theo ý bạn",
+  "guide5Description": "Dùng chế độ Không làm phiền, đặt ngày bắt đầu tuần của lịch và nhiều tính năng khác để dùng ứng dụng tiện hơn.",
+  "guide6Section": "Widget màn hình nền, widget trực tiếp",
+  "guide6Headline": "Nhiều widget Warding cho bạn lựa chọn",
+  "guide6Description": "Tận dụng widget lịch, widget trực tiếp và widget màn hình nền để dùng Warding trọn vẹn.",
+  "guide6Footnote": "(Hình ảnh trên chỉ mang tính minh họa. Màn hình thực tế có thể khác.)",
+  "guide2CalloutAuto": "1. Tự động đăng ký đội bạn chọn khi làm quen",
+  "guide2CalloutAdd": "2. Có thể đăng ký thêm đội bạn muốn!",
+  "guide3CalloutMypage": "1. Tại Trang cá nhân",
+  "guide3CalloutDisplay": "2. Chạm Cài đặt màn hình > Đăng ký của tôi!",
+  "communityCommentReply": "Phản hồi",
+  "communityPostLike": "Thích",
+  "communityPostStatsViews": "Lượt xem {count}",
+  "@communityPostStatsViews": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "mypageTerms": "Điều khoản dịch vụ",
+  "mypagePrivacy": "Chính sách quyền riêng tư",
+  "loginConsentNotice": "Khi đăng nhập, bạn đồng ý với {terms} và {privacy}",
+  "@loginConsentNotice": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "communityLoadFailed": "Không thể tải bài viết.",
+  "notificationsReadAll": "Đánh dấu đã đọc tất cả",
+  "notificationsTitle": "Thông báo cộng đồng",
+  "notificationsEmpty": "Chưa có thông báo"
+}

@@ -88,10 +88,12 @@ function wallParts(d: Date, offsetMinutes: number) {
   };
 }
 
+const intlTag = (locale: Locale): string => (locale === 'vi' ? 'vi-VN' : 'en-US');
+
 /** `11월 7일`(en `Nov 7`) — Dart `DateFormat.MMMd(locale)`. */
 export function formatMonthDay(d: Date, locale: Locale = 'ko', offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES): string {
-  if (locale === 'en') {
-    return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(
+  if (locale !== 'ko') {
+    return new Intl.DateTimeFormat(intlTag(locale), { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(
       shiftToOffset(d, offsetMinutes),
     );
   }
@@ -105,8 +107,8 @@ export function formatMonthDayWeekday(
   locale: Locale = 'ko',
   offsetMinutes: number = DEFAULT_UTC_OFFSET_MINUTES,
 ): string {
-  if (locale === 'en') {
-    return new Intl.DateTimeFormat('en-US', {
+  if (locale !== 'ko') {
+    return new Intl.DateTimeFormat(intlTag(locale), {
       timeZone: 'UTC',
       weekday: 'short',
       month: 'short',

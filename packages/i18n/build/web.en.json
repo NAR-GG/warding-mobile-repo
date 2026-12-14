@@ -597,7 +597,8 @@
     "countUnit": "{count}",
     "languageSetting": "Language",
     "languageKo": "한국어",
-    "languageEn": "English"
+    "languageEn": "English",
+    "languageVi": "Tiếng Việt"
   },
   "profileEdit": {
     "title": "Edit Profile",
@@ -1027,5 +1028,91 @@
     "likeFailed": "Couldn't save your like.",
     "loadMore": "Show more messages",
     "loadMoreFailed": "Couldn't load more messages."
+  },
+  "landing": {
+    "nav": {
+      "download": "Get the app",
+      "brand": "Warding",
+      "start": "Get started"
+    },
+    "head": {
+      "ads": "Advertise",
+      "download": "Get the app"
+    },
+    "hero": {
+      "title1": "Keep the",
+      "title2": "hype alive",
+      "sub1": "Get your favorite teams' matches and players' solo queue news",
+      "sub2": "first, only on Warding."
+    },
+    "slogan": {
+      "title1": "So every moment of support",
+      "title2": "never cools down",
+      "body": "We'll keep you ahead of the action, today and every day."
+    },
+    "feature": {
+      "subscribe": {
+        "label": "My Subscriptions",
+        "title1": "Follow the teams you love,",
+        "title2": "and their solo queue too",
+        "line1": "The teams and players you pick during onboarding are subscribed automatically.",
+        "line2": "Want to cheer for more teams or players? Add them anytime in subscription settings.",
+        "alt1": "Subscription settings screen",
+        "alt2": "Team alert settings"
+      },
+      "mypage": {
+        "label": "My Page",
+        "title1": "Customize your match",
+        "title2": "and solo queue alerts",
+        "line1": "Fine-tune alerts for the teams and players you support",
+        "line2": "right from My Page.",
+        "alt1": "My Page screen",
+        "alt2": "Solo queue alert settings"
+      },
+      "custom": {
+        "label": "Customize",
+        "title1": "Make Warding",
+        "title2": "work your way",
+        "line1": "Use Do Not Disturb mode, calendar start day, and more",
+        "line2": "to make the app more comfortable to use.",
+        "alt1": "Do Not Disturb mode",
+        "alt2": "Spoiler guard card",
+        "alt3": "Calendar start day"
+      },
+      "widget": {
+        "label": "Widgets",
+        "title1": "Warding on your",
+        "title2": "lock screen too",
+        "line1": "Get the most out of Warding with calendar widgets,",
+        "line2": "live widgets, and wallpaper widgets.",
+        "note": "*The image above is a staged illustration. The actual screen may differ.",
+        "alt": "Widget screen"
+      }
+    },
+    "footer": {
+      "title1": "Start cheering",
+      "title2": "with Warding now"
+    },
+    "store": {
+      "ios": "Download Warding on the App Store",
+      "android": "Download Warding on Google Play"
+    },
+    "meta": {
+      "title": "Warding - LCK & Worlds match schedule and solo queue alerts",
+      "description": "Get match schedules and solo queue news for your favorite teams and players first on Warding. LCK and Worlds schedules, player solo queue alerts, and widgets."
+    }
+  },
+  "seo": {
+    "player": {
+      "title": "{name} ({team}) player profile",
+      "description": "See {team} {name}'s match schedule, solo queue record, and fan cheers on Warding."
+    },
+    "match": {
+      "description": "Match info and game-by-game records for {title} on Warding."
+    },
+    "schedule": {
+      "title": "Match schedule",
+      "description": "Check LCK and Worlds match schedules and results by date, and get alerts for your favorite teams."
+    }
   }
 }

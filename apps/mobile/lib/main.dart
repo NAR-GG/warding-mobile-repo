@@ -240,8 +240,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return ListenableBuilder(
       listenable: AppLanguage.instance,
       builder: (context, _) {
-        final locale =
-            AppLanguage.instance.isKo ? const Locale('ko') : const Locale('en');
+        final locale = Locale(AppLanguage.instance.current.name);
         return MaterialApp(
           title: 'Warding',
           navigatorKey: navigatorKey,
