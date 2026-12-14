@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { Button } from './Button';
 import { useUiLabels } from './labels';
@@ -27,6 +27,7 @@ export type ConfirmDialogProps = {
   pending?: boolean;
   /** 취소 버튼을 감춘다 — 안내만 하는 팝업(네이티브 `showNarPopup` 의 확인 한 개). */
   hideCancel?: boolean;
+  children?: ReactNode;
 };
 
 export function ConfirmDialog({
@@ -39,6 +40,7 @@ export function ConfirmDialog({
   onConfirm,
   pending = false,
   hideCancel = false,
+  children,
 }: ConfirmDialogProps) {
   const labels = useUiLabels();
   const ref = useRef<HTMLDialogElement>(null);
@@ -81,6 +83,7 @@ export function ConfirmDialog({
       <div className="wd-dialog__card">
         <h2 className="wd-dialog__title">{title}</h2>
         <p className="wd-dialog__message">{message}</p>
+        {children}
         <div className="wd-dialog__actions">
           {hideCancel ? null : (
             <Button variant="type2" onClick={onCancel} disabled={pending}>

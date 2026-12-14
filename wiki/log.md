@@ -1,5 +1,9 @@
 # Bundle Update Log
 
+## 2026-12-14 (앱 전용 안내 팝업을 공용 ConfirmDialog 로)
+
+* 브라우저에서 앱 전용 동작을 부르면 뜨는 "해당 기능은 앱에서 사용 가능해요!" 팝업(`shared/app-only/AppOnlyDialog`)을 직접 만든 오버레이 대신 `packages/ui` 의 `ConfirmDialog`(`hideCancel`)로 옮겼다. QR·안내 문구는 `ConfirmDialog` 에 더한 `children` 슬롯에 넣는다. 오버레이·카드·버튼 CSS(`ao-pop`·`ao-card`·`ao-title`·`ao-sub`·`ao-ok`)는 걷어냈다. 이제 `<dialog>` 의 포커스 가둠·ESC·바깥 클릭을 공용 컴포넌트가 처리한다.
+
 ## 2026-12-13 (웹 track 검사를 형식 규칙으로)
 
 * `web_track.dart` 가 웹 이벤트를 이름 목록(이벤트 4개·프로퍼티·화면 상수) 대신 형식 규칙(snake_case 50자, 값은 불리언·숫자·100자 이하 문자열, 프로퍼티 20개)으로 거른다. 웹 이벤트 추가에 앱 출시가 필요 없어진다(이 앱 버전부터). `analyticsNames.test.ts` 는 Dart 와 겹치는 이름만 같은지와 규칙 통과를 본다.
