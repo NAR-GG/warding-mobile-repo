@@ -79,7 +79,7 @@ timestamp: 2026-10-01T00:00:00Z
 - `live.elapsedSeconds`는 `now − startedAt`, `finished.minutesAgo`는 `now − endedAt`, `durationMinutes`는 `durationSeconds / 60`이다.
 - `win`이 null인 판(결과를 못 받음)은 승/패를 그릴 수 없어 끝난 경기에서 뺀다.
 - 오프셋 없는 시각(뉴스 `createdAt`)은 KST로 해석한다(`parseServerTime`).
-- 큰 카드 배경 챔피언 이미지는 응답의 `championImageUrl`을 먼저 쓰고, 없을 때만 `championName`으로 Data Dragon 스플래시 URL을 만든다(`championSplashUrl`). 이름으로 URL을 만들 때는 표시명이 아니라 Data Dragon **키**를 넣어야 한다 — `champion_image.dart`의 `ChampionImage.ddragonKeyOf`가 그 변환(공백·아포스트로피·`.`·`&` 제거 + `오공`→`MonkeyKing` 같은 예외표)을 한 곳에서 담당하고, 아이콘·스플래시가 같은 키를 공유한다.
+- 큰 카드 배경 챔피언 이미지는 `championName`으로 Data Dragon **세로 로딩 아트**(`/cdn/img/champion/loading/{키}_0.jpg`, 308×560, 챔피언 단독) URL을 만들고(웹 `championLoadingUrl`), 이름으로 못 만들 때만 응답의 `championImageUrl`(정사각 아이콘)을 쓴다. 선수 페이지 솔랭 카드·구독 시트 배너도 같다. 2026-12-15 까지는 가로 스플래시(`/splash/`)를 썼는데, 자야·라칸 기본 스플래시가 같은 그림(라칸이 가운데)이라 자야를 하면 라칸이 보였다. 세로 그림을 가로 카드에 채우므로 `object-position: 50% 18%`로 얼굴 쪽을 남긴다. 이름으로 URL을 만들 때는 표시명이 아니라 Data Dragon **키**를 넣어야 한다(공백·아포스트로피·`.`·`&` 제거 + `오공`→`MonkeyKing` 같은 예외표) — 웹 `shared/lib/champion.ts`, Dart `ChampionImage.ddragonKeyOf`가 같은 표를 가진다.
 
 **팀 배지:** 팀 표시 원형(`TeamCodeBadge`, 네이티브 위젯은 2026-12-07 에 지웠고 웹은 `TeamBadge`)은 로고 이미지를 그린다. 오늘 경기(`teamImageUrl`)는 응답의 로고를 바로 쓰고, 팀 코드만 오는 솔랭·한줄평·내 선수는 `TeamLogoDirectory`(온보딩 팀 목록 캐시 기반 코드→로고 사전)에서 찾는다. 로고를 못 구했거나 불러오는 중이면 팀 코드 텍스트로 대신한다.
 

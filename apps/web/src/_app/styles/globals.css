@@ -5427,7 +5427,8 @@ img.ma-team__logo { background: none; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 35%;
+  /* 세로 로딩 아트라 얼굴이 있는 위쪽 기준 — `.hm-sc__splash` 와 같다. */
+  object-position: 50% 18%;
 }
 
 .mp-banner__shade {
@@ -6624,7 +6625,8 @@ span.ss-logo {
 
 /* 큰 카드(196) */
 .hm-sc__hero { position: relative; height: calc(196 * var(--scale)); overflow: hidden; background: var(--color-nar-solo-hero-bg); }
-.hm-sc__splash { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+/* 세로 로딩 아트(308×560)를 가로 카드에 채우므로 얼굴이 있는 위쪽(18%)을 기준으로 자른다. */
+.hm-sc__splash { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
 .hm-sc__overlay { position: absolute; inset: 0; background: var(--gradient-nar-played-champ-overlay); }
 .hm-sc__photo { position: absolute; right: calc(-10 * var(--scale)); bottom: calc(-10 * var(--scale)); width: calc(216 * var(--scale)); height: calc(258 * var(--scale)); object-fit: contain; object-position: bottom center; }
 .hm-sc__playing { position: absolute; top: calc(10 * var(--scale)); right: calc(10 * var(--scale)); display: inline-flex; align-items: center; gap: calc(5 * var(--scale)); height: calc(22 * var(--scale)); padding: 0 calc(9 * var(--scale)); border-radius: calc(11 * var(--scale)); background: var(--color-nar-dark-opacity62); color: var(--color-nar-gray400); font-size: calc(12 * var(--scale)); font-weight: 600; }

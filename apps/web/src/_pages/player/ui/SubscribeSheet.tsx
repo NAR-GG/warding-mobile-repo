@@ -6,7 +6,7 @@ import { overseasRegion } from 'warding-api';
 import type { PlayerDetail } from 'warding-api';
 import { CommonButton, FadeImg, Sheet, Switch } from 'warding-ui';
 
-import { championSplashUrl, isSameDayAt, useUtcOffset } from '@/shared/lib';
+import { championLoadingUrl, isSameDayAt, useUtcOffset } from '@/shared/lib';
 
 import { positionFromRole, resolveImageUrl } from '../lib/format';
 import { formatElapsed, liveSeconds } from '../lib/live';
@@ -83,7 +83,7 @@ export function SubscribeSheet({
   const splash =
     live === null
       ? null
-      : (championSplashUrl(live.championName) ?? (serverSplash !== null && serverSplash !== '' ? serverSplash : null));
+      : (championLoadingUrl(live.championName) ?? (serverSplash !== null && serverSplash !== '' ? serverSplash : null));
 
   return (
     <Sheet open={open} onClose={onClose} frame label={t('subscribeAria', { name: detail.playerName })}>

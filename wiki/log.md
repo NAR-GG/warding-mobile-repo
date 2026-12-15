@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-15 (솔랭 배경을 세로 로딩 아트로)
+
+* 솔랭 진행 중 카드(홈·선수 페이지)와 구독 시트 배너의 챔피언 배경을 Data Dragon 가로 스플래시에서 세로 로딩 아트(`championLoadingUrl`)로 바꿨다. 자야 기본 스플래시에 라칸이 가운데 그려져 있어, 자야를 하는 선수 배경에 라칸이 보였다(라칸은 반대). 크롭 기준은 `50% 35%` → `50% 18%`.
+* 평점 화면 `PlayedChampCard` 는 여전히 가로 스플래시를 쓴다(같은 문제가 있지만 카드가 101px 로 낮아 세로 그림이 맞지 않는다).
+
 ## 2026-12-14 (앱 전용 안내 팝업을 공용 ConfirmDialog 로)
 
 * 브라우저에서 앱 전용 동작을 부르면 뜨는 "해당 기능은 앱에서 사용 가능해요!" 팝업(`shared/app-only/AppOnlyDialog`)을 직접 만든 오버레이 대신 `packages/ui` 의 `ConfirmDialog`(`hideCancel`)로 옮겼다. QR·안내 문구는 `ConfirmDialog` 에 더한 `children` 슬롯에 넣는다. 오버레이·카드·버튼 CSS(`ao-pop`·`ao-card`·`ao-title`·`ao-sub`·`ao-ok`)는 걷어냈다. 이제 `<dialog>` 의 포커스 가둠·ESC·바깥 클릭을 공용 컴포넌트가 처리한다.

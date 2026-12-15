@@ -27,7 +27,7 @@ export {
   starFills,
 } from './rating';
 
-export { championIconUrl, championSplashUrl, championToEn } from './champion';
+export { championIconUrl, championLoadingUrl, championSplashUrl, championToEn } from './champion';
 
 export { resolveImageUrl } from './image/imageUrl';
 
