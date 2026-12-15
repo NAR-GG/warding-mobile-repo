@@ -3,7 +3,7 @@ import type { RatingPlayerDetail } from 'warding-api';
 import { FadeImg } from 'warding-ui';
 
 import {
-  championSplashUrl,
+  championBackground,
   cloudinaryScaled,
   laneIconPath,
   positionLabel,
@@ -17,7 +17,7 @@ import {
  * 선수 사진 62 · radius 8, 이름 18/w600, 포지션 16/w600 + 라인 아이콘 14,
  * KDA 라벨/값, 콘텐츠는 **하단 정렬**(패딩 좌 8 · 우 7 · 아래 10).
  *
- * **배경은 챔피언 스플래시 아트다.** 그 위에 어두운 세로 그라데이션을 덧대
+ * **배경은 챔피언 스플래시 아트다**(`championBackground` — 자야·라칸만 세로 로딩 아트). 그 위에 어두운 세로 그라데이션을 덧대
  * 글자가 읽히게 한다(`narPlayedChampOverlay`, stops 0/0.45/1).
  *
  * 이미지를 카드보다 6px 씩 크게 그린다(overscan) — Dart 주석 그대로다.
@@ -26,7 +26,7 @@ import {
  */
 export function PlayedChampCard({ player }: { player: RatingPlayerDetail }) {
   const t = useTranslations('playerRating');
-  const splash = championSplashUrl(player.championName);
+  const splash = championBackground(player.championName);
   const position = positionLabel(player.role, t);
   const lane = laneIconPath(player.role);
 
@@ -34,7 +34,12 @@ export function PlayedChampCard({ player }: { player: RatingPlayerDetail }) {
     <section className="champ-card">
       {splash !== null ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <FadeImg className="champ-card__splash" src={splash} alt="" aria-hidden="true" />
+        <FadeImg
+          className={`champ-card__splash${splash.portrait ? ' champ-card__splash--portrait' : ''}`}
+          src={splash.url}
+          alt=""
+          aria-hidden="true"
+        />
       ) : null}
       <span className="champ-card__overlay" aria-hidden="true" />
 

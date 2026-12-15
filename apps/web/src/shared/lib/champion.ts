@@ -225,7 +225,7 @@ function ddragonKeyOf(championName: string): string | null {
  *
  * **스플래시에는 다른 챔피언이 함께 나오는 것이 있다.** 자야·라칸 기본 스플래시는 같은 그림이고
  * 라칸이 가운데, 자야가 오른쪽이다 — 가운데 기준으로 자르면 자야를 해도 라칸이 보인다.
- * 한 챔피언만 보여야 하는 배경(솔랭 카드)은 {@link championLoadingUrl} 을 쓴다.
+ * 챔피언 배경은 이 함수가 아니라 {@link championBackground} 로 만든다(그런 챔피언만 세로 아트로 바꾼다).
  *
  * 모르는 이름이면 null 이고, 호출부는 배경 없이 그린다.
  */
@@ -237,15 +237,41 @@ export function championSplashUrl(championName: string): string | null {
 /**
  * 챔피언 로딩 화면 아트 URL(세로 308×560, 챔피언 단독).
  *
- * 솔랭 배경용이다. 스플래시({@link championSplashUrl})는 자야·라칸처럼 다른 챔피언이 같이
- * 그려진 그림이 있어, 가운데를 잘라 쓰면 엉뚱한 챔피언이 보인다(자야 솔랭에 라칸 배경).
  * 로딩 아트는 챔피언 한 명만 그려져 있다. 경로에 버전이 없어 패치와 무관하다.
+ * 배경에는 {@link SPLASH_SHARED_CHAMPIONS} 에 든 챔피언만 쓴다({@link championBackground}).
  *
  * 모르는 이름이면 null 이고, 호출부는 서버 이미지나 빈 배경으로 그린다.
  */
 export function championLoadingUrl(championName: string): string | null {
   const key = ddragonKeyOf(championName);
   return key === null ? null : `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${key}_0.jpg`;
+}
+
+/**
+ * 기본 스플래시에 **다른 챔피언이 함께 그려진** 챔피언(Data Dragon 키).
+ *
+ * 자야·라칸 기본 스플래시는 같은 그림이고 라칸이 가운데, 자야가 오른쪽이다. 가운데 기준으로 자르면
+ * 자야 배경에 라칸이 보인다(고객 제보). 이 챔피언들만 세로 로딩 아트를 쓴다. 모든 챔피언을 로딩
+ * 아트로 바꾸면 카드에서 얼굴만 크게 확대돼(예: 이즈리얼) 예외로만 둔다.
+ * **같은 문제가 있는 챔피언이 더 나오면 여기에 키를 더한다.**
+ */
+export const SPLASH_SHARED_CHAMPIONS: ReadonlySet<string> = new Set(['Xayah', 'Rakan']);
+
+/** 챔피언 배경 이미지. `portrait` 면 세로 로딩 아트라, 호출부가 얼굴 쪽 크롭(`--portrait` 클래스)을 쓴다. */
+export type ChampionBackground = { url: string; portrait: boolean };
+
+/**
+ * 챔피언 배경(솔랭 카드·구독 시트 배너·평점 '플레이한 챔프' 카드).
+ *
+ * 기본은 가로 스플래시({@link championSplashUrl})이고, {@link SPLASH_SHARED_CHAMPIONS} 만
+ * 세로 로딩 아트({@link championLoadingUrl})다. 모르는 이름이면 null.
+ */
+export function championBackground(championName: string): ChampionBackground | null {
+  const key = ddragonKeyOf(championName);
+  if (key === null) return null;
+  const portrait = SPLASH_SHARED_CHAMPIONS.has(key);
+  const kind = portrait ? 'loading' : 'splash';
+  return { url: `https://ddragon.leagueoflegends.com/cdn/img/champion/${kind}/${key}_0.jpg`, portrait };
 }
 
 /** Data Dragon 아이콘 버전(Dart `ChampionImage.fallbackDdragonVersion`). 웹은 최신 버전을 조회하지 않는다. */
