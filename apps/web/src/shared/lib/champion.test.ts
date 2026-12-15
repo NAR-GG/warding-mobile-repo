@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CHAMPION_KO_TO_EN, championIconUrl, championLoadingUrl, championSplashUrl, championToEn } from './champion';
+import {
+  CHAMPION_KO_TO_EN,
+  championBackground,
+  championIconUrl,
+  championLoadingUrl,
+  championSplashUrl,
+  championToEn,
+  SPLASH_SHARED_CHAMPIONS,
+} from './champion';
 
 /**
  * 챔피언명 매핑 회귀 테스트.
@@ -87,6 +95,22 @@ test('championLoadingUrl: 세로 로딩 아트 — 자야·라칸은 각자 자�
   assert.equal(championLoadingUrl('리 신'), `${LOADING}LeeSin_0.jpg`);
   assert.equal(championLoadingUrl(''), null);
   assert.equal(championLoadingUrl(' '), null);
+});
+
+test('championBackground: 기본은 가로 스플래시, 자야·라칸만 세로 로딩 아트', () => {
+  const D = 'https://ddragon.leagueoflegends.com/cdn/img/champion/';
+  // 이즈리얼 등 대부분은 가로 스플래시 — 세로로 바꾸면 얼굴만 크게 확대된다.
+  assert.deepEqual(championBackground('이즈리얼'), { url: `${D}splash/Ezreal_0.jpg`, portrait: false });
+  assert.deepEqual(championBackground('카이사'), { url: `${D}splash/Kaisa_0.jpg`, portrait: false });
+  // 자야·라칸 기본 스플래시는 같은 그림이라 다른 챔피언이 보인다 — 세로 아트로.
+  assert.deepEqual(championBackground('자야'), { url: `${D}loading/Xayah_0.jpg`, portrait: true });
+  assert.deepEqual(championBackground('Rakan'), { url: `${D}loading/Rakan_0.jpg`, portrait: true });
+  assert.equal(championBackground(''), null);
+  assert.equal(championBackground(' '), null);
+});
+
+test('SPLASH_SHARED_CHAMPIONS 는 Data Dragon 키로 적는다(표시명·한국어 아님)', () => {
+  for (const key of SPLASH_SHARED_CHAMPIONS) assert.match(key, /^[A-Za-z]+$/);
 });
 
 test('championIconUrl: 서버 URL 우선(빈 문자열·null 은 건너뛴다), 이름이 없으면 null', () => {

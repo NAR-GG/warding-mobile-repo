@@ -21,7 +21,7 @@ import {
 } from '../lib/format';
 import { overseasRegion } from 'warding-api';
 
-import { championLoadingUrl, useUtcOffset } from '@/shared/lib';
+import { championBackground, useUtcOffset } from '@/shared/lib';
 import type { Locale } from 'warding-i18n';
 
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
@@ -65,8 +65,8 @@ export function HeroCard({
     // 같은 규칙이라 클래스를 같이 쓴다(전역 CSS 라 import 경계를 넘지 않는다).
     const serverSplash = resolveImageUrl(live.championImageUrl, host);
     const splash =
-      (live.championName !== '' ? championLoadingUrl(live.championName) : null) ??
-      (serverSplash !== null && serverSplash !== '' ? serverSplash : null);
+      (live.championName !== '' ? championBackground(live.championName) : null) ??
+      (serverSplash !== null && serverSplash !== '' ? { url: serverSplash, portrait: false } : null);
     const region = overseasRegion(live.platform);
     const dot = (size: number) => (
       <span
@@ -79,7 +79,11 @@ export function HeroCard({
       <section className="hm-sc__card pl-live" style={cheer ? motion.glowStyle : undefined}>
         <div className="hm-sc__hero">
           {splash !== null ? (
-            <FadeImg className="hm-sc__splash" src={splash} alt="" />
+            <FadeImg
+              className={`hm-sc__splash${splash.portrait ? ' hm-sc__splash--portrait' : ''}`}
+              src={splash.url}
+              alt=""
+            />
           ) : null}
           <div className="hm-sc__overlay" />
           {photo !== null && photo !== '' ? (

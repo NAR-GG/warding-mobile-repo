@@ -6,7 +6,7 @@ import { overseasRegion } from 'warding-api';
 import type { PlayerDetail } from 'warding-api';
 import { CommonButton, FadeImg, Sheet, Switch } from 'warding-ui';
 
-import { championLoadingUrl, isSameDayAt, useUtcOffset } from '@/shared/lib';
+import { championBackground, isSameDayAt, useUtcOffset } from '@/shared/lib';
 
 import { positionFromRole, resolveImageUrl } from '../lib/format';
 import { formatElapsed, liveSeconds } from '../lib/live';
@@ -83,7 +83,8 @@ export function SubscribeSheet({
   const splash =
     live === null
       ? null
-      : (championLoadingUrl(live.championName) ?? (serverSplash !== null && serverSplash !== '' ? serverSplash : null));
+      : (championBackground(live.championName) ??
+        (serverSplash !== null && serverSplash !== '' ? { url: serverSplash, portrait: false } : null));
 
   return (
     <Sheet open={open} onClose={onClose} frame label={t('subscribeAria', { name: detail.playerName })}>
@@ -112,7 +113,13 @@ export function SubscribeSheet({
 
         {live !== null ? (
           <div className="mp-banner">
-            {splash !== null ? <FadeImg className="mp-banner__img" src={splash} alt="" /> : null}
+            {splash !== null ? (
+              <FadeImg
+                className={`mp-banner__img${splash.portrait ? ' mp-banner__img--portrait' : ''}`}
+                src={splash.url}
+                alt=""
+              />
+            ) : null}
             <div className="mp-banner__shade" aria-hidden="true" />
             <div className="mp-banner__body">
               <span className="mp-banner__pill">
