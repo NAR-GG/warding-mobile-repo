@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CHAMPION_KO_TO_EN, championIconUrl, championLoadingUrl, championSplashUrl, championToEn } from './champion';
+import { CHAMPION_KO_TO_EN, championIconUrl, championLoadingUrl, championToEn } from './champion';
 
 /**
  * 챔피언명 매핑 회귀 테스트.
@@ -27,16 +27,16 @@ test('모르는 이름은 원본 그대로', () => {
   assert.equal(championToEn('없는챔프'), '없는챔프');
 });
 
-test('스플래시 URL 을 만든다', () => {
+test('로딩 아트 URL 을 만든다', () => {
   assert.equal(
-    championSplashUrl('아칼리'),
-    'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Akali_0.jpg',
+    championLoadingUrl('아칼리'),
+    'https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Akali_0.jpg',
   );
 });
 
 test('파일명 예외를 따른다', () => {
   // 기본 규칙(공백·아포스트로피 제거)으로는 안 맞는 것들.
-  const url = (ko: string) => championSplashUrl(ko)?.split('/').pop();
+  const url = (ko: string) => championLoadingUrl(ko)?.split('/').pop();
   assert.equal(url('카이사'), 'Kaisa_0.jpg');
   assert.equal(url('누누와 윌럼프'), 'Nunu_0.jpg');
   assert.equal(url('오공'), 'MonkeyKing_0.jpg');
@@ -45,17 +45,17 @@ test('파일명 예외를 따른다', () => {
 });
 
 test('공백이 든 이름은 공백을 뺀 키다', () => {
-  const url = (ko: string) => championSplashUrl(ko)?.split('/').pop();
+  const url = (ko: string) => championLoadingUrl(ko)?.split('/').pop();
   assert.equal(url('리 신'), 'LeeSin_0.jpg');
   assert.equal(url('미스 포츈'), 'MissFortune_0.jpg');
 });
 
 test('빈 이름이면 null', () => {
-  assert.equal(championSplashUrl(''), null);
+  assert.equal(championLoadingUrl(''), null);
 });
 
 // ── 뮤테이션 테스트에서 살아남은 분기: 함수부 경계(steiger shared/lib 모듈 수 상한 때문에 이 파일에 둔다) ──
-const SPLASH = 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/';
+const KEYED = 'https://ddragon.leagueoflegends.com/cdn/img/champion/loading/';
 
 test('championToEn: 한국어는 영어로, 모르는 이름은 원본 그대로', () => {
   assert.equal(championToEn('아칼리'), 'Akali');
@@ -63,17 +63,17 @@ test('championToEn: 한국어는 영어로, 모르는 이름은 원본 그대로
   assert.equal(championToEn('없는챔프'), '없는챔프');
 });
 
-test('championSplashUrl: 빈 이름은 null, 예외 표·공백/기호 제거 규칙', () => {
-  assert.equal(championSplashUrl(''), null);
-  assert.equal(championSplashUrl('아칼리'), `${SPLASH}Akali_0.jpg`);
-  assert.equal(championSplashUrl('카이사'), `${SPLASH}Kaisa_0.jpg`);
-  assert.equal(championSplashUrl('Wukong'), `${SPLASH}MonkeyKing_0.jpg`);
-  assert.equal(championSplashUrl('LeBlanc'), `${SPLASH}Leblanc_0.jpg`);
-  assert.equal(championSplashUrl('누누와 윌럼프'), `${SPLASH}Nunu_0.jpg`);
-  assert.equal(championSplashUrl("Dr. Mundo"), `${SPLASH}DrMundo_0.jpg`);
-  assert.equal(championSplashUrl("Foo’Bar & Baz"), `${SPLASH}FooBarBaz_0.jpg`);
-  assert.equal(championSplashUrl(' '), null); // 제거하면 빈 키
-  assert.equal(championSplashUrl("..'"), null);
+test('championLoadingUrl: 빈 이름은 null, 예외 표·공백/기호 제거 규칙', () => {
+  assert.equal(championLoadingUrl(''), null);
+  assert.equal(championLoadingUrl('아칼리'), `${KEYED}Akali_0.jpg`);
+  assert.equal(championLoadingUrl('카이사'), `${KEYED}Kaisa_0.jpg`);
+  assert.equal(championLoadingUrl('Wukong'), `${KEYED}MonkeyKing_0.jpg`);
+  assert.equal(championLoadingUrl('LeBlanc'), `${KEYED}Leblanc_0.jpg`);
+  assert.equal(championLoadingUrl('누누와 윌럼프'), `${KEYED}Nunu_0.jpg`);
+  assert.equal(championLoadingUrl("Dr. Mundo"), `${KEYED}DrMundo_0.jpg`);
+  assert.equal(championLoadingUrl("Foo’Bar & Baz"), `${KEYED}FooBarBaz_0.jpg`);
+  assert.equal(championLoadingUrl(' '), null); // 제거하면 빈 키
+  assert.equal(championLoadingUrl("..'"), null);
 });
 
 const LOADING = 'https://ddragon.leagueoflegends.com/cdn/img/champion/loading/';

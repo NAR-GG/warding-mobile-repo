@@ -3,7 +3,7 @@ import type { RatingPlayerDetail } from 'warding-api';
 import { FadeImg } from 'warding-ui';
 
 import {
-  championSplashUrl,
+  championLoadingUrl,
   cloudinaryScaled,
   laneIconPath,
   positionLabel,
@@ -17,16 +17,17 @@ import {
  * 선수 사진 62 · radius 8, 이름 18/w600, 포지션 16/w600 + 라인 아이콘 14,
  * KDA 라벨/값, 콘텐츠는 **하단 정렬**(패딩 좌 8 · 우 7 · 아래 10).
  *
- * **배경은 챔피언 스플래시 아트다.** 그 위에 어두운 세로 그라데이션을 덧대
- * 글자가 읽히게 한다(`narPlayedChampOverlay`, stops 0/0.45/1).
+ * **배경은 챔피언 세로 로딩 아트다**(`championLoadingUrl`, 308×560, 챔피언 단독).
+ * 예전에는 가로 스플래시를 잘라 썼는데, 자야·라칸 기본 스플래시가 같은 그림이라
+ * 자야 카드에 라칸이 보였다. 그 위에 어두운 세로 그라데이션을 덧대 글자가 읽히게
+ * 한다(`narPlayedChampOverlay`, stops 0/0.45/1).
  *
- * 이미지를 카드보다 6px 씩 크게 그린다(overscan) — Dart 주석 그대로다.
- * 스플래시 원본(1215×717)보다 카드가 훨씬 가로로 길쭉해 `cover` 크롭 여유가
- * 거의 없고, 서브픽셀 반올림으로 가장자리에 카드 배경이 얇은 선으로 비친다.
+ * 이미지를 카드보다 6px 씩 크게 그린다(overscan). 서브픽셀 반올림으로 가장자리에
+ * 카드 배경이 얇은 선으로 비치는 것을 막는다 — Dart 주석 그대로다.
  */
 export function PlayedChampCard({ player }: { player: RatingPlayerDetail }) {
   const t = useTranslations('playerRating');
-  const splash = championSplashUrl(player.championName);
+  const splash = championLoadingUrl(player.championName);
   const position = positionLabel(player.role, t);
   const lane = laneIconPath(player.role);
 

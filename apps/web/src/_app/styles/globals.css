@@ -2404,8 +2404,9 @@ body {
   width: calc(100% + 12 * var(--scale));
   height: calc(100% + 12 * var(--scale));
   object-fit: cover;
-  /* 캐릭터가 잘 보이게 상단 쪽 정렬 — Dart `Alignment(0, -0.2)`. */
-  object-position: center 40%;
+  /* 세로 로딩 아트를 101px 띠로 자르므로 위쪽 얼굴 높이에 맞춘다. 챔피언마다 얼굴 높이가 달라
+     (라칸 ~15%, 자야 ~28%) 18~28% 를 비교해 가장 많은 챔피언의 얼굴이 들어오는 22% 로 정했다. */
+  object-position: center 22%;
 }
 
 /* 배경 위 어두운 세로 그라데이션. stops 0 / 0.45 / 1 은 Dart 와 같다. */
