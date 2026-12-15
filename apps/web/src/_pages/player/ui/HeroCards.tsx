@@ -21,7 +21,7 @@ import {
 } from '../lib/format';
 import { overseasRegion } from 'warding-api';
 
-import { championSplashUrl, useUtcOffset } from '@/shared/lib';
+import { championLoadingUrl, useUtcOffset } from '@/shared/lib';
 import type { Locale } from 'warding-i18n';
 
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
@@ -65,7 +65,7 @@ export function HeroCard({
     // 같은 규칙이라 클래스를 같이 쓴다(전역 CSS 라 import 경계를 넘지 않는다).
     const serverSplash = resolveImageUrl(live.championImageUrl, host);
     const splash =
-      (live.championName !== '' ? championSplashUrl(live.championName) : null) ??
+      (live.championName !== '' ? championLoadingUrl(live.championName) : null) ??
       (serverSplash !== null && serverSplash !== '' ? serverSplash : null);
     const region = overseasRegion(live.platform);
     const dot = (size: number) => (

@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import type { LiveSoloPlayer } from 'warding-api';
 
-import { championSplashUrl } from '@/shared/lib';
+import { championLoadingUrl } from '@/shared/lib';
 import { FadeImg } from 'warding-ui';
 import { FlameIcon, useCheerMotion } from '@/widgets/solo-cheer';
 
@@ -26,9 +26,9 @@ export function Face({ url, name }: { url: string | null; name: string }) {
   );
 }
 
-/** 챔피언 스플래시 — 가로형 Data Dragon 이 먼저, 이름으로 못 만들면 서버 이미지(Dart `SoloHeroCard`). */
+/** 챔피언 배경 — 세로 로딩 아트(챔피언 단독)가 먼저, 이름으로 못 만들면 서버 이미지. 가로 스플래시는 자야·라칸처럼 다른 챔피언이 같이 나와 쓰지 않는다. */
 function splashOf(p: LiveSoloPlayer): string | null {
-  const byName = p.champion !== '' ? championSplashUrl(p.champion) : null;
+  const byName = p.champion !== '' ? championLoadingUrl(p.champion) : null;
   if (byName !== null) return byName;
   return p.championImageUrl !== null && p.championImageUrl !== '' ? p.championImageUrl : null;
 }

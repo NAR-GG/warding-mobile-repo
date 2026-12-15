@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CHAMPION_KO_TO_EN, championIconUrl, championSplashUrl, championToEn } from './champion';
+import { CHAMPION_KO_TO_EN, championIconUrl, championLoadingUrl, championSplashUrl, championToEn } from './champion';
 
 /**
  * 챔피언명 매핑 회귀 테스트.
@@ -74,6 +74,19 @@ test('championSplashUrl: 빈 이름은 null, 예외 표·공백/기호 제거 �
   assert.equal(championSplashUrl("Foo’Bar & Baz"), `${SPLASH}FooBarBaz_0.jpg`);
   assert.equal(championSplashUrl(' '), null); // 제거하면 빈 키
   assert.equal(championSplashUrl("..'"), null);
+});
+
+const LOADING = 'https://ddragon.leagueoflegends.com/cdn/img/champion/loading/';
+
+test('championLoadingUrl: 세로 로딩 아트 — 자야·라칸은 각자 자기 그림, 키 규칙은 스플래시와 같다', () => {
+  // 가로 스플래시는 자야·라칸이 같은 그림이라 솔랭 배경에 다른 챔피언이 보였다.
+  assert.equal(championLoadingUrl('자야'), `${LOADING}Xayah_0.jpg`);
+  assert.equal(championLoadingUrl('라칸'), `${LOADING}Rakan_0.jpg`);
+  assert.equal(championLoadingUrl('카이사'), `${LOADING}Kaisa_0.jpg`);
+  assert.equal(championLoadingUrl('Wukong'), `${LOADING}MonkeyKing_0.jpg`);
+  assert.equal(championLoadingUrl('리 신'), `${LOADING}LeeSin_0.jpg`);
+  assert.equal(championLoadingUrl(''), null);
+  assert.equal(championLoadingUrl(' '), null);
 });
 
 test('championIconUrl: 서버 URL 우선(빈 문자열·null 은 건너뛴다), 이름이 없으면 null', () => {
