@@ -30,6 +30,7 @@ export function AppOnlyDialog() {
       title={t('title')}
       message={t('sub')}
       hideCancel
+      wideConfirm
       onCancel={() => setUrl(null)}
       onConfirm={() => setUrl(null)}
     >

@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
 import { Button } from './Button';
+import { CommonButton } from './CommonButton';
 import { useUiLabels } from './labels';
 
 /**
@@ -27,6 +28,7 @@ export type ConfirmDialogProps = {
   pending?: boolean;
   /** 취소 버튼을 감춘다 — 안내만 하는 팝업(네이티브 `showNarPopup` 의 확인 한 개). */
   hideCancel?: boolean;
+  wideConfirm?: boolean;
   children?: ReactNode;
 };
 
@@ -40,6 +42,7 @@ export function ConfirmDialog({
   onConfirm,
   pending = false,
   hideCancel = false,
+  wideConfirm = false,
   children,
 }: ConfirmDialogProps) {
   const labels = useUiLabels();
@@ -90,9 +93,15 @@ export function ConfirmDialog({
               {cancelLabel ?? labels.cancel}
             </Button>
           )}
-          <Button variant="type1" onClick={onConfirm} disabled={pending}>
-            {confirmLabel ?? labels.confirm}
-          </Button>
+          {wideConfirm ? (
+            <CommonButton variant="light" onClick={onConfirm} disabled={pending}>
+              {confirmLabel ?? labels.confirm}
+            </CommonButton>
+          ) : (
+            <Button variant="type1" onClick={onConfirm} disabled={pending}>
+              {confirmLabel ?? labels.confirm}
+            </Button>
+          )}
         </div>
       </div>
     </dialog>

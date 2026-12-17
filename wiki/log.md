@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-17 (앱 설치 QR 팝업 버튼·줄바꿈)
+
+* 브라우저에서 로그인 같은 앱 전용 동작을 부를 때 뜨는 앱 설치 QR 팝업(`shared/app-only/AppOnlyDialog`)의 하단 버튼을 `Button type1` 에서 공용 `CommonButton light`(전체 폭)로 바꿨다. `ConfirmDialog` 에 `wideConfirm` 옵션을 더했고 기본값은 false 라 다른 확인 팝업은 그대로다.
+* `ConfirmDialog` 의 제목·설명에 `word-break: keep-all` 과 `text-wrap: balance` 를 적용해 한글이 어절 중간에서 꺾이지 않게 했다(공용이라 다른 확인 팝업의 줄바꿈도 같이 바뀐다).
+
 ## 2026-12-15 (챔피언 배경: 자야·라칸만 세로 로딩 아트)
 
 * #494 에서 솔랭 배경을 모든 챔피언 세로 로딩 아트로 바꿨더니 카드에서 얼굴만 크게 확대됐다(예: 이즈리얼). 그래서 솔랭 배경 전부(홈 `SoloCards`·선수 `HeroCards`·`SubscribeSheet` 배너)와 평점 `PlayedChampCard` 를 가로 스플래시와 원래 크롭(`50% 35%`, 평점 카드 `center 40%`)으로 되돌렸다.
