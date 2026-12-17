@@ -501,6 +501,8 @@
   line-height: var(--component-confirm-dialog-line-height);
   letter-spacing: calc(var(--component-confirm-dialog-letter-spacing) * var(--scale));
   text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 
 .wd-dialog__message {
@@ -511,6 +513,8 @@
   line-height: var(--component-confirm-dialog-line-height);
   letter-spacing: calc(var(--component-confirm-dialog-letter-spacing) * var(--scale));
   text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 
 .wd-dialog__actions {
