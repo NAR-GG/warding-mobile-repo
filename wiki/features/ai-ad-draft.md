@@ -8,7 +8,7 @@ timestamp: 2026-12-18T00:00:00Z
 
 # 상태
 
-✅ 웹 화면·AI 서버·운영 배포 완료(2026-12-18, #498~#502). BETA. iOS 웹뷰의 저장·공유 동작은 기기 확인 전이다.
+✅ 웹 화면·AI 서버 구현과 운영 배포 완료(2026-12-18, #498~#502). 두 레포의 `deploy` 워크플로우 성공과 `https://warding.kr/ad-ai/health` 200 응답까지 확인했다. BETA. iOS 웹뷰의 저장·공유 동작은 기기 확인 전이다.
 
 # 구현됨
 
@@ -18,7 +18,7 @@ timestamp: 2026-12-18T00:00:00Z
 - AI 서버는 별도 레포 `warding-ai-repo`(Node 22, `node:http`, Gemini 이미지 모델). API: `POST /api/ad-drafts` 생성, `POST /api/ad-drafts/:id/revisions` 수정, `GET /api/ad-drafts/:id` 결과 조회. 수정 횟수는 포스터 최초 id 를 뿌리로 묶어 세고, 병렬 수정은 `busy`, 4번째는 `revision_limit` 으로 막는다.
 - 운영: 웹과 같은 EC2 의 `warding-ai` 컨테이너(512MB), nginx `/ad-ai/` → `127.0.0.1:4000`, 이미지는 ECR `warding-ai`, `warding-ai-repo` `main` 푸시가 GitHub Actions(OIDC)로 배포한다. 웹은 `Dockerfile.web` 의 `ARG NEXT_PUBLIC_AI_API_URL` 로 `/ad-ai` 를 받는다(`deploy-web.yml` 에서만 값을 준다. PR 프리뷰는 값이 없어 "준비 중").
 - 비용 방어: IP 시간당 5건, 전체 하루 100건, 동시 3건(서버 환경 파일의 값으로 조정).
-- 분석(Mixpanel): `ad_make_click`, `ad_draft_generate`·`_done`, `ad_draft_revise`(수정 요청 문구 `instruction`)·`_done`, `ad_draft_save`(다운로드 링크 클릭 또는 공유 완료). 앱 웹뷰에서만 잡히며 앱 출시 없이 웹만으로 반영된다.
+- 분석(Mixpanel): `ad_make_click`, `ad_draft_generate`·`_done`, `ad_draft_revise`(수정 요청 문구 `instruction`)·`_done`, `ad_draft_save`(다운로드 링크 클릭 또는 공유 완료). 앱 웹뷰에서만 잡히며 앱 출시 없이 웹만으로 반영된다. 수정 요청 문구(100자 이하)는 사용자가 개인정보를 적을 수 있어 앱의 분석 규칙(긴 글은 버림)과 다른 의도적 예외이고, 개인정보 처리방침과 맞는지 확인이 필요하다.
 
 # 후속 작업
 
