@@ -581,6 +581,7 @@
   {"scope": "web", "webPaths": ["adGuide.loadFailed"], "ko": "광고 안내를 불러오지 못했어요", "en": "Couldn't load the advertising guide", "vi": "Không tải được hướng dẫn quảng cáo"},
   {"scope": "web", "webPaths": ["adGuide.unstable"], "ko": "연결이 불안정합니다. 잠시 후 다시 시도해 주세요.", "en": "Connection is unstable. Please try again shortly.", "vi": "Kết nối không ổn định. Vui lòng thử lại sau."},
   {"scope": "web", "webPaths": ["adGuide.apply"], "ko": "광고 신청하기", "en": "Apply for an ad", "vi": "Đăng ký quảng cáo"},
+  {"scope": "web", "webPaths": ["adGuide.makeImage"], "ko": "AI 광고 만들기", "en": "Create AI ad", "vi": "Tạo quảng cáo AI"},
   {"scope": "web", "webPaths": ["adGuide.retry"], "ko": "다시 시도", "en": "Retry", "vi": "Thử lại"},
   {"scope": "web", "webPaths": ["notice.title"], "ko": "공지사항", "en": "Notices", "vi": "Thông báo"},
   {"scope": "web", "webPaths": ["notice.invalidUrl"], "ko": "잘못된 주소입니다.", "en": "Invalid address.", "vi": "Địa chỉ không hợp lệ."},

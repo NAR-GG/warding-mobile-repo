@@ -2035,6 +2035,38 @@ body {
   text-decoration: none;
 }
 
+.bottom-action--row {
+  display: flex;
+  gap: calc(10 * var(--scale));
+}
+
+.bottom-action--row > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.wd-cbtn.beta-host {
+  position: relative;
+  padding-right: calc(8 * var(--scale));
+  padding-left: calc(8 * var(--scale));
+  font-size: calc(16 * var(--scale));
+  white-space: nowrap;
+}
+
+.beta-badge {
+  position: absolute;
+  top: calc(-7 * var(--scale));
+  right: calc(10 * var(--scale));
+  padding: calc(2 * var(--scale)) calc(7 * var(--scale));
+  border-radius: 999px;
+  background: #791bb8;
+  color: #fff;
+  font-size: calc(10 * var(--scale));
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
 /* ── 공지 목록 ────────────────────────────────────────────
  * 수치는 Flutter `notice_screen.dart` 의 `_NoticeCard` 와 맞춘다 —
  * 안쪽 패딩 16/14, 제목 14.5/1.4 w600, 날짜 12 w500, 라운드 13(안)·14(밖). */
@@ -8017,11 +8049,11 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
   --frame-gutter: 0px;
 }
 @media (min-width: 600px) {
-  :root:not(:has(.lp, .ai)) {
+  :root:not(:has(.lp, .ai, .ad-draft)) {
     --frame-gutter: calc((100vw - 430px) / 2);
     background: color-mix(in srgb, var(--color-nar-dark800) 55%, #000);
   }
-  body:not(:has(.lp, .ai)) {
+  body:not(:has(.lp, .ai, .ad-draft)) {
     max-width: 430px;
     min-height: 100vh;
     margin: 0 auto;

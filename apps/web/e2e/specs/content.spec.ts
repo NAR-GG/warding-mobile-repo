@@ -29,7 +29,13 @@ test.describe('공지·광고', () => {
     await page.goto('/ad-guide');
     await expect(page.getByText('가격 (1일 기준)')).toBeVisible();
     await expect(page.getByRole('link', { name: '광고 신청하기' })).toHaveAttribute('href', /docs\.google\.com\/forms/);
+    await expect(page.getByRole('link', { name: 'AI 광고 만들기' })).toHaveAttribute('href', '/ads/draft');
     await expectNoBrokenImages(page);
+  });
+
+  test('AI 광고 만들기: AI 서버 주소가 없으면 준비 중 안내', async ({ page }) => {
+    await page.goto('/ads/draft');
+    await expect(page.getByText('AI 광고 만들기는 아직 준비 중이에요.')).toBeVisible();
   });
 
   test('응원 광고: 3개 지면 가격(50% 할인)과 상세 보기 → ad-guide', async ({ page }) => {
