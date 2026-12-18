@@ -119,12 +119,16 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
 
   function share() {
     if (!shareFile) return;
-    const saved = adDraftSavePayload(style, product, result.revisions);
-    track(saved.event, saved.props);
-    navigator.share({ files: [shareFile] }).catch((caught: unknown) => {
-      if (caught instanceof DOMException && caught.name === 'AbortError') return;
-      setError('공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요.');
-    });
+    navigator.share({ files: [shareFile] }).then(
+      () => {
+        const saved = adDraftSavePayload(style, product, result.revisions);
+        track(saved.event, saved.props);
+      },
+      (caught: unknown) => {
+        if (caught instanceof DOMException && caught.name === 'AbortError') return;
+        setError('공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요.');
+      },
+    );
   }
 
   return (
