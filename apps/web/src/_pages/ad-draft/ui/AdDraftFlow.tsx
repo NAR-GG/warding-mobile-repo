@@ -25,6 +25,7 @@ const ERROR_MESSAGE: Record<DraftErrorCode, string> = {
   network: '연결이 불안정해요. 잠시 후 다시 시도해 주세요.',
   revision_limit: '시안을 만들지 못했어요. 잠시 후 다시 시도해 주세요.',
   busy: '서버가 바빠요. 잠시 후 다시 시도해 주세요.',
+  daily_limit: '오늘은 AI 광고를 이미 만들었어요. 내일 다시 이용해 주세요.',
 };
 
 const DEFAULT_HEADLINE = 'HAPPY BIRTHDAY';
