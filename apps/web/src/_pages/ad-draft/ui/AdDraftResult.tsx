@@ -42,13 +42,12 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [canShare, setCanShare] = useState(false);
+  const [shareFile, setShareFile] = useState<File | null>(null);
   const controller = useRef<AbortController | null>(null);
   const left = result.maxRevisions - result.revisions;
   const fileName = `warding-ad-${product}.jpg`;
 
   useEffect(() => {
-    setCanShare(typeof navigator.canShare === 'function' && typeof navigator.share === 'function');
     return () => controller.current?.abort();
   }, []);
 
@@ -63,6 +62,22 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
       current = false;
     };
   }, [result.image, size.width, size.height]);
+
+  useEffect(() => {
+    setShareFile(null);
+    if (!final || typeof navigator.canShare !== 'function' || typeof navigator.share !== 'function') return;
+    let current = true;
+    fetch(final)
+      .then((response) => response.blob())
+      .then((blob) => {
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        if (current && navigator.canShare({ files: [file] })) setShareFile(file);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [final, fileName]);
 
   async function revise() {
     const instruction = input.trim();
@@ -102,13 +117,18 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
     setBusy(false);
   }
 
-  async function share() {
-    if (!final) return;
-    const saved = adDraftSavePayload(style, product, result.revisions);
-    track(saved.event, saved.props);
-    const blob = await (await fetch(final)).blob();
-    const file = new File([blob], fileName, { type: 'image/jpeg' });
-    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+  function share() {
+    if (!shareFile) return;
+    navigator.share({ files: [shareFile] }).then(
+      () => {
+        const saved = adDraftSavePayload(style, product, result.revisions);
+        track(saved.event, saved.props);
+      },
+      (caught: unknown) => {
+        if (caught instanceof DOMException && caught.name === 'AbortError') return;
+        setError('공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요.');
+      },
+    );
   }
 
   return (
@@ -186,8 +206,8 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
             </a>
           ) : null}
         </div>
-        {canShare && final ? (
-          <button type="button" className="ad-draft__ghost" onClick={() => void share()}>
+        {shareFile ? (
+          <button type="button" className="ad-draft__ghost" onClick={share}>
             공유로 저장
           </button>
         ) : null}
