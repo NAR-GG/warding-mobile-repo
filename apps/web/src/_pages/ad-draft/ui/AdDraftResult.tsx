@@ -41,6 +41,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [typing, setTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shareFile, setShareFile] = useState<File | null>(null);
   const controller = useRef<AbortController | null>(null);
@@ -175,6 +176,12 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
           aria-label="수정 요청"
           enterKeyHint="send"
           onChange={(event) => setInput(event.target.value)}
+          onFocus={(event) => {
+            setTyping(true);
+            const field = event.currentTarget;
+            window.setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+          }}
+          onBlur={() => setTyping(false)}
         />
         <button type="submit" className="ad-draft__send" aria-label="보내기" disabled={busy || left <= 0 || !input.trim()}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -189,15 +196,22 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
         </p>
       ) : null}
 
-      <div className="bottom-action">
+      <div className="bottom-action" style={typing ? { display: 'none' } : undefined}>
         <div className="ad-draft__actions">
           <button type="button" className="wd-cbtn wd-cbtn--light bottom-action__button" onClick={onRestart}>
             처음부터 다시
           </button>
           {final ? (
-            <a className="wd-cbtn wd-cbtn--primary bottom-action__button" href={final}
+            <a
+              className="wd-cbtn wd-cbtn--primary bottom-action__button"
+              href={final}
               download={fileName}
-              onClick={() => {
+              onClick={(event) => {
+                if (shareFile) {
+                  event.preventDefault();
+                  share();
+                  return;
+                }
                 const saved = adDraftSavePayload(style, product, result.revisions);
                 track(saved.event, saved.props);
               }}
@@ -206,11 +220,6 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
             </a>
           ) : null}
         </div>
-        {shareFile ? (
-          <button type="button" className="ad-draft__ghost" onClick={share}>
-            공유로 저장
-          </button>
-        ) : null}
       </div>
     </div>
   );
