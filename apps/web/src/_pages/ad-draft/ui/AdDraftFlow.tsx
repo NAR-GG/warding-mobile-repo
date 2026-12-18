@@ -9,6 +9,9 @@ import {
   type Product,
   type Style,
 } from '../config/options';
+import { adDraftGenerateDonePayload, adDraftGeneratePayload } from '@/shared/analytics';
+import { track } from '@/shared/bridge';
+
 import { DraftError, generateDraft, type DraftErrorCode } from '../lib/api';
 import { shrinkPhoto } from '../lib/photo';
 import type { DraftResult } from '../lib/types';
@@ -72,7 +75,7 @@ export function AdDraftFlow() {
 
 
   if (started) {
-    return <AdDraftResult initial={started.result} product={started.product} onRestart={() => setStarted(null)} />;
+    return <AdDraftResult initial={started.result} product={started.product} style={style} onRestart={() => setStarted(null)} />;
   }
 
   async function choosePhoto(file: File) {
@@ -91,6 +94,8 @@ export function AdDraftFlow() {
     }
     setError(null);
     setLoading(true);
+    const sent = adDraftGeneratePayload(style, product, date.trim() !== '', note.trim() !== '');
+    track(sent.event, sent.props);
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
@@ -108,9 +113,14 @@ export function AdDraftFlow() {
         },
         current.signal,
       );
+      const done = adDraftGenerateDonePayload(style, product, 'success');
+      track(done.event, done.props);
       setStarted({ result, product });
     } catch (caught) {
-      if (caught instanceof DOMException && caught.name === 'AbortError') return;
+      const aborted = caught instanceof DOMException && caught.name === 'AbortError';
+      const done = adDraftGenerateDonePayload(style, product, aborted ? 'cancel' : 'fail');
+      track(done.event, done.props);
+      if (aborted) return;
       setError(ERROR_MESSAGE[caught instanceof DraftError ? caught.code : 'failed']);
     } finally {
       if (controller.current === current) setLoading(false);

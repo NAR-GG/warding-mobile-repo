@@ -2,6 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import {
+  adDraftReviseDonePayload,
+  adDraftRevisePayload,
+  adDraftSavePayload,
+} from '@/shared/analytics';
+import { track } from '@/shared/bridge';
+
 import { PRODUCT_OPTIONS, type Product } from '../config/options';
 import { DraftError, reviseDraft, type DraftErrorCode } from '../lib/api';
 import { cropToJpeg } from '../lib/crop';
@@ -21,12 +28,13 @@ const FORBIDDEN = /["“”<>\\]/;
 type Props = {
   initial: DraftResult;
   product: Product;
+  style: string;
   onRestart: () => void;
 };
 
 type Message = { from: 'user' | 'ai'; text: string };
 
-export function AdDraftResult({ initial, product, onRestart }: Props) {
+export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   const size = PRODUCT_OPTIONS.find((option) => option.value === product) ?? PRODUCT_OPTIONS[0];
   const [result, setResult] = useState(initial);
   const [final, setFinal] = useState<string | null>(null);
@@ -65,16 +73,24 @@ export function AdDraftResult({ initial, product, onRestart }: Props) {
     }
     setError(null);
     setBusy(true);
+    const revisionNo = result.revisions + 1;
+    const sent = adDraftRevisePayload(style, product, revisionNo, instruction);
+    track(sent.event, sent.props);
     const current = new AbortController();
     controller.current?.abort();
     controller.current = current;
     try {
       const next = await reviseDraft(result.id, instruction, current.signal);
       setResult(next);
+      const done = adDraftReviseDonePayload(style, product, revisionNo, 'success');
+      track(done.event, done.props);
       setMessages((before) => [...before, { from: 'user', text: instruction }, { from: 'ai', text: '수정했어요.' }]);
       setInput('');
     } catch (caught) {
-      if (caught instanceof DOMException && caught.name === 'AbortError') return;
+      const aborted = caught instanceof DOMException && caught.name === 'AbortError';
+      const done = adDraftReviseDonePayload(style, product, revisionNo, aborted ? 'cancel' : 'fail');
+      track(done.event, done.props);
+      if (aborted) return;
       setError(ERROR_MESSAGE[caught instanceof DraftError ? caught.code : 'failed']);
     } finally {
       if (controller.current === current) setBusy(false);
@@ -157,7 +173,13 @@ export function AdDraftResult({ initial, product, onRestart }: Props) {
             처음부터 다시
           </button>
           {final ? (
-            <a className="wd-cbtn wd-cbtn--primary bottom-action__button" href={final} download={fileName}>
+            <a className="wd-cbtn wd-cbtn--primary bottom-action__button" href={final}
+              download={fileName}
+              onClick={() => {
+                const saved = adDraftSavePayload(style, product, result.revisions);
+                track(saved.event, saved.props);
+              }}
+            >
               이미지 저장
             </a>
           ) : null}

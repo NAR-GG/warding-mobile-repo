@@ -13,6 +13,7 @@ export const PAGE_ROUTES: readonly (readonly [string, AnalyticsPageName])[] = [
   ['/notice', P.notice],
   ['/notice/:id', P.noticeDetail],
   ['/ad-guide', P.adGuide],
+  ['/ads/draft', P.adDraft],
   ['/my-review', P.myReview],
   ['/rating/:gameId/:participantId', P.playerRating],
   ['/notifications', P.notification],

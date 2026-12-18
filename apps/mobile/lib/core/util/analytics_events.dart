@@ -148,6 +148,7 @@ class AnalyticsPage {
   static const String shorts = 'shorts';
   static const String cheerAd = 'cheer_ad';
   static const String adGuide = 'ad_guide';
+  static const String adDraft = 'ad_draft';
 }
 
 /// `location_section` 값.

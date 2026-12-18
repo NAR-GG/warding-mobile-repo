@@ -3,6 +3,12 @@ export const ANALYTICS_EVENT = {
   postCardClick: 'post_card_click',
   subscribeButtonClick: 'subscribe_button_click',
   reviewSubmitButtonClick: 'review_submit_button_click',
+  adMakeClick: 'ad_make_click',
+  adDraftGenerate: 'ad_draft_generate',
+  adDraftGenerateDone: 'ad_draft_generate_done',
+  adDraftRevise: 'ad_draft_revise',
+  adDraftReviseDone: 'ad_draft_revise_done',
+  adDraftSave: 'ad_draft_save',
 } as const;
 
 export const ANALYTICS_PROP = {
@@ -34,6 +40,14 @@ export const ANALYTICS_PROP = {
   ratingScore: 'rating_score',
   commentLength: 'comment_length',
   setNo: 'set_no',
+  adStyle: 'ad_style',
+  adProduct: 'ad_product',
+  hasDate: 'has_date',
+  hasNote: 'has_note',
+  revisionNo: 'revision_no',
+  revisionCount: 'revision_count',
+  instruction: 'instruction',
+  result: 'result',
 } as const;
 
 export const ANALYTICS_PAGE = {
@@ -71,6 +85,7 @@ export const ANALYTICS_PAGE = {
   shorts: 'shorts',
   cheerAd: 'cheer_ad',
   adGuide: 'ad_guide',
+  adDraft: 'ad_draft',
 } as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENT)[keyof typeof ANALYTICS_EVENT];

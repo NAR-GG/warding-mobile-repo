@@ -1,4 +1,10 @@
 export {
+  adDraftGenerateDonePayload,
+  adDraftGeneratePayload,
+  adDraftReviseDonePayload,
+  adDraftRevisePayload,
+  adDraftSavePayload,
+  adMakeClickPayload,
   AnalyticsSection,
   AnalyticsValue,
   playerSubscribePayload,
@@ -6,5 +12,5 @@ export {
   reviewSubmitPayload,
   settingsSubscribePayload,
 } from './events';
-export type { TrackPayload } from './events';
+export type { AdDraftOutcome, TrackPayload } from './events';
 export { PAGE_ROUTES, pageOfPath } from './pages';
