@@ -248,6 +248,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
 }
 
 .ad-draft__poster-busy {
@@ -355,4 +358,21 @@
 
 .ad-draft__field legend {
   margin-bottom: calc(12 * var(--scale));
+}
+
+.ad-draft__share {
+  display: block;
+  width: 100%;
+  margin: calc(12 * var(--scale)) 0;
+  padding: calc(12 * var(--scale));
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-bg-secondary);
+  color: var(--color-nar-text);
+  font-size: calc(15 * var(--scale));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ad-draft__share:disabled {
+  opacity: 0.4;
 }

@@ -41,8 +41,11 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const scrollTimer = useRef<number | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [shareFile, setShareFile] = useState<File | null>(null);
+  const [shareChecked, setShareChecked] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const left = result.maxRevisions - result.revisions;
   const fileName = `warding-ad-${product}.jpg`;
@@ -65,7 +68,12 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
 
   useEffect(() => {
     setShareFile(null);
-    if (!final || typeof navigator.canShare !== 'function' || typeof navigator.share !== 'function') return;
+    setShareChecked(false);
+    if (!final) return;
+    if (typeof navigator.canShare !== 'function' || typeof navigator.share !== 'function') {
+      setShareChecked(true);
+      return;
+    }
     let current = true;
     fetch(final)
       .then((response) => response.blob())
@@ -73,7 +81,10 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
         const file = new File([blob], fileName, { type: 'image/jpeg' });
         if (current && navigator.canShare({ files: [file] })) setShareFile(file);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (current) setShareChecked(true);
+      });
     return () => {
       current = false;
     };
@@ -118,15 +129,19 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   }
 
   function share() {
-    if (!shareFile) return;
+    if (!shareFile) {
+      setError('이 화면에서는 공유를 지원하지 않아요. 이미지를 길게 눌러 저장해 주세요.');
+      return;
+    }
     navigator.share({ files: [shareFile] }).then(
       () => {
         const saved = adDraftSavePayload(style, product, result.revisions);
         track(saved.event, saved.props);
       },
       (caught: unknown) => {
-        if (caught instanceof DOMException && caught.name === 'AbortError') return;
-        setError('공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요.');
+        const name = caught instanceof DOMException ? caught.name : 'unknown';
+        if (name === 'AbortError') return;
+        setError(`공유하지 못했어요(${name}). 이미지를 길게 눌러 저장해 주세요.`);
       },
     );
   }
@@ -134,6 +149,9 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   return (
     <div className="ad-draft__result-view">
       <h1 className="ad-draft__title">광고 이미지가 완성됐어요</h1>
+      <button type="button" className="ad-draft__ghost ad-draft__share" onClick={share} disabled={!final || !shareChecked}>
+        공유하기
+      </button>
 
       <div className="ad-draft__poster" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
         <img src={final ?? result.image} alt="완성된 광고 이미지" />
@@ -175,6 +193,19 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
           aria-label="수정 요청"
           enterKeyHint="send"
           onChange={(event) => setInput(event.target.value)}
+          onFocus={(event) => {
+            setTyping(true);
+            const field = event.currentTarget;
+            window.clearTimeout(scrollTimer.current);
+            scrollTimer.current = window.setTimeout(
+              () => field.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+              300,
+            );
+          }}
+          onBlur={() => {
+            window.clearTimeout(scrollTimer.current);
+            setTyping(false);
+          }}
         />
         <button type="submit" className="ad-draft__send" aria-label="보내기" disabled={busy || left <= 0 || !input.trim()}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -189,15 +220,22 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
         </p>
       ) : null}
 
-      <div className="bottom-action">
+      <div className="bottom-action" style={typing ? { display: 'none' } : undefined}>
         <div className="ad-draft__actions">
           <button type="button" className="wd-cbtn wd-cbtn--light bottom-action__button" onClick={onRestart}>
             처음부터 다시
           </button>
           {final ? (
-            <a className="wd-cbtn wd-cbtn--primary bottom-action__button" href={final}
+            <a
+              className="wd-cbtn wd-cbtn--primary bottom-action__button"
+              href={final}
               download={fileName}
-              onClick={() => {
+              onClick={(event) => {
+                if (shareFile) {
+                  event.preventDefault();
+                  share();
+                  return;
+                }
                 const saved = adDraftSavePayload(style, product, result.revisions);
                 track(saved.event, saved.props);
               }}
@@ -206,11 +244,6 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
             </a>
           ) : null}
         </div>
-        {shareFile ? (
-          <button type="button" className="ad-draft__ghost" onClick={share}>
-            공유로 저장
-          </button>
-        ) : null}
       </div>
     </div>
   );
