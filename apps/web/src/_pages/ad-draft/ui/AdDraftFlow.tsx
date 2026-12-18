@@ -154,7 +154,7 @@ export function AdDraftFlow() {
       className="ad-draft__form"
       onFocus={(event) => {
         const field = event.target;
-        if (!(field instanceof HTMLInputElement)) return;
+        if (!(field instanceof HTMLInputElement) || field.type !== 'text') return;
         window.setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
       }}
       onSubmit={(event) => {
