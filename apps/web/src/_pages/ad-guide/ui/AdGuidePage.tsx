@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchNoticeBySlug } from 'warding-api/server';
 
+import { WebLink } from '@/shared/web-link';
 import { NoticeBody } from '@/widgets/notice-body';
 
 import { AdGuideHeader } from './AdGuideHeader';
@@ -55,8 +56,11 @@ export async function AdGuidePage() {
           **`<a>` 다.** 구글폼이라 바깥 브라우저로 나가야 하고, 그 판정은
           네이티브 `shouldOpenInWebView` 가 호스트로 한다 — 웹이 따로
           브리지를 부르지 않는다. */}
-      {notice.actionUrl ? (
-        <div className="bottom-action">
+      <div className="bottom-action bottom-action--row">
+        <WebLink href="/ads/draft" className="wd-cbtn wd-cbtn--light bottom-action__button">
+          {t('makeImage')}
+        </WebLink>
+        {notice.actionUrl ? (
           <a
             className="wd-cbtn wd-cbtn--primary bottom-action__button"
             href={notice.actionUrl}
@@ -65,8 +69,8 @@ export async function AdGuidePage() {
           >
             {t('apply')}
           </a>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </>
   );
 }
