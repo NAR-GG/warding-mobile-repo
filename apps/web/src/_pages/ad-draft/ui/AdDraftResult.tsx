@@ -45,6 +45,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   const scrollTimer = useRef<number | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [shareFile, setShareFile] = useState<File | null>(null);
+  const [shareChecked, setShareChecked] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const left = result.maxRevisions - result.revisions;
   const fileName = `warding-ad-${product}.jpg`;
@@ -67,7 +68,12 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
 
   useEffect(() => {
     setShareFile(null);
-    if (!final || typeof navigator.canShare !== 'function' || typeof navigator.share !== 'function') return;
+    setShareChecked(false);
+    if (!final) return;
+    if (typeof navigator.canShare !== 'function' || typeof navigator.share !== 'function') {
+      setShareChecked(true);
+      return;
+    }
     let current = true;
     fetch(final)
       .then((response) => response.blob())
@@ -75,7 +81,10 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
         const file = new File([blob], fileName, { type: 'image/jpeg' });
         if (current && navigator.canShare({ files: [file] })) setShareFile(file);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (current) setShareChecked(true);
+      });
     return () => {
       current = false;
     };
@@ -119,14 +128,6 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
     setBusy(false);
   }
 
-  function download() {
-    if (!final) return;
-    const link = document.createElement('a');
-    link.href = final;
-    link.download = fileName;
-    link.click();
-  }
-
   function share() {
     if (!shareFile) {
       setError('이 화면에서는 공유를 지원하지 않아요. 이미지를 길게 눌러 저장해 주세요.');
@@ -141,7 +142,6 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
         const name = caught instanceof DOMException ? caught.name : 'unknown';
         if (name === 'AbortError') return;
         setError(`공유하지 못했어요(${name}). 이미지를 길게 눌러 저장해 주세요.`);
-        download();
       },
     );
   }
@@ -149,7 +149,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   return (
     <div className="ad-draft__result-view">
       <h1 className="ad-draft__title">광고 이미지가 완성됐어요</h1>
-      <button type="button" className="ad-draft__ghost ad-draft__share" onClick={share} disabled={!final}>
+      <button type="button" className="ad-draft__ghost ad-draft__share" onClick={share} disabled={!final || !shareChecked}>
         공유하기
       </button>
 
