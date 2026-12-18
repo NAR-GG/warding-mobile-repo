@@ -42,6 +42,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [typing, setTyping] = useState(false);
+  const scrollTimer = useRef<number | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [shareFile, setShareFile] = useState<File | null>(null);
   const controller = useRef<AbortController | null>(null);
@@ -118,16 +119,29 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
     setBusy(false);
   }
 
+  function download() {
+    if (!final) return;
+    const link = document.createElement('a');
+    link.href = final;
+    link.download = fileName;
+    link.click();
+  }
+
   function share() {
-    if (!shareFile) return;
+    if (!shareFile) {
+      setError('이 화면에서는 공유를 지원하지 않아요. 이미지를 길게 눌러 저장해 주세요.');
+      return;
+    }
     navigator.share({ files: [shareFile] }).then(
       () => {
         const saved = adDraftSavePayload(style, product, result.revisions);
         track(saved.event, saved.props);
       },
       (caught: unknown) => {
-        if (caught instanceof DOMException && caught.name === 'AbortError') return;
-        setError('공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요.');
+        const name = caught instanceof DOMException ? caught.name : 'unknown';
+        if (name === 'AbortError') return;
+        setError(`공유하지 못했어요(${name}). 이미지를 길게 눌러 저장해 주세요.`);
+        download();
       },
     );
   }
@@ -135,6 +149,9 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   return (
     <div className="ad-draft__result-view">
       <h1 className="ad-draft__title">광고 이미지가 완성됐어요</h1>
+      <button type="button" className="ad-draft__ghost ad-draft__share" onClick={share} disabled={!final}>
+        공유하기
+      </button>
 
       <div className="ad-draft__poster" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
         <img src={final ?? result.image} alt="완성된 광고 이미지" />
@@ -179,9 +196,16 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
           onFocus={(event) => {
             setTyping(true);
             const field = event.currentTarget;
-            window.setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+            window.clearTimeout(scrollTimer.current);
+            scrollTimer.current = window.setTimeout(
+              () => field.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+              300,
+            );
           }}
-          onBlur={() => setTyping(false)}
+          onBlur={() => {
+            window.clearTimeout(scrollTimer.current);
+            setTyping(false);
+          }}
         />
         <button type="submit" className="ad-draft__send" aria-label="보내기" disabled={busy || left <= 0 || !input.trim()}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
