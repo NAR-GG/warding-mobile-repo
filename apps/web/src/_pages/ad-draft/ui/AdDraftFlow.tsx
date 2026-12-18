@@ -123,7 +123,7 @@ export function AdDraftFlow() {
   }
 
   if (!AI_API_URL) {
-    return <p className="ad-draft__notice">광고 이미지 만들기는 아직 준비 중이에요.</p>;
+    return <p className="ad-draft__notice">AI 광고 만들기는 아직 준비 중이에요.</p>;
   }
 
   if (loading) {

@@ -57,8 +57,9 @@ export async function AdGuidePage() {
           네이티브 `shouldOpenInWebView` 가 호스트로 한다 — 웹이 따로
           브리지를 부르지 않는다. */}
       <div className="bottom-action bottom-action--row">
-        <WebLink href="/ads/draft" className="wd-cbtn wd-cbtn--light bottom-action__button">
+        <WebLink href="/ads/draft" className="wd-cbtn wd-cbtn--light bottom-action__button beta-host">
           {t('makeImage')}
+          <span className="beta-badge">BETA</span>
         </WebLink>
         {notice.actionUrl ? (
           <a
