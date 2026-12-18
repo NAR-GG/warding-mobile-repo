@@ -12,6 +12,9 @@ EC2 에서 `deploy-web.sh` 실행.
 - **블루/그린 두 컨테이너 + nginx upstream 교체.** 새 컨테이너를 옆 포트에 띄워 `/api/health` 가
   통과한 뒤에만 nginx 를 `reload` 한다. `reload` 는 기존 워커가 진행 중 요청을 끝낸 뒤 내려가므로 끊김이 없다.
   실패하면 구 컨테이너가 그대로 서빙한다.
+- **구 컨테이너는 바로 멈추지 않고 nginx `backup` upstream 으로 남긴다.** 앱을 열어 둔 사용자의 화면은 옛 버전이라 옛 해시의 JS 파일(`/_next/static/…`)을
+  요청하는데, 구 컨테이너를 바로 내리면 새 컨테이너가 404 를 줘서 "페이지 로드 실패"가 난다. `location /_next/static/` 이 404 를 받으면 `proxy_next_upstream http_404` 로
+  다른 upstream(구 컨테이너)에 한 번 더 묻는다. 구 컨테이너는 다음 배포에서 그 이름을 다시 쓸 때 지워진다(컨테이너 하나, 약 80MB 가 더 상주).
 - **이미지는 `turbo prune warding-web --docker` 로 만든다.** 웹과 그 의존 패키지(`packages/*`)만 추려 설치·빌드하므로 Flutter·discord-bridge 쪽 의존성을 받지 않고, 패키지가 늘어도 Dockerfile 의 `COPY` 줄을 고치지 않는다. turbo 버전은 `pnpm-lock.yaml` 의 버전(2.11.11)에 맞춰 Dockerfile 에 고정했으니 루트의 turbo 를 올리면 같이 올린다.
 - **SSM 으로 배포한다(SSH 아님).** 22번 포트를 열지 않고, 키 파일을 GitHub 에 두지 않는다. 인증은 GitHub OIDC 역할이다.
 - **ECR 을 쓴다.** EC2 인스턴스 프로파일로 pull 하므로 레지스트리 토큰을 따로 관리하지 않는다.

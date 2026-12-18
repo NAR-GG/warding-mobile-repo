@@ -45,7 +45,7 @@ if [ "$healthy" != "1" ]; then
 fi
 
 cp "$UPSTREAM" "$UPSTREAM.bak"
-printf 'upstream warding_web {\n    server 127.0.0.1:%s;\n}\n' "$next_port" > "$UPSTREAM"
+printf 'upstream warding_web {\n    server 127.0.0.1:%s;\n    server 127.0.0.1:%s backup;\n}\n' "$next_port" "$current" > "$UPSTREAM"
 if ! nginx -t; then
   cp "$UPSTREAM.bak" "$UPSTREAM"
   docker rm -f "$next_name" >/dev/null 2>&1 || true
@@ -54,5 +54,4 @@ if ! nginx -t; then
 fi
 nginx -s reload
 
-docker stop -t 30 "$old_name" >/dev/null 2>&1 || true
-echo "deployed $IMAGE on port $next_port"
+echo "deployed $IMAGE on port $next_port; $old_name stays up as nginx backup"
