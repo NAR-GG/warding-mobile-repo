@@ -21,6 +21,7 @@ const ERROR_MESSAGE: Record<DraftErrorCode, string> = {
   network: '연결이 불안정해요. 수정 횟수는 쓰이지 않았어요.',
   revision_limit: '수정은 3번까지 할 수 있어요.',
   busy: '이전 수정이 아직 처리 중이에요. 잠시 후 다시 시도해 주세요.',
+  daily_limit: '요청이 많아요. 잠시 후 다시 시도해 주세요.',
 };
 
 const FORBIDDEN = /["“”<>\\]/;

@@ -2,7 +2,7 @@ import { AI_API_URL } from '../config/options';
 
 import type { DraftRequest, DraftResult } from './types';
 
-export type DraftErrorCode = 'rate_limited' | 'failed' | 'timeout' | 'network' | 'revision_limit' | 'busy';
+export type DraftErrorCode = 'rate_limited' | 'failed' | 'timeout' | 'network' | 'revision_limit' | 'busy' | 'daily_limit';
 
 export class DraftError extends Error {
   code: DraftErrorCode;
@@ -44,7 +44,11 @@ async function call(url: string, init: RequestInit) {
 }
 
 async function follow(created: Response, signal: AbortSignal): Promise<DraftResult> {
-  if (created.status === 429 || created.status === 503) throw new DraftError('rate_limited');
+  if (created.status === 429) {
+    const body = (await created.json().catch(() => ({}))) as { error?: string };
+    throw new DraftError(body.error === 'daily_limit' ? 'daily_limit' : 'rate_limited');
+  }
+  if (created.status === 503) throw new DraftError('rate_limited');
   if (created.status === 409) {
     const body = (await created.json().catch(() => ({}))) as { error?: string };
     throw new DraftError(body.error === 'busy' ? 'busy' : 'revision_limit');
