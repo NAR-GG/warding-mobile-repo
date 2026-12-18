@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-18 (AI 광고 만들기 로그인 필수)
+
+* `/ads/draft` 를 로그인한 사용자만 쓰게 했다. `warding_jwt` 쿠키가 없으면(일반 브라우저 포함) 입력 폼 대신 로그인 안내와 버튼만 그린다(`AdDraftLoginRequired`). 앱 안이면 먼저 인증 복구를 시도하고, 브라우저에서 버튼을 누르면 앱 설치 QR 이 뜬다.
+* **화면만 막는다.** AI 서버(`warding-ai-repo`)는 아직 JWT 를 검증하지 않고 IP 제한만 본다. 직접 호출은 막지 못한다 — 서버 쪽 검증과 사용자 단위 한도가 후속 작업이다. 만료된 토큰은 백엔드로 확인하지 않아 통과한다.
+
 ## 2026-12-18 (AI 광고 만들기 문서·배포 정리)
 
 * [AI 광고 만들기](/features/ai-ad-draft.md) 개념 문서와 `intent/ai-ad-draft/intent.md` 를 만들었다(warding-docs 에 spec 이 없는 개발 쪽 기능).
