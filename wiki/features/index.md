@@ -10,3 +10,4 @@
 * [솔랭 알림](solo-rank-alarm.md) - 솔로랭크 알림 구독
 * [커뮤니티](community.md) - 목록·상세·글쓰기는 웹, 글쓰기 권한 규칙 이식
 * [프로필](profile.md) - 마이페이지 프로필 저장·수정
+* [AI 광고 만들기](ai-ad-draft.md) - AI 광고 완성 이미지 생성 + 채팅 수정 3회 (BETA)

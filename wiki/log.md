@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-18 (AI 광고 만들기 문서·배포 정리)
+
+* [AI 광고 만들기](/features/ai-ad-draft.md) 개념 문서와 `intent/ai-ad-draft/intent.md` 를 만들었다(warding-docs 에 spec 이 없는 개발 쪽 기능).
+* AI 서버를 운영에 올렸다. 웹과 같은 EC2 의 `warding-ai` 컨테이너, nginx `/ad-ai/`, 웹 빌드의 `NEXT_PUBLIC_AI_API_URL=/ad-ai`(#500). 공유 저장(#501)·입력 키보드 가림(#502)을 고쳤고, 수정 프롬프트는 요청을 유지 규칙보다 우선하되 인물은 바꾸지 않게 했다(`warding-ai-repo` #3).
+
 ## 2026-12-18 (AI 광고 만들기 분석 이벤트)
 
 * Mixpanel 이벤트를 웹에서 더했다(앱은 `web_track.dart` 가 이름 목록이 아니라 형식만 보므로 앱 출시가 필요 없다). `/ads/draft` 는 `page_view`(`ad_draft`)로 잡히고, 광고 안내의 'AI 광고 만들기' 클릭은 `ad_make_click` 이다.
