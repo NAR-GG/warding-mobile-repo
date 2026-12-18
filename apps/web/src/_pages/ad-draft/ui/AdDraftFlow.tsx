@@ -152,6 +152,11 @@ export function AdDraftFlow() {
   return (
     <form
       className="ad-draft__form"
+      onFocus={(event) => {
+        const field = event.target;
+        if (!(field instanceof HTMLInputElement)) return;
+        window.setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         void makeWithAi();
