@@ -104,6 +104,8 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
 
   async function share() {
     if (!final) return;
+    const saved = adDraftSavePayload(style, product, result.revisions);
+    track(saved.event, saved.props);
     const blob = await (await fetch(final)).blob();
     const file = new File([blob], fileName, { type: 'image/jpeg' });
     if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
