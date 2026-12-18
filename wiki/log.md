@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2026-12-18 (AI 광고 만들기 분석 이벤트)
+
+* Mixpanel 이벤트를 웹에서 더했다(앱은 `web_track.dart` 가 이름 목록이 아니라 형식만 보므로 앱 출시가 필요 없다). `/ads/draft` 는 `page_view`(`ad_draft`)로 잡히고, 광고 안내의 'AI 광고 만들기' 클릭은 `ad_make_click` 이다.
+* `ad_draft_generate`(제출: `ad_style`·`ad_product`·`has_date`·`has_note`) → `ad_draft_generate_done`(`result`: success·fail·cancel), `ad_draft_revise`(제출: `revision_no`·`instruction` 수정 요청 문구) → `ad_draft_revise_done`(`result`), `ad_draft_save`(이미지 저장 클릭: `revision_count`).
+* **수정 요청 문구(`instruction`, 100자 이하)가 Mixpanel 로 간다.** 앱 규칙이 긴 글을 개인정보 우려로 버리는 점과 맞지 않아 의도적으로 예외를 뒀다. 선수 사진·제목·날짜·추가 문구는 보내지 않는다(날짜·추가 문구는 입력 여부만).
+* 앱 안 웹뷰에서만 잡힌다(`track` 은 브리지가 없는 일반 브라우저에서는 아무것도 하지 않는다). Dart `AnalyticsPage` 에 `ad_draft` 상수만 더했다(웹·Dart 이름 일치 테스트).
+
 ## 2026-12-18 (AI 광고 만들기: AI 완성본 + 채팅 수정)
 
 * 광고 안내(`/ad-guide`) 하단의 '광고 신청하기' 옆에 'AI 광고 만들기' 버튼(`adGuide.makeImage`, ko·en·vi, BETA 뱃지 포함)을 더했다. `WebLink` 로 웹 화면 `/ads/draft`(`_pages/ad-draft`)를 연다. 구글폼 신청 흐름은 그대로이고, 만든 이미지를 저장해 폼에 올린다.

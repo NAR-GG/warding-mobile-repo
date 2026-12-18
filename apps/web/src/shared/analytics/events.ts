@@ -81,3 +81,77 @@ export function reviewSubmitPayload(
     },
   };
 }
+
+export type AdDraftOutcome = 'success' | 'fail' | 'cancel';
+
+export function adMakeClickPayload(): TrackPayload {
+  return { event: E.adMakeClick, props: { [K.locationPage]: P.adGuide } };
+}
+
+export function adDraftGeneratePayload(
+  style: string,
+  product: string,
+  hasDate: boolean,
+  hasNote: boolean,
+): TrackPayload {
+  return {
+    event: E.adDraftGenerate,
+    props: {
+      [K.locationPage]: P.adDraft,
+      [K.adStyle]: style,
+      [K.adProduct]: product,
+      [K.hasDate]: hasDate,
+      [K.hasNote]: hasNote,
+    },
+  };
+}
+
+export function adDraftGenerateDonePayload(style: string, product: string, result: AdDraftOutcome): TrackPayload {
+  return {
+    event: E.adDraftGenerateDone,
+    props: { [K.locationPage]: P.adDraft, [K.adStyle]: style, [K.adProduct]: product, [K.result]: result },
+  };
+}
+
+export function adDraftRevisePayload(
+  style: string,
+  product: string,
+  revisionNo: number,
+  instruction: string,
+): TrackPayload {
+  return {
+    event: E.adDraftRevise,
+    props: {
+      [K.locationPage]: P.adDraft,
+      [K.adStyle]: style,
+      [K.adProduct]: product,
+      [K.revisionNo]: revisionNo,
+      [K.instruction]: instruction,
+    },
+  };
+}
+
+export function adDraftReviseDonePayload(
+  style: string,
+  product: string,
+  revisionNo: number,
+  result: AdDraftOutcome,
+): TrackPayload {
+  return {
+    event: E.adDraftReviseDone,
+    props: {
+      [K.locationPage]: P.adDraft,
+      [K.adStyle]: style,
+      [K.adProduct]: product,
+      [K.revisionNo]: revisionNo,
+      [K.result]: result,
+    },
+  };
+}
+
+export function adDraftSavePayload(style: string, product: string, revisionCount: number): TrackPayload {
+  return {
+    event: E.adDraftSave,
+    props: { [K.locationPage]: P.adDraft, [K.adStyle]: style, [K.adProduct]: product, [K.revisionCount]: revisionCount },
+  };
+}

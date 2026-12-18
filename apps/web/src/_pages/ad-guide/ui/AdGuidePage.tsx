@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchNoticeBySlug } from 'warding-api/server';
 
+import { adMakeClickPayload } from '@/shared/analytics';
 import { WebLink } from '@/shared/web-link';
 import { NoticeBody } from '@/widgets/notice-body';
 
@@ -57,7 +58,11 @@ export async function AdGuidePage() {
           네이티브 `shouldOpenInWebView` 가 호스트로 한다 — 웹이 따로
           브리지를 부르지 않는다. */}
       <div className="bottom-action bottom-action--row">
-        <WebLink href="/ads/draft" className="wd-cbtn wd-cbtn--light bottom-action__button beta-host">
+        <WebLink
+          href="/ads/draft"
+          className="wd-cbtn wd-cbtn--light bottom-action__button beta-host"
+          trackOnClick={adMakeClickPayload()}
+        >
           {t('makeImage')}
           <span className="beta-badge">BETA</span>
         </WebLink>

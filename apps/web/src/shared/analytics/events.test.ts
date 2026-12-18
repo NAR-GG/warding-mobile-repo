@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  adDraftGeneratePayload,
+  adDraftReviseDonePayload,
+  adDraftRevisePayload,
+  adDraftSavePayload,
+  adMakeClickPayload,
   playerSubscribePayload,
   postCardClickPayload,
   reviewSubmitPayload,
@@ -69,4 +74,24 @@ test('평점 저장: 별점은 반올림, 빈 코멘트는 comment_length 키를
 
 test('세트를 모르면 set_no 를 보내지 않는다', () => {
   assert.equal('set_no' in reviewSubmitPayload(7, 5, null, '').props, false);
+});
+
+test('AI 광고 만들기: 버튼·생성·수정·저장 이벤트의 이름과 속성', () => {
+  assert.deepEqual(adMakeClickPayload(), { event: 'ad_make_click', props: { location_page: 'ad_guide' } });
+  assert.deepEqual(adDraftGeneratePayload('y2k', 'popup', true, false), {
+    event: 'ad_draft_generate',
+    props: { location_page: 'ad_draft', ad_style: 'y2k', ad_product: 'popup', has_date: true, has_note: false },
+  });
+  assert.deepEqual(adDraftRevisePayload('y2k', 'popup', 2, '제목을 더 크게'), {
+    event: 'ad_draft_revise',
+    props: { location_page: 'ad_draft', ad_style: 'y2k', ad_product: 'popup', revision_no: 2, instruction: '제목을 더 크게' },
+  });
+  assert.deepEqual(adDraftReviseDonePayload('y2k', 'popup', 2, 'cancel').props, {
+    location_page: 'ad_draft',
+    ad_style: 'y2k',
+    ad_product: 'popup',
+    revision_no: 2,
+    result: 'cancel',
+  });
+  assert.deepEqual(adDraftSavePayload('y2k', 'popup', 3).props.revision_count, 3);
 });
