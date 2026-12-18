@@ -62,7 +62,7 @@ jobs:
         env:
           IMAGE_URI: ${{ steps.image.outputs.uri }}
         run: |
-          docker build -f Dockerfile.web -t "$IMAGE_URI" .
+          docker build -f Dockerfile.web --build-arg NEXT_PUBLIC_AI_API_URL=/ad-ai -t "$IMAGE_URI" .
           docker push "$IMAGE_URI"
 
       - name: EC2 에 블루/그린 배포
