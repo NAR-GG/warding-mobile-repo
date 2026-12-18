@@ -38,6 +38,17 @@ test.describe('공지·광고', () => {
     await expect(page.getByText('AI 광고 만들기는 아직 준비 중이에요.')).toBeVisible();
   });
 
+  test.describe('AI 광고 만들기: 비로그인', () => {
+    test.use({ auth: 'none' });
+
+    test('입력 폼 대신 로그인 안내만 보인다', async ({ page }) => {
+      await page.goto('/ads/draft');
+      await expect(page.getByRole('heading', { name: '로그인이 필요해요' })).toBeVisible();
+      await expect(page.getByRole('button', { name: '로그인하기' })).toBeVisible();
+      await expect(page.getByText('AI 광고 만들기는 아직 준비 중이에요.')).toHaveCount(0);
+    });
+  });
+
   test('응원 광고: 3개 지면 가격(50% 할인)과 상세 보기 → ad-guide', async ({ page }) => {
     await page.goto('/cheer-ad');
     for (const price of ['30,000원', '20,000원', '10,000원']) await expect(page.getByText(price).first()).toBeVisible();
