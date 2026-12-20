@@ -939,7 +939,8 @@
     "slotBanner": "Banner (1 ngày)",
     "price": "{price}₩",
     "openBadge": "Giá ưu đãi ra mắt",
-    "viewDetail": "Xem chi tiết"
+    "viewDetail": "Xem chi tiết",
+    "makeImage": "Tạo quảng cáo AI"
   },
   "notice": {
     "title": "Thông báo",

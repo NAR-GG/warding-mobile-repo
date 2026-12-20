@@ -53,8 +53,18 @@ test.describe('공지·광고', () => {
     await page.goto('/cheer-ad');
     for (const price of ['30,000원', '20,000원', '10,000원']) await expect(page.getByText(price).first()).toBeVisible();
     await expect(page.getByRole('link', { name: '상세 보기' })).toHaveAttribute('href', '/ad-guide');
+    await expect(page.getByRole('link', { name: /AI 광고 만들기/ })).toHaveAttribute('href', '/ads/draft');
     await expectNoBrokenImages(page);
   });
+
+  // 바닥 버튼이 주인공인 광고 화면은 네이티브 하단 네비를 숨긴다(`data-hide-nav` → Stage A `navVisible`).
+  for (const path of ['/cheer-ad', '/ad-guide', '/ads/draft']) {
+    test(`${path}: 하단 네비를 숨긴다(navVisible false)`, async ({ page, bridge }) => {
+      await page.goto(path);
+      await expect.poll(async () => (await bridge.calls('navVisible')).map((m) => m.visible).at(-1)).toBe(false);
+      await expect(page.locator('html')).toHaveAttribute('data-nav-hidden', '1');
+    });
+  }
 });
 
 test.describe('내 선수·선수 상세·평점', () => {

@@ -57,11 +57,11 @@ export async function AdGuidePage() {
           **`<a>` 다.** 구글폼이라 바깥 브라우저로 나가야 하고, 그 판정은
           네이티브 `shouldOpenInWebView` 가 호스트로 한다 — 웹이 따로
           브리지를 부르지 않는다. */}
-      <div className="bottom-action bottom-action--row">
+      <div className="bottom-action bottom-action--row" data-hide-nav>
         <WebLink
           href="/ads/draft"
-          className="wd-cbtn wd-cbtn--light bottom-action__button beta-host"
-          trackOnClick={adMakeClickPayload()}
+          className="wd-cbtn wd-cbtn--dark bottom-action__button beta-host"
+          trackOnClick={adMakeClickPayload('ad_guide')}
         >
           {t('makeImage')}
           <span className="beta-badge">BETA</span>

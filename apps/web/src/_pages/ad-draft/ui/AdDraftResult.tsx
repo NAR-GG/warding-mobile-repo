@@ -223,7 +223,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
 
       <div className="bottom-action" style={typing ? { display: 'none' } : undefined}>
         <div className="ad-draft__actions">
-          <button type="button" className="wd-cbtn wd-cbtn--light bottom-action__button" onClick={onRestart}>
+          <button type="button" className="wd-cbtn wd-cbtn--dark bottom-action__button" onClick={onRestart}>
             처음부터 다시
           </button>
           {final ? (

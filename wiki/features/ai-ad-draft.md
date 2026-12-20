@@ -12,9 +12,9 @@ timestamp: 2026-12-18T00:00:00Z
 
 # 구현됨
 
-- 진입: 광고 안내 `/ad-guide` 하단 'AI 광고 만들기'(BETA 뱃지) → `/ads/draft`. 광고 종류(팝업·스플래시·배너), 시안 4종(y2k·celestial·bubble·comic), 사진, 제목·날짜·추가 문구를 입력한다.
+- 진입: 응원 광고 `/cheer-ad`(광고 배너·팝업이 여는 앞단, 주 버튼)와 광고 안내 `/ad-guide`(보조 버튼) 하단의 'AI 광고 만들기'(BETA 뱃지) → `/ads/draft`. 세 화면 모두 네이티브 하단 네비를 숨긴다(`data-hide-nav` → Stage A `navVisible`, 앱 출시 불필요). 광고 종류(팝업·스플래시·배너), 시안 4종(y2k·celestial·bubble·comic), 사진, 제목·날짜·추가 문구를 입력한다.
 - AI 가 사람과 글자를 한 장에 그린 완성본을 내고, 사용자는 채팅으로 포스터당 3회까지 수정한다. 편집기(요소 이동·확대·회전)는 없다. 설계 근거는 [intent/ai-ad-draft](/intent/ai-ad-draft/intent.md).
-- 화면은 `apps/web/src/_pages/ad-draft`(`config`·`lib`·`ui`), 진입 버튼은 `_pages/ad-guide`. 결과는 광고 종류 크기로 잘라(JPEG) 저장 링크·공유 시트로 내려받는다. 공유는 이미지를 미리 만들어 두고 클릭 즉시 `navigator.share` 를 불러 iOS 웹뷰의 사용자 제스처 조건을 맞춘다. 입력 칸은 포커스 시 화면 가운데로 스크롤해 키보드에 가려지지 않게 한다.
+- 화면은 `apps/web/src/_pages/ad-draft`(`config`·`lib`·`ui`), 진입 버튼은 `_pages/cheer-ad`·`_pages/ad-guide`. 결과는 광고 종류 크기로 잘라(JPEG) 저장 링크·공유 시트로 내려받는다. 공유는 이미지를 미리 만들어 두고 클릭 즉시 `navigator.share` 를 불러 iOS 웹뷰의 사용자 제스처 조건을 맞춘다. 입력 칸은 포커스 시 화면 가운데로 스크롤해 키보드에 가려지지 않게 한다.
 - AI 서버는 별도 레포 `warding-ai-repo`(Node 22, `node:http`, Gemini 이미지 모델). API: `POST /api/ad-drafts` 생성, `POST /api/ad-drafts/:id/revisions` 수정, `GET /api/ad-drafts/:id` 결과 조회. 수정 횟수는 포스터 최초 id 를 뿌리로 묶어 세고, 병렬 수정은 `busy`, 4번째는 `revision_limit` 으로 막는다.
 - 운영: 웹과 같은 EC2 의 `warding-ai` 컨테이너(512MB), nginx `/ad-ai/` → `127.0.0.1:4000`, 이미지는 ECR `warding-ai`, `warding-ai-repo` `main` 푸시가 GitHub Actions(OIDC)로 배포한다. 웹은 `Dockerfile.web` 의 `ARG NEXT_PUBLIC_AI_API_URL` 로 `/ad-ai` 를 받는다(`deploy-web.yml` 에서만 값을 준다. PR 프리뷰는 값이 없어 "준비 중").
 - 비용 방어: IP 시간당 5건, 전체 하루 100건, 동시 3건(서버 환경 파일의 값으로 조정).

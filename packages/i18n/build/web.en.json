@@ -939,7 +939,8 @@
     "slotBanner": "Banner (1 day)",
     "price": "₩{price}",
     "openBadge": "Launch deal",
-    "viewDetail": "View details"
+    "viewDetail": "View details",
+    "makeImage": "Create AI ad"
   },
   "notice": {
     "title": "Notices",

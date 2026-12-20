@@ -939,7 +939,8 @@
     "slotBanner": "배너 (1일)",
     "price": "{price}원",
     "openBadge": "오픈 특가",
-    "viewDetail": "상세 보기"
+    "viewDetail": "상세 보기",
+    "makeImage": "AI 광고 만들기"
   },
   "notice": {
     "title": "공지사항",
