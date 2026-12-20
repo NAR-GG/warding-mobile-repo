@@ -12,6 +12,7 @@ import { notifyScroll, onBroadcast, setNavVisible } from '@/shared/bridge';
  *    (`BottomNavShrinkController`: 같은 방향 12px 누적이면 뒤집고, 맨 위면 원래 크기)으로 네비를 줄이고 되돌린다.
  *    화면이 바뀌면(경로 변경) 맨 위에서 다시 시작하므로 위치를 한 번 더 알린다.
  * 2. **시트·다이얼로그 → 네비 숨김.** 열린 `<dialog>` 가 있는 동안 네비를 숨긴다(Stage A `navVisible`) —
+ *    바닥 버튼이 주인공인 화면(광고 안내·AI 광고 만들기 등)도 `data-hide-nav` 요소를 그려 같은 방법으로 숨긴다 —
  *    네이티브 모달은 네비 위를 덮는다. 앱이 숨겨 줬을 때만 `data-nav-hidden` 을 세워 바닥 여백
  *    (`--nav-clear`)을 0 으로 한다. 구앱은 메시지를 모르므로(능력 `navVisible` 없음) 기존 여백 폴백이다.
  *
@@ -61,7 +62,7 @@ export function NavBridge() {
     let hidden = false;
 
     const sync = () => {
-      const open = document.querySelector('dialog[open]') !== null;
+      const open = document.querySelector('dialog[open], [data-hide-nav]') !== null;
       if (open === hidden) return;
       // 앱이 받아 줬을 때만 상태를 바꾼다 — 아직 능력을 모르면(env 도착 전) 다음 변화 때 다시 시도한다.
       if (!setNavVisible(!open)) return;
@@ -71,7 +72,7 @@ export function NavBridge() {
     };
 
     const observer = new MutationObserver(sync);
-    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-hide-nav'] });
     sync();
 
     // 능력 목록이 늦게 와서 첫 sync 가 못 보냈을 수 있다 — env 를 받은 직후 다시 맞춘다.
@@ -86,10 +87,21 @@ export function NavBridge() {
     };
     window.addEventListener('pagehide', restore);
 
+    // 탭 복귀: 네이티브는 탭을 바꿀 때 네비를 되살린다(`main_tab_shell.dart` `_select`). 웹이 기억한 숨김을
+    // 버리고 다시 맞춘다 — 광고 화면(`data-hide-nav`)이나 열린 시트면 숨김을 다시 보낸다.
+    const onVisible = () => {
+      if (document.hidden || !hidden) return;
+      hidden = false;
+      delete root.dataset.navHidden;
+      sync();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
     return () => {
       observer.disconnect();
       offEnv();
       window.removeEventListener('pagehide', restore);
+      document.removeEventListener('visibilitychange', onVisible);
       restore();
     };
   }, []);

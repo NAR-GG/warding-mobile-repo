@@ -84,8 +84,9 @@ export function reviewSubmitPayload(
 
 export type AdDraftOutcome = 'success' | 'fail' | 'cancel';
 
+/** 'AI 광고 만들기' 버튼. 응원 광고(`/cheer-ad`)에만 있다(2026-12-20 전에는 광고 안내 `ad_guide` 에 있었다). */
 export function adMakeClickPayload(): TrackPayload {
-  return { event: E.adMakeClick, props: { [K.locationPage]: P.adGuide } };
+  return { event: E.adMakeClick, props: { [K.locationPage]: P.cheerAd } };
 }
 
 export function adDraftGeneratePayload(

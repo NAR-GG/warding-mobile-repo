@@ -1,8 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { fetchNoticeBySlug } from 'warding-api/server';
 
-import { adMakeClickPayload } from '@/shared/analytics';
-import { WebLink } from '@/shared/web-link';
 import { NoticeBody } from '@/widgets/notice-body';
 
 import { AdGuideHeader } from './AdGuideHeader';
@@ -57,15 +55,8 @@ export async function AdGuidePage() {
           **`<a>` 다.** 구글폼이라 바깥 브라우저로 나가야 하고, 그 판정은
           네이티브 `shouldOpenInWebView` 가 호스트로 한다 — 웹이 따로
           브리지를 부르지 않는다. */}
-      <div className="bottom-action bottom-action--row">
-        <WebLink
-          href="/ads/draft"
-          className="wd-cbtn wd-cbtn--light bottom-action__button beta-host"
-          trackOnClick={adMakeClickPayload()}
-        >
-          {t('makeImage')}
-          <span className="beta-badge">BETA</span>
-        </WebLink>
+      {/* 'AI 광고 만들기' 는 앞단인 응원 광고(`/cheer-ad`)에만 둔다 — 들어오는 길을 하나로. */}
+      <div className="bottom-action" data-hide-nav>
         {notice.actionUrl ? (
           <a
             className="wd-cbtn wd-cbtn--primary bottom-action__button"

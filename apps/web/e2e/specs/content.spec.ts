@@ -29,7 +29,8 @@ test.describe('공지·광고', () => {
     await page.goto('/ad-guide');
     await expect(page.getByText('가격 (1일 기준)')).toBeVisible();
     await expect(page.getByRole('link', { name: '광고 신청하기' })).toHaveAttribute('href', /docs\.google\.com\/forms/);
-    await expect(page.getByRole('link', { name: 'AI 광고 만들기' })).toHaveAttribute('href', '/ads/draft');
+    // AI 광고 만들기는 앞단인 응원 광고에만 있다.
+    await expect(page.getByRole('link', { name: /AI 광고 만들기/ })).toHaveCount(0);
     await expectNoBrokenImages(page);
   });
 
@@ -53,7 +54,29 @@ test.describe('공지·광고', () => {
     await page.goto('/cheer-ad');
     for (const price of ['30,000원', '20,000원', '10,000원']) await expect(page.getByText(price).first()).toBeVisible();
     await expect(page.getByRole('link', { name: '상세 보기' })).toHaveAttribute('href', '/ad-guide');
+    await expect(page.getByRole('link', { name: /AI 광고 만들기/ })).toHaveAttribute('href', '/ads/draft');
     await expectNoBrokenImages(page);
+  });
+
+  // 바닥 버튼이 주인공인 광고 화면은 네이티브 하단 네비를 숨긴다(`data-hide-nav` → Stage A `navVisible`).
+  for (const path of ['/cheer-ad', '/ad-guide', '/ads/draft']) {
+    test(`${path}: 하단 네비를 숨긴다(navVisible false)`, async ({ page, bridge }) => {
+      await page.goto(path);
+      await expect.poll(async () => (await bridge.calls('navVisible')).map((m) => m.visible).at(-1)).toBe(false);
+      await expect(page.locator('html')).toHaveAttribute('data-nav-hidden', '1');
+    });
+  }
+
+  test('다른 탭에 갔다 돌아오면 숨김을 다시 보낸다(네이티브는 탭 전환 때 네비를 되살린다)', async ({ page, bridge }) => {
+    await page.goto('/cheer-ad');
+    await expect.poll(async () => (await bridge.calls('navVisible')).length).toBe(1);
+    await page.evaluate(() => {
+      const w = window as unknown as { __wardingSetTabActive?: (active: boolean) => void };
+      w.__wardingSetTabActive?.(false);
+      w.__wardingSetTabActive?.(true);
+    });
+    await expect.poll(async () => (await bridge.calls('navVisible')).map((m) => m.visible)).toEqual([false, false]);
+    await expect(page.locator('html')).toHaveAttribute('data-nav-hidden', '1');
   });
 });
 

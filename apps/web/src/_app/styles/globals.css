@@ -2067,6 +2067,12 @@ body {
   letter-spacing: 0.02em;
 }
 
+/* 보라 그라데이션 버튼 위에서는 보라 뱃지가 묻힌다 — 색을 뒤집는다. */
+.wd-cbtn--primary .beta-badge {
+  background: #fff;
+  color: #791bb8;
+}
+
 /* ── 공지 목록 ────────────────────────────────────────────
  * 수치는 Flutter `notice_screen.dart` 의 `_NoticeCard` 와 맞춘다 —
  * 안쪽 패딩 16/14, 제목 14.5/1.4 w600, 날짜 12 w500, 라운드 13(안)·14(밖). */
@@ -6929,6 +6935,11 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
  * 앱이 모르는(구앱) 경우에는 이 속성이 서지 않아 기존 여백이 남는다. */
 :root[data-nav='1'][data-nav-hidden='1'] {
   --nav-clear: 0px;
+}
+
+/* 네비를 숨긴 화면(`data-hide-nav`)의 바닥 버튼은 홈 인디케이터 위에 선다 — 네비가 있을 때는 네비 여백이 이 자리를 덮었다. */
+:root[data-nav='1'][data-nav-hidden='1'] .bottom-action {
+  padding-bottom: calc(16 * var(--scale) + var(--safe-bottom));
 }
 
 /* 브라우저 기본 버튼 배경(회색)이 새지 않게 한다. 클래스가 덮어쓴다. */
