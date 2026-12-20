@@ -87,10 +87,21 @@ export function NavBridge() {
     };
     window.addEventListener('pagehide', restore);
 
+    // 탭 복귀: 네이티브는 탭을 바꿀 때 네비를 되살린다(`main_tab_shell.dart` `_select`). 웹이 기억한 숨김을
+    // 버리고 다시 맞춘다 — 광고 화면(`data-hide-nav`)이나 열린 시트면 숨김을 다시 보낸다.
+    const onVisible = () => {
+      if (document.hidden || !hidden) return;
+      hidden = false;
+      delete root.dataset.navHidden;
+      sync();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
     return () => {
       observer.disconnect();
       offEnv();
       window.removeEventListener('pagehide', restore);
+      document.removeEventListener('visibilitychange', onVisible);
       restore();
     };
   }, []);

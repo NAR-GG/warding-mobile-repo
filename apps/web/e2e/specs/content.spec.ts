@@ -65,6 +65,18 @@ test.describe('공지·광고', () => {
       await expect(page.locator('html')).toHaveAttribute('data-nav-hidden', '1');
     });
   }
+
+  test('다른 탭에 갔다 돌아오면 숨김을 다시 보낸다(네이티브는 탭 전환 때 네비를 되살린다)', async ({ page, bridge }) => {
+    await page.goto('/cheer-ad');
+    await expect.poll(async () => (await bridge.calls('navVisible')).length).toBe(1);
+    await page.evaluate(() => {
+      const w = window as unknown as { __wardingSetTabActive?: (active: boolean) => void };
+      w.__wardingSetTabActive?.(false);
+      w.__wardingSetTabActive?.(true);
+    });
+    await expect.poll(async () => (await bridge.calls('navVisible')).map((m) => m.visible)).toEqual([false, false]);
+    await expect(page.locator('html')).toHaveAttribute('data-nav-hidden', '1');
+  });
 });
 
 test.describe('내 선수·선수 상세·평점', () => {
