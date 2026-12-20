@@ -551,7 +551,6 @@
     "loadFailed": "Couldn't load the advertising guide",
     "unstable": "Connection is unstable. Please try again shortly.",
     "apply": "Apply for an ad",
-    "makeImage": "Create AI ad",
     "retry": "Retry"
   },
   "mypage": {

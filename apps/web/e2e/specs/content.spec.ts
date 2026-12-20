@@ -29,7 +29,8 @@ test.describe('공지·광고', () => {
     await page.goto('/ad-guide');
     await expect(page.getByText('가격 (1일 기준)')).toBeVisible();
     await expect(page.getByRole('link', { name: '광고 신청하기' })).toHaveAttribute('href', /docs\.google\.com\/forms/);
-    await expect(page.getByRole('link', { name: 'AI 광고 만들기' })).toHaveAttribute('href', '/ads/draft');
+    // AI 광고 만들기는 앞단인 응원 광고에만 있다.
+    await expect(page.getByRole('link', { name: /AI 광고 만들기/ })).toHaveCount(0);
     await expectNoBrokenImages(page);
   });
 

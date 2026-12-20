@@ -77,8 +77,7 @@ test('세트를 모르면 set_no 를 보내지 않는다', () => {
 });
 
 test('AI 광고 만들기: 버튼·생성·수정·저장 이벤트의 이름과 속성', () => {
-  assert.deepEqual(adMakeClickPayload('ad_guide'), { event: 'ad_make_click', props: { location_page: 'ad_guide' } });
-  assert.deepEqual(adMakeClickPayload('cheer_ad'), { event: 'ad_make_click', props: { location_page: 'cheer_ad' } });
+  assert.deepEqual(adMakeClickPayload(), { event: 'ad_make_click', props: { location_page: 'cheer_ad' } });
   assert.deepEqual(adDraftGeneratePayload('y2k', 'popup', true, false), {
     event: 'ad_draft_generate',
     props: { location_page: 'ad_draft', ad_style: 'y2k', ad_product: 'popup', has_date: true, has_note: false },

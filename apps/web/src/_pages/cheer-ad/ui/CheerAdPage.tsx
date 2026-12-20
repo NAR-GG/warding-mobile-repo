@@ -55,7 +55,7 @@ export function CheerAdPage() {
         <WebLink
           href="/ads/draft"
           className="wd-cbtn wd-cbtn--primary bottom-action__button beta-host"
-          trackOnClick={adMakeClickPayload('cheer_ad')}
+          trackOnClick={adMakeClickPayload()}
         >
           {t('makeImage')}
           <span className="beta-badge">BETA</span>
