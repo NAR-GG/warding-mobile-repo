@@ -45,6 +45,8 @@ EC2 에서 `deploy-web.sh` 실행.
    ```
    `WEB_DOMAIN` 을 실제 도메인으로 바꾼 뒤 `sudo nginx -t && sudo nginx -s reload`, 이어서
    `sudo certbot --nginx -d <도메인>` 으로 HTTPS 를 붙인다. 웹뷰 쿠키 인증은 HTTPS 가 필수다.
+   `www.warding.kr` 은 `warding.kr` 로 301 리다이렉트한다. 인증서에 `www` 가 없으면 HTTPS 접속이 인증서 오류로 끊기므로
+   `sudo certbot --nginx --expand -d warding.kr -d www.warding.kr` 로 같이 발급한다.
 
 **GitHub (Settings → Secrets and variables → Actions)**
 

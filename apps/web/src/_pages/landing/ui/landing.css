@@ -398,6 +398,23 @@ body:has(.lp) {
 .lp-foot p {
   margin: 0;
 }
+.lp-about {
+  max-width: 560px;
+  margin: 36px auto 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.6);
+}
+.lp-about h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+}
+.lp-about p {
+  margin: 0;
+}
 
 @keyframes lp-up {
   to {
