@@ -41,7 +41,7 @@ export function NotificationCenterHeader({
     setMenuOpen(false);
     if (key === 'settings') {
       pushWebDepth();
-      router.push('/subscription-settings');
+      router.push('/notification-settings');
     } else if (key === 'delete') onClear?.();
     else if (key === 'unread') onToggleUnread?.();
   }

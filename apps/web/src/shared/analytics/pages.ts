@@ -24,6 +24,7 @@ export const PAGE_ROUTES: readonly (readonly [string, AnalyticsPageName])[] = [
   ['/match-list-setting', P.matchListSetting],
   ['/cheer-ad', P.cheerAd],
   ['/my-subscription-setting', P.mySubscriptionSetting],
+  ['/notification-settings', P.notificationSettings],
   ['/subscription-settings', P.subscriptionSettings],
   ['/player/:id', P.playerDetail],
   ['/my-players', P.myPlayers],

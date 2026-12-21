@@ -965,6 +965,13 @@
     "retry": "Thử lại",
     "loading": "Đang tải…"
   },
+  "notificationSettings": {
+    "title": "Cài đặt thông báo",
+    "quietSection": "Không làm phiền",
+    "subscriptionSection": "Theo dõi",
+    "manage": "Quản lý đội & tuyển thủ",
+    "detail": "Chi tiết thông báo theo dõi"
+  },
   "notificationCenter": {
     "title": "Thông báo",
     "tabAlarm": "Thông báo",

@@ -965,6 +965,13 @@
     "retry": "Try again",
     "loading": "Loading..."
   },
+  "notificationSettings": {
+    "title": "Notification Settings",
+    "quietSection": "Do Not Disturb",
+    "subscriptionSection": "Subscriptions",
+    "manage": "Manage Teams & Players",
+    "detail": "Subscription Notification Details"
+  },
   "notificationCenter": {
     "title": "Notifications",
     "tabAlarm": "Alerts",

@@ -26,5 +26,6 @@ export const ROUTES: string[] = [
   '/rating/117030752644841644/1',
   '/subscription-feed',
   '/subscription-settings',
+  '/notification-settings',
   '/my-subscription-setting',
 ];

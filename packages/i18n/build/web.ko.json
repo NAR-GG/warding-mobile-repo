@@ -965,6 +965,13 @@
     "retry": "다시 시도",
     "loading": "불러오는 중…"
   },
+  "notificationSettings": {
+    "title": "알림 설정",
+    "quietSection": "방해 금지 설정",
+    "subscriptionSection": "구독 설정",
+    "manage": "팀 선수 구독 관리",
+    "detail": "구독 알림 세부 설정"
+  },
   "notificationCenter": {
     "title": "알림",
     "tabAlarm": "알림",

@@ -7,6 +7,8 @@
 * 공용 컴포넌트 `SegmentedControl`·`FilterChip`·`FilterBar`·`DropdownMenu` 를 `packages/ui` 에 추가했다(도메인을 모르고 `@/`·브리지에 의존하지 않는다). 색 8+1개(`narSegmentBg`·`narSegmentActive`·`narMenuBg`·`narTextHigh`·`narTextMuted`·`narTextBody`·`narTextTime`·`narReadDot`·`narChipOnText`)를 토큰에 더했다.
 * 알림 카드는 배경 없이 제목 16/400, 본문 `#E6E6E6`, 시각 `#727272` 이고 안 읽은 알림은 아이콘 오른쪽 위 회색 점(6px)이다(보라 틴트·왼쪽 점 삭제). 커뮤니티 댓글·답글·추천은 새 아이콘 위에 종류 글자를 붙인다. **백엔드 알림 종류에 스크랩이 없어 스크랩 칩·아이콘은 만들지 않았다.**
 
+* 알림 설정 화면(`/notification-settings`)을 새로 만들었다. 알림 센터 톱니 메뉴의 `알림 설정`이 여기로 온다. 방해 금지(켜기·시작/종료 시각·시간 바텀시트)와 구독 설정 링크 두 개(팀·선수 구독 관리, 구독 알림 세부 설정)만 있다 — 시안의 `전체 푸시 알림`·`알림 일시 정지` 토글은 서버에 저장 API가 없어 뺐다. 방해 금지 로직(저장 API·시간 시트·원통 휠)은 마이페이지에서 `widgets/quiet-hours` 로 옮겨 두 화면이 같이 쓴다. 시간 시트는 시안대로(선택 띠 `#272727`, 저장 버튼 단독) 바꿨고 마이페이지도 같은 시트를 쓴다. 분석 페이지 이름 `notification_settings` 를 웹·Dart 양쪽에 추가했다.
+
 ## 2026-12-21 (홈 알림 벨 헤더 디자인)
 
 * 홈 헤더 알림 벨을 새 디자인으로 바꿨다. 터치 영역 44px·채움 아이콘 24px(`/icons/bell-solid.svg`, `#FAFAFA`)이고 원형 배경은 없다. 기존 `/icons/bell.svg` 는 알림 카드·권한 배너가 계속 쓰므로 그대로 둔다.
