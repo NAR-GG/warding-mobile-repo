@@ -23,9 +23,9 @@ test('종류별 아이콘 경로와 크기', () => {
     ['SET_START', '/icons/play.svg', 44],
     ['SET_END', '/icons/closing.svg', 44],
     ['LIVE_EVENT', '/icons/pause.svg', 44],
-    ['COMMUNITY_LIKE', '/icons/empty-heart.svg', 22],
-    ['COMMUNITY_COMMENT', '/icons/message-circle-heart.svg', 26],
-    ['COMMUNITY_REPLY', '/icons/message-circle-heart.svg', 26],
+    ['COMMUNITY_LIKE', '/icons/activity-like.svg', 24],
+    ['COMMUNITY_COMMENT', '/icons/activity-comment.svg', 24],
+    ['COMMUNITY_REPLY', '/icons/activity-reply.svg', 24],
     ['COMMUNITY_REPORT_RESULT', '/icons/bell.svg', 26],
     ['COMMUNITY_RESTRICTION', '/icons/bell.svg', 26],
   ];

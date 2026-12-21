@@ -142,9 +142,9 @@ export function HomeSkeleton() {
         <header className="hm-top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="hm-top__logo" src="/images/warding.svg" alt="Warding" />
-          <span className="hm-top__bell" style={{ background: 'none' }}>
+          <span className="hm-top__bell">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="hm-top__bell-icon" src="/icons/bell.svg" alt="" />
+            <img className="hm-top__bell-icon" src="/icons/bell-solid.svg" alt="" />
           </span>
         </header>
       </div>

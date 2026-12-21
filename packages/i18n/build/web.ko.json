@@ -179,6 +179,10 @@
     "loadFailed": "알림을 불러오지 못했습니다.",
     "title": "마이 구독",
     "deleteAll": "알림 모두 삭제",
+    "menuSettings": "알림 설정",
+    "menuDelete": "알림 삭제",
+    "menuUnread": "읽지 않은 알림",
+    "moreAria": "알림 메뉴",
     "settings": "구독 설정",
     "login": "로그인하기",
     "loginRequired": "로그인해 구독한 선수의 알림을 확인해보세요",
@@ -206,7 +210,9 @@
     "prevMonth": "이전 달",
     "nextMonth": "다음 달",
     "monthDay": "{month}월 {day}일",
-    "enableNotificationPermission": "알림을 받으려면 알림 권한을 허용해주세요."
+    "enableNotificationPermission": "알림을 받으려면 알림 권한을 허용해주세요.",
+    "menuAria": "알림 분류",
+    "menuMatch": "경기"
   },
   "playerRating": {
     "title": "선수 평점",
@@ -506,6 +512,10 @@
       "minutes": "{minutes}분",
       "queue": "솔로 랭크"
     },
+    "typeAll": "전체",
+    "typeComment": "댓글",
+    "typeReply": "답글",
+    "typeLike": "추천",
     "readAll": "모두 읽음",
     "title": "커뮤니티 알림",
     "empty": "알림이 없어요",
@@ -954,6 +964,19 @@
     "empty": "공지사항이 없어요",
     "retry": "다시 시도",
     "loading": "불러오는 중…"
+  },
+  "notificationSettings": {
+    "title": "알림 설정",
+    "quietSection": "방해 금지 설정",
+    "subscriptionSection": "구독 설정",
+    "manage": "팀 선수 구독 관리",
+    "detail": "구독 알림 세부 설정"
+  },
+  "notificationCenter": {
+    "title": "알림",
+    "tabAlarm": "알림",
+    "tabActivity": "활동",
+    "tabsAria": "알림 구분"
   },
   "playerSchedule": {
     "all": "전체",

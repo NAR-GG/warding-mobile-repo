@@ -8,6 +8,7 @@ import { createTestTx } from 'warding-i18n/testing';
 import {
   type TypeKey,
   flatten,
+  inCategory,
   markedDays,
   matchesFilter,
   monthDay,
@@ -112,4 +113,14 @@ test('monthDay', () => {
   const tx = (locale: 'ko' | 'en') => createTestTx(locale, 'subscriptionFeed');
   assert.equal(monthDay('2026-11-03', tx('ko')), '11월 3일');
   assert.equal(monthDay('2026-11-03', tx('en')), '11/3');
+});
+
+test('카테고리: 선수는 솔랭 알림만, 경기는 그 밖의 알림만, 전체는 모두 통과', () => {
+  const solo = noti('PLAYER_SOLO_RANK_STARTED', new Date());
+  const live = noti('LIVE_EVENT', new Date());
+  assert.equal(inCategory(solo, 'ALL') && inCategory(live, 'ALL'), true);
+  assert.equal(inCategory(solo, 'PLAYER'), true);
+  assert.equal(inCategory(live, 'PLAYER'), false);
+  assert.equal(inCategory(live, 'MATCH'), true);
+  assert.equal(inCategory(solo, 'MATCH'), false);
 });

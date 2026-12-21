@@ -28,7 +28,7 @@ Flutter 는 turbo 그래프 밖이다(Dart 를 모른다). `pnpm typecheck` 도 
 웹뷰 전환이 **웹 중심**(목록·상세·폼까지 웹, Flutter 는 셸만)이라, 화면이 옮겨가는
 만큼 `packages/ui` 가 점점 **진짜 단일 구현**이 된다. 지금은
 `Badge`·`BoardBadge`·`Button`·`Card`·`Chip`·`CommonButton`·`ConfirmDialog`·`DetailHeader`·`SettingHeader`·`StarRating` 10개와, Dart 짝이 없는 도메인 무관 웹 공용 컴포넌트
-`Sheet`·`Switch`·`FadeImg`·`SkeletonBox`·`SkeletonLine`·`PrefCardSkeleton`·`useSnackBar`·`useSnack`·`usePullToRefresh`·`PullToRefresh`·`RouterPullRefresh`·`RetryButton`·`CircularProgress`·`SelectDropdownField`·`ReportSheet`
+`SegmentedControl`·`FilterChip`·`FilterBar`·`DropdownMenu`·`Sheet`·`Switch`·`FadeImg`·`SkeletonBox`·`SkeletonLine`·`PrefCardSkeleton`·`useSnackBar`·`useSnack`·`usePullToRefresh`·`PullToRefresh`·`RouterPullRefresh`·`RetryButton`·`CircularProgress`·`SelectDropdownField`·`ReportSheet`
 (옛 `apps/web/src/shared/ui`)가 있다. 이들의 스타일(`.pl-sheet`·`.pref-switch`·`.skeleton`·`.nsf`·`.rs`·`.ptr`·`.snackbar`·`.wd-cpi`·`.fade-img`·`.post-retry`)은 `styles.css` 에 있다.
 `PullToRefresh`·`RetryButton` 은 `next/navigation` 을 써서 `next` 를 peerDependency 로 둔다. 문구는 `UiLabelsProvider` 로 받는다.
 

@@ -79,6 +79,7 @@ export const ANALYTICS_PAGE = {
   myReview: 'my_review',
   myCommunityActivity: 'my_community_activity',
   mySubscriptionSetting: 'my_subscription_setting',
+  notificationSettings: 'notification_settings',
   matchListSetting: 'match_list_setting',
   calendarSetting: 'calendar_setting',
   guide: 'guide',

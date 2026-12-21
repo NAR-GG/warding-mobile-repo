@@ -54,6 +54,13 @@ export function matchesFilter(
   );
 }
 
+export type Category = 'ALL' | 'PLAYER' | 'MATCH';
+
+export function inCategory(n: MemberNotification, category: Category): boolean {
+  if (category === 'ALL') return true;
+  return category === 'PLAYER' ? n.type === 'playerSoloRank' : n.type !== 'playerSoloRank';
+}
+
 /**
  * `ALL` 을 다른 필터와 맞춘다 — 타입·선수 중 하나라도 골랐으면 `ALL` 을
  * 내리고, 아무것도 없으면 올린다.

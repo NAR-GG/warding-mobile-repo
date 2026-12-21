@@ -130,10 +130,19 @@ test.describe('내 선수·선수 상세·평점', () => {
 test.describe('구독', () => {
   test('마이 구독 피드: 필터 칩·삭제 확인창, 설정 링크', async ({ page }) => {
     await page.goto('/subscription-feed');
-    await expect(page.getByRole('link', { name: '구독 설정' })).toHaveAttribute('href', '/subscription-settings');
+    await page.getByRole('button', { name: '알림 메뉴' }).click();
+    await expect(page.getByRole('menuitemradio', { name: '알림 설정' })).toBeVisible();
+    await expect(page.getByRole('menuitemradio', { name: '알림 삭제' })).toBeVisible();
+    await expect(page.getByRole('menuitemradio', { name: '읽지 않은 알림' })).toBeVisible();
+    await page.getByRole('button', { name: '알림 메뉴' }).click();
     for (const name of ['전체', '세트 시작', '세트 종료', '라이브 이벤트']) {
       await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
     }
+    await page.getByRole('button', { name: '전체', exact: true }).click();
+    await expect(page.getByRole('menuitemradio')).toHaveCount(3);
+    await page.getByRole('menuitemradio', { name: '선수' }).click();
+    await expect(page.getByRole('button', { name: '선수', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: '활동' })).toBeVisible();
   });
 
   test('구독 설정: 팀·선수 탭, 구독/구독중 토글', async ({ page, api }) => {
