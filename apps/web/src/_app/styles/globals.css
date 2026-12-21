@@ -2998,13 +2998,14 @@ body {
   display: flex;
   align-items: flex-start;
   gap: calc(16 * var(--scale));
-  padding: calc(20 * var(--scale));
-  background: var(--color-nar-bg-secondary);
+  padding: calc(20 * var(--scale)) calc(20 * var(--scale)) calc(20 * var(--scale)) calc(16 * var(--scale));
+  background: var(--color-nar-dark800);
 }
 
 /* 아이콘은 종류마다 그리는 크기가 다르지만(22·26·44) 자리는 44 로 같다 —
    그래야 제목 시작선이 어긋나지 않는다. */
 .noti-card__icon-box {
+  position: relative;
   display: flex;
   flex: 0 0 auto;
   align-items: center;
@@ -3017,7 +3018,7 @@ body {
    (white·#373A40·#CED4DA) `<img>` 로는 네이티브처럼 한 색으로 못 맞춘다. */
 .noti-card__icon {
   display: block;
-  background: var(--color-nar-text);
+  background: var(--color-nar-text-high);
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
@@ -3040,17 +3041,17 @@ body {
 .noti-card__title {
   margin: 0;
   overflow: hidden;
-  color: var(--color-nar-text);
-  font-size: calc(15 * var(--scale));
-  font-weight: 600;
-  line-height: calc(24 / 15);
+  color: var(--color-nar-text-high);
+  font-size: calc(16 * var(--scale));
+  font-weight: 400;
+  line-height: calc(25 / 16);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .noti-card__body {
   margin: calc(4 * var(--scale)) 0 0;
-  color: var(--color-nar-text-tertiary);
+  color: var(--color-nar-text-body);
   font-size: calc(13 * var(--scale));
   line-height: 1.45;
 }
@@ -3059,29 +3060,41 @@ body {
   display: flex;
   justify-content: space-between;
   margin: calc(4 * var(--scale)) 0 0;
-  color: var(--color-nar-text2);
+  color: var(--color-nar-text-time);
   font-size: calc(12 * var(--scale));
   line-height: 1.45;
 }
 
-/* 안 읽은 알림 — 보라 틴트를 카드 **위**에 얹는다. 밑에 깔면 카드가
-   자체 불투명 배경을 칠해 완전히 가려진다. */
-.noti-card__tint {
-  position: absolute;
-  inset: 0;
-  background: var(--color-nar-violet3);
-  opacity: 0.08;
-  pointer-events: none;
+.noti-card__icon-box--labeled {
+  flex-direction: column;
+  gap: calc(4 * var(--scale));
+}
+
+.noti-card__label {
+  color: var(--color-nar-text);
+  font-size: calc(11 * var(--scale));
+  line-height: calc(16 / 11);
+}
+
+.noti-card--activity .noti-card__title {
+  font-size: calc(14 * var(--scale));
+  line-height: calc(25 / 14);
+  white-space: normal;
+  overflow: visible;
+}
+
+.noti-card--strong .noti-card__title {
+  font-weight: 700;
 }
 
 .noti-card__dot {
   position: absolute;
-  top: calc(20 * var(--scale));
-  left: calc(7 * var(--scale));
+  top: calc(5 * var(--scale));
+  left: calc(33 * var(--scale));
   width: calc(6 * var(--scale));
   height: calc(6 * var(--scale));
   border-radius: 50%;
-  background: var(--color-nar-violet3);
+  background: var(--color-nar-read-dot);
 }
 
 /* '모두 읽음' — 안 읽은 알림이 없으면 흐리게. */
@@ -6066,52 +6079,38 @@ span.ss-logo {
 .md-rating__avg { display: flex; flex-direction: column; text-align: right; font-weight: 700; }
 
 /* ── 마이 구독 피드 (sf-) ─────────────────────────────────── */
-.sf-header {
+.nc-tabs {
+  padding: calc(10 * var(--scale)) calc(16 * var(--scale));
+}
+.nc-gear,
+.nc-clear {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: calc(17 * var(--scale)) calc(20 * var(--scale)) 0;
-}
-.sf-header__title {
-  margin: 0;
-  color: var(--color-nar-text);
-  font-size: calc(22 * var(--scale));
-  font-weight: 700;
-  line-height: 1.4;
-}
-.sf-header__actions {
-  display: flex;
-  gap: calc(16 * var(--scale));
-}
-.sf-header__btn {
-  display: block;
-  width: calc(24 * var(--scale));
-  height: calc(24 * var(--scale));
+  justify-content: center;
+  width: calc(44 * var(--scale));
+  height: calc(44 * var(--scale));
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-nar-text);
+  color: var(--color-nar-text-high);
 }
-.sf-header__mask {
+.nc-gear-wrap {
+  position: relative;
+}
+
+.nc-gear img {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--color-nar-text);
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: contain;
-  -webkit-mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
 }
-.sf-chips {
+.nc-clear svg {
+  width: calc(24 * var(--scale));
+  height: calc(24 * var(--scale));
+}
+.nc-readall {
   display: flex;
-  gap: calc(8 * var(--scale));
-  padding: calc(24 * var(--scale)) calc(16 * var(--scale)) calc(10 * var(--scale));
-  overflow-x: auto;
-}
-.sf-chips::-webkit-scrollbar {
-  display: none;
+  justify-content: flex-end;
+  padding: 0 calc(16 * var(--scale));
 }
 .sf-chip {
   display: inline-flex;
@@ -6364,24 +6363,18 @@ span.ss-logo {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(36 * var(--scale));
-  height: calc(36 * var(--scale));
-  border-radius: 50%;
-  background: var(--color-nar-bg-tertiary);
+  width: calc(44 * var(--scale));
+  height: calc(44 * var(--scale));
 }
-.hm-top__bell-icon { width: calc(18 * var(--scale)); height: calc(18 * var(--scale)); filter: brightness(0) invert(1); }
-.hm-top__badge {
+.hm-top__bell-icon { width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
+.hm-top__dot {
   position: absolute;
-  top: calc(-2 * var(--scale));
-  right: calc(-2 * var(--scale));
-  padding: calc(1.5 * var(--scale)) calc(4.5 * var(--scale));
-  border: calc(2 * var(--scale)) solid var(--color-nar-dark800);
-  border-radius: 999px;
-  background: var(--color-live-accent);
-  color: var(--color-nar-text);
-  font-size: calc(9.5 * var(--scale));
-  font-weight: 700;
-  line-height: 1.2;
+  top: calc(5 * var(--scale));
+  left: calc(33 * var(--scale));
+  width: calc(6 * var(--scale));
+  height: calc(6 * var(--scale));
+  border-radius: 50%;
+  background: #ed0b31;
 }
 .hm-banner {
   display: flex;

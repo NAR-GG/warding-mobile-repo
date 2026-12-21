@@ -38,7 +38,16 @@ export type NotificationView = {
   absolute: string;
   /** `1시간 전` */
   relative: string;
+  /** 아이콘 아래에 붙는 종류 글자(활동 알림). 없으면 그리지 않는다. */
+  label: string | null;
 };
+
+function labelFor(type: NotificationType, t: Translate): string | null {
+  if (type === 'communityComment') return t('notifications.typeComment');
+  if (type === 'communityReply') return t('notifications.typeReply');
+  if (type === 'communityLike') return t('notifications.typeLike');
+  return null;
+}
 
 /** 종류별 아이콘. Dart `notificationIconFor` 와 같은 표다. */
 function iconFor(type: NotificationType): string {
@@ -50,11 +59,11 @@ function iconFor(type: NotificationType): string {
     case 'liveEvent':
       return '/icons/pause.svg';
     case 'communityLike':
-      // 좋아요는 빈 하트 — 꽉 찬 하트는 응원팀 배너와 겹친다.
-      return '/icons/empty-heart.svg';
+      return '/icons/activity-like.svg';
     case 'communityComment':
+      return '/icons/activity-comment.svg';
     case 'communityReply':
-      return '/icons/message-circle-heart.svg';
+      return '/icons/activity-reply.svg';
     default:
       return '/icons/bell.svg';
   }
@@ -68,7 +77,7 @@ function iconFor(type: NotificationType): string {
  * 채워서 한 단계 더 낮춘다. 세 숫자 모두 Dart 와 같다.
  */
 function iconSizeFor(type: NotificationType): number {
-  if (type === 'communityLike') return 22;
+  if (type === 'communityLike' || type === 'communityComment' || type === 'communityReply') return 24;
   if (isCommunityType(type)) return 26;
   return 44;
 }
@@ -127,6 +136,7 @@ export function toView(
     iconSize: iconSizeFor(n.type),
     absolute: formatAbsolute(n.createdAt, offsetMinutes),
     relative: formatRelative(n.createdAt, now, t),
+    label: labelFor(n.type, t),
   };
   const isEn = locale !== 'ko';
 

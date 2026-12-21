@@ -179,6 +179,10 @@
     "loadFailed": "Failed to load notifications.",
     "title": "My Subscription",
     "deleteAll": "Delete All Notifications",
+    "menuSettings": "Notification Settings",
+    "menuDelete": "Delete Notifications",
+    "menuUnread": "Unread Notifications",
+    "moreAria": "Notification Menu",
     "settings": "Subscription Settings",
     "login": "Log in",
     "loginRequired": "Log in to check notifications from the players you subscribe to",
@@ -206,7 +210,9 @@
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "monthDay": "{month}/{day}",
-    "enableNotificationPermission": "Please enable notification permission to receive alerts."
+    "enableNotificationPermission": "Please enable notification permission to receive alerts.",
+    "menuAria": "Notification category",
+    "menuMatch": "Match"
   },
   "playerRating": {
     "title": "Player Rating",
@@ -506,6 +512,10 @@
       "minutes": "{minutes}m",
       "queue": "Solo Rank"
     },
+    "typeAll": "All",
+    "typeComment": "Comment",
+    "typeReply": "Reply",
+    "typeLike": "Like",
     "readAll": "Mark all read",
     "title": "Community notifications",
     "empty": "No notifications yet",
@@ -954,6 +964,12 @@
     "empty": "No notices yet",
     "retry": "Try again",
     "loading": "Loading..."
+  },
+  "notificationCenter": {
+    "title": "Notifications",
+    "tabAlarm": "Alerts",
+    "tabActivity": "Activity",
+    "tabsAria": "Notification sections"
   },
   "playerSchedule": {
     "all": "All",

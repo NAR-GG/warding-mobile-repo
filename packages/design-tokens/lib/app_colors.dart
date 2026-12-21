@@ -38,6 +38,24 @@ class AppColors {
   static const Color narGray400 = Color(0xFFCED4DA);
   /// 비활성 아이콘
   static const Color narDark200 = Color(0xFF909296);
+  /// 알림 센터 세그먼트 컨트롤 바탕
+  static const Color narSegmentBg = Color(0xFF1A1A1A);
+  /// 세그먼트 컨트롤 선택 칩
+  static const Color narSegmentActive = Color(0xFF404040);
+  /// 드롭다운 메뉴 바탕
+  static const Color narMenuBg = Color(0xFF272727);
+  /// 알림 센터 주요 텍스트·아이콘
+  static const Color narTextHigh = Color(0xFFFAFAFA);
+  /// 비선택 칩·탭 텍스트
+  static const Color narTextMuted = Color(0xFFA3A3A3);
+  /// 알림 본문
+  static const Color narTextBody = Color(0xFFE6E6E6);
+  /// 알림 시각
+  static const Color narTextTime = Color(0xFF727272);
+  /// 알림 아이콘 모서리 점
+  static const Color narReadDot = Color(0xFFD9D9D9);
+  /// 선택된 필터 칩(밝은 바탕) 위 글자
+  static const Color narChipOnText = Color(0xFF101010);
   /// nar_BG_secondary
   static const Color narBgSecondary = Color(0xFF1A1B1E);
   /// #1011131F

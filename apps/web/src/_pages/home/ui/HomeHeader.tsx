@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
-import { TabLink } from './TabLink';
+import { WebLink } from '@/shared/web-link';
 
 /**
  * 로고 + 알림 벨 — Flutter `home_screen.dart` 의 `_TopBar`. 배지는 알림함 **전체**
@@ -15,17 +15,15 @@ export async function HomeHeader({ unreadCount }: { unreadCount: number }) {
     <header className="hm-top">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="hm-top__logo" src="/images/warding.svg" alt="Warding" />
-      <TabLink
-        tab="subscription"
+      <WebLink
+        href="/subscription-feed"
         className="hm-top__bell"
-        label={unreadCount > 0 ? t('bellAriaUnread', { count: unreadCount }) : t('bellAria')}
+        aria-label={unreadCount > 0 ? t('bellAriaUnread', { count: unreadCount }) : t('bellAria')}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hm-top__bell-icon" src="/icons/bell.svg" alt="" />
-        {unreadCount > 0 ? (
-          <span className="hm-top__badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
-        ) : null}
-      </TabLink>
+        <img className="hm-top__bell-icon" src="/icons/bell-solid.svg" alt="" />
+        {unreadCount > 0 ? <span className="hm-top__dot" aria-hidden="true" /> : null}
+      </WebLink>
     </header>
   );
 }

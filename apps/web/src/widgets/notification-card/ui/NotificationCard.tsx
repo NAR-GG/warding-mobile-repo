@@ -42,13 +42,15 @@ export function NotificationCard({
   const v = toView(notification, now, t, locale, utcOffset);
 
   return (
-    <article className="noti-card">
+    <article
+      className={`noti-card${v.label === null ? '' : ' noti-card--activity'}${notification.type === 'communityLike' ? ' noti-card--strong' : ''}`}
+    >
       {/* **`<img>` 가 아니라 CSS 마스크다.** 네이티브는 `ColorFilter` 로
           아이콘을 전부 `narText` 한 색으로 칠하는데, svg 원본의 stroke 가
           파일마다 다르다(white·#373A40·#CED4DA). `<img>` 는 그 색을 바꿀
           수 없어 3개가 다른 색으로 나온다 — 마스크로 모양만 쓰고 색은
           배경으로 칠한다. */}
-      <span className="noti-card__icon-box">
+      <span className={`noti-card__icon-box${v.label === null ? '' : ' noti-card__icon-box--labeled'}`}>
         <span
           className="noti-card__icon"
           aria-hidden="true"
@@ -59,6 +61,8 @@ export function NotificationCard({
             WebkitMaskImage: `url(${v.icon})`,
           }}
         />
+        {v.label === null ? null : <span className="noti-card__label">{v.label}</span>}
+        {notification.read || !showUnread ? null : <span className="noti-card__dot" aria-hidden="true" />}
       </span>
 
       <div className="noti-card__text">
@@ -69,13 +73,6 @@ export function NotificationCard({
           <span>{v.relative}</span>
         </p>
       </div>
-
-      {notification.read || !showUnread ? null : (
-        <>
-          <span className="noti-card__tint" aria-hidden="true" />
-          <span className="noti-card__dot" aria-hidden="true" />
-        </>
-      )}
     </article>
   );
 }

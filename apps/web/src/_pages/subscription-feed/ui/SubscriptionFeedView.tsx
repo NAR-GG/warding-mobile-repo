@@ -2,7 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { ConfirmDialog, Sheet, useSnackBar, usePullToRefresh } from 'warding-ui';
+import {
+  ConfirmDialog,
+  DropdownMenu,
+  FilterBar,
+  FilterChip,
+  Sheet,
+  useSnackBar,
+  usePullToRefresh,
+} from 'warding-ui';
 import { type MemberNotification, type NotificationPage, matchId, opggUrl } from 'warding-api';
 
 import { pushWebDepth } from '@/shared/bridge';
@@ -18,9 +26,11 @@ import {
   removeFeedNotification,
 } from '../api/actions';
 import {
+  type Category,
   TYPE_LABEL_KEYS,
   type TypeKey,
   flatten,
+  inCategory,
   markedDays,
   monthDay,
   nextFilters,
@@ -56,6 +66,10 @@ export function SubscriptionFeedView({
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'player' | 'date' | null>(null);
+  const [category, setCategory] = useState<Category>('ALL');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const switching = useRef(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearing, startClear] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +86,11 @@ export function SubscriptionFeedView({
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
-  const flat = useMemo(() => flatten(items, types, picked, utcOffset), [items, types, picked, utcOffset]);
+  const visible = useMemo(
+    () => items.filter((n) => inCategory(n, category) && (!unreadOnly || !n.read)),
+    [items, category, unreadOnly],
+  );
+  const flat = useMemo(() => flatten(visible, types, picked, utcOffset), [visible, types, picked, utcOffset]);
 
   const loadMore = useCallback(async () => {
     if (loading.current || !hasMore || clearingRef.current) return;
@@ -109,7 +127,9 @@ export function SubscriptionFeedView({
   // 화면을 떠날 때 전부 읽음으로 넘긴다(best-effort — 탭 전환은 문서가 언로드되지
   // 않아 못 잡는다. 웹뷰 재사용 구조의 한계로, 다음 진입 때 서버 값을 다시 받는다).
   useEffect(() => {
-    const leave = () => void markFeedAllReadOnExit();
+    const leave = () => {
+      if (!switching.current) void markFeedAllReadOnExit();
+    };
     window.addEventListener('pagehide', leave);
     return () => {
       window.removeEventListener('pagehide', leave);
@@ -167,6 +187,16 @@ export function SubscriptionFeedView({
     setSheet(null);
   }
 
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  function pickCategory(key: string) {
+    setMenuOpen(false);
+    setCategory(key as Category);
+    setTypes(new Set<TypeKey>(['ALL']));
+    setPicked(new Set());
+    setPickedDay(null);
+  }
+
   function pickDay(day: string) {
     setPickedDay(day);
     setSheet(null);
@@ -192,24 +222,65 @@ export function SubscriptionFeedView({
     <>
       <SubscriptionFeedHeader
         onClear={() => items.length > 0 && setConfirmClear(true)}
+        onToggleUnread={() => setUnreadOnly((v) => !v)}
+        unreadOnly={unreadOnly}
+        onTabChange={() => {
+          switching.current = true;
+        }}
       />
 
       <NotificationPermissionBanner />
 
-      <div className="sf-chips">
-        {orderTypeKeys(types).map((k) => (
-          <button
-            key={k}
-            type="button"
-            className={`sf-chip${types.has(k) ? ' sf-chip--on' : ''}`}
-            onClick={() => onTypes(k)}
-          >
-            {t(TYPE_LABEL_KEYS[k])}
-          </button>
-        ))}
-        <button
-          type="button"
-          className={`sf-chip sf-chip--drop${playerChip.on ? ' sf-chip--active' : ''}`}
+      <FilterBar
+        menu={
+          <DropdownMenu
+            open={menuOpen}
+            label={t('menuAria')}
+            value={category}
+            onSelect={pickCategory}
+            onClose={closeMenu}
+            items={[
+              { key: 'ALL', label: t('typeAll'), icon: <ListIcon /> },
+              { key: 'PLAYER', label: t('player'), icon: <HeadsetIcon /> },
+              { key: 'MATCH', label: t('menuMatch'), icon: <MatchIcon /> },
+            ]}
+          />
+        }
+      >
+        <FilterChip
+          variant="menu"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          {t(category === 'ALL' ? 'typeAll' : category === 'PLAYER' ? 'player' : 'menuMatch')}
+        </FilterChip>
+        {category === 'PLAYER'
+          ? players.map((p) => (
+              <FilterChip
+                key={p}
+                selected={picked.has(p)}
+                onClick={() => {
+                  const next = new Set(picked);
+                  if (next.has(p)) next.delete(p);
+                  else next.add(p);
+                  applyPlayers(next);
+                }}
+              >
+                {p}
+              </FilterChip>
+            ))
+          : orderTypeKeys(types)
+              .filter((k) => k !== 'ALL')
+              .map((k) => (
+                <FilterChip key={k} selected={types.has(k)} onClick={() => onTypes(k)}>
+                  {t(TYPE_LABEL_KEYS[k])}
+                </FilterChip>
+              ))}
+        {category === 'ALL' ? (
+        <FilterChip
+          selected={playerChip.on}
+          chevron={!playerChip.all}
           onClick={() => setSheet('player')}
         >
           {playerChip.label}
@@ -226,19 +297,16 @@ export function SubscriptionFeedView({
             >
               ×
             </span>
-          ) : (
-            <span aria-hidden="true">▾</span>
-          )}
-        </button>
-        <button
-          type="button"
-          className={`sf-chip sf-chip--drop${pickedDay === null ? '' : ' sf-chip--active'}`}
+          ) : null}
+        </FilterChip>
+        ) : null}
+        <FilterChip
+          selected={pickedDay !== null}
+          chevron={pickedDay === null}
           onClick={() => setSheet('date')}
         >
           {pickedDay === null ? t('date') : monthDay(pickedDay, t)}
-          {pickedDay === null ? (
-            <span aria-hidden="true">▾</span>
-          ) : (
+          {pickedDay === null ? null : (
             <span
               role="button"
               aria-label={t('clearDateAria')}
@@ -251,8 +319,8 @@ export function SubscriptionFeedView({
               ×
             </span>
           )}
-        </button>
-      </div>
+        </FilterChip>
+      </FilterBar>
 
       {error !== null && items.length === 0 ? (
         <p className="sf-empty">{error}</p>
@@ -270,7 +338,6 @@ export function SubscriptionFeedView({
                 key={it.notification.id}
                 notification={it.notification}
                 now={now}
-                showUnread={false}
                 openable
                 onOpen={() => open(it.notification)}
                 onDelete={() => removeFeedNotification(it.notification.id)}
@@ -312,7 +379,7 @@ export function SubscriptionFeedView({
         <DatePicker
           initial={items.find((n) => flat.some((f) => f.kind === 'notification' && f.notification.id === n.id))?.createdAt ?? new Date()}
           utcOffset={utcOffset}
-          marked={(y, m) => markedDays(items, types, picked, y, m, utcOffset)}
+          marked={(y, m) => markedDays(visible, types, picked, y, m, utcOffset)}
           onPick={pickDay}
         />
       </Sheet>
@@ -344,6 +411,33 @@ export function SubscriptionFeedView({
         }
       />
     </>
+  );
+}
+
+function ListIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6h.01M3 12h.01M3 18h.01M8 6h13M8 12h13M8 18h13" />
+    </svg>
+  );
+}
+
+function HeadsetIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z" />
+      <path d="M21 16v2a4 4 0 0 1-4 4h-5" />
+    </svg>
+  );
+}
+
+function MatchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M10 8l5 3-5 3z" />
+      <path d="M12 17v4M8 21h8" />
+    </svg>
   );
 }
 

@@ -43,12 +43,14 @@ export function SubscriptionFeedSkeleton() {
     <>
       <SubscriptionFeedHeader onClear={() => {}} />
 
-      <div className="sf-chips" aria-hidden="true">
-        <SkeletonBox w={57} h={34} r={17} />
-        <SkeletonBox w={85} h={34} r={17} />
-        <SkeletonBox w={85} h={34} r={17} />
-        <SkeletonBox w={110} h={34} r={17} />
-        <SkeletonBox w={85} h={34} r={17} />
+      <div className="wd-fbar" aria-hidden="true">
+        <div className="wd-fbar__row">
+          <SkeletonBox w={68} h={37} r={19} />
+          <SkeletonBox w={83} h={37} r={19} />
+          <SkeletonBox w={83} h={37} r={19} />
+          <SkeletonBox w={109} h={37} r={19} />
+          <SkeletonBox w={102} h={37} r={19} />
+        </div>
       </div>
 
       <ul className="noti-list" aria-hidden="true">

@@ -179,6 +179,10 @@
     "loadFailed": "Không thể tải thông báo.",
     "title": "Theo dõi của tôi",
     "deleteAll": "Xóa tất cả thông báo",
+    "menuSettings": "Cài đặt thông báo",
+    "menuDelete": "Xóa thông báo",
+    "menuUnread": "Thông báo chưa đọc",
+    "moreAria": "Menu thông báo",
     "settings": "Cài đặt theo dõi",
     "login": "Đăng nhập",
     "loginRequired": "Đăng nhập để xem thông báo từ các tuyển thủ bạn theo dõi",
@@ -206,7 +210,9 @@
     "prevMonth": "Tháng trước",
     "nextMonth": "Tháng sau",
     "monthDay": "{day}/{month}",
-    "enableNotificationPermission": "Hãy cho phép quyền thông báo để nhận thông báo."
+    "enableNotificationPermission": "Hãy cho phép quyền thông báo để nhận thông báo.",
+    "menuAria": "Phân loại thông báo",
+    "menuMatch": "Trận đấu"
   },
   "playerRating": {
     "title": "Điểm tuyển thủ",
@@ -506,6 +512,10 @@
       "minutes": "{minutes} phút",
       "queue": "Solo Q"
     },
+    "typeAll": "Tất cả",
+    "typeComment": "Bình luận",
+    "typeReply": "Phản hồi",
+    "typeLike": "Thích",
     "readAll": "Đánh dấu đã đọc tất cả",
     "title": "Thông báo cộng đồng",
     "empty": "Chưa có thông báo",
@@ -954,6 +964,12 @@
     "empty": "Chưa có thông báo nào",
     "retry": "Thử lại",
     "loading": "Đang tải…"
+  },
+  "notificationCenter": {
+    "title": "Thông báo",
+    "tabAlarm": "Thông báo",
+    "tabActivity": "Hoạt động",
+    "tabsAria": "Phân loại thông báo"
   },
   "playerSchedule": {
     "all": "Tất cả",

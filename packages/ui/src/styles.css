@@ -626,6 +626,155 @@
   cursor: default;
 }
 
+.wd-seg {
+  display: flex;
+  gap: calc(2 * var(--scale));
+  padding: calc(4 * var(--scale));
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-segment-bg);
+}
+
+.wd-seg__item {
+  flex: 1 1 0;
+  height: calc(41 * var(--scale));
+  padding: 0;
+  border: 0;
+  border-radius: calc(10 * var(--scale));
+  background: none;
+  color: var(--color-nar-text-muted);
+  font-family: inherit;
+  font-size: calc(14 * var(--scale));
+  font-weight: 400;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.wd-seg__item--on {
+  background: var(--color-nar-segment-active);
+  color: var(--color-nar-text-high);
+  font-weight: 500;
+}
+
+.wd-fbar {
+  position: relative;
+}
+
+.wd-fbar__row {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--scale));
+  padding: calc(6 * var(--scale)) 0 calc(6 * var(--scale)) calc(16 * var(--scale));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wd-fbar__row::-webkit-scrollbar {
+  display: none;
+}
+
+.wd-fchip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--scale));
+  box-sizing: border-box;
+  height: calc(37 * var(--scale));
+  padding: 0 calc(14 * var(--scale));
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-nar-segment-bg);
+  color: var(--color-nar-text-muted);
+  font-family: inherit;
+  font-size: calc(14 * var(--scale));
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wd-fchip--on {
+  background: var(--color-nar-text-high);
+  color: var(--color-nar-chip-on-text);
+}
+
+.wd-fchip--menu {
+  height: calc(40 * var(--scale));
+  padding: 0 calc(14 * var(--scale)) 0 calc(6 * var(--scale));
+  background: none;
+  color: var(--color-nar-text-high);
+  font-size: calc(16 * var(--scale));
+  font-weight: 500;
+}
+
+.wd-fchip__chevron {
+  flex: none;
+  width: calc(15 * var(--scale));
+  height: calc(15 * var(--scale));
+  color: var(--color-nar-text-muted);
+}
+
+.wd-menu {
+  position: absolute;
+  top: 100%;
+  left: calc(16 * var(--scale));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: calc(144 * var(--scale));
+  padding: calc(2 * var(--scale));
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-menu-bg);
+  box-shadow: 6px 4px 28px rgba(0, 0, 0, 0.6);
+}
+
+.wd-menu.nc-gear-menu {
+  top: calc(100% + 10 * var(--scale));
+  right: 0;
+  left: auto;
+  width: calc(166 * var(--scale));
+}
+
+.wd-menu__item {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--scale));
+  height: calc(44 * var(--scale));
+  padding: calc(4 * var(--scale));
+  border: 0;
+  border-radius: calc(10 * var(--scale));
+  background: none;
+  color: var(--color-nar-text-high);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wd-menu__item--on {
+  background: var(--color-nar-segment-active);
+}
+
+.wd-menu__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(36 * var(--scale));
+  height: calc(36 * var(--scale));
+}
+
+.wd-menu__icon svg {
+  width: calc(20 * var(--scale));
+  height: calc(20 * var(--scale));
+}
+
+.wd-menu__label {
+  font-size: calc(14 * var(--scale));
+  font-weight: 500;
+  line-height: 1.5;
+}
+
 /* ── 카드 틀 ──────────────────────────────────────────────
  * Flutter: core/ui/nar_card.dart — narBgTertiary + narLine + radius 12
  */

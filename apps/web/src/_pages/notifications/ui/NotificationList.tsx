@@ -1,7 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MemberNotification } from 'warding-api';
+import { FilterBar, FilterChip } from 'warding-ui';
 
 import { loadNotificationsPage } from '../api/actions';
 
@@ -14,6 +16,15 @@ import { NotificationRow } from './NotificationRow';
  * 이어받는 사이 새 알림이 쌓이면 서버 페이지가 한 칸씩 밀려 같은 건이 다시 내려올 수
  * 있어 id 로 거른다.
  */
+type Kind = 'all' | 'communityComment' | 'communityLike' | 'communityReply';
+
+const KINDS: readonly { key: Kind; label: string }[] = [
+  { key: 'all', label: 'typeAll' },
+  { key: 'communityComment', label: 'typeComment' },
+  { key: 'communityLike', label: 'typeLike' },
+  { key: 'communityReply', label: 'typeReply' },
+];
+
 export function NotificationList({
   initial,
   now,
@@ -23,6 +34,8 @@ export function NotificationList({
   now: Date;
   hasMore: boolean;
 }) {
+  const t = useTranslations('notifications');
+  const [kind, setKind] = useState<Kind>('all');
   const [items, setItems] = useState(initial);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [page, setPage] = useState(0);
@@ -30,6 +43,7 @@ export function NotificationList({
   const sentinel = useRef<HTMLDivElement>(null);
   const itemsRef = useRef(items);
   itemsRef.current = items;
+  const shown = useMemo(() => (kind === 'all' ? items : items.filter((n) => n.type === kind)), [items, kind]);
 
   const loadMore = useCallback(async () => {
     if (loading.current || !hasMore) return;
@@ -62,11 +76,22 @@ export function NotificationList({
 
   return (
     <>
-      <ul className="noti-list">
-        {items.map((n) => (
-          <NotificationRow key={n.id} notification={n} now={now} />
+      <FilterBar>
+        {KINDS.map((k) => (
+          <FilterChip key={k.key} selected={kind === k.key} onClick={() => setKind(k.key)}>
+            {t(k.label)}
+          </FilterChip>
         ))}
-      </ul>
+      </FilterBar>
+      {shown.length === 0 ? (
+        <p className="noti-empty">{t('empty')}</p>
+      ) : (
+        <ul className="noti-list">
+          {shown.map((n) => (
+            <NotificationRow key={n.id} notification={n} now={now} />
+          ))}
+        </ul>
+      )}
       {hasMore ? <div ref={sentinel} aria-hidden="true" style={{ height: 1 }} /> : null}
     </>
   );

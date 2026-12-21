@@ -52,6 +52,13 @@ export type { ConfirmDialogProps } from './ConfirmDialog';
 export { Chip, ChipRow } from './Chip';
 export type { ChipProps } from './Chip';
 
+export { SegmentedControl } from './SegmentedControl';
+export type { SegmentedControlProps, SegmentedOption } from './SegmentedControl';
+export { FilterChip, FilterBar } from './FilterChip';
+export type { FilterChipProps } from './FilterChip';
+export { DropdownMenu } from './DropdownMenu';
+export type { DropdownMenuItem, DropdownMenuProps } from './DropdownMenu';
+
 export { Card } from './Card';
 export type { CardProps } from './Card';
 export { HAPTIC_EVENT, requestHaptic } from './haptic';

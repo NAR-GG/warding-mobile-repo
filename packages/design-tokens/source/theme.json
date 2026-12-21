@@ -116,6 +116,51 @@
       "$type": "color",
       "$description": "비활성 아이콘"
     },
+    "narSegmentBg": {
+      "$value": "#1A1A1A",
+      "$type": "color",
+      "$description": "알림 센터 세그먼트 컨트롤 바탕"
+    },
+    "narSegmentActive": {
+      "$value": "#404040",
+      "$type": "color",
+      "$description": "세그먼트 컨트롤 선택 칩"
+    },
+    "narMenuBg": {
+      "$value": "#272727",
+      "$type": "color",
+      "$description": "드롭다운 메뉴 바탕"
+    },
+    "narTextHigh": {
+      "$value": "#FAFAFA",
+      "$type": "color",
+      "$description": "알림 센터 주요 텍스트·아이콘"
+    },
+    "narTextMuted": {
+      "$value": "#A3A3A3",
+      "$type": "color",
+      "$description": "비선택 칩·탭 텍스트"
+    },
+    "narTextBody": {
+      "$value": "#E6E6E6",
+      "$type": "color",
+      "$description": "알림 본문"
+    },
+    "narTextTime": {
+      "$value": "#727272",
+      "$type": "color",
+      "$description": "알림 시각"
+    },
+    "narReadDot": {
+      "$value": "#D9D9D9",
+      "$type": "color",
+      "$description": "알림 아이콘 모서리 점"
+    },
+    "narChipOnText": {
+      "$value": "#101010",
+      "$type": "color",
+      "$description": "선택된 필터 칩(밝은 바탕) 위 글자"
+    },
     "narBgSecondary": {
       "$value": "#1A1B1E",
       "$type": "color",

@@ -147,8 +147,8 @@ test('커뮤니티 아이콘은 44 가 아니라 줄여 그린다', () => {
   const like = toMemberNotification({ type: 'COMMUNITY_LIKE' });
   const comment = toMemberNotification({ type: 'COMMUNITY_COMMENT' });
   const setStart = toMemberNotification({ type: 'SET_START' });
-  assert.equal(toView(like, NOW).iconSize, 22);
-  assert.equal(toView(comment, NOW).iconSize, 26);
+  assert.equal(toView(like, NOW).iconSize, 24);
+  assert.equal(toView(comment, NOW).iconSize, 24);
   assert.equal(toView(setStart, NOW).iconSize, 44);
 });
 

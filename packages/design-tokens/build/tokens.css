@@ -32,6 +32,15 @@
   --color-nar-nav-selected-bg: rgba(16, 17, 19, 0.502); /* rgba(16,17,19,0.5) */
   --color-nar-gray400: #ced4da; /* 활성 아이콘·텍스트 */
   --color-nar-dark200: #909296; /* 비활성 아이콘 */
+  --color-nar-segment-bg: #1a1a1a; /* 알림 센터 세그먼트 컨트롤 바탕 */
+  --color-nar-segment-active: #404040; /* 세그먼트 컨트롤 선택 칩 */
+  --color-nar-menu-bg: #272727; /* 드롭다운 메뉴 바탕 */
+  --color-nar-text-high: #fafafa; /* 알림 센터 주요 텍스트·아이콘 */
+  --color-nar-text-muted: #a3a3a3; /* 비선택 칩·탭 텍스트 */
+  --color-nar-text-body: #e6e6e6; /* 알림 본문 */
+  --color-nar-text-time: #727272; /* 알림 시각 */
+  --color-nar-read-dot: #d9d9d9; /* 알림 아이콘 모서리 점 */
+  --color-nar-chip-on-text: #101010; /* 선택된 필터 칩(밝은 바탕) 위 글자 */
   --color-nar-bg-secondary: #1a1b1e; /* nar_BG_secondary */
   --color-nar-bottom-sheet-shadow: rgba(16, 17, 19, 0.122); /* #1011131F */
   --color-nar-popup-barrier: rgba(0, 0, 0, 0.702);
