@@ -184,6 +184,12 @@ export async function LandingPage() {
             <span className="lp-rise">{t('footer.title2')}</span>
           </h2>
           <StoreButtons t={t} dark />
+          <div className="lp-about">
+            <h2>{t('about.title')}</h2>
+            <p>{t('about.schedule')}</p>
+            <p>{t('about.solo')}</p>
+            <p>{t('about.custom')}</p>
+          </div>
         </div>
         <footer className="lp-foot">
           <img src="/landing/warding.svg" alt="Warding" height={18} />

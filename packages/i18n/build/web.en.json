@@ -1051,6 +1051,12 @@
       "title2": "never cools down",
       "body": "We'll keep you ahead of the action, today and every day."
     },
+    "about": {
+      "title": "Warding keeps LCK and Worlds schedules and player solo queue alerts in one place",
+      "schedule": "Subscribe to the teams and players you cheer for to see LCK and Worlds schedules and results at a glance, and get match alerts.",
+      "solo": "You can also get alerts on the solo queue activity of the players you subscribe to.",
+      "custom": "Make it yours with Do Not Disturb mode, a calendar start-day setting, and calendar, live and wallpaper widgets."
+    },
     "feature": {
       "subscribe": {
         "label": "My Subscriptions",

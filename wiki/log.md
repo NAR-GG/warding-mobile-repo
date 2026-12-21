@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-21 (랜딩 소개 문단·www 리다이렉트)
+
+* 랜딩 마지막(다운로드) 섹션에 보이는 소개 문단(`landing.about.*`, ko/en/vi)을 넣었다. 홈 본문이 600자 남짓이라 "LCK 일정"·"솔랭 알림" 검색어에 읽을 텍스트가 적었다. 구조화 데이터(`WebSite`·`Organization`)는 이미 있다.
+* `deploy/nginx-warding.conf` 에 `www.warding.kr` → `warding.kr` 301 블록을 더했다. 서버 반영은 설정 복사 후 `certbot --nginx --expand -d warding.kr -d www.warding.kr` 가 필요하다(`deploy/README.md`).
+
 ## 2026-12-20 (광고 화면 하단 네비 숨김·AI 광고 만들기 앞단 진입)
 
 * 응원 광고(`/cheer-ad`)·광고 안내(`/ad-guide`)·AI 광고 만들기(`/ads/draft`)에서 네이티브 하단 네비를 숨긴다. 바닥 버튼과 네비가 두 줄로 쌓여 답답했다. 화면이 `data-hide-nav` 요소를 그리면 `NavBridge` 가 시트와 같은 경로(Stage A `navVisible`)로 숨기고, 숨긴 동안 바닥 버튼은 홈 인디케이터 위(`--safe-bottom`)에 선다. 능력은 11/25 부터 앱에 있어 웹 배포만으로 반영된다.

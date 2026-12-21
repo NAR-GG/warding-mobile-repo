@@ -1051,6 +1051,12 @@
       "title2": "không bao giờ nguội",
       "body": "Hôm nay Warding cũng luôn đi trước một bước vì bạn."
     },
+    "about": {
+      "title": "Warding gom lịch thi đấu LCK, CKTG và thông báo Solo Q của tuyển thủ về một nơi",
+      "schedule": "Theo dõi đội và tuyển thủ yêu thích để xem nhanh lịch thi đấu, kết quả LCK, CKTG và nhận thông báo trận đấu.",
+      "solo": "Bạn cũng có thể nhận thông báo về hoạt động Solo Q của các tuyển thủ đã theo dõi.",
+      "custom": "Dùng theo cách của bạn với chế độ không làm phiền, cài đặt ngày bắt đầu lịch và các widget lịch, trực tiếp, hình nền."
+    },
     "feature": {
       "subscribe": {
         "label": "Theo dõi của tôi",
