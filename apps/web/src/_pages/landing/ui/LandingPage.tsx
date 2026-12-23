@@ -105,6 +105,7 @@ export async function LandingPage() {
   return (
     <main className="lp" data-tone="dark">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LANDING_JSON_LD }} />
+      <link rel="preload" as="image" href="/landing/hero.webp" type="image/webp" fetchPriority="high" />
       <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
