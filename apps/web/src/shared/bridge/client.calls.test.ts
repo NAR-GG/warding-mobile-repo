@@ -11,6 +11,7 @@ import {
   installBridgeReceiver,
   isInWebView,
   isSupported,
+  markSiteNavigation,
   notifyHeight,
   notifyReady,
   onBroadcast,
@@ -21,6 +22,7 @@ import {
   setCapabilities,
   setPref,
   signOut,
+  startSiteSession,
   withdraw,
 } from './client';
 
@@ -206,6 +208,38 @@ describe('웹 깊이와 goBack', () => {
     goBack();
     assert.equal(backs, 1);
     assert.deepEqual(assigned, []);
+  });
+
+  it('외부에서 들어온 뒤 사이트 안에서 이동했으면 history.back 을 쓰고, 되돌아와 처음 화면이 되면 홈으로 간다', () => {
+    delete g.window!.WardingBridge;
+    const assigned: string[] = [];
+    g.window!.document = { referrer: 'https://www.google.com/' };
+    g.window!.location = { origin: 'https://warding.kr', pathname: '/community/2', assign: (u) => void assigned.push(u) };
+    markSiteNavigation('forward');
+    goBack();
+    assert.equal(backs, 1);
+    assert.deepEqual(assigned, []);
+    markSiteNavigation('back');
+    goBack();
+    assert.equal(backs, 1);
+    assert.deepEqual(assigned, ['/home']);
+  });
+
+  it('외부에서 새로 진입하면 이전 이동 횟수를 지우고, 같은 사이트 진입이면 유지한다', () => {
+    g.window!.location = { origin: 'https://warding.kr', pathname: '/community/1', assign: () => {} };
+    markSiteNavigation('forward');
+    g.window!.document = { referrer: 'https://warding.kr/community' };
+    startSiteSession();
+    assert.equal(store.get('warding:web:site-navs'), '1');
+    g.window!.document = { referrer: 'https://www.google.com/' };
+    startSiteSession();
+    assert.equal(store.get('warding:web:site-navs'), '0');
+  });
+
+  it('이동 횟수는 0 아래로 내려가지 않는다', () => {
+    markSiteNavigation('back');
+    markSiteNavigation('forward');
+    assert.equal(store.get('warding:web:site-navs'), '1');
   });
 
   it('window 가 없으면 아무것도 하지 않는다', () => {

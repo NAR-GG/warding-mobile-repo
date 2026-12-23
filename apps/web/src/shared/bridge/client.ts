@@ -259,11 +259,30 @@ const back = (animate: boolean): void => {
 
   // 웹에서 되돌아갈 곳이 없다 — 네이티브 스택을 되돌린다.
   if (send({ stage: 'a', type: 'back' })) return;
-  if (cameFromOutside()) {
+  if (siteNavigations() === 0 && cameFromOutside()) {
     window.location.assign(browserHome());
     return;
   }
   window.history.back();
+};
+
+const SITE_NAV_KEY = 'warding:web:site-navs';
+
+const siteNavigations = (): number => {
+  if (typeof sessionStorage === 'undefined') return 0;
+  const n = Number(sessionStorage.getItem(SITE_NAV_KEY) ?? '0');
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
+export const markSiteNavigation = (direction: 'forward' | 'back'): void => {
+  if (typeof sessionStorage === 'undefined') return;
+  const next = Math.max(0, siteNavigations() + (direction === 'forward' ? 1 : -1));
+  sessionStorage.setItem(SITE_NAV_KEY, String(next));
+};
+
+export const startSiteSession = (): void => {
+  if (typeof sessionStorage === 'undefined' || typeof window === 'undefined') return;
+  if (cameFromOutside()) sessionStorage.setItem(SITE_NAV_KEY, '0');
 };
 
 const cameFromOutside = (): boolean => {

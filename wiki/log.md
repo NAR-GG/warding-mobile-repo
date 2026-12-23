@@ -8,7 +8,8 @@
 ## 2026-12-23 (검색에서 들어온 화면의 뒤로가기)
 
 * 구글 검색으로 글 상세에 들어와 뒤로가기를 누르면 구글로 돌아갔다. 브라우저(브리지 없음)에서 웹 깊이가 0 이면 `goBack` 이 `history.back()` 으로 떨어지는데, 그 앞 기록이 구글이었다.
-* 브리지가 없고 `document.referrer` 가 비었거나 다른 사이트면 `/home`(영어·베트남어 경로면 `/en/home`·`/vi/home`)으로 보낸다. 같은 사이트에서 왔으면 기존대로 `history.back()` 이다. 앱 웹뷰는 이 분기에 닿지 않는다. 한계: Next 클라이언트 이동은 리퍼러를 안 바꾸므로 `pushWebDepth` 없이 이동한 뒤의 뒤로가기도 홈으로 간다.
+* 브리지가 없고 사이트 안 이동 횟수(`sessionStorage` `warding:web:site-navs`)가 0 이며 `document.referrer` 가 비었거나 다른 사이트면 `/home`(영어·베트남어 경로면 `/en/home`·`/vi/home`)으로 보낸다. 횟수는 `PageViewTracker` 가 경로가 바뀔 때 올리고(히스토리가 늘었을 때만 — `router.replace` 는 안 센다), `popstate` 직후면 내린다. 외부 referrer 로 새로 열리면 `startSiteSession` 이 0 으로 지운다. 앱 웹뷰는 이 분기에 닿지 않는다.
+* 한계: 앞으로 가기도 뒤로 이동으로 세고, 뒤로 간 뒤 새로 이동하면 히스토리 길이가 그대로라 세지 않는다 — 둘 다 횟수가 적게 잡혀 홈으로 가는 쪽(안전한 방향)의 오차다. 실제 브라우저(Chromium, 구글 referrer)에서 '직접 진입 → 뒤로 = /home', '목록 → 글 → 뒤로 = /community' 를 확인했다.
 
 ## 2026-12-22 (사이트맵에 경기 상세 URL)
 
