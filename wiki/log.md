@@ -5,6 +5,12 @@
 * Lighthouse(모바일, 느린 4G) LCP 21.2초. 랜딩 히어로 배경 `hero.jpg`(857KB, 1706×2560)가 CSS `background` 라 CSS 를 받은 뒤에야 발견되고 preload 도 없었다. `hero.webp`(가로 1280, 156KB)로 바꾸고 `LandingPage` 에 `<link rel="preload" as="image" fetchPriority="high">` 를 넣었다. 화면 비교는 1440×900·390×844 에서 했다.
 * 남은 것: `/landing/*` 정적 파일이 `Cache-Control: max-age=0` 이다(서버 nginx 설정). 가이드 PNG(`guide-6.png` 358KB 등)는 이미 lazy 라 그대로 뒀다.
 
+## 2026-12-23 (검색에서 들어온 화면의 뒤로가기)
+
+* 구글 검색으로 글 상세에 들어와 뒤로가기를 누르면 구글로 돌아갔다. 브라우저(브리지 없음)에서 웹 깊이가 0 이면 `goBack` 이 `history.back()` 으로 떨어지는데, 그 앞 기록이 구글이었다.
+* 브리지가 없고 사이트 안 이동 횟수(`sessionStorage` `warding:web:site-navs`)가 0 이며 `document.referrer` 가 비었거나 다른 사이트면 `/home`(영어·베트남어 경로면 `/en/home`·`/vi/home`)으로 보낸다. 횟수는 `PageViewTracker` 가 경로가 바뀔 때 올리고(히스토리가 늘었을 때만 — `router.replace` 는 안 센다), `popstate` 직후면 내린다. 외부 referrer 로 새로 열리면 `startSiteSession` 이 0 으로 지운다. 앱 웹뷰는 이 분기에 닿지 않는다.
+* 한계: 앞으로 가기도 뒤로 이동으로 세고, 뒤로 간 뒤 새로 이동하면 히스토리 길이가 그대로라 세지 않는다 — 둘 다 횟수가 적게 잡혀 홈으로 가는 쪽(안전한 방향)의 오차다. 실제 브라우저(Chromium, 구글 referrer)에서 '직접 진입 → 뒤로 = /home', '목록 → 글 → 뒤로 = /community' 를 확인했다.
+
 ## 2026-12-22 (사이트맵에 경기 상세 URL)
 
 * 사이트맵(`/sitemap.xml`)에 경기 상세(`/match/{id}`)가 0건이었다. 사이트맵이 일정 API 를 `size=100` 으로 불렀는데 API 가 27 이상을 400 으로 거절해서(허용 최대 26) 경기 부분이 통째로 비었다. 로컬에서 운영 API 로 측정해 확인했다.
