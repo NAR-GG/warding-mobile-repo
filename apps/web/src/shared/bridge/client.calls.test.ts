@@ -27,6 +27,8 @@ import {
 type Win = EventTarget & {
   WardingBridge?: { postMessage: (m: string) => void };
   history: { back: () => void };
+  document?: { referrer: string };
+  location?: { origin: string; pathname: string; assign: (url: string) => void };
   sessionStorage?: unknown;
   __wardingReceive?: (raw: string) => void;
 };
@@ -175,6 +177,35 @@ describe('웹 깊이와 goBack', () => {
     delete g.window!.WardingBridge;
     goBack();
     assert.equal(backs, 1);
+  });
+
+  it('브라우저에서 외부(검색)에서 들어왔으면 history.back 대신 홈으로 간다', () => {
+    delete g.window!.WardingBridge;
+    const assigned: string[] = [];
+    g.window!.document = { referrer: 'https://www.google.com/' };
+    g.window!.location = { origin: 'https://warding.kr', pathname: '/community/1', assign: (u) => void assigned.push(u) };
+    goBack();
+    assert.deepEqual(assigned, ['/home']);
+    assert.equal(backs, 0);
+  });
+
+  it('리퍼러가 없거나 영어 경로면 언어 접두사를 지킨 홈으로 간다', () => {
+    delete g.window!.WardingBridge;
+    const assigned: string[] = [];
+    g.window!.document = { referrer: '' };
+    g.window!.location = { origin: 'https://warding.kr', pathname: '/en/community/1', assign: (u) => void assigned.push(u) };
+    goBack();
+    assert.deepEqual(assigned, ['/en/home']);
+  });
+
+  it('같은 사이트에서 들어왔으면 history.back 을 쓴다', () => {
+    delete g.window!.WardingBridge;
+    const assigned: string[] = [];
+    g.window!.document = { referrer: 'https://warding.kr/community' };
+    g.window!.location = { origin: 'https://warding.kr', pathname: '/community/1', assign: (u) => void assigned.push(u) };
+    goBack();
+    assert.equal(backs, 1);
+    assert.deepEqual(assigned, []);
   });
 
   it('window 가 없으면 아무것도 하지 않는다', () => {

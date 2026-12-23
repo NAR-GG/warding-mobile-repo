@@ -259,9 +259,25 @@ const back = (animate: boolean): void => {
 
   // 웹에서 되돌아갈 곳이 없다 — 네이티브 스택을 되돌린다.
   if (send({ stage: 'a', type: 'back' })) return;
-  // 브라우저로 직접 연 경우. 평소대로 히스토리를 쓴다.
+  if (cameFromOutside()) {
+    window.location.assign(browserHome());
+    return;
+  }
   window.history.back();
 };
+
+const cameFromOutside = (): boolean => {
+  const referrer = window.document?.referrer;
+  const origin = window.location?.origin;
+  if (referrer === undefined || origin === undefined) return false;
+  try {
+    return new URL(referrer).origin !== origin;
+  } catch {
+    return true;
+  }
+};
+
+const browserHome = (): string => `${window.location.pathname.match(/^\/(en|vi)(?=\/|$)/)?.[0] ?? ''}/home`;
 
 // ── Stage C — 요청·응답 ──────────────────────────────────
 
