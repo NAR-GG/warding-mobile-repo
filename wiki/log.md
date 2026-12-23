@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-23 (랜딩 히어로 이미지 경량화)
+
+* Lighthouse(모바일, 느린 4G) LCP 21.2초. 랜딩 히어로 배경 `hero.jpg`(857KB, 1706×2560)가 CSS `background` 라 CSS 를 받은 뒤에야 발견되고 preload 도 없었다. `hero.webp`(가로 1280, 156KB)로 바꾸고 `LandingPage` 에 `<link rel="preload" as="image" fetchPriority="high">` 를 넣었다. 화면 비교는 1440×900·390×844 에서 했다.
+* 남은 것: `/landing/*` 정적 파일이 `Cache-Control: max-age=0` 이다(서버 nginx 설정). 가이드 PNG(`guide-6.png` 358KB 등)는 이미 lazy 라 그대로 뒀다.
+
 ## 2026-12-22 (사이트맵에 경기 상세 URL)
 
 * 사이트맵(`/sitemap.xml`)에 경기 상세(`/match/{id}`)가 0건이었다. 사이트맵이 일정 API 를 `size=100` 으로 불렀는데 API 가 27 이상을 400 으로 거절해서(허용 최대 26) 경기 부분이 통째로 비었다. 로컬에서 운영 API 로 측정해 확인했다.
