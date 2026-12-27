@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { fetchMatches, fetchNotices, fetchPosts } from 'warding-api/server';
+import { expandAllLeagues } from 'warding-api';
+import { fetchMatches, fetchNotices, fetchPosts, fetchScheduleFilters } from 'warding-api/server';
 
 import { MATCH_PAGE_SIZE, collectMatches } from '@/_app/config/matchSitemap';
 import { englishPath, vietnamesePath } from '@/shared/lib';
@@ -23,12 +24,15 @@ function multilingual(path: string, extra: Partial<Entry> = {}): Entry[] {
   return [path, englishPath(path), vietnamesePath(path)].map((p) => entry(p, { ...extra, alternates: { languages } }));
 }
 
+async function loadMatches() {
+  const filters = await fetchScheduleFilters('LCK', CACHE);
+  const leagues = expandAllLeagues(['ALL'], filters.ok ? filters.value.leagues.map((l) => l.code) : []);
+  return collectMatches((q) => fetchMatches({ ...q, size: MATCH_PAGE_SIZE }, CACHE), leagues);
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [matches, posts, notices] = await Promise.all([
-    collectMatches(
-      async ({ from, cursor }) => fetchMatches({ league: 'ALL', size: MATCH_PAGE_SIZE, from, cursor }, CACHE),
-      new Date().getFullYear() + 1,
-    ),
+    loadMatches(),
     fetchPosts({ size: 100 }, CACHE),
     fetchNotices({ size: 100 }, CACHE),
   ]);

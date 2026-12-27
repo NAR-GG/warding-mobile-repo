@@ -1,60 +1,63 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 
-import { type FetchMatchPage, type MatchPageResult, collectMatches, collectYear } from './matchSitemap';
+import { FIRST_MATCH_DATE, type FetchMatchPage, type MatchPageResult, collectMatches } from './matchSitemap';
 
-const page = (ids: [string, string][], next: string | null): MatchPageResult => ({
+const page = (ids: [string, string | null][], next: string | null = null): MatchPageResult => ({
   ok: true,
   value: { matches: ids.map(([matchId, date]) => ({ matchId, date })), nextCursor: next, hasNext: next !== null },
 });
 
-describe('collectYear', () => {
-  it('커서를 따라 끝까지 받고 다음 해 경기에서 멈춘다', async () => {
-    const calls: unknown[] = [];
-    const fetchPage: FetchMatchPage = async (q) => {
-      calls.push(q);
-      if (!q.cursor) return page([['1', '2024-01-02']], 'c1');
-      return page([['2', '2024-12-30'], ['3', '2025-01-01'], ['4', '2025-01-02']], 'c2');
-    };
-    const out = await collectYear(fetchPage, 2024);
-    assert.deepEqual(out.map((m) => m.id), ['1', '2']);
-    assert.equal(calls.length, 2);
-  });
-
-  it('커서가 거절되면 마지막 날 다음 날부터 이어 받는다', async () => {
-    const calls: { from: string; cursor: string | null }[] = [];
-    const fetchPage: FetchMatchPage = async (q) => {
-      calls.push(q);
-      if (q.cursor === 'bad') return { ok: false };
-      if (q.from === '2024-01-01' && !q.cursor) return page([['1', '2024-01-02']], 'bad');
-      return page([['2', '2024-01-03']], null);
-    };
-    const out = await collectYear(fetchPage, 2024);
-    assert.deepEqual(out.map((m) => m.id), ['1', '2']);
-    assert.deepEqual(calls.map((c) => c.from), ['2024-01-01', '2024-01-01', '2024-01-03']);
-  });
-
-  it('첫 페이지부터 실패하면 빈 결과로 끝난다', async () => {
-    assert.deepEqual(await collectYear(async () => ({ ok: false }), 2024), []);
-  });
-
-  it('이어 받아도 계속 실패하면 무한히 돌지 않는다', async () => {
-    let n = 0;
-    const fetchPage: FetchMatchPage = async (q) => {
-      n += 1;
-      return q.from === '2024-01-01' && !q.cursor ? page([['1', '2024-01-02']], 'bad') : { ok: false };
-    };
-    const out = await collectYear(fetchPage, 2024);
-    assert.deepEqual(out.map((m) => m.id), ['1']);
-    assert.ok(n <= 4);
-  });
-});
-
 describe('collectMatches', () => {
-  it('연도별 결과를 합치고 중복 경기는 한 번만 담는다', async () => {
-    const fetchPage: FetchMatchPage = async (q) =>
-      q.from.startsWith('2023') ? page([['a', '2023-05-01'], ['dup', '2023-12-31']], null) : page([['dup', '2023-12-31'], ['b', '2024-02-01']], null);
-    const out = await collectMatches(fetchPage, 2024);
-    assert.deepEqual(out.map((m) => m.id).sort(), ['a', 'b', 'dup']);
+  // 운영 서버 동작: 허용 목록 밖 리그명으로 저장된 경기가 섞인 페이지는 통째로 400 이다.
+  it('허용 밖 리그 경기가 DB 에 있어도 거절되는 요청 없이 허용 리그 경기를 전부 모은다', async () => {
+    const allowed = ['LCK', 'WORLDS'];
+    const db = [
+      { id: '1', date: '2024-09-06', league: 'LCK' },
+      { id: 'bad1', date: '2024-09-08', league: 'UNKNOWN_CUP' },
+      { id: '2', date: '2024-10-05', league: 'WORLDS' },
+      { id: '3', date: '2026-01-14', league: 'LCK' },
+      { id: 'bad2', date: '2026-01-18', league: 'UNKNOWN_CUP' },
+      { id: '4', date: '2026-10-16', league: 'WORLDS' },
+    ];
+    let rejected = 0;
+    const server: FetchMatchPage = async ({ league, from, cursor }) => {
+      const rows = db.filter((m) => (league === 'ALL' || m.league === league) && m.date >= from);
+      const start = Number(cursor ?? 0);
+      const slice = rows.slice(start, start + 1);
+      if (slice.some((m) => !allowed.includes(m.league))) {
+        rejected += 1;
+        return { ok: false };
+      }
+      return page(slice.map((m) => [m.id, m.date]), start + 1 < rows.length ? String(start + 1) : null);
+    };
+    const out = await collectMatches(server, allowed);
+    assert.deepEqual(out.map((m) => m.id).sort(), ['1', '2', '3', '4']);
+    assert.equal(rejected, 0);
+  });
+
+  it('같은 시작일로 커서를 이어 받고, 날짜 없는 경기와 중복은 뺀다', async () => {
+    const calls: unknown[] = [];
+    const out = await collectMatches(async (q) => {
+      calls.push(q);
+      return q.cursor ? page([['1', '2024-01-02'], ['2', '2024-01-03']]) : page([['1', '2024-01-02'], ['x', null]], 'c1');
+    }, ['LCK']);
+    assert.deepEqual(out.map((m) => m.id), ['1', '2']);
+    assert.deepEqual(calls, [
+      { league: 'LCK', from: FIRST_MATCH_DATE, cursor: null },
+      { league: 'LCK', from: FIRST_MATCH_DATE, cursor: 'c1' },
+    ]);
+  });
+
+  it('한 리그가 실패하면 로그를 남기고, 받은 것과 다른 리그는 살린다', async () => {
+    const error = mock.method(console, 'error', () => {});
+    const out = await collectMatches(async ({ league, cursor }) => {
+      if (league === 'LPL') return page([['b', '2024-01-03']]);
+      return cursor ? { ok: false } : page([['a', '2024-01-02']], 'c1');
+    }, ['LCK', 'LPL']);
+    assert.deepEqual(out.map((m) => m.id), ['a', 'b']);
+    assert.equal(error.mock.callCount(), 1);
+    assert.match(String(error.mock.calls[0]?.arguments[0]), /LCK/);
+    error.mock.restore();
   });
 });

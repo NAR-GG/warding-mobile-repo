@@ -1,6 +1,6 @@
-export const MATCH_PAGE_SIZE = 26;
-export const FIRST_MATCH_YEAR = 2023;
-const MAX_PAGES_PER_YEAR = 80;
+export const MATCH_PAGE_SIZE = 50;
+export const FIRST_MATCH_DATE = '2023-01-01';
+const MAX_PAGES_PER_LEAGUE = 80;
 
 export type SitemapMatch = { matchId: string; date: string | null };
 
@@ -8,43 +8,39 @@ export type MatchPageResult =
   | { ok: true; value: { matches: SitemapMatch[]; nextCursor: string | null; hasNext: boolean } }
   | { ok: false };
 
-export type FetchMatchPage = (query: { from: string; cursor: string | null }) => Promise<MatchPageResult>;
+export type FetchMatchPage = (query: {
+  league: string;
+  from: string;
+  cursor: string | null;
+}) => Promise<MatchPageResult>;
 
 export type DatedMatch = { id: string; date: string };
 
-const nextDay = (date: string): string => new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);
-
-export async function collectYear(fetchPage: FetchMatchPage, year: number): Promise<DatedMatch[]> {
-  const end = `${year + 1}-01-01`;
+async function collectLeague(fetchPage: FetchMatchPage, league: string): Promise<DatedMatch[]> {
   const out: DatedMatch[] = [];
-  let from = `${year}-01-01`;
   let cursor: string | null = null;
-  for (let i = 0; i < MAX_PAGES_PER_YEAR; i += 1) {
-    const page = await fetchPage({ from, cursor });
+  for (let i = 0; i < MAX_PAGES_PER_LEAGUE; i += 1) {
+    const page = await fetchPage({ league, from: FIRST_MATCH_DATE, cursor });
     if (!page.ok) {
-      const last = out.at(-1);
-      if (!last) break;
-      const resume = nextDay(last.date);
-      if (resume <= from) break;
-      from = resume;
-      cursor = null;
-      continue;
+      console.error(`[sitemap] ${league} 경기 목록 조회 실패(${i + 1}번째 페이지) — 이후 경기가 사이트맵에서 빠진다`);
+      break;
     }
-    for (const m of page.value.matches) {
-      if (!m.date) continue;
-      if (m.date >= end) return out;
-      out.push({ id: m.matchId, date: m.date });
-    }
+    for (const m of page.value.matches) if (m.date) out.push({ id: m.matchId, date: m.date });
     if (!page.value.hasNext || !page.value.nextCursor) break;
     cursor = page.value.nextCursor;
   }
   return out;
 }
 
-export async function collectMatches(fetchPage: FetchMatchPage, lastYear: number): Promise<DatedMatch[]> {
-  const years = Array.from({ length: lastYear - FIRST_MATCH_YEAR + 1 }, (_, i) => FIRST_MATCH_YEAR + i);
-  const perYear = await Promise.all(years.map((y) => collectYear(fetchPage, y)));
+/**
+ * 리그별로 커서를 끝까지 따라가 경기를 모은다.
+ *
+ * `league=ALL` 로 받으면 안 된다 — DB 에 허용 목록 밖 리그명으로 저장된 경기가 페이지에 하나라도
+ * 섞이면 서버가 그 페이지 전체를 400 으로 거절한다(2026-12-27 실측, 2026년 경기가 통째로 빠졌다).
+ */
+export async function collectMatches(fetchPage: FetchMatchPage, leagues: readonly string[]): Promise<DatedMatch[]> {
+  const perLeague = await Promise.all(leagues.map((l) => collectLeague(fetchPage, l)));
   const unique = new Map<string, DatedMatch>();
-  for (const m of perYear.flat()) unique.set(m.id, m);
+  for (const m of perLeague.flat()) unique.set(m.id, m);
   return [...unique.values()];
 }
