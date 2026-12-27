@@ -1,6 +1,7 @@
 export const MATCH_PAGE_SIZE = 50;
 export const FIRST_MATCH_DATE = '2023-01-01';
-const MAX_PAGES_PER_LEAGUE = 80;
+// 서버가 같은 커서를 계속 돌려줄 때 무한히 돌지 않게 하는 안전장치(리그당 4,000경기).
+export const MAX_PAGES_PER_LEAGUE = 80;
 
 export type SitemapMatch = { matchId: string; date: string | null };
 
@@ -23,12 +24,13 @@ async function collectLeague(fetchPage: FetchMatchPage, league: string): Promise
     const page = await fetchPage({ league, from: FIRST_MATCH_DATE, cursor });
     if (!page.ok) {
       console.error(`[sitemap] ${league} 경기 목록 조회 실패(${i + 1}번째 페이지) — 이후 경기가 사이트맵에서 빠진다`);
-      break;
+      return out;
     }
     for (const m of page.value.matches) if (m.date) out.push({ id: m.matchId, date: m.date });
-    if (!page.value.hasNext || !page.value.nextCursor) break;
+    if (!page.value.hasNext || !page.value.nextCursor) return out;
     cursor = page.value.nextCursor;
   }
+  console.error(`[sitemap] ${league} 경기가 상한 ${MAX_PAGES_PER_LEAGUE}페이지를 넘었다 — 이후 경기가 사이트맵에서 빠진다`);
   return out;
 }
 

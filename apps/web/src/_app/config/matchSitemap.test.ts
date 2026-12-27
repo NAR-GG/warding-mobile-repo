@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 
-import { FIRST_MATCH_DATE, type FetchMatchPage, type MatchPageResult, collectMatches } from './matchSitemap';
+import { FIRST_MATCH_DATE, MAX_PAGES_PER_LEAGUE, type FetchMatchPage, type MatchPageResult, collectMatches } from './matchSitemap';
 
 const page = (ids: [string, string | null][], next: string | null = null): MatchPageResult => ({
   ok: true,
@@ -58,6 +58,16 @@ describe('collectMatches', () => {
     assert.deepEqual(out.map((m) => m.id), ['a', 'b']);
     assert.equal(error.mock.callCount(), 1);
     assert.match(String(error.mock.calls[0]?.arguments[0]), /LCK/);
+    error.mock.restore();
+  });
+
+  it('커서가 끝나지 않으면 상한에서 멈추고 로그를 남긴다', async () => {
+    const error = mock.method(console, 'error', () => {});
+    let n = 0;
+    await collectMatches(async () => page([[String((n += 1)), '2024-01-02']], 'same'), ['LCK']);
+    assert.equal(n, MAX_PAGES_PER_LEAGUE);
+    assert.equal(error.mock.callCount(), 1);
+    assert.match(String(error.mock.calls[0]?.arguments[0]), /상한/);
     error.mock.restore();
   });
 });
