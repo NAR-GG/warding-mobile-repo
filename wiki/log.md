@@ -1,5 +1,10 @@
 # Bundle Update Log
 
+## 2026-12-27 (사이트맵에서 2026년 경기가 빠지던 문제)
+
+* 사이트맵이 만들어질 때마다 `/api/mobile/matches` 가 400 을 4건 냈고, 2024-09-08~12-31 과 2026년 이후 경기가 통째로 빠져 있었다. 12-22 항목의 "`size` 상한 26"·"특정 커서 거절"은 **틀린 진단**이다. 백엔드(`MobileScheduleService.toMatchSummary`)가 DB 에 저장된 리그명을 요청값 검증(`normalizeLeague`)에 넣어서, `league=ALL` 페이지에 허용 목록 밖 리그 경기가 하나라도 섞이면 페이지 전체가 400 이 된다.
+* `_app/config/matchSitemap.ts` 가 `ALL` 대신 필터 API 가 주는 리그별로 커서를 끝까지 따라간다(`size=50`). 연도 분할과 실패 시 다음 날부터 이어 받던 우회는 지웠다. 허용 목록 밖 리그 경기는 상세 API 도 400 이라 사이트맵에 넣지 않는다 — 백엔드 수정이 따로 필요하다.
+
 ## 2026-12-23 (랜딩 히어로 이미지 경량화)
 
 * Lighthouse(모바일, 느린 4G) LCP 21.2초. 랜딩 히어로 배경 `hero.jpg`(857KB, 1706×2560)가 CSS `background` 라 CSS 를 받은 뒤에야 발견되고 preload 도 없었다. `hero.webp`(가로 1280, 156KB)로 바꾸고 `LandingPage` 에 `<link rel="preload" as="image" fetchPriority="high">` 를 넣었다. 화면 비교는 1440×900·390×844 에서 했다.
