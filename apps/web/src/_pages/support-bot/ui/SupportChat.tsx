@@ -8,6 +8,7 @@ import {
   createSupportApi,
   type PlayedWithin,
   type PlayerOption,
+  type Reply,
 } from '../lib/api';
 
 const api = createSupportApi(SUPPORT_API_URL);
@@ -60,13 +61,6 @@ const WELCOME: Bubble = {
   text: '처음에 어떤 걸 문의하시겠어요? 문의 내용은 운영팀이 함께 확인해요.',
 };
 
-function describeAccounts(player: PlayerOption) {
-  const active = player.accounts.filter((account) => account.enabled);
-  return active.length === 0
-    ? `${player.name} 선수에게 등록된 계정이 아직 없어요.`
-    : `${player.name} 선수에게 등록된 계정이에요: ${active.map((account) => `${account.riotId} (${account.platform})`).join(', ')}`;
-}
-
 function errorText(error: unknown) {
   return error instanceof SupportError && error.code === 'rate_limited'
     ? '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.'
@@ -90,6 +84,9 @@ export function SupportChat() {
     void api.relay(session.current, from, text);
     setBubbles((list) => [...list, { id: nextId.current++, from, text, form }]);
   };
+
+  const sayReply = (reply: Reply) =>
+    reply.messages.forEach((text, index) => say('bot', text, reply.escalate && index === reply.messages.length - 1));
 
   const run = async (task: () => Promise<void>) => {
     setPending(true);
@@ -126,36 +123,23 @@ export function SupportChat() {
     if (step.kind === 'name') {
       const { flow } = step;
       void run(async () => {
-        const players = await api.searchPlayers(text);
-        if (players.length === 0) {
-          say('bot', '해당 이름의 선수를 찾지 못했어요. 이름을 다시 입력하시거나, 새 선수라면 아래 양식으로 알려 주세요.', true);
+        const result = await api.searchPlayers(text);
+        if (result.players.length === 0) {
+          sayReply(result);
           return;
         }
         say('bot', '어느 선수인가요?');
-        setStep({ kind: 'pick', flow, players });
+        setStep({ kind: 'pick', flow, players: result.players });
       });
     } else if (step.kind === 'riot') {
       const { player } = step;
       void run(async () => {
-        const result = await api.checkAccount(player.id, text);
-        if (result.status === 'exists_same') {
-          say('bot', `이미 ${player.name} 선수에게 등록되어 있는 계정이에요.`);
-        } else if (result.status === 'exists_other') {
-          say('bot', `이 계정은 이미 ${result.playerName ?? '다른'} 선수에게 등록되어 있어요. 선수가 맞는지 확인해 주세요.`, true);
-        } else {
-          say('bot', '아직 등록되지 않은 계정이에요. 아래 양식에 선수 이름과 계정(이름#태그)을 남겨 주시면 확인 후 등록해 드릴게요.', true);
-        }
+        sayReply(await api.checkAccount(player.id, text));
         setStep({ kind: 'done' });
       });
     } else if (step.kind === 'question') {
       void run(async () => {
-        const answer = await api.ask(text);
-        if (answer.found) {
-          say('bot', answer.answer);
-          say('bot', '추가로 원하시는 기능이 있다면 아래 양식에 남겨 주세요.', true);
-        } else {
-          say('bot', '문서에서 알맞은 답을 찾지 못했어요. 아래 양식으로 남겨 주시면 확인해 드릴게요.', true);
-        }
+        sayReply(await api.ask(text));
         setStep({ kind: 'done' });
       });
     }
@@ -167,7 +151,7 @@ export function SupportChat() {
       say('bot', '마지막으로 솔랭을 한 시간이 언제쯤이에요?');
       setStep({ kind: 'when', player });
     } else {
-      say('bot', describeAccounts(player));
+      say('bot', player.summary);
       say('bot', '추가할 계정을 이름#태그 형식으로 입력해 주세요. (예: Hide on bush#KR1)');
       setStep({ kind: 'riot', player });
     }
@@ -176,8 +160,7 @@ export function SupportChat() {
   const when = (player: PlayerOption, option: (typeof WHEN)[number]) => {
     say('user', option.label);
     void run(async () => {
-      const result = await api.diagnose(player.id, option.value);
-      say('bot', result.message, result.escalate);
+      sayReply(await api.diagnose(player.id, option.value));
       setStep({ kind: 'done' });
     });
   };

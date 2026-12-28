@@ -12,10 +12,11 @@ function stubFetch(status: number, body: unknown) {
 describe('support api', () => {
   afterEach(() => mock.restoreAll());
 
-  it('선수 검색은 base 뒤에 경로를 붙여 POST 하고 목록만 돌려준다', async () => {
-    const fn = stubFetch(200, { players: [{ id: 7, name: 'Faker', accounts: [] }] });
-    const players = await createSupportApi('/ad-ai').searchPlayers('Faker');
-    assert.deepEqual(players, [{ id: 7, name: 'Faker', accounts: [] }]);
+  it('선수 검색은 base 뒤에 경로를 붙여 POST 하고 서버 응답을 그대로 돌려준다', async () => {
+    const body = { players: [{ id: 7, name: 'Faker', accounts: [], summary: '요약' }], messages: [], escalate: false };
+    const fn = stubFetch(200, body);
+    const result = await createSupportApi('/ad-ai').searchPlayers('Faker');
+    assert.deepEqual(result, body);
     const [url, init] = fn.mock.calls[0].arguments as unknown as [string, RequestInit];
     assert.equal(url, '/ad-ai/api/support/players');
     assert.equal(init.method, 'POST');
