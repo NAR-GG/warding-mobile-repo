@@ -34,9 +34,9 @@ export function LoadMoreActivity({
   const state = useRef({ next, pending, failed });
   state.current = { next, pending, failed };
 
-  async function load() {
+  async function load(retry = false) {
     const { next: cur, pending: busy, failed: err } = state.current;
-    if (cur === null || busy || err) return;
+    if (cur === null || busy || (err && !retry)) return;
 
     setPending(true);
     const result = await loadMoreActivity(tab, cur);
@@ -82,7 +82,7 @@ export function LoadMoreActivity({
               className="post-more__button"
               onClick={() => {
                 setFailed(false);
-                void load();
+                void load(true);
               }}
             >
               {t('retry')}

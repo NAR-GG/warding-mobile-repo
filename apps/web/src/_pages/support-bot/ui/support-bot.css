@@ -1,7 +1,7 @@
 .support-bot {
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(16 * var(--scale)) calc(16 * var(--scale)) calc(24 * var(--scale) + var(--safe-bottom, 0px));
+  padding: calc(16 * var(--scale)) calc(16 * var(--scale)) calc(24 * var(--scale) + var(--safe-bottom, 0px) + var(--nav-clear, 0px));
   color: var(--color-nar-text);
 }
 

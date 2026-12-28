@@ -187,7 +187,7 @@ export function SupportChat() {
 
   return (
     <div className="support-bot__chat">
-      <ul className="support-bot__list">
+      <ul className="support-bot__list" role="log" aria-label="문의 대화">
         {bubbles.map((bubble) => (
           <li key={bubble.id} className={`support-bot__bubble support-bot__bubble--${bubble.from}`}>
             <p>{bubble.text}</p>
