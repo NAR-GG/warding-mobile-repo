@@ -37,9 +37,9 @@ export function LoadMore({ cursor, loaded }: { cursor: number; loaded: number })
   const countRef = useRef(count);
   countRef.current = count;
 
-  async function load() {
+  async function load(retry = false) {
     const { next: cur, pending: busy, failed: err } = state.current;
-    if (cur === null || busy || err) return;
+    if (cur === null || busy || (err && !retry)) return;
 
     setPending(true);
     const result = await loadMorePosts(cur, countRef.current);
@@ -86,7 +86,7 @@ export function LoadMore({ cursor, loaded }: { cursor: number; loaded: number })
               className="post-more__button"
               onClick={() => {
                 setFailed(false);
-                void load();
+                void load(true);
               }}
             >
               {t('retry')}
