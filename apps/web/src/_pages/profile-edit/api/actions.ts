@@ -1,5 +1,7 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import type { UploadSignature } from 'warding-api';
 import { fetchProfileImageSignature, updateMyProfile } from 'warding-api/server';
 
@@ -50,7 +52,10 @@ export async function saveProfileAction(input: {
     { name, tag, favoriteTeamId: input.favoriteTeamId, profileImageUrl: input.profileImageUrl },
     { token },
   );
-  if (r.ok) return { kind: 'ok', value: null };
+  if (r.ok) {
+    revalidatePath('/mypage');
+    return { kind: 'ok', value: null };
+  }
   if (r.failure.kind === 'unauthorized') return { kind: 'unauthorized' };
   if (r.failure.kind === 'server' && r.failure.statusCode === 409) return { kind: 'conflict' };
   return { kind: 'failed' };

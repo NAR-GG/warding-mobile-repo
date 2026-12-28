@@ -75,7 +75,6 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
   const [input, setInput] = useState('');
   const nextId = useRef(1);
   const session = useRef(newSession());
-  const accountSent = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -83,8 +82,7 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
   }, [bubbles, step]);
 
   const say = (from: Bubble['from'], text: string, form = false) => {
-    void api.relay(session.current, from, text, accountSent.current ? null : account);
-    accountSent.current = true;
+    void api.relay(session.current, from, text, account);
     setBubbles((list) => [...list, { id: nextId.current++, from, text, form }]);
   };
 
@@ -105,7 +103,6 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
 
   const reset = () => {
     session.current = newSession();
-    accountSent.current = false;
     setBubbles([{ ...WELCOME, id: nextId.current++ }]);
     setStep({ kind: 'menu' });
     setInput('');

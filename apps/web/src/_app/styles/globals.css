@@ -3521,7 +3521,7 @@ span.pe-team__logo {
  * (`core/ui/settings_card_section.dart`). 설정 상세는 섹션 좌우 16, 카드 안쪽 8.
  * 하단 114 여백은 고정 '완료' 버튼에 본문이 가리지 않게 한다. */
 .pref-section.account-card {
-  margin: calc(17 * var(--scale)) calc(16 * var(--scale)) calc(114 * var(--scale) + var(--nav-clear));
+  margin: calc(17 * var(--scale)) calc(16 * var(--scale)) 0;
 }
 
 .pref-card {
@@ -3621,6 +3621,10 @@ span.pe-team__logo {
   bottom: calc(32 * var(--scale) + var(--nav-clear));
   left: calc(24 * var(--scale));
   z-index: 5;
+}
+
+body:has(.pref-done) {
+  padding-bottom: calc(114 * var(--scale) + var(--nav-clear));
 }
 
 /* 응원 광고 신청 — Dart `cheer_ad_screen`. 하단 버튼에 가리지 않게 아래 여백을 둔다. */
