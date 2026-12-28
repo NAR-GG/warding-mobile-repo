@@ -10,6 +10,7 @@ import { readUtcOffset } from '@/shared/lib/index.server';
 
 import { BridgeProvider } from './BridgeProvider';
 import { BrowserNav } from './BrowserNav';
+import { LanguageSuggestion } from './LanguageSuggestion';
 import { NavBridge } from './NavBridge';
 import { NavClearProvider } from './NavClearProvider';
 import { PageViewTracker } from './PageViewTracker';
@@ -41,6 +42,7 @@ export async function RootLayout({ children }: { children: React.ReactNode }) {
         <NavClearProvider />
         <NavBridge />
         <PageViewTracker />
+        <LanguageSuggestion />
         <NextIntlClientProvider>
           {/* `packages/ui` 는 번역 라이브러리를 모른다 — 공용 컴포넌트의 기본 문구를 여기서 내려 준다. */}
           <UiLabelsProvider
