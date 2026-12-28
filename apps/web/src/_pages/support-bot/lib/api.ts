@@ -1,5 +1,7 @@
 export type PlayedWithin = '1h' | 'today' | '3d';
 
+export type SupportAccount = { id: number; nickname: string; email: string | null };
+
 export type Reply = { messages: string[]; escalate: boolean };
 
 export type PlayerOption = {
@@ -51,8 +53,8 @@ export function createSupportApi(base: string) {
     checkAccount: (playerId: number, riotId: string) =>
       post<Reply>('/api/support/account-check', { playerId, riotId }),
     ask: (question: string) => post<Reply>('/api/support/ask', { question }),
-    relay: (session: string, from: 'user' | 'bot', text: string) =>
-      post<{ ok: true }>('/api/support/relay', { session, from, text: text.slice(0, 1000) }).then(
+    relay: (session: string, from: 'user' | 'bot', text: string, account: SupportAccount | null) =>
+      post<{ ok: true }>('/api/support/relay', { session, from, text: text.slice(0, 1000), account }).then(
         () => undefined,
         () => undefined,
       ),

@@ -9,6 +9,7 @@ import {
   type PlayedWithin,
   type PlayerOption,
   type Reply,
+  type SupportAccount,
 } from '../lib/api';
 
 const api = createSupportApi(SUPPORT_API_URL);
@@ -58,7 +59,7 @@ const WHEN: { value: PlayedWithin; label: string }[] = [
 const WELCOME: Bubble = {
   id: 0,
   from: 'bot',
-  text: '처음에 어떤 걸 문의하시겠어요? 문의 내용은 운영팀이 함께 확인해요.',
+  text: '처음에 어떤 걸 문의하시겠어요? 문의 내용은 운영팀이 함께 확인해요. 로그인하셨다면 닉네임, 회원 번호, 이메일도 함께 전달돼요.',
 };
 
 function errorText(error: unknown) {
@@ -67,13 +68,14 @@ function errorText(error: unknown) {
     : '지금은 자동 안내를 사용할 수 없어요. 아래 양식으로 남겨 주시면 확인해 드릴게요.';
 }
 
-export function SupportChat() {
+export function SupportChat({ account }: { account: SupportAccount | null }) {
   const [bubbles, setBubbles] = useState<Bubble[]>([WELCOME]);
   const [step, setStep] = useState<Step>({ kind: 'menu' });
   const [pending, setPending] = useState(false);
   const [input, setInput] = useState('');
   const nextId = useRef(1);
   const session = useRef(newSession());
+  const accountSent = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -81,7 +83,8 @@ export function SupportChat() {
   }, [bubbles, step]);
 
   const say = (from: Bubble['from'], text: string, form = false) => {
-    void api.relay(session.current, from, text);
+    void api.relay(session.current, from, text, accountSent.current ? null : account);
+    accountSent.current = true;
     setBubbles((list) => [...list, { id: nextId.current++, from, text, form }]);
   };
 
@@ -102,6 +105,7 @@ export function SupportChat() {
 
   const reset = () => {
     session.current = newSession();
+    accountSent.current = false;
     setBubbles([{ ...WELCOME, id: nextId.current++ }]);
     setStep({ kind: 'menu' });
     setInput('');
