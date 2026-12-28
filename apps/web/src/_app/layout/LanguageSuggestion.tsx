@@ -22,7 +22,15 @@ export function LanguageSuggestion() {
   return (
     <div className="lang-suggest" role="region" aria-label={text.prompt}>
       <span className="lang-suggest__text">{text.prompt}</span>
-      <a className="lang-suggest__accept" href={`/${target}${pathname === '/' ? '' : pathname}`}>
+      <a
+        className="lang-suggest__accept"
+        href={`/${target}${pathname === '/' ? '' : pathname}`}
+        onClick={(e) => {
+          e.preventDefault();
+          const { pathname: path, search, hash } = window.location;
+          window.location.assign(`/${target}${path === '/' ? '' : path}${search}${hash}`);
+        }}
+      >
         {text.accept}
       </a>
       <button

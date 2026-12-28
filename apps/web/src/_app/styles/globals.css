@@ -8153,3 +8153,6 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
   font-size: 20px;
   line-height: 1;
 }
+body:has(.lp, .ai) .lang-suggest {
+  bottom: calc(var(--safe-bottom) + 16px);
+}
