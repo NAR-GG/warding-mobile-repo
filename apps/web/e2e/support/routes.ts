@@ -19,6 +19,7 @@ export const ROUTES: string[] = [
   '/notice',
   '/notice/8',
   '/ad-guide',
+  '/support',
   '/cheer-ad',
   '/my-players',
   '/player/339',

@@ -22,8 +22,6 @@ import { NativeRow } from './NativeRow';
 import { QuietHoursSection } from './QuietHoursSection';
 import { TeamBanner } from './TeamBanner';
 
-const SERVICE_FORM =
-  'https://docs.google.com/forms/d/e/1FAIpQLSf66NkvON3YrFR0n_CSbnzyjXlEEfO8eiIc9W_2TBYulvihMA/viewform';
 const WEB = 'https://nar.kr';
 
 /**
@@ -122,7 +120,7 @@ export async function MypagePage() {
         <Section label={t('customerSupport')}>
           <LinkRow href="/notice" title={t('notice')} />
           <NativeRow route="guide" title={t('guide')} />
-          <ExternalRow href={SERVICE_FORM} title={t('customerService')} />
+          <LinkRow href="/support" title={t('customerService')} />
           <LinkRow href="/ad-guide" title={t('adGuide')} />
           <LinkRow href="/account-setting" title={t('account')} />
           <ExternalRow href={`${WEB}/terms`} title={t('terms')} />
