@@ -760,7 +760,7 @@
   width: 100%;
   max-width: none;
   /* `isScrollControlled: true` — 시트는 화면 높이까지 커질 수 있다. */
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--safe-top, 0px));
   margin: 0;
   padding: 0;
   border: 0;

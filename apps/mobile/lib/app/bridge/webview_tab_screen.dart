@@ -23,6 +23,7 @@ import 'package:warding/core/ui/load_error.dart';
 import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/core/ui/community_photo_viewer.dart';
 import 'package:warding/app/bridge/post_list_item_skeleton.dart';
+import 'package:warding/app/bridge/web_insets.dart';
 
 /// 하단 탭이 붙은 웹뷰 화면.
 ///
@@ -297,6 +298,7 @@ class _WebViewTabScreenState extends State<WebViewTabScreen> {
     final controller = _warmup.controller!;
 
     final web = SafeArea(
+      top: !webDrawsUnderStatusBar,
       bottom: false,
       child: Stack(
         children: [

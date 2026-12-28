@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -261,9 +262,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           ),
           home: const SplashScreen(),
           // 알파 빌드만: 모든 화면 위에 PR 프리뷰 버튼(`app/preview`).
-          builder: ApiConfig.previewMenu
-              ? (context, child) => Stack(children: [child!, const PreviewButton()])
-              : null,
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: const SystemUiOverlayStyle(
+              statusBarBrightness: Brightness.dark,
+              statusBarIconBrightness: Brightness.light,
+            ),
+            child: ApiConfig.previewMenu
+                ? Stack(children: [child!, const PreviewButton()])
+                : child!,
+          ),
           // 이 앱은 named route 를 쓰지 않고 `home:` + Navigator.push 로만
           // 화면을 쌓는다. 그런데 OS 가 초기 라우트를 '/' 가 아닌 값으로
           // 넘겨줄 때가 있다(딥링크·위젯/알림 탭 실행 등). 그러면 라우트를

@@ -38,6 +38,18 @@ html {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+  padding-top: var(--safe-top);
+}
+html::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  height: var(--safe-top);
+  background: var(--color-nar-dark800);
+  pointer-events: none;
 }
 :where(input, textarea, [contenteditable]:not([contenteditable='false'])) {
   -webkit-touch-callout: default;
@@ -278,7 +290,7 @@ body {
 }
 
 /* 광고 안내 실패 — Dart 는 가운데 문구 + 글자 버튼(알약 아님). 헤더(74.5*scale) 아래 남은 영역의 정중앙. */
-.ag-fail { display: flex; min-height: calc(100dvh - 74.5 * var(--scale) - var(--nav-clear)); flex-direction: column; align-items: center; justify-content: center; }
+.ag-fail { display: flex; min-height: calc(100dvh - var(--safe-top) - 74.5 * var(--scale) - var(--nav-clear)); flex-direction: column; align-items: center; justify-content: center; }
 .ag-fail__msg { margin: 0; color: var(--color-nar-text2); font-size: calc(14 * var(--scale)); }
 .ag-fail__retry { margin-top: calc(12 * var(--scale)); padding: calc(8 * var(--scale)); border: 0; background: none; color: var(--color-nar-text-tertiary); font-size: calc(14 * var(--scale)); font-weight: 600; }
 
@@ -1115,7 +1127,7 @@ body {
 .write {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--safe-top));
 }
 
 /* Dart ListView 패딩 좌우 20. */
@@ -1631,7 +1643,7 @@ body {
   inset: auto 0 0 0;
   width: 100%;
   max-width: none;
-  height: calc(100dvh - 24 * var(--scale));
+  height: calc(100dvh - var(--safe-top) - 24 * var(--scale));
   max-height: none;
   margin: 0;
   padding: 0;
@@ -1833,7 +1845,7 @@ body {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-height: calc(100dvh - 59.6 * var(--scale) - var(--safe-bottom));
+  min-height: calc(100dvh - var(--safe-top) - 59.6 * var(--scale) - var(--safe-bottom));
   margin: 0;
   padding: 0 calc(40 * var(--scale));
   color: var(--color-nar-text2);
@@ -3105,7 +3117,7 @@ body {
   /* 헤더 아래 남은 영역의 한가운데 — Dart `Expanded(child: Center)`. 헤더는 `DetailHeader` 의
    * 34+18.5+22=74.5, 네이티브 영역은 SafeArea 아래 끝(홈 인디케이터 위)까지라 `--safe-bottom` 도 뺀다.
    * 예전엔 46 만 빼서 문구가 약 32pt 아래에 떴다(시뮬레이터 비교 2026-11-24). */
-  min-height: calc(100dvh - 74.5 * var(--scale) - var(--safe-bottom));
+  min-height: calc(100dvh - var(--safe-top) - 74.5 * var(--scale) - var(--safe-bottom));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3197,7 +3209,7 @@ body {
 .withdraw-page {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: calc(100dvh - var(--safe-top));
 }
 
 .withdraw-body {
@@ -4810,7 +4822,7 @@ span.pe-team__logo {
 /* 탭 바 — 위에 붙어 스크롤해도 남는다. */
 .pl-ptabs {
   position: sticky;
-  top: 0;
+  top: var(--safe-top);
   z-index: 5;
   display: flex;
   padding: 0 calc(12 * var(--scale));
@@ -6012,7 +6024,7 @@ span.ss-logo {
 .md-streams { display: flex; gap: calc(8 * var(--scale)); }
 .md-action { display: flex; flex: 1; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: calc(34 * var(--scale)); padding: 0 calc(10 * var(--scale)); border-radius: calc(8 * var(--scale)); background: var(--color-nar-dark300); color: var(--color-nar-text); font-family: "Open Sans", "Pretendard", sans-serif; font-size: calc(14 * var(--scale)); font-weight: 400; text-align: center; text-decoration: none; }
 .md-action--off { border: calc(1.5 * var(--scale)) solid var(--color-nar-dark300); background: var(--color-nar-dark600); color: var(--color-nar-dark300); }
-.md-tabs { position: sticky; top: 0; z-index: 2; display: flex; box-sizing: border-box; height: calc(46 * var(--scale)); padding: 0 calc(27.5 * var(--scale)); background: var(--color-nar-bg-content); border-bottom: 1px solid var(--color-nar-line2); }
+.md-tabs { position: sticky; top: var(--safe-top); z-index: 2; display: flex; box-sizing: border-box; height: calc(46 * var(--scale)); padding: 0 calc(27.5 * var(--scale)); background: var(--color-nar-bg-content); border-bottom: 1px solid var(--color-nar-line2); }
 .md-tab { flex: 1; min-width: 0; height: calc(45 * var(--scale)); padding: 0; border: 0; background: none; color: var(--color-nar-text3); font-size: calc(16 * var(--scale)); font-weight: 500; line-height: calc(25 / 16); }
 .md-tab--on { color: var(--color-nar-text-tertiary); font-weight: 700; }
 .md-tab__in { display: flex; flex-direction: column; height: 100%; margin: 0 auto; padding: 0 calc(6 * var(--scale)); width: max-content; max-width: 100%; }
@@ -6343,7 +6355,7 @@ span.ss-logo {
  * Flutter `features/home/presentation/widgets/*` 의 수치를 옮겼다. 하단 탭은 네이티브가
  * 그리므로 아래 여백(72 + 34)만 비워 둔다. */
 .hm {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--safe-top));
   padding-bottom: calc(var(--component-bottom-nav-height) * var(--scale));
   background: var(--color-nar-dark800);
   color: var(--color-nar-text);
@@ -6407,7 +6419,7 @@ span.ss-logo {
 .hm-banner__close svg { width: calc(18 * var(--scale)); height: calc(18 * var(--scale)); fill: currentColor; }
 /* 네이티브는 상단 바·공지 배너가 스크롤 밖에 고정돼 있고(`Column > Expanded(SingleChildScrollView)`),
  * 스크롤 영역은 위 16 에서 시작한다. */
-.hm-fixed { position: sticky; top: 0; z-index: 5; background: var(--color-nar-dark800); }
+.hm-fixed { position: sticky; top: var(--safe-top); z-index: 5; background: var(--color-nar-dark800); }
 .hm-body { padding-top: calc(16 * var(--scale)); }
 .hm-body > .hm-sec:first-child { margin-top: 0; }
 
@@ -6622,7 +6634,7 @@ span.ss-logo {
 .mpg-lang__opt--on { background: var(--color-nar-bg-tertiary); color: var(--color-nar-text); font-weight: 600; }
 
 /* ── 일정 2차 (sc-) — 이어지는 목록·필터·알림 벨·칩 ─────────────── */
-.sc--stage { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.sc--stage { display: flex; flex-direction: column; height: calc(100dvh - var(--safe-top)); overflow: hidden; }
 
 .sc-sentinel { height: 1px; }
 
@@ -6915,6 +6927,7 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
 .sc-score__hint em { display: block; margin-top: calc(4 * var(--scale)); color: var(--color-nar-text2); font-size: calc(10 * var(--scale)); font-style: normal; }
 
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* 탭 웹뷰 위에 떠 있는 네이티브 하단 네비 캡슐(`webview_tab_screen.dart`: 바닥에서 26 + 높이 72)이
    * 차지하는 높이. 같은 탭 안에서 열리는 화면(`WebLink`)의 바닥 고정 UI 는 이만큼 올려 가려지지 않게 한다. */
@@ -7139,7 +7152,7 @@ html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] 
 
 /* Player Rating */
 .mdr { background: var(--color-nar-bg-content); padding-bottom: calc(48 * var(--scale)); }
-.mdr-banner { position: sticky; top: calc(46 * var(--scale)); z-index: 1; display: flex; align-items: center; box-sizing: border-box; height: calc(44 * var(--scale)); gap: calc(8 * var(--scale)); padding: calc(10 * var(--scale)) calc(16 * var(--scale)); background: var(--gradient-nar-rating-banner-bg), var(--color-nar-bg-content); color: var(--color-nar-text); font-size: calc(14 * var(--scale)); font-weight: 500; line-height: 1.55; }
+.mdr-banner { position: sticky; top: calc(var(--safe-top) + 46 * var(--scale)); z-index: 1; display: flex; align-items: center; box-sizing: border-box; height: calc(44 * var(--scale)); gap: calc(8 * var(--scale)); padding: calc(10 * var(--scale)) calc(16 * var(--scale)); background: var(--gradient-nar-rating-banner-bg), var(--color-nar-bg-content); color: var(--color-nar-text); font-size: calc(14 * var(--scale)); font-weight: 500; line-height: 1.55; }
 .mdr-banner img { flex: none; width: calc(24 * var(--scale)); height: calc(24 * var(--scale)); }
 .mdr-banner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mdr-overall { padding: calc(16 * var(--scale)); border-bottom: 1px solid var(--color-nar-line); }
@@ -7800,10 +7813,10 @@ em.pw-pend { margin-left: calc(6 * var(--scale)); height: calc(18 * var(--scale)
 /* ③ 편집 전체 화면 */
 .pw-edit {
   box-sizing: border-box;
-  inset: 0;
+  inset: var(--safe-top) 0 0 0;
   width: 100%;
   max-width: none;
-  height: 100dvh;
+  height: calc(100dvh - var(--safe-top));
   max-height: none;
   margin: 0;
   padding: 0;
