@@ -27,6 +27,7 @@ export {
   installBridgeReceiver,
   isInWebView,
   isSupported,
+  markSiteNavigation,
   notifyHeight,
   notifyReady,
   notifyScroll,
@@ -40,6 +41,7 @@ export {
   setNavVisible,
   setPref,
   signOut,
+  startSiteSession,
   track,
   withdraw,
 } from './client';
