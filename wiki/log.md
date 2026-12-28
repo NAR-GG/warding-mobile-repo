@@ -1,5 +1,11 @@
 # Bundle Update Log
 
+## 2026-12-28 (첫 방문 브라우저 언어 안내)
+
+* `/` 는 국가·`Accept-Language` 로 언어를 고르지 않고 `warding_lang` 쿠키(없으면 한국어)만 본다. `/en`·`/vi` 주소를 한 번 열면 미들웨어가 그 쿠키를 1년간 심어, 이후 `/` 도 그 언어로 보인다.
+* 쿠키가 없고 앱 웹뷰가 아닌 한국어 화면에서 브라우저 언어 목록의 첫 지원 언어가 영어·베트남어면 `LanguageSuggestion`(`_app/layout`)이 "이 언어로 볼까요?" 안내를 띄운다. 수락하면 `/en`·`/vi` + 현재 경로로 가고(쿠키는 미들웨어가 심는다), 닫으면 `warding_lang=ko` 를 심어 다시 묻지 않는다. 클라이언트에서만 판단해서 크롤러가 받는 HTML 은 그대로고 자동 리다이렉트는 하지 않는다.
+* 안내 문구는 대상 언어로 보여야 해서 현재 언어(`ko`)의 `messages.json` 을 쓰지 않고 `_app/config/langSuggestion.ts` 상수로 둔다.
+
 ## 2026-12-28 (iOS 웹뷰를 상태바 뒤까지 깔기·상태바 글자색)
 
 * 웹뷰가 상태바 아래에서 시작해(`SafeArea(bottom: false)`) 웹 다이얼로그 dim 이 노치·상태바 영역에 닿지 않았다. iOS 에서만 상단 `SafeArea` 를 걷어(`app/bridge/web_insets.dart` `webDrawsUnderStatusBar`) 웹뷰를 하단처럼 상단도 끝까지 깔고, 웹이 `env(safe-area-inset-top)`(`--safe-top`)으로 상단 여백을 준다. Android 웹뷰는 이 값을 주는지 확인하지 못해 기존 `SafeArea` 를 그대로 둔다.
