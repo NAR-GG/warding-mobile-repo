@@ -52,7 +52,7 @@ function CommentRow({ w }: { w: number }) {
 export function PostDetailSkeleton() {
   const t = useTranslations('community.post');
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100dvh - var(--safe-top))' }}>
       <DetailHeader
         title={t('boardAll')}
         onBack={goBack}
