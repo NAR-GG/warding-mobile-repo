@@ -1,5 +1,3 @@
-export type PlayedWithin = '1h' | 'today' | '3d';
-
 export type SupportAccount = { id: number; nickname: string; email: string | null };
 
 export type Reply = { messages: string[]; escalate: boolean };
@@ -48,8 +46,9 @@ export function createSupportApi(base: string) {
 
   return {
     searchPlayers: (name: string) => post<PlayerSearch>('/api/support/players', { name }),
-    diagnose: (playerId: number, playedWithin: PlayedWithin) =>
-      post<Reply>('/api/support/diagnose', { playerId, playedWithin }),
+    // `date` 는 YYYY-MM-DD. `platform` 은 고른 계정의 서버(KR·NA1…), 모르면 null.
+    diagnose: (playerId: number, date: string, platform: string | null) =>
+      post<Reply>('/api/support/diagnose', { playerId, date, ...(platform ? { platform } : {}) }),
     checkAccount: (playerId: number, riotId: string) =>
       post<Reply>('/api/support/account-check', { playerId, riotId }),
     ask: (question: string) => post<Reply>('/api/support/ask', { question }),
