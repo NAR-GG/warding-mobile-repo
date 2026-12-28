@@ -29,6 +29,10 @@ type Step =
   | { kind: 'when'; player: PlayerOption }
   | { kind: 'riot'; player: PlayerOption }
   | { kind: 'question' }
+  // 서버를 부르는 중. 단계 하나로 두어 "진행 중이면서 다른 단계" 같은 조합이 생기지 않게 한다.
+  | { kind: 'working'; label: string }
+  // 호출이 실패한 그 단계를 다시 시도한다(처음부터 다시 하지 않는다).
+  | { kind: 'retry'; retry: () => void }
   | { kind: 'done' };
 
 const MENU: { label: string; start: () => { step: Step; text: string; form?: boolean } }[] = [
@@ -62,16 +66,18 @@ const WELCOME: Bubble = {
   text: '처음에 어떤 걸 문의하시겠어요? 문의 내용은 운영팀이 함께 확인해요. 로그인하셨다면 닉네임, 회원 번호, 이메일도 함께 전달돼요.',
 };
 
+const isRateLimited = (error: unknown) => error instanceof SupportError && error.code === 'rate_limited';
+
+// 실패 유형마다 다음 행동이 다르다 — 요청이 많을 때는 기다렸다 다시, 서비스를 못 쓸 때는 양식으로 안내한다.
 function errorText(error: unknown) {
-  return error instanceof SupportError && error.code === 'rate_limited'
+  return isRateLimited(error)
     ? '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.'
-    : '지금은 자동 안내를 사용할 수 없어요. 아래 양식으로 남겨 주시면 확인해 드릴게요.';
+    : '지금은 자동 안내를 사용할 수 없어요. 다시 시도하거나, 아래 양식으로 남겨 주시면 확인해 드릴게요.';
 }
 
 export function SupportChat({ account }: { account: SupportAccount | null }) {
   const [bubbles, setBubbles] = useState<Bubble[]>([WELCOME]);
   const [step, setStep] = useState<Step>({ kind: 'menu' });
-  const [pending, setPending] = useState(false);
   const [input, setInput] = useState('');
   const nextId = useRef(1);
   const session = useRef(newSession());
@@ -89,15 +95,15 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
   const sayReply = (reply: Reply) =>
     reply.messages.forEach((text, index) => say('bot', text, reply.escalate && index === reply.messages.length - 1));
 
-  const run = async (task: () => Promise<void>) => {
-    setPending(true);
+  // `label` 은 지금 실제로 하는 일이다 — "로딩 중" 하나가 아니라 무엇을 기다리는지 알려 준다.
+  // task 는 성공하면 다음 단계를 직접 정한다. 실패하면 이 호출만 다시 할 수 있게 `retry` 단계로 간다.
+  const run = async (label: string, task: () => Promise<void>) => {
+    setStep({ kind: 'working', label });
     try {
       await task();
     } catch (error) {
-      say('bot', errorText(error), true);
-      setStep({ kind: 'done' });
-    } finally {
-      setPending(false);
+      say('bot', errorText(error), !isRateLimited(error));
+      setStep({ kind: 'retry', retry: () => void run(label, task) });
     }
   };
 
@@ -118,15 +124,16 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const text = input.trim();
-    if (text === '' || pending) return;
+    if (text === '') return;
     setInput('');
     say('user', text);
     if (step.kind === 'name') {
       const { flow } = step;
-      void run(async () => {
+      void run('선수를 찾고 있어요…', async () => {
         const result = await api.searchPlayers(text);
         if (result.players.length === 0) {
           sayReply(result);
+          setStep({ kind: 'name', flow });
           return;
         }
         say('bot', '어느 선수인가요?');
@@ -134,12 +141,12 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
       });
     } else if (step.kind === 'riot') {
       const { player } = step;
-      void run(async () => {
+      void run('계정이 등록돼 있는지 확인하고 있어요…', async () => {
         sayReply(await api.checkAccount(player.id, text));
         setStep({ kind: 'done' });
       });
     } else if (step.kind === 'question') {
-      void run(async () => {
+      void run('이미 있는 기능인지 찾고 있어요…', async () => {
         sayReply(await api.ask(text));
         setStep({ kind: 'done' });
       });
@@ -160,7 +167,7 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
 
   const when = (player: PlayerOption, option: (typeof WHEN)[number]) => {
     say('user', option.label);
-    void run(async () => {
+    void run('솔랭 알림 기록을 확인하고 있어요…', async () => {
       sayReply(await api.diagnose(player.id, option.value));
       setStep({ kind: 'done' });
     });
@@ -182,7 +189,7 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
             ) : null}
           </li>
         ))}
-        {pending ? <li className="support-bot__bubble support-bot__bubble--bot support-bot__typing">확인하고 있어요…</li> : null}
+        {step.kind === 'working' ? <li className="support-bot__bubble support-bot__bubble--bot support-bot__typing">{step.label}</li> : null}
       </ul>
 
       <div className="support-bot__actions">
@@ -203,12 +210,17 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
           : null}
         {step.kind === 'when'
           ? WHEN.map((option) => (
-              <button key={option.value} type="button" className="support-bot__choice" disabled={pending} onClick={() => when(step.player, option)}>
+              <button key={option.value} type="button" className="support-bot__choice" onClick={() => when(step.player, option)}>
                 {option.label}
               </button>
             ))
           : null}
-        {step.kind === 'done' ? (
+        {step.kind === 'retry' ? (
+          <button type="button" className="support-bot__choice" onClick={step.retry}>
+            다시 시도
+          </button>
+        ) : null}
+        {step.kind === 'done' || step.kind === 'retry' ? (
           <button type="button" className="support-bot__choice" onClick={reset}>
             처음으로
           </button>
@@ -223,9 +235,8 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
             onChange={(event) => setInput(event.target.value)}
             placeholder={step.kind === 'question' ? '원하는 기능을 적어 주세요' : step.kind === 'riot' ? '이름#태그' : '선수 이름'}
             aria-label="입력"
-            disabled={pending}
           />
-          <button type="submit" disabled={pending || input.trim() === ''}>
+          <button type="submit" disabled={input.trim() === ''}>
             보내기
           </button>
         </form>

@@ -24,5 +24,12 @@ test.describe('문의하기 봇', () => {
     await page.getByRole('button', { name: '보내기' }).click();
     await expect(page.getByText('지금은 자동 안내를 사용할 수 없어요')).toBeVisible();
     await expect(page.getByRole('link', { name: '문의 양식 열기' })).toBeVisible();
+    // 실패한 단계에서 다시 시도할 수 있다(처음부터 다시 하지 않는다).
+    await expect(page.getByRole('button', { name: '다시 시도' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '처음으로' })).toBeVisible();
+    // 다시 시도하면 같은 호출을 한 번 더 한다(입력을 다시 받지 않는다). 여기서는 서버가 없어 같은 안내가 한 번 더 나온다.
+    await page.getByRole('button', { name: '다시 시도' }).click();
+    await expect(page.getByText('지금은 자동 안내를 사용할 수 없어요')).toHaveCount(2);
+    await expect(page.getByRole('button', { name: '다시 시도' })).toBeVisible();
   });
 });

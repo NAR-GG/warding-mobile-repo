@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 
 import {
   adDraftReviseDonePayload,
@@ -10,7 +10,8 @@ import {
 import { track } from '@/shared/bridge';
 
 import { PRODUCT_OPTIONS, type Product } from '../config/options';
-import { DraftError, reviseDraft, type DraftErrorCode } from '../lib/api';
+import { DraftError, reviseDraft, waitForDraft, type DraftErrorCode, type DraftPhase } from '../lib/api';
+import { initialRevisionState, isRevising, revisionReducer, type RevisingStatus } from '../lib/revisionMachine';
 import { cropToJpeg } from '../lib/crop';
 import type { DraftResult } from '../lib/types';
 
@@ -35,19 +36,30 @@ type Props = {
 
 type Message = { from: 'user' | 'ai'; text: string };
 
+/** 진행 중인 단계마다 사용자에게 줄 설명이 다르다(`Loading` 하나로 뭉치지 않는다). */
+const STATUS_TEXT: Record<RevisingStatus, string> = {
+  sending: '수정 요청을 보내는 중이에요',
+  generating: 'AI가 이미지를 고치는 중이에요',
+  reconnecting: '연결이 불안정해요. 결과를 다시 확인하는 중이에요',
+};
+
 export function AdDraftResult({ initial, product, style, onRestart }: Props) {
   const size = PRODUCT_OPTIONS.find((option) => option.value === product) ?? PRODUCT_OPTIONS[0];
   const [result, setResult] = useState(initial);
   const [final, setFinal] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [revision, dispatch] = useReducer(revisionReducer, initialRevisionState);
   const [typing, setTyping] = useState(false);
   const scrollTimer = useRef<number | undefined>(undefined);
-  const [error, setError] = useState<string | null>(null);
+  // 수정 요청과 무관한 안내(이미지 불러오기·공유 실패, 입력 검증). 수정 요청의 실패는 `revision.error` 가 맡는다.
+  const [notice, setNotice] = useState<string | null>(null);
   const [shareFile, setShareFile] = useState<File | null>(null);
   const [shareChecked, setShareChecked] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const progress = isRevising(revision.status) ? STATUS_TEXT[revision.status] : null;
+  const busy = progress !== null;
+  const error = revision.error ? ERROR_MESSAGE[revision.error] : notice;
   const left = result.maxRevisions - result.revisions;
   const fileName = `warding-ad-${product}.jpg`;
 
@@ -60,7 +72,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
     setFinal(null);
     cropToJpeg(result.image, size.width, size.height).then(
       (url) => current && setFinal(url),
-      () => current && setError('이미지를 불러오지 못했어요.'),
+      () => current && setNotice('이미지를 불러오지 못했어요.'),
     );
     return () => {
       current = false;
@@ -91,15 +103,30 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
     };
   }, [final, fileName]);
 
+  function applyResult(next: DraftResult, instruction: string) {
+    setResult(next);
+    setMessages((before) => [...before, { from: 'user', text: instruction }, { from: 'ai', text: '수정했어요.' }]);
+    setInput('');
+  }
+
+  const onPhase = (phase: DraftPhase) => dispatch({ type: phase === 'reconnecting' ? 'SERVER_FLAKY' : 'SERVER_OK' });
+
+  function fail(caught: unknown, instruction: string, revisionNo: number) {
+    const code = caught instanceof DraftError ? caught.code : 'failed';
+    // 작업 번호가 있으면 서버는 요청을 받은 것이다 — 요청을 다시 보내지 않고(수정 횟수를 또 쓰지 않고) 결과 확인만 이어 간다.
+    const jobId = caught instanceof DraftError ? caught.jobId : undefined;
+    dispatch({ type: 'FAILED', code, resume: jobId ? { jobId, instruction, revisionNo } : undefined });
+  }
+
   async function revise() {
     const instruction = input.trim();
     if (!instruction || busy || left <= 0) return;
     if (FORBIDDEN.test(instruction)) {
-      setError('따옴표와 < > \\ 문자는 쓸 수 없어요.');
+      setNotice('따옴표와 < > \\ 문자는 쓸 수 없어요.');
       return;
     }
-    setError(null);
-    setBusy(true);
+    setNotice(null);
+    dispatch({ type: 'SUBMIT' });
     const revisionNo = result.revisions + 1;
     const sent = adDraftRevisePayload(style, product, revisionNo, instruction);
     track(sent.event, sent.props);
@@ -107,31 +134,50 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
     controller.current?.abort();
     controller.current = current;
     try {
-      const next = await reviseDraft(result.id, instruction, current.signal);
-      setResult(next);
+      // 수정 요청(POST)은 멱등하지 않아 자동으로 다시 보내지 않는다. 결과 조회(GET)만 일시 오류를 견딘다.
+      const next = await reviseDraft(result.id, instruction, current.signal, onPhase);
+      applyResult(next, instruction);
+      dispatch({ type: 'SUCCEEDED' });
       const done = adDraftReviseDonePayload(style, product, revisionNo, 'success');
       track(done.event, done.props);
-      setMessages((before) => [...before, { from: 'user', text: instruction }, { from: 'ai', text: '수정했어요.' }]);
-      setInput('');
     } catch (caught) {
       const aborted = caught instanceof DOMException && caught.name === 'AbortError';
       const done = adDraftReviseDonePayload(style, product, revisionNo, aborted ? 'cancel' : 'fail');
       track(done.event, done.props);
       if (aborted) return;
-      setError(ERROR_MESSAGE[caught instanceof DraftError ? caught.code : 'failed']);
-    } finally {
-      if (controller.current === current) setBusy(false);
+      fail(caught, instruction, revisionNo);
+    }
+  }
+
+  /** 새 요청 없이 같은 작업의 결과만 다시 확인한다(수정 횟수를 쓰지 않는다). */
+  async function resume() {
+    const target = revision.resume;
+    if (!target || revision.status !== 'failed') return;
+    const { jobId, instruction, revisionNo } = target;
+    dispatch({ type: 'RESUME' });
+    const current = new AbortController();
+    controller.current?.abort();
+    controller.current = current;
+    try {
+      const next = await waitForDraft(jobId, current.signal, onPhase);
+      applyResult(next, instruction);
+      dispatch({ type: 'SUCCEEDED' });
+      const done = adDraftReviseDonePayload(style, product, revisionNo, 'success');
+      track(done.event, done.props);
+    } catch (caught) {
+      if (caught instanceof DOMException && caught.name === 'AbortError') return;
+      fail(caught, instruction, revisionNo);
     }
   }
 
   function cancel() {
     controller.current?.abort();
-    setBusy(false);
+    dispatch({ type: 'CANCEL' });
   }
 
   function share() {
     if (!shareFile) {
-      setError('이 화면에서는 공유를 지원하지 않아요. 이미지를 길게 눌러 저장해 주세요.');
+      setNotice('이 화면에서는 공유를 지원하지 않아요. 이미지를 길게 눌러 저장해 주세요.');
       return;
     }
     navigator.share({ files: [shareFile] }).then(
@@ -142,7 +188,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
       (caught: unknown) => {
         const name = caught instanceof DOMException ? caught.name : 'unknown';
         if (name === 'AbortError') return;
-        setError(`공유하지 못했어요(${name}). 이미지를 길게 눌러 저장해 주세요.`);
+        setNotice(`공유하지 못했어요(${name}). 이미지를 길게 눌러 저장해 주세요.`);
       },
     );
   }
@@ -159,7 +205,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
         {busy ? (
           <div className="ad-draft__poster-busy" role="status">
             <div className="ad-draft__spinner" aria-hidden="true" />
-            <p>AI가 수정하는 중이에요</p>
+            <p>{progress}</p>
             <button type="button" className="ad-draft__ghost" onClick={cancel}>
               취소
             </button>
@@ -175,7 +221,7 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
             {message.text}
           </li>
         ))}
-        {busy ? <li className="ad-draft__bubble ad-draft__bubble--ai">수정하는 중이에요…</li> : null}
+        {busy ? <li className="ad-draft__bubble ad-draft__bubble--ai">{progress}…</li> : null}
       </ul>
 
       <form
@@ -219,6 +265,11 @@ export function AdDraftResult({ initial, product, style, onRestart }: Props) {
         <p className="ad-draft__error" role="alert">
           {error}
         </p>
+      ) : null}
+      {revision.status === 'failed' && revision.resume ? (
+        <button type="button" className="ad-draft__ghost" onClick={() => void resume()}>
+          결과 다시 확인하기
+        </button>
       ) : null}
 
       <div className="bottom-action" style={typing ? { display: 'none' } : undefined}>
