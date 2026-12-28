@@ -760,7 +760,7 @@
   width: 100%;
   max-width: none;
   /* `isScrollControlled: true` — 시트는 화면 높이까지 커질 수 있다. */
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--safe-top, 0px));
   margin: 0;
   padding: 0;
   border: 0;
@@ -937,7 +937,7 @@
 /* 당겨서 새로고침 인디케이터 — Material `RefreshIndicator` 모양(원형 40, narDark600, 스피너 narText). */
 .ptr {
   position: fixed;
-  top: calc(-48 * var(--scale));
+  top: calc(var(--safe-top, 0px) - 48 * var(--scale));
   left: 50%;
   z-index: 55;
   width: calc(40 * var(--scale));

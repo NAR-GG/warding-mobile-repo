@@ -84,7 +84,8 @@ export function ReviewList({
     const el = document.getElementById(`rating-${highlightId}`);
     if (el === null) return;
     scrolled.current = true;
-    const target = Math.max(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * SCROLL_ALIGN);
+    const safeTop = parseFloat(getComputedStyle(document.documentElement).paddingTop) || 0;
+    const target = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (window.innerHeight * SCROLL_ALIGN + safeTop));
     const from = window.scrollY;
     const t0 = performance.now();
     const step = (now: number) => {

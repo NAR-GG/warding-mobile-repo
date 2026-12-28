@@ -130,6 +130,7 @@ metabridge·Capacitor 가 모두 이 모양이고, **메서드명에 `v2` 를 �
 - **`calendarWeekStart` 저장 뒤 홈 위젯 갱신은 별도 메시지가 아니라 `setPref` 후처리다**
   (`web_prefs.dart`) — 저장과 위젯 갱신이 한 쌍이라 웹이 두 번 부르게 하면 한쪽을 빠뜨린다.
 
+- **iOS 웹뷰는 상태바 뒤까지 깔린다**(`web_insets.dart` `webDrawsUnderStatusBar`, 2026-12-28). 상단 `SafeArea` 를 걷고 웹이 `--safe-top`(`env(safe-area-inset-top)`)으로 상단 여백을 준다 — 웹 다이얼로그 dim 이 상태바까지 덮이게 하려는 것이다. Android 는 웹뷰가 이 값을 주는지 확인하지 못해 `SafeArea` 를 유지한다. 웹에서 상단에 붙는 고정·스티키 요소는 `top` 에 `--safe-top` 을 더한다.
 - **인증 토큰은 쿠키로 넘긴다.** 네이티브가 `WebViewCookieManager` 로 심고 Next
   서버가 `cookies()` 로 읽는다 — **첫 요청부터 토큰을 들고** API 를 불러 로그인
   상태까지 SSR 로 그려진다. URL 쿼리는 로그에 남고, 로드 후 JS 주입은 깜빡인다.

@@ -1,5 +1,12 @@
 # Bundle Update Log
 
+## 2026-12-28 (iOS 웹뷰를 상태바 뒤까지 깔기·상태바 글자색)
+
+* 웹뷰가 상태바 아래에서 시작해(`SafeArea(bottom: false)`) 웹 다이얼로그 dim 이 노치·상태바 영역에 닿지 않았다. iOS 에서만 상단 `SafeArea` 를 걷어(`app/bridge/web_insets.dart` `webDrawsUnderStatusBar`) 웹뷰를 하단처럼 상단도 끝까지 깔고, 웹이 `env(safe-area-inset-top)`(`--safe-top`)으로 상단 여백을 준다. Android 웹뷰는 이 값을 주는지 확인하지 못해 기존 `SafeArea` 를 그대로 둔다.
+* 웹: `html` 에 `padding-top: var(--safe-top)`, 같은 색 고정 띠(`html::before`, 다이얼로그 backdrop 아래라 dim 이 덮는다), 상단 고정 요소 4개(`.pl-ptabs`·`.md-tabs`·`.hm-fixed`·`.mdr-banner`)의 `top`, 높이를 100dvh 로 계산하던 곳과 전체 화면 `.pw-edit`·이용규칙 시트·공용 `Sheet` 의 최대 높이에서 `--safe-top` 을 뺀다. 브라우저·Android 에서는 값이 0 이라 변화가 없다.
+* 앱 전체에 `AnnotatedRegion<SystemUiOverlayStyle>`(상태바 글자 밝게)을 걸었다. 테마가 밝은 기본값이라 어두운 배경 위에서 시간·배터리가 검게 그려져 안 보였다.
+* 한계: Chromium 에서 `--safe-top` 을 47px 로 강제해 홈·일정·글 상세·커뮤니티가 가려지거나 추가 스크롤이 생기지 않는 것만 확인했다. 실제 iOS 기기·시뮬레이터는 확인하지 못했다(Windows). 새로 쓰는 화면은 상단 고정 요소에 `--safe-top` 을 더한다.
+
 ## 2026-12-27 (사이트맵에서 2026년 경기가 빠지던 문제)
 
 * 사이트맵이 만들어질 때마다 `/api/mobile/matches` 가 400 을 4건 냈고, 2024-09-08~12-31 과 2026년 이후 경기가 통째로 빠져 있었다. 12-22 항목의 "`size` 상한 26"·"특정 커서 거절"은 **틀린 진단**이다. 백엔드(`MobileScheduleService.toMatchSummary`)가 DB 에 저장된 리그명을 요청값 검증(`normalizeLeague`)에 넣어서, `league=ALL` 페이지에 허용 목록 밖 리그 경기가 하나라도 섞이면 페이지 전체가 400 이 된다.

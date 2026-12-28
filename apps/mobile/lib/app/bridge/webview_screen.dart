@@ -14,6 +14,7 @@ import 'package:warding/app/navigation/webview_navigate.dart';
 import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding_tokens/app_colors.dart';
+import 'package:warding/app/bridge/web_insets.dart';
 import 'package:warding/core/ui/webview/warding_webview.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/core/ui/community_photo_viewer.dart';
@@ -198,6 +199,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
             : SafeArea(
                 // 웹이 자기 헤더를 그리므로 네이티브 앱바가 없다. 그대로 두면
                 // 제목이 상태바에 가린다 — 상단만 띄운다.
+                top: !webDrawsUnderStatusBar,
                 bottom: false,
                 child: Stack(
                   children: [
