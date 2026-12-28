@@ -21,6 +21,12 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-draft-pr.mjs\"",
             "timeout": 10,
             "statusMessage": "PR draft 여부 확인"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-feature-docs.mjs\"",
+            "timeout": 10,
+            "statusMessage": "기능 문서 반영 여부 확인"
           }
         ]
       }
