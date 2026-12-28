@@ -255,6 +255,7 @@ git push --follow-tags
 
 - **기능을 완료/변경**하면 → `wiki/features/{기능}.md`의 상태·내용을 갱신한다.
 - **기능을 추가·삭제·변경**하면 같은 문서의 `# 사용자 안내` 섹션도 함께 고친다. 앱 사용자가 쓰는 말로 무엇을 할 수 있는지·어디서(메뉴 경로)·어떻게·조건(로그인 필요 등)을 적고, 화면·버튼 이름은 `messages.json` 의 실제 문구를 따른다. 삭제한 기능은 그 섹션에서 지우거나 "없어졌다"고 적는다. 문의하기 봇이 이 섹션만 읽고 답하므로 고치지 않으면 봇이 낡은 안내를 한다. 봇 서버(`warding-ai-repo`)는 `main` 의 `wiki/features`·`overview.md` 를 GitHub 에서 직접 읽어 30분마다 다시 색인하므로 복사·배포 절차는 없고, `main` 머지 후 30분 안에 반영된다.
+  이 규칙은 `.claude/hooks/require-feature-docs.mjs` 가 Claude Code 세션에서 `git commit` 시점에 강제한다. `apps/web/src/_pages`·`widgets`·`app`, `apps/mobile/lib/features` 의 동작 코드(테스트·CSS·md 제외)가 커밋에 있는데 `wiki/features` 문서가 함께 없으면 막고 관련 문서 후보를 알려 준다. 사용자에게 보이는 동작이 바뀌지 않는 변경은 커밋 메시지에 `[docs-skip: 이유]` 를 넣어 넘어간다. 문서 내용이 맞는지까지는 검사하지 못하고, Claude 를 쓰지 않는 커밋에는 적용되지 않는다.
 - **아키텍처·파일 규칙·디자인 토큰**이 바뀌면 → `wiki/architecture/` 또는 `wiki/design/`의 해당 개념을 갱신한다.
 - **새 기능 영역**이 생기면 → `wiki/features/`에 개념 문서를 추가하고 `features/index.md`와 루트 `index.md`에 링크를 건다.
 - 의미 있는 변경 후에는 `wiki/log.md` 맨 위에 `YYYY-MM-DD` 항목을 추가한다.
