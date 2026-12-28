@@ -14,6 +14,7 @@ test.describe('마이페이지', () => {
       ['캘린더', '/calendar-setting'],
       ['공지사항', '/notice'],
       ['광고 안내', '/ad-guide'],
+      ['고객센터/문의', '/support'],
       ['계정', '/account-setting'],
     ] as const) {
       await expect(page.getByRole('link', { name }).first()).toHaveAttribute('href', href);

@@ -1,0 +1,114 @@
+.support-bot {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(16 * var(--scale)) calc(16 * var(--scale)) calc(24 * var(--scale) + var(--safe-bottom, 0px));
+  color: var(--color-nar-text);
+}
+
+.support-bot__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--scale));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.support-bot__bubble {
+  max-width: 85%;
+  padding: calc(11 * var(--scale)) calc(14 * var(--scale));
+  border-radius: calc(14 * var(--scale));
+  font-size: calc(14 * var(--scale));
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.support-bot__bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.support-bot__bubble--bot {
+  align-self: flex-start;
+  background: var(--color-nar-bg-secondary);
+}
+
+.support-bot__bubble--user {
+  align-self: flex-end;
+  border: 1px solid var(--color-nar-line);
+}
+
+.support-bot__typing {
+  color: var(--color-nar-text3);
+}
+
+.support-bot__form {
+  display: inline-block;
+  margin-top: calc(10 * var(--scale));
+  padding: calc(9 * var(--scale)) calc(14 * var(--scale));
+  border: 1px solid var(--color-nar-text);
+  border-radius: calc(10 * var(--scale));
+  color: var(--color-nar-text);
+  font-size: calc(13 * var(--scale));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.support-bot__actions {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--scale));
+  margin-top: calc(16 * var(--scale));
+}
+
+.support-bot__choice {
+  padding: calc(12 * var(--scale)) calc(14 * var(--scale));
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(12 * var(--scale));
+  background: transparent;
+  color: var(--color-nar-text);
+  font: inherit;
+  font-size: calc(14 * var(--scale));
+  text-align: left;
+}
+
+.support-bot__choice span {
+  color: var(--color-nar-text3);
+}
+
+.support-bot__choice:disabled {
+  opacity: 0.5;
+}
+
+.support-bot__input {
+  display: flex;
+  gap: calc(8 * var(--scale));
+  margin-top: calc(16 * var(--scale));
+}
+
+.support-bot__input input {
+  flex: 1;
+  min-width: 0;
+  padding: calc(12 * var(--scale)) calc(14 * var(--scale));
+  border: 1px solid var(--color-nar-line);
+  border-radius: calc(12 * var(--scale));
+  background: transparent;
+  color: var(--color-nar-text);
+  font: inherit;
+  font-size: calc(14 * var(--scale));
+}
+
+.support-bot__input button {
+  padding: 0 calc(16 * var(--scale));
+  border: 0;
+  border-radius: calc(12 * var(--scale));
+  background: var(--color-nar-text);
+  color: var(--color-nar-bg-last, #000);
+  font: inherit;
+  font-size: calc(14 * var(--scale));
+  font-weight: 600;
+}
+
+.support-bot__input button:disabled {
+  opacity: 0.4;
+}
