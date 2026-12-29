@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
+import { FadeImg } from 'warding-ui';
+
 import { SUPPORT_API_URL, SUPPORT_FORM_URL } from '../config/options';
 import { dateLimits, formatDateKo } from '../lib/date';
 import {
@@ -9,6 +11,7 @@ import {
   createSupportApi,
   type PlayerOption,
   type Reply,
+  type SubscribedPlayer,
   type SupportAccount,
 } from '../lib/api';
 
@@ -25,6 +28,7 @@ type Flow = 'solo' | 'account';
 type Step =
   | { kind: 'menu' }
   | { kind: 'name'; flow: Flow }
+  | { kind: 'mine'; players: (PlayerOption & { imageUrl: string | null })[] }
   | { kind: 'pick'; flow: Flow; players: PlayerOption[] }
   // 계정(서버)이 둘 이상일 때만 묻는다. 게임 기록에는 계정이 아니라 서버만 있어서 서버로 가른다.
   | { kind: 'account'; player: PlayerOption; platforms: string[] }
@@ -37,9 +41,10 @@ type Step =
   | { kind: 'retry'; retry: () => void }
   | { kind: 'done' };
 
-const MENU: { label: string; start: () => { step: Step; text: string; form?: boolean } }[] = [
+const MENU: { label: string; solo?: true; start: () => { step: Step; text: string; form?: boolean } }[] = [
   {
     label: '솔랭 알림이 안와요',
+    solo: true,
     start: () => ({ step: { kind: 'name', flow: 'solo' }, text: '어떤 선수의 솔랭 알림이 안 오나요? 선수 이름을 입력해 주세요.' }),
   },
   {
@@ -71,7 +76,7 @@ function errorText(error: unknown) {
     : '지금은 자동 안내를 사용할 수 없어요. 다시 시도하거나, 아래 양식으로 남겨 주시면 확인해 드릴게요.';
 }
 
-export function SupportChat({ account }: { account: SupportAccount | null }) {
+export function SupportChat({ account, subscribed }: { account: SupportAccount | null; subscribed: SubscribedPlayer[] }) {
   const [bubbles, setBubbles] = useState<Bubble[]>([WELCOME]);
   const [step, setStep] = useState<Step>({ kind: 'menu' });
   const [input, setInput] = useState('');
@@ -111,7 +116,41 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
     setInput('');
   };
 
+  const startMine = () => {
+    void run('구독한 선수의 계정을 불러오고 있어요…', async () => {
+      const result = await api.playersByIds(subscribed.map((player) => player.id));
+      const byId = new Map(result.players.map((player) => [player.id, player]));
+      const players = subscribed.flatMap((player) => {
+        const found = byId.get(player.id);
+        return found ? [{ ...found, imageUrl: player.imageUrl }] : [];
+      });
+      if (players.length === 0) {
+        say('bot', '어떤 선수의 솔랭 알림이 안 오나요? 선수 이름을 입력해 주세요.');
+        setStep({ kind: 'name', flow: 'solo' });
+        return;
+      }
+      say('bot', '구독 중인 선수에서 솔랭 알림이 오지 않은 선수와 계정을 골라 주세요.');
+      setStep({ kind: 'mine', players });
+    });
+  };
+
+  const pickMine = (player: PlayerOption, account: PlayerOption['accounts'][number] | null) => {
+    say('user', account ? `${player.name} · ${account.riotId}` : `${player.name} · 계정은 잘 모르겠어요`);
+    askDate(player, account?.platform ?? null);
+  };
+
+  const typeOtherPlayer = () => {
+    say('user', '다른 선수 직접 입력');
+    say('bot', '어떤 선수의 솔랭 알림이 안 오나요? 선수 이름을 입력해 주세요.');
+    setStep({ kind: 'name', flow: 'solo' });
+  };
+
   const choose = (item: (typeof MENU)[number]) => {
+    if (item.solo && subscribed.length > 0) {
+      say('user', item.label);
+      startMine();
+      return;
+    }
     const started = item.start();
     say('user', item.label);
     say('bot', started.text, started.form);
@@ -216,6 +255,32 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
               </button>
             ))
           : null}
+        {step.kind === 'mine' ? (
+          <>
+            {step.players.map((player) => (
+              <section key={player.id} className="support-bot__player" aria-label={player.name}>
+                <div className="support-bot__who">
+                  <FadeImg src={player.imageUrl ?? '/images/person.png'} className="support-bot__avatar" fallbackSrc="/images/person.png" />
+                  <strong>{player.name}</strong>
+                </div>
+                {player.accounts
+                  .filter((item) => item.enabled)
+                  .map((item) => (
+                    <button key={item.riotId} type="button" className="support-bot__choice" onClick={() => pickMine(player, item)}>
+                      {item.riotId}
+                      <span> · {item.platform}</span>
+                    </button>
+                  ))}
+                <button type="button" className="support-bot__choice" onClick={() => pickMine(player, null)}>
+                  계정은 잘 모르겠어요
+                </button>
+              </section>
+            ))}
+            <button type="button" className="support-bot__choice" onClick={typeOtherPlayer}>
+              다른 선수 직접 입력
+            </button>
+          </>
+        ) : null}
         {step.kind === 'pick'
           ? step.players.map((player) => (
               <button key={player.id} type="button" className="support-bot__choice" onClick={() => pick(player, step.flow)}>

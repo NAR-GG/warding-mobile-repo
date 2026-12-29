@@ -9,6 +9,8 @@ export type PlayerOption = {
   summary: string;
 };
 
+export type SubscribedPlayer = { id: number; name: string; imageUrl: string | null };
+
 export type PlayerSearch = Reply & { players: PlayerOption[] };
 
 export type SupportErrorCode = 'unavailable' | 'rate_limited' | 'failed';
@@ -46,6 +48,7 @@ export function createSupportApi(base: string) {
 
   return {
     searchPlayers: (name: string) => post<PlayerSearch>('/api/support/players', { name }),
+    playersByIds: (ids: number[]) => post<PlayerSearch>('/api/support/players', { ids }),
     // `date` 는 YYYY-MM-DD. `platform` 은 고른 계정의 서버(KR·NA1…), 모르면 null.
     diagnose: (playerId: number, date: string, platform: string | null) =>
       post<Reply>('/api/support/diagnose', { playerId, date, ...(platform ? { platform } : {}) }),
