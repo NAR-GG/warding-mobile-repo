@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { SUPPORT_API_URL, SUPPORT_FORM_URL } from '../config/options';
+import { dateLimits, formatDateKo } from '../lib/date';
 import {
   SupportError,
   createSupportApi,
-  type PlayedWithin,
   type PlayerOption,
   type Reply,
   type SupportAccount,
@@ -26,7 +26,9 @@ type Step =
   | { kind: 'menu' }
   | { kind: 'name'; flow: Flow }
   | { kind: 'pick'; flow: Flow; players: PlayerOption[] }
-  | { kind: 'when'; player: PlayerOption }
+  // 계정(서버)이 둘 이상일 때만 묻는다. 게임 기록에는 계정이 아니라 서버만 있어서 서버로 가른다.
+  | { kind: 'account'; player: PlayerOption; platforms: string[] }
+  | { kind: 'date'; player: PlayerOption; platform: string | null }
   | { kind: 'riot'; player: PlayerOption }
   | { kind: 'question' }
   // 서버를 부르는 중. 단계 하나로 두어 "진행 중이면서 다른 단계" 같은 조합이 생기지 않게 한다.
@@ -54,12 +56,6 @@ const MENU: { label: string; start: () => { step: Step; text: string; form?: boo
   },
 ];
 
-const WHEN: { value: PlayedWithin; label: string }[] = [
-  { value: '1h', label: '1시간 이내' },
-  { value: 'today', label: '오늘' },
-  { value: '3d', label: '최근 3일' },
-];
-
 const WELCOME: Bubble = {
   id: 0,
   from: 'bot',
@@ -79,6 +75,7 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
   const [bubbles, setBubbles] = useState<Bubble[]>([WELCOME]);
   const [step, setStep] = useState<Step>({ kind: 'menu' });
   const [input, setInput] = useState('');
+  const [dateValue, setDateValue] = useState('');
   const nextId = useRef(1);
   const session = useRef(newSession());
   const endRef = useRef<HTMLDivElement>(null);
@@ -156,8 +153,13 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
   const pick = (player: PlayerOption, flow: Flow) => {
     say('user', player.name);
     if (flow === 'solo') {
-      say('bot', '마지막으로 솔랭을 한 시간이 언제쯤이에요?');
-      setStep({ kind: 'when', player });
+      const platforms = [...new Set(player.accounts.filter((account) => account.enabled).map((account) => account.platform))];
+      if (platforms.length > 1) {
+        say('bot', '어느 계정으로 한 솔랭인가요?');
+        setStep({ kind: 'account', player, platforms });
+      } else {
+        askDate(player, platforms[0] ?? null);
+      }
     } else {
       say('bot', player.summary);
       say('bot', '추가할 계정을 이름#태그 형식으로 입력해 주세요. (예: Hide on bush#KR1)');
@@ -165,10 +167,24 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
     }
   };
 
-  const when = (player: PlayerOption, option: (typeof WHEN)[number]) => {
-    say('user', option.label);
+  const askDate = (player: PlayerOption, platform: string | null) => {
+    say('bot', '알림이 오지 않은 솔랭을 한 날짜를 달력에서 골라 주세요.');
+    setDateValue('');
+    setStep({ kind: 'date', player, platform });
+  };
+
+  const chooseAccount = (player: PlayerOption, platform: string | null) => {
+    say('user', platform ? `${platform} 서버 계정` : '잘 모르겠어요');
+    askDate(player, platform);
+  };
+
+  const submitDate = (event: FormEvent, player: PlayerOption, platform: string | null) => {
+    event.preventDefault();
+    if (dateValue === '') return;
+    const date = dateValue;
+    say('user', formatDateKo(date));
     void run('솔랭 알림 기록을 확인하고 있어요…', async () => {
-      sayReply(await api.diagnose(player.id, option.value));
+      sayReply(await api.diagnose(player.id, date, platform));
       setStep({ kind: 'done' });
     });
   };
@@ -208,10 +224,10 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
               </button>
             ))
           : null}
-        {step.kind === 'when'
-          ? WHEN.map((option) => (
-              <button key={option.value} type="button" className="support-bot__choice" onClick={() => when(step.player, option)}>
-                {option.label}
+        {step.kind === 'account'
+          ? [...step.platforms.map((platform) => ({ platform, label: `${platform} 서버 계정` })), { platform: null, label: '잘 모르겠어요' }].map((item) => (
+              <button key={item.label} type="button" className="support-bot__choice" onClick={() => chooseAccount(step.player, item.platform)}>
+                {item.label}
               </button>
             ))
           : null}
@@ -226,6 +242,21 @@ export function SupportChat({ account }: { account: SupportAccount | null }) {
           </button>
         ) : null}
       </div>
+
+      {step.kind === 'date' ? (
+        <form className="support-bot__input" onSubmit={(event) => submitDate(event, step.player, step.platform)}>
+          <input
+            type="date"
+            value={dateValue}
+            {...dateLimits()}
+            onChange={(event) => setDateValue(event.target.value)}
+            aria-label="솔랭을 한 날짜"
+          />
+          <button type="submit" disabled={dateValue === ''}>
+            확인
+          </button>
+        </form>
+      ) : null}
 
       {typing ? (
         <form className="support-bot__input" onSubmit={submit}>
