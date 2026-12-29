@@ -23,6 +23,7 @@ class WardingWebView extends StatefulWidget {
     this.onControllerCreated,
     this.onPageFinished,
     this.onProgress,
+    this.onLoadError,
   });
 
   final String initialUrl;
@@ -39,6 +40,8 @@ class WardingWebView extends StatefulWidget {
 
   /// 로드 진행률(0~100). 서버가 스트리밍한 첫 화면(웹 스켈레톤)이 그려진 시점을 잡아 가림막을 일찍 걷는 데 쓴다.
   final void Function(int progress)? onProgress;
+
+  final VoidCallback? onLoadError;
 
   @override
   State<WardingWebView> createState() => _WardingWebViewState();
@@ -60,6 +63,7 @@ class _WardingWebViewState extends State<WardingWebView> {
           onPageFinished: (_) => widget.onPageFinished?.call(),
           onProgress: (p) => widget.onProgress?.call(p),
           onNavigationRequest: _onNavigationRequest,
+          onWebResourceError: _onWebResourceError,
         ),
       );
 
@@ -77,6 +81,12 @@ class _WardingWebViewState extends State<WardingWebView> {
     // 채널 등록이 먼저다. 그 다음에 로드한다.
     widget.onControllerCreated?.call(_controller);
     _controller.loadRequest(Uri.parse(widget.initialUrl));
+  }
+
+  void _onWebResourceError(WebResourceError error) {
+    if (error.isForMainFrame != true) return;
+    if (error.errorCode == -999) return;
+    widget.onLoadError?.call();
   }
 
   /// 외부 링크를 **바깥 브라우저로** 보낸다.

@@ -15,7 +15,9 @@ import 'package:warding/app/navigation/webview_routes.dart';
 import 'package:warding/core/config/api_config.dart';
 import 'package:warding_tokens/app_colors.dart';
 import 'package:warding/app/bridge/web_insets.dart';
+import 'package:warding/core/ui/load_error.dart';
 import 'package:warding/core/ui/webview/warding_webview.dart';
+import 'package:warding_i18n/app_localizations.dart';
 import 'package:warding/features/auth/data/auth_service.dart';
 import 'package:warding/core/ui/community_photo_viewer.dart';
 
@@ -61,6 +63,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
   /// 비로그인 화면을 그려 버리고, 그게 전환의 이점을 지운다.
   bool _authApplied = false;
 
+  bool _loadFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -81,6 +85,19 @@ class _WebViewScreenState extends State<WebViewScreen> {
     await _auth.applyFresh(webHost: ApiConfig.webViewHost, forceCookie: true);
     if (!mounted) return;
     await _controller?.reload();
+  }
+
+  void _onLoadError() {
+    if (mounted && !_loadFailed) setState(() => _loadFailed = true);
+  }
+
+  Future<void> _retryLoad() async {
+    await _auth.applyFresh(webHost: ApiConfig.webViewHost);
+    if (!mounted) return;
+    setState(() => _loadFailed = false);
+    await _controller?.loadRequest(
+      Uri.parse(widget.route.url(params: widget.params)),
+    );
   }
 
   void _onControllerCreated(WebViewController controller) {
@@ -216,6 +233,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
                         webHost: ApiConfig.webViewHost,
                         onControllerCreated: _onControllerCreated,
                         onPageFinished: _onPageFinished,
+                        onLoadError: _onLoadError,
                         // 서버가 스트리밍한 첫 화면(웹 스켈레톤)이 그려지면 곧바로 가림막을 걷는다.
                         // `onPageFinished` 는 데이터까지 다 받아야 와서, 웹이 스켈레톤을 그려 놓고도
                         // 가림막이 그 위를 덮는다.
@@ -234,6 +252,22 @@ class _WebViewScreenState extends State<WebViewScreen> {
                       const ColoredBox(
                         color: AppColors.narDark800,
                         child: SizedBox.expand(),
+                      ),
+                    if (_loadFailed)
+                      ColoredBox(
+                        color: AppColors.narDark800,
+                        child: SizedBox.expand(
+                          child: LoadError(
+                            message: AppLocalizations.of(
+                              context,
+                            )!.webviewLoadFailed,
+                            onRetry: () => unawaited(_retryLoad()),
+                            closeLabel: AppLocalizations.of(
+                              context,
+                            )!.webviewLoadGoBack,
+                            onClose: () => Navigator.of(context).maybePop(),
+                          ),
+                        ),
                       ),
                   ],
                 ),

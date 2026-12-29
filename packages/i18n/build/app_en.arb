@@ -241,6 +241,8 @@
     }
   },
   "communityLoadFailed": "Couldn't load posts.",
+  "webviewLoadFailed": "Couldn't load this screen. Please check your network connection.",
+  "webviewLoadGoBack": "Go back",
   "notificationsReadAll": "Mark all read",
   "notificationsTitle": "Community notifications",
   "notificationsEmpty": "No notifications yet"

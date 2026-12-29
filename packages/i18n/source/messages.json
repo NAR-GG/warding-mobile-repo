@@ -231,6 +231,8 @@
   {"scope": "web", "webPaths": ["communityWrite.rulesTitle"], "ko": "커뮤니티 이용규칙", "en": "Community Rules", "vi": "Quy tắc cộng đồng"},
   {"scope": "web", "webPaths": ["communityWrite.rulesSeeAll"], "ko": "커뮤니티 이용규칙 전체 보기", "en": "Read the full community rules", "vi": "Xem toàn bộ quy tắc cộng đồng"},
   {"scope": "native", "arbKey": "communityLoadFailed", "ko": "글을 불러오지 못했어요.", "en": "Couldn't load posts.", "vi": "Không thể tải bài viết."},
+  {"scope": "native", "arbKey": "webviewLoadFailed", "ko": "화면을 불러오지 못했어요. 네트워크 연결을 확인해 주세요.", "en": "Couldn't load this screen. Please check your network connection.", "vi": "Không thể tải màn hình. Vui lòng kiểm tra kết nối mạng."},
+  {"scope": "native", "arbKey": "webviewLoadGoBack", "ko": "뒤로 가기", "en": "Go back", "vi": "Quay lại"},
   {"scope": "web", "webPaths": ["community.actionFailed"], "ko": "요청을 처리하지 못했어요.", "en": "Couldn't complete the request.", "vi": "Không thể xử lý yêu cầu."},
   {"scope": "web", "webPaths": ["community.deletedAuthor"], "ko": "탈퇴한 사용자", "en": "Deleted user", "vi": "Người dùng đã xóa tài khoản"},
   {"scope": "shared", "webPaths": ["notifications.readAll"], "ko": "모두 읽음", "en": "Mark all read", "vi": "Đánh dấu đã đọc tất cả"},

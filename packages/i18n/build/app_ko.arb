@@ -250,6 +250,8 @@
     }
   },
   "communityLoadFailed": "글을 불러오지 못했어요.",
+  "webviewLoadFailed": "화면을 불러오지 못했어요. 네트워크 연결을 확인해 주세요.",
+  "webviewLoadGoBack": "뒤로 가기",
   "notificationsReadAll": "모두 읽음",
   "notificationsTitle": "커뮤니티 알림",
   "notificationsEmpty": "알림이 없어요"

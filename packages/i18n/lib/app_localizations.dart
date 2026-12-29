@@ -948,6 +948,18 @@ abstract class AppLocalizations {
   /// **'글을 불러오지 못했어요.'**
   String get communityLoadFailed;
 
+  /// No description provided for @webviewLoadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'화면을 불러오지 못했어요. 네트워크 연결을 확인해 주세요.'**
+  String get webviewLoadFailed;
+
+  /// No description provided for @webviewLoadGoBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'뒤로 가기'**
+  String get webviewLoadGoBack;
+
   /// No description provided for @notificationsReadAll.
   ///
   /// In ko, this message translates to:
