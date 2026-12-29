@@ -61,8 +61,14 @@ jobs:
         if: steps.image.outputs.build == 'true'
         env:
           IMAGE_URI: ${{ steps.image.outputs.uri }}
+          SENTRY_WEB_DSN: ${{ vars.SENTRY_WEB_DSN }}
+          RELEASE_SHA: ${{ github.sha }}
         run: |
-          docker build -f Dockerfile.web --build-arg NEXT_PUBLIC_AI_API_URL=/ad-ai -t "$IMAGE_URI" .
+          docker build -f Dockerfile.web \
+            --build-arg NEXT_PUBLIC_AI_API_URL=/ad-ai \
+            --build-arg NEXT_PUBLIC_SENTRY_DSN="$SENTRY_WEB_DSN" \
+            --build-arg NEXT_PUBLIC_RELEASE="$RELEASE_SHA" \
+            -t "$IMAGE_URI" .
           docker push "$IMAGE_URI"
 
       - name: EC2 에 블루/그린 배포

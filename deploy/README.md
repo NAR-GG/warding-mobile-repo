@@ -56,6 +56,7 @@ EC2 에서 `deploy-web.sh` 실행.
 | Variable | `AWS_REGION` | 리전 |
 | Variable | `ECR_REPOSITORY` | ECR 리포지토리 이름 |
 | Variable | `EC2_INSTANCE_ID` | `i-` 로 시작하는 인스턴스 ID |
+| Variable | `SENTRY_WEB_DSN` | (선택) 웹 전용 Sentry 프로젝트의 DSN. 비우면 웹 오류·성능 수집이 꺼진다. 빌드 시점에 번들에 박히므로 바꾸면 다시 배포해야 한다 |
 
 ## 배포·롤백
 
