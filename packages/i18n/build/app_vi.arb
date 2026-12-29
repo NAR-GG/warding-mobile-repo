@@ -247,6 +247,8 @@
     }
   },
   "communityLoadFailed": "Không thể tải bài viết.",
+  "webviewLoadFailed": "Không thể tải màn hình. Vui lòng kiểm tra kết nối mạng.",
+  "webviewLoadGoBack": "Quay lại",
   "notificationsReadAll": "Đánh dấu đã đọc tất cả",
   "notificationsTitle": "Thông báo cộng đồng",
   "notificationsEmpty": "Chưa có thông báo"

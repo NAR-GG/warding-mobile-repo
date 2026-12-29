@@ -480,6 +480,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get communityLoadFailed => 'Couldn\'t load posts.';
 
   @override
+  String get webviewLoadFailed =>
+      'Couldn\'t load this screen. Please check your network connection.';
+
+  @override
+  String get webviewLoadGoBack => 'Go back';
+
+  @override
   String get notificationsReadAll => 'Mark all read';
 
   @override

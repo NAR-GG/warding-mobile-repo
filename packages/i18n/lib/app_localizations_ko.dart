@@ -470,6 +470,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get communityLoadFailed => '글을 불러오지 못했어요.';
 
   @override
+  String get webviewLoadFailed => '화면을 불러오지 못했어요. 네트워크 연결을 확인해 주세요.';
+
+  @override
+  String get webviewLoadGoBack => '뒤로 가기';
+
+  @override
   String get notificationsReadAll => '모두 읽음';
 
   @override

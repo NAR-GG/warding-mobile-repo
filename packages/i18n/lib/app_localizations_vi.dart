@@ -483,6 +483,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get communityLoadFailed => 'Không thể tải bài viết.';
 
   @override
+  String get webviewLoadFailed =>
+      'Không thể tải màn hình. Vui lòng kiểm tra kết nối mạng.';
+
+  @override
+  String get webviewLoadGoBack => 'Quay lại';
+
+  @override
   String get notificationsReadAll => 'Đánh dấu đã đọc tất cả';
 
   @override
