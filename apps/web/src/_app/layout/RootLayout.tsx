@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { UiLabelsProvider } from 'warding-ui';
 
 import { AppOnlyDialog } from '@/shared/app-only';
+import { WebMonitoring } from '@/shared/monitoring';
 import { UtcOffsetProvider } from '@/shared/lib';
 import { readUtcOffset } from '@/shared/lib/index.server';
 
@@ -41,6 +42,7 @@ export async function RootLayout({ children }: { children: React.ReactNode }) {
       <body>
         <NavClearProvider />
         <NavBridge />
+        <WebMonitoring />
         <PageViewTracker />
         <LanguageSuggestion />
         <NextIntlClientProvider>
