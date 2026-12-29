@@ -207,7 +207,7 @@ export function SupportChat({ account, subscribed }: { account: SupportAccount |
   };
 
   const askDate = (player: PlayerOption, platform: string | null) => {
-    say('bot', '알림이 오지 않은 솔랭을 한 날짜를 달력에서 골라 주세요.');
+    say('bot', '알림이 오지 않은 솔랭을 한 날짜를 알려 주세요. 아래 날짜 칸을 누르면 달력이 열려요. 날짜를 고른 뒤 "확인"을 눌러 주세요.');
     setDateValue('');
     setStep({ kind: 'date', player, platform });
   };
