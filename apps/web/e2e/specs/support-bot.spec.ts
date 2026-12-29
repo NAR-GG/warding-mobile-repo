@@ -17,7 +17,20 @@ test.describe('문의하기 봇', () => {
     await expect(page.getByRole('button', { name: '솔랭 알림이 안와요' })).toBeVisible();
   });
 
-  test('자동 안내를 쓸 수 없으면 양식으로 안내한다', async ({ page }) => {
+  test('로그인하면 구독 선수 계정을 불러오고, 자동 안내를 쓸 수 없으면 다시 시도할 수 있다', async ({ page }) => {
+    await page.goto('/support');
+    await page.getByRole('button', { name: '솔랭 알림이 안와요' }).click();
+    await expect(page.getByText('지금은 자동 안내를 사용할 수 없어요')).toBeVisible();
+    await expect(page.getByRole('link', { name: '문의 양식 열기' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '다시 시도' })).toBeVisible();
+    await expect(page.getByLabel('입력')).toHaveCount(0);
+  });
+});
+
+test.describe('문의하기 봇(비회원)', () => {
+  test.use({ auth: 'none' });
+
+  test('비회원은 이름을 입력하고, 자동 안내를 쓸 수 없으면 양식으로 안내한다', async ({ page }) => {
     await page.goto('/support');
     await page.getByRole('button', { name: '솔랭 알림이 안와요' }).click();
     await page.getByLabel('입력').fill('Faker');
